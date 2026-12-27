@@ -30,7 +30,7 @@ For a populated starting area, merge **examples/Reed-Landing.json** from **World
 
 - **Pack → Save or restore traveler** creates an encrypted private identity file. Use a unique long passphrase and keep both safe. This is particularly important in Freenet's sandbox, where browser storage can be disabled. Restore the file each time the game starts with a temporary identity.
 - **Worlds → Export map** saves signed world history. Anyone can read the saved player names, notes, transactions, home markers and player IDs. The file excludes private keys and live presence. Your inventory is reconstructed for your player ID. Moving a solo save to another device requires both files.
-- Shared play sends signed actions and coarse positions to the selected Freenet network. The last signed position can remain in contract state even after the avatar is hidden. Use a pseudonym. Wait for **Freenet** in the HUD before closing. During disconnection a temporary session can lose unsent actions on reload. Export a map to recover these.
+- Shared play sends signed actions and coarse positions to the selected Freenet network; other players in the same realm appear as avatars and as live named markers in **Map**. The last signed position can remain in contract state even after the avatar is hidden. Use a pseudonym. Wait for **Freenet** in the HUD before closing. During disconnection a temporary session can lose unsent actions on reload. Export a map to recover these.
 - Solo and hosted sessions are separate. A map import in a shared session explicitly publishes imported actions to that atlas. Map files from another atlas domain are rejected.
 
 ## Run a real local node

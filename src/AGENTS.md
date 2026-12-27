@@ -21,6 +21,7 @@ Browser client for FreeWorld: UI, rendering, local persistence, identity, and Fr
 - UI text is escaped for display; signed action messages stay within the documented limits.
 - Solo sessions auto-show a persistent, click-dismissable notice to host a local node (`bash play-freenet.sh`) for multiplayer; shared sessions do not show it.
 - Renderer batches repeated scenery and adds detail near the player; keep it usable on desktop WebGL 2.
+- Same-realm presence renders as remote avatars, mini-map dots, big-map named markers and a live Map traveler list with Walk; age samples by local receipt, not sender clocks.
 
 ## Work Guidance
 

@@ -31,6 +31,13 @@ with sync_playwright() as pw:
     if network:
         p2,f2=load()
         print("Second client connected",flush=True)
+        contains(f,'#mode','+1')
+        contains(f2,'#mode','+1')
+        click(f,'#bar [data-tab="Map"]')
+        contains(f,'#page','Travelers here')
+        f.wait_for_function("()=>!document.querySelector('#page').textContent.includes('No other travelers')")
+        click(f,'#bar [data-tab="Map"]')
+        print("Verified other travelers appear in the world and on the map",flush=True)
     contains(f,'#act','Gather pine')
     click(f,'#act')
     contains(f,'#act','Build here')

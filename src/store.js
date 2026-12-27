@@ -171,7 +171,7 @@ export async function session(update, notice) {
   let lastHere = '',
     lastSent = 0
   async function heartbeat([x, z], yaw) {
-    if (!shared || !wire || document.hidden) return
+    if (!shared || !wire) return
     const realm = state.view.game.players[identity.pk]?.realm || 'haven'
     const action = { Here: [Math.round(x * 100), Math.round(z * 100), yaw] },
       where = realm + JSON.stringify(action),

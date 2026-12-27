@@ -54,6 +54,7 @@ let toastTimer,
   sound = false,
   ctx,
   lastPrompt,
+  lastPeers = '',
   taskDismissed = false
 function notice(msg, hold = false) {
   $('toast').textContent = msg
@@ -86,6 +87,7 @@ const marker = () => me.homes[realm]
 function update(next) {
   const before = realm,
     oldTip = view?.tip,
+    oldPeers = lastPeers,
     oldCount = game?.history.length
   view = next
   game = view.game
@@ -105,6 +107,10 @@ function update(next) {
       )
     } catch {}
   scene.set(view, realm, store.pk, spawn)
+  lastPeers = Object.keys(view.visitors)
+    .filter((k) => k !== store.pk && view.visitors[k][1] === realm)
+    .sort()
+    .join(',')
   if (before && before !== realm) {
     close()
     notice('Welcome to ' + world.name)
@@ -112,7 +118,9 @@ function update(next) {
   hud()
   if (
     tab &&
-    (oldTip !== view.tip || oldCount !== game.history.length) &&
+    (oldTip !== view.tip ||
+      oldCount !== game.history.length ||
+      (oldPeers !== lastPeers && ['Map', 'Pack'].includes(tab))) &&
     !document.activeElement?.matches('input,select')
   )
     render()
@@ -200,6 +208,29 @@ function hud() {
             : 'Select open ground and build a hut.'
   const html = task ? '<b>First shelter</b>' + task : ''
   if ($('task').innerHTML !== html) $('task').innerHTML = html
+  if (tab === 'Map') drawTravelers()
+}
+function travelerHtml() {
+  const { travelers } = scene.info()
+  return (
+    travelers
+      .map(([k, x, z]) =>
+        row(
+          who(k),
+          Math.round(x) + ', ' + Math.round(z),
+          '<button class="alt" data-peer="' + esc(k) + '">Walk</button>',
+        ),
+      )
+      .join('') || '<p>No other travelers in this world right now.</p>'
+  )
+}
+function drawTravelers() {
+  const box = $('travelers'),
+    html = travelerHtml()
+  if (box && box.dataset.html !== html) {
+    box.innerHTML = html
+    box.dataset.html = html
+  }
 }
 function worldName(id) {
   return esc(game.realms[id]?.name || id)
@@ -561,6 +592,10 @@ function render() {
     case 'Map':
       out =
         '<canvas id="big" width="580" height="580"></canvas><small>Tap to walk. Orange marks your home, purple marks portals and cyan marks other travelers. Gold outlines show village land.</small>' +
+        h('Travelers here') +
+        '<div id="travelers">' +
+        travelerHtml() +
+        '</div>' +
         h('Home · ' + (home ? home.join(', ') : 'Unmarked')) +
         buttons(
           button('Mark current spot', () =>
@@ -840,6 +875,10 @@ async function main() {
     const b = e.target.closest('button')
     if (!b) return
     if (b.dataset.tab) tab === b.dataset.tab ? close() : open(b.dataset.tab)
+    if (b.dataset.peer) {
+      if (scene.goToPeer(b.dataset.peer)) close()
+      return
+    }
     if (b.dataset.do !== undefined) {
       try {
         Promise.resolve(commands[b.dataset.do]()).catch((e) =>

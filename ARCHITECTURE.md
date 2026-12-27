@@ -14,7 +14,7 @@ Each packet holds an exact JSON message string and a lowercase Ed25519 signature
 2. Merge by ID using set union, with a deterministic signature tie break. Each move links to the last action known when it was made. Traverse from root in breadth-first layers. Within each layer sort by ID. Orphans wait for their parent.
 3. Recompute resource ownership, town policy, inventories and orders. A well-signed action can fail a game rule. Keep such an action in the history set for convergence, record its reason and give it no gameplay effects. The Journal shows conflicts. A new peer can deliver an earlier competing move, so prior outcomes remain provisional.
 4. Store the signed log with a digest of the resulting view. Validation recomputes the digest. Synchronization summaries use 16-byte packet fingerprints. Deltas contain only unknown packets, with zero bytes for identical states.
-5. Signed presence lives in a separate latest-sample register per public key within the same contract. Its timestamp is never used by the game economy. The client smooths remote movement and hides stale avatars after 15 seconds. A delayed sample, clock skew or a disconnected node can make players appear late or disappear. Movement and camera updates remain local.
+5. Signed presence lives in a separate latest-sample register per public key within the same contract. Its timestamp is never used by the game economy. The client smooths remote movement, lists same-realm travelers in Map and Pack, draws named markers on the world map and hides stale avatars after 15 seconds. A delayed sample, clock skew or a disconnected node can make players appear late or disappear. Movement and camera updates remain local.
 
 ## What the rules enforce
 

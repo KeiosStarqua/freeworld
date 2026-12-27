@@ -131,6 +131,8 @@ export function createScene(canvas, engine, change) {
     worldId,
     peers = {},
     others = {},
+    names = {},
+    peerSeen = new Map(),
     home,
     pk,
     turn = 0.42,
@@ -350,8 +352,10 @@ export function createScene(canvas, engine, change) {
   function set(view, id, me, where) {
     const w = view.game.realms[id],
       reseed = id !== worldId || world?.seed !== w.seed
+    if (id !== worldId) peerSeen.clear()
     world = w
     worldId = id
+    names = view.game.players
     peers = view.visitors
     pk = me
     home = view.game.players[me]?.homes[id]
@@ -582,11 +586,28 @@ export function createScene(canvas, engine, change) {
       c.lineWidth = 0.28
       c.stroke()
     }
-    for (const o of Object.values(others)) {
+    for (const [key, o] of Object.entries(others)) {
       c.fillStyle = '#58f8ff'
+      c.strokeStyle = '#17373c'
+      c.lineWidth = big ? 0.45 : 0.28
       c.beginPath()
       c.arc(o.position.x, o.position.z, big ? 1.8 : 0.83, 0, TAU)
       c.fill()
+      c.stroke()
+      if (big) {
+        const label = (names[key]?.name || 'Scout ' + key.slice(0, 5)).slice(
+          0,
+          18,
+        )
+        c.font = '600 3.1px system-ui, sans-serif'
+        c.textAlign = 'center'
+        c.textBaseline = 'bottom'
+        c.lineWidth = 0.9
+        c.strokeStyle = 'rgba(23,55,60,.9)'
+        c.strokeText(label, o.position.x, o.position.z - 2.5)
+        c.fillStyle = '#eaffff'
+        c.fillText(label, o.position.x, o.position.z - 2.5)
+      }
     }
     c.translate(pos.x, pos.z)
     c.rotate(-turn)
@@ -604,26 +625,38 @@ export function createScene(canvas, engine, change) {
     c.stroke()
     c.restore()
   }
+  // Age samples by local receipt so clock skew between browsers cannot hide peers.
+  function visiblePeers() {
+    const now = Date.now(),
+      out = []
+    for (const [key, [when, id, a, b, yaw]] of Object.entries(peers)) {
+      if (key === pk || worldId !== id) continue
+      let seen = peerSeen.get(key)
+      if (!seen || seen.when !== when) {
+        seen = { when, at: now }
+        peerSeen.set(key, seen)
+      }
+      if (now - seen.at > 15000) continue
+      out.push([key, a / 100, b / 100, yaw])
+    }
+    for (const key of peerSeen.keys())
+      if (!Object.hasOwn(peers, key)) peerSeen.delete(key)
+    return out
+  }
   function displayPeers(dt, t) {
     const active = new Set()
-    for (const [key, [when, id, a, b, yaw]] of Object.entries(peers)) {
-      if (
-        key === pk ||
-        worldId !== id ||
-        Math.abs(Date.now() - Number(when)) > 15000
-      )
-        continue
+    for (const [key, x, z, yaw] of visiblePeers()) {
       active.add(key)
       if (!others[key]) {
         const m = traveller(true)
         scene.add(m)
         others[key] = m
-        m.position.set(a / 100, 0, b / 100)
+        m.position.set(x, 0, z)
       }
       const m = others[key],
-        d = Math.hypot(a / 100 - m.position.x, b / 100 - m.position.z)
+        d = Math.hypot(x - m.position.x, z - m.position.z)
       m.position.lerp(
-        new T.Vector3(a / 100, floor(a / 100, b / 100), b / 100),
+        new T.Vector3(x, floor(x, z), z),
         Math.min(1, dt * 4),
       )
       m.rotation.y = (yaw * Math.PI) / 180
@@ -659,6 +692,8 @@ export function createScene(canvas, engine, change) {
     if (Math.hypot(center[0] - pos.x, center[1] - pos.z) > 6) populate()
     if (time - mapTime > 105) {
       drawMap($('mini'))
+      const big = $('big')
+      if (big && big.getBoundingClientRect().width) drawMap(big, true)
       change()
       mapTime = time
     }
@@ -679,8 +714,18 @@ export function createScene(canvas, engine, change) {
       dir: Math.round((dir * 180) / Math.PI),
       yaw: Math.round((360 - (T.MathUtils.radToDeg(turn) % 360)) % 360),
       peers: Object.keys(others),
+      travelers: visiblePeers().map(([key, x, z]) => [key, x, z]),
       distance: Math.hypot(pos.x - target[0], pos.z - target[1]),
     }),
+    goToPeer(key) {
+      const peer = visiblePeers().find(([k]) => k === key)
+      if (!peer) return false
+      target = [bounds(Math.round(peer[1])), bounds(Math.round(peer[2]))]
+      manual = true
+      path = target
+      change()
+      return true
+    },
     go(x, z) {
       target = [bounds(x), bounds(z)]
       manual = true
