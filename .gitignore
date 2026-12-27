@@ -1,0 +1,7 @@
+/target/
+/node_modules/
+/.tools/
+/atlases/
+*.traveler
+/FreeWorld-*.json
+*.tmp
