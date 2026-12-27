@@ -843,7 +843,8 @@ function saveFile(data, filename) {
 }
 // First entry: let the traveler choose a display name (signed Name action).
 function askName() {
-  if (me.name) return
+  // Player::new assigns "Scout <pk[..5]>"; that default means no name chosen yet.
+  if (me.name && me.name !== 'Scout ' + store.pk.slice(0, 5)) return
   const form = $('welcome'),
     field = $('welcomeName'),
     done = () => {
