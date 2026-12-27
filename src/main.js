@@ -55,10 +55,10 @@ let toastTimer,
   ctx,
   lastPrompt,
   taskDismissed = false
-function notice(msg) {
+function notice(msg, hold = false) {
   $('toast').textContent = msg
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => ($('toast').textContent = ''), 3400)
+  if (!hold) toastTimer = setTimeout(() => ($('toast').textContent = ''), 3400)
 }
 function chime() {
   if (!sound) return
@@ -600,7 +600,7 @@ function render() {
         '</small><p>' +
         (store.shared
           ? 'This shared session publishes signed actions and approximate positions to your Freenet node.'
-          : 'Solo save on this device. Use the included Freenet launcher for live shared worlds.') +
+          : 'Solo save on this device. To play multiplayer, host a local node with bash play-freenet.sh, then open the URL it prints in two browser profiles.') +
         '</p>' +
         buttons(
           jump('Workshop', 'Create a world'),
@@ -825,6 +825,10 @@ async function main() {
     )
     .join('')
   $('close').onclick = close
+  $('toast').onclick = () => {
+    clearTimeout(toastTimer)
+    $('toast').textContent = ''
+  }
   $('sound').innerHTML = icon('mute')
   $('sound').onclick = () => {
     sound = !sound
@@ -899,6 +903,11 @@ async function main() {
   update(store.state.view)
   $('boot').hidden = true
   $('hud').hidden = false
+  if (!store.shared)
+    notice(
+      'Play multiplayer: host a local node with bash play-freenet.sh, then open the URL it prints in two browser profiles.',
+      true,
+    )
   scene.start()
   setInterval(() => {
     const { pos, dir } = scene.info()

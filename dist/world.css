@@ -58,9 +58,13 @@ button:hover {
   );
 }
 #hud button,
-#stick {
+#stick,
+#toast {
   pointer-events: auto;
   touch-action: manipulation;
+}
+#toast {
+  cursor: pointer;
 }
 #brand,
 #mapButton,

@@ -19,6 +19,7 @@ Browser client for FreeWorld: UI, rendering, local persistence, identity, and Fr
 - The browser runs the same rules as the contract via `bin/engine.wasm`; never duplicate game-rule logic in JS.
 - Solo mode must keep working without a socket; shared play must verify and replay incoming packets before rendering.
 - UI text is escaped for display; signed action messages stay within the documented limits.
+- Solo sessions auto-show a persistent, click-dismissable notice to host a local node (`bash play-freenet.sh`) for multiplayer; shared sessions do not show it.
 - Renderer batches repeated scenery and adds detail near the player; keep it usable on desktop WebGL 2.
 
 ## Work Guidance

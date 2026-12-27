@@ -12,6 +12,8 @@ Open **FreeWorld.html** in a recent desktop browser. The single file includes th
 4. Gather crystals to build a portal. Select its destination at the bottom of Build. Stand near it and use **E**. **Worlds → Return to Haven** always gets you back.
 5. Try **Worlds → Workshop**. Set a world seed, yields, crop care and land policy, or design a placeable item and craft it. **Market** lets players post barter offers or named delivery quests.
 
+Solo opens with an automatic notice explaining how to play multiplayer locally: run `bash play-freenet.sh`, then open the URL it prints in two browser profiles. Dismiss the notice by clicking it.
+
 For a populated starting area, merge **examples/Reed-Landing.json** from **Worlds → Merge map** on a fresh solo save. It includes a hall, nation, open land, mill, harvest-ready field owned by the builder, cottage, tent, a portal at (−2, 7), a recipe and a quest. The sample builder is a disposable identity. Merging is additive and can change the result of conflicting actions. Export your current map before experimenting.
 
 | Action | Control |
