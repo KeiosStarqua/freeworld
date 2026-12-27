@@ -1,0 +1,160 @@
+{
+  "fixture": "FW-025",
+  "profile": "both (same JS mirror logic; Open default)",
+  "permutations": [
+    {
+      "A": {
+        "stone": 2,
+        "wood": 2
+      },
+      "B": {
+        "wood": 3
+      },
+      "C": {
+        "stone": 2
+      },
+      "wood": 5,
+      "stone": 4,
+      "escrowWood": 0,
+      "winner": "buy-b",
+      "order": [
+        "buy-b",
+        "buy-c",
+        "cancel-a"
+      ],
+      "terminalOrders": [
+        "0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "closes": 1
+    },
+    {
+      "A": {
+        "stone": 2,
+        "wood": 2
+      },
+      "B": {
+        "wood": 3
+      },
+      "C": {
+        "stone": 2
+      },
+      "wood": 5,
+      "stone": 4,
+      "escrowWood": 0,
+      "winner": "buy-b",
+      "order": [
+        "buy-b",
+        "cancel-a",
+        "buy-c"
+      ],
+      "terminalOrders": [
+        "0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "closes": 1
+    },
+    {
+      "A": {
+        "stone": 2,
+        "wood": 2
+      },
+      "B": {
+        "stone": 2
+      },
+      "C": {
+        "wood": 3
+      },
+      "wood": 5,
+      "stone": 4,
+      "escrowWood": 0,
+      "winner": "buy-c",
+      "order": [
+        "buy-c",
+        "buy-b",
+        "cancel-a"
+      ],
+      "terminalOrders": [
+        "0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "closes": 1
+    },
+    {
+      "A": {
+        "stone": 2,
+        "wood": 2
+      },
+      "B": {
+        "stone": 2
+      },
+      "C": {
+        "wood": 3
+      },
+      "wood": 5,
+      "stone": 4,
+      "escrowWood": 0,
+      "winner": "buy-c",
+      "order": [
+        "buy-c",
+        "cancel-a",
+        "buy-b"
+      ],
+      "terminalOrders": [
+        "0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "closes": 1
+    },
+    {
+      "A": {
+        "wood": 5
+      },
+      "B": {
+        "stone": 2
+      },
+      "C": {
+        "stone": 2
+      },
+      "wood": 5,
+      "stone": 4,
+      "escrowWood": 0,
+      "winner": "cancel-a",
+      "order": [
+        "cancel-a",
+        "buy-b",
+        "buy-c"
+      ],
+      "terminalOrders": [
+        "0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "closes": 1
+    },
+    {
+      "A": {
+        "wood": 5
+      },
+      "B": {
+        "stone": 2
+      },
+      "C": {
+        "stone": 2
+      },
+      "wood": 5,
+      "stone": 4,
+      "escrowWood": 0,
+      "winner": "cancel-a",
+      "order": [
+        "cancel-a",
+        "buy-c",
+        "buy-b"
+      ],
+      "terminalOrders": [
+        "0000000000000000000000000000000000000000000000000000000000000001"
+      ],
+      "closes": 1
+    }
+  ],
+  "totals": {
+    "wood": 5,
+    "stone": 4
+  },
+  "allClosesExactlyOne": true,
+  "terminalEscrowAssertions": true
+}

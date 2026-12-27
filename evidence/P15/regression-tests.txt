@@ -1,0 +1,180 @@
+TAP version 13
+# Subtest: P15-01 invalid-signature packet must not persist, brick reload or shadow valid packet
+not ok 1 - P15-01 invalid-signature packet must not persist, brick reload or shadow valid packet # TODO P15 high: unauthenticated packet persisted before engine verification (src/store.js receivePackets; src/sync/transport.js _process)
+  ---
+  duration_ms: 291.683726
+  type: 'test'
+  location: '/home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:69:1'
+  failureType: 'testCodeFailure'
+  error: 'Invalid signature'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    file:///home/keios/repos/mein/my-freenet/freeworld/src/core.js:36:29
+    engineCall (file:///home/keios/repos/mein/my-freenet/freeworld/src/store.js:133:12)
+    session (file:///home/keios/repos/mein/my-freenet/freeworld/src/store.js:160:15)
+    async TestContext.<anonymous> (file:///home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:83:22)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: P15-02 successful staged restore must resume outbox dispatch
+not ok 2 - P15-02 successful staged restore must resume outbox dispatch # TODO P15 medium: confirmRestore pauses outbox and does not resume on success; store.commitRestore leaves outboxPaused=true (src/passport.js, src/store.js)
+  ---
+  duration_ms: 4258.740597
+  type: 'test'
+  location: '/home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:105:1'
+  failureType: 'testCodeFailure'
+  error: 'timed out waiting for new action sent after restore'
+  code: 'ERR_TEST_FAILURE'
+  stack: |-
+    waitFor (file:///home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:66:9)
+    async TestContext.<anonymous> (file:///home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:124:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P15-03 shared map import must require explicit confirmation by store API default
+not ok 3 - P15-03 shared map import must require explicit confirmation by store API default # TODO P15 medium: previewImport defaults confirmed=true, so store.import without options publishes to a shared atlas (src/store.js)
+  ---
+  duration_ms: 37.274853
+  type: 'test'
+  location: '/home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:131:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:144:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P15-04 v2 session must not auto-write v1 legacy DB or silently import v1 events
+not ok 4 - P15-04 v2 session must not auto-write v1 legacy DB or silently import v1 events # TODO P15 medium: decision 0007/0008 — session creates legacy identity DB and merges legacy v1 events on load without opt-in (src/store.js, src/sync/storage.js)
+  ---
+  duration_ms: 20.857861
+  type: 'test'
+  location: '/home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:152:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    fresh v2 session must not create v1 legacy DB
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:162:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P15-05 nation-scoped moderation hide must not globally hide same subject ID
+not ok 5 - P15-05 nation-scoped moderation hide must not globally hide same subject ID # TODO P15 low: buildVisibilityIndex flattens hiddenSubjects across scopes (src/safety/moderation.js)
+  ---
+  duration_ms: 1.084235
+  type: 'test'
+  location: '/home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:189:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:202:10)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P15-06 DurableTransportClient must not drop valid signature twin after first invalid packet
+not ok 6 - P15-06 DurableTransportClient must not drop valid signature twin after first invalid packet # TODO P15 high (transport half of P15-01): seen dedup by body hash before signature verification (src/sync/transport.js)
+  ---
+  duration_ms: 68.614726
+  type: 'test'
+  location: '/home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:205:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(seen.some((p) => p.m === valid.m && p.s === valid.s))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:229:10)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P15-07 legacy Here presence must require a valid signature before showing a traveler
+not ok 7 - P15-07 legacy Here presence must require a valid signature before showing a traveler # TODO P15 medium: applyLegacyPresence consumes v1 Here packets after hash-only authenticatedId without signature verification (src/store.js)
+  ---
+  duration_ms: 147.355417
+  type: 'test'
+  location: '/home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:232:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    true !== false
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: false
+  actual: true
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/keios/repos/mein/my-freenet/freeworld/tests/regression/fw046-review-regressions.test.mjs:248:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: traveler backup/stage renders no key material and logs nothing
+ok 8 - traveler backup/stage renders no key material and logs nothing
+  ---
+  duration_ms: 207.795125
+  type: 'test'
+  ...
+# Subtest: store map export excludes presence and personal fields; sanitizer whitelists
+ok 9 - store map export excludes presence and personal fields; sanitizer whitelists
+  ---
+  duration_ms: 50.936472
+  type: 'test'
+  ...
+# Subtest: presence context and v2 signing domains are separated from intent domains
+ok 10 - presence context and v2 signing domains are separated from intent domains
+  ---
+  duration_ms: 3.216308
+  type: 'test'
+  ...
+# Subtest: host-map atomic write keeps 0600 mode, predecessor and recovery semantics
+ok 11 - host-map atomic write keeps 0600 mode, predecessor and recovery semantics
+  ---
+  duration_ms: 1.537355
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 7
+# duration_ms 4958.218744

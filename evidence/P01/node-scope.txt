@@ -1,0 +1,9 @@
+# v1 node integration scope (P01)
+$ grep -n "const url\\|connect(url" tests/node.mjs
+7:const url = 'ws://127.0.0.1:' + process.env.FW_PORT + '/v1/contract/command'
+9:const a = await connect(url, key, () => {}),
+10:  b = await connect(url, key, (events) => received.push(...events))
+
+Finding: tests/node.mjs opens both WebSocket connections (a and b) against the same single local node URL (ws://127.0.0.1:$FW_PORT/...). It verifies two sockets on one node with shared subscription/replay/idempotence and invalid signature rejection, NOT two independent peers.
+fdev verify-merge (inside node integration) checked 58 merge-law cases on captured single-node states; it also does not create a second peer.
+P01 synthetic partition harness uses 3 local engine instances (3 synthetic peers) and is labelled synthetic; live 3-peer network remains UNTESTED.

@@ -1,0 +1,169 @@
+{
+  "schema": "freeworld.p09.snapshot-vector.v1",
+  "profile": {
+    "rules_version": "freeworld-rules/v2",
+    "atlas_namespace": "p09-snapshot-vector",
+    "terrain_version": 1,
+    "profile_type": "open",
+    "seed": 7351,
+    "yield_rate": 1,
+    "grow": 2,
+    "commons": false
+  },
+  "atlasKey": "p09-vector-atlas",
+  "sourceRelease": "freeworld-v0.2-p09",
+  "epoch": 7,
+  "prefixLength": 1,
+  "prefixDigest": "09a878e8906e4af11ce37ee8c50af79e64eaa2f7b953b9fbb16d0fcbc3e92bb3",
+  "gameRoot": "25214406b4c26ced76128c66a5989431192e0592030f220d78be2f98aeae2e9f",
+  "protocolRoot": "faf02d34236df7543edfe1754ba8e7eab5082a92e34cf62fbe93909619ded8f0",
+  "previousSnapshotDigest": "a52fe11bcb16a85929ca9a0f7fc6a1a448275b4902aabd41efadf8a67e87d563",
+  "sections": {
+    "actor_sequence_heads": [
+      {
+        "author": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "seq": 1,
+        "headId": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      }
+    ],
+    "anchor_revisions": {},
+    "buildings": {
+      "count": 0
+    },
+    "closed_orders": {},
+    "combat_turns": {},
+    "crops_cleared_generations": {},
+    "custom_definitions": {},
+    "economy_tombstones": {
+      "terminalOrders": {},
+      "usedReceipts": [],
+      "harvestReceipts": {}
+    },
+    "game_projection": {
+      "players": {},
+      "realms": {},
+      "designs": {},
+      "history": []
+    },
+    "inventory_groups": {},
+    "land": {
+      "cleared": [
+        "0,0"
+      ],
+      "notes": []
+    },
+    "moderation_policy": {
+      "revised": false
+    },
+    "open_escrow": {
+      "orders": {},
+      "balances": {}
+    },
+    "ordered_records": {
+      "order": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      ],
+      "ordered": [
+        [
+          1,
+          "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ]
+      ],
+      "records": []
+    },
+    "progression": {},
+    "project_receipts": {},
+    "unresolved_dependencies": []
+  },
+  "snapshotDigest": "32713ec2d06793af2049470fdfd67ac965de0294e9b72e243c5820d719c510b4",
+  "canonicalBytes": 4464,
+  "sectionDirectory": [
+    {
+      "id": "actor_sequence_heads",
+      "bytes": 163,
+      "sha256": "9b138e8ea0bc2039cf63d74d2a6d27efed7f3a322d7b914fa6956925fe80a203"
+    },
+    {
+      "id": "anchor_revisions",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "buildings",
+      "bytes": 11,
+      "sha256": "618de7d9f46f3f697d827a1b6d84974760d5deda62e4e592adaa3c646602a94c"
+    },
+    {
+      "id": "closed_orders",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "combat_turns",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "crops_cleared_generations",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "custom_definitions",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "economy_tombstones",
+      "bytes": 60,
+      "sha256": "c66d5eb5645d9fd450d845900696e7a2b707190304ad740afa33fa3d7994705f"
+    },
+    {
+      "id": "game_projection",
+      "bytes": 52,
+      "sha256": "9e97ac2e52dab0349fee32d80b910870498e79141ac0ffab47c3bbc4176c7913"
+    },
+    {
+      "id": "inventory_groups",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "land",
+      "bytes": 30,
+      "sha256": "3a51edb341cbdfb7e3154300c2d6ddb5bf3b077d2ab5f748b2155795aa7237db"
+    },
+    {
+      "id": "moderation_policy",
+      "bytes": 17,
+      "sha256": "63992f0a7c757a5a3d2fabda196f1199a4722f019f63bee7cc0e770c4247e713"
+    },
+    {
+      "id": "open_escrow",
+      "bytes": 27,
+      "sha256": "819b17ed5cb1f022189f1ff061e8e9c682561439cda1264af096099dd6ed2380"
+    },
+    {
+      "id": "ordered_records",
+      "bytes": 174,
+      "sha256": "71a39666234878a59602f39b8c680ab2180397b05a62bb92529dd3b32f3e9d00"
+    },
+    {
+      "id": "progression",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "project_receipts",
+      "bytes": 2,
+      "sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a"
+    },
+    {
+      "id": "unresolved_dependencies",
+      "bytes": 2,
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    }
+  ],
+  "archiveSha256": "ea324b50a93ef0a4c34c796250e1157a6eb4407e0612a443a8496d5fb376dd48",
+  "archiveBytes": 4516
+}

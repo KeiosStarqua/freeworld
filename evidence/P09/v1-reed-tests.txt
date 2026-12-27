@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: Reed Landing v1 fixture is the exact 41-packet example export
+ok 1 - Reed Landing v1 fixture is the exact 41-packet example export
+  ---
+  duration_ms: 1.476579
+  type: 'test'
+  ...
+# Subtest: FW-002: Reed Landing fresh projection matches recorded state, outcome and inventory digests
+ok 2 - FW-002: Reed Landing fresh projection matches recorded state, outcome and inventory digests
+  ---
+  duration_ms: 24.234221
+  type: 'test'
+  ...
+# Subtest: FW-003: negative control with a deliberately mismatched state digest fails
+ok 3 - FW-003: negative control with a deliberately mismatched state digest fails
+  ---
+  duration_ms: 12.340128
+  type: 'test'
+  ...
+# Subtest: deterministic test-only identity provider is reproducible and engine-valid
+ok 4 - deterministic test-only identity provider is reproducible and engine-valid
+  ---
+  duration_ms: 7.786919
+  type: 'test'
+  ...
+# Subtest: deterministic workloads regenerate identically and report counts separately
+ok 5 - deterministic workloads regenerate identically and report counts separately
+  ---
+  duration_ms: 150.34774
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 271.55524

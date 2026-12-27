@@ -1,0 +1,12 @@
+P06 environment record (sanitized)
+date: 2026-12-27
+git_head: 70ce519741548915ca8deeedb816ab230e33e67d (plus pre-existing/uncommitted parallel worktree changes preserved)
+workspace: /home/keios/repos/mein/my-freenet/freeworld
+node: v22.23.4 (deviation: project expects Node 24)
+npm: 10.9.9 (not used to install anything)
+python3: 3.14.8
+platform: linux x64
+rust_build: NOT RUN — local cargo/rustc prohibited; justrust unavailable per P00. rules/v2/motion.rs is unchecked/uncompiled and its Rust tests are unrun.
+wasm: no rebuild; prebuilt v1 bin/engine.wasm and bin/contract.wasm untouched.
+network/publication: none. Synthetic identity string only (64 lowercase 'a'), no private keys, node data, traveler files or real traces.
+heavy_jobs: no long-running pueue jobs launched by P06; Node motion suite runs in <1 s wall.

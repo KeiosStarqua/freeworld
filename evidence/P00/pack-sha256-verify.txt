@@ -1,0 +1,9 @@
+# P00 pack checksum verification
+date_utc: 2026-12-27T12:23:53Z
+command: (cd FreeWorld-Agent-Pack && sha256sum -c PACK-SHA256SUMS)
+prompts/P16.md: OK
+reports/template.json: OK
+results-template.csv: OK
+tools/baseline.mjs: OK
+tools/gate.py: OK
+exit: 0

@@ -1,0 +1,21 @@
+{
+  "failures": [],
+  "shrinkerSelfTest": {
+    "input": [
+      "noise-a",
+      "trigger",
+      "noise-b",
+      "keep",
+      "noise-c",
+      "trigger-2"
+    ],
+    "predicate": [
+      "trigger",
+      "trigger-2"
+    ],
+    "shrunk": [
+      "trigger",
+      "trigger-2"
+    ]
+  }
+}

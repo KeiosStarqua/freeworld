@@ -1,0 +1,305 @@
+{
+  "task": "P13",
+  "status": "BLOCKED",
+  "status_note": "P13 JS/UI modules, Node UI/adapter tests, FW-040 store/adapter journey and FW-041 scripted trace PASS; browser DOM/Playwright, physical mobile, live Freenet node and Rust/WASM v2 authority BLOCKED/UNTESTED; release NO-GO; generated dist/FreeWorld.html not rebuilt.",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture intact (56 checksums OK)",
+    "P01": "PASS (Node v22.23.4 deviation; Playwright Python missing; no Rust toolchain)",
+    "P04": "PASS JS/Node sync 31/31; staged-restore/skipLegacy/shared option integration added in src/store.js",
+    "P06": "PASS JS mirror motion 13/13; used for FW-041 route validation; durable motion uncompiled/BLOCKED",
+    "P07": "PASS JS/Node governance+passport 9/9; safety helpers/staged restore wired into UI",
+    "P08": "PASS JS mirror economy 14/14; durable economy BLOCKED; UI projection preview-only",
+    "P09": "PASS JS/Node migrations 7/7 at P13 rerun; snapshot fields rerun owned by parallel P09 follow-up; full archive CLI not wired in browser",
+    "P10": "PASS JS mirror encounters 11/11; durable encounters BLOCKED; local preview UI wired",
+    "P11": "PASS JS mirror progression 13/13; durable progression BLOCKED; progression UI preview wired",
+    "P12": "PASS JS render/accessibility 16/16; reports/P12-ui.patch applied into P13-owned index/css/main; physical device FW-039 UNTESTED; scene bundle unaffected",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": "missing (ModuleNotFoundError)",
+    "browser": "none launched; chromium binary present but unused",
+    "rust_toolchain": "not invoked; no cargo/rustc; justrust unavailable",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open (default; Stewarded shown as explicit unavailable/P05 disabled); v1 solo path preserved",
+  "branch_or_patch": "uncommitted P13 working tree on base 70ce519741548915ca8deeedb816ab230e33e67d; no commit/stage; P12-ui.patch and P04 import confirmation incorporated in P13-owned files; minimal src/store.js integration change recorded",
+  "changed_files": [
+    "src/main.js",
+    "src/index.html",
+    "src/world.css",
+    "src/store.js (minimal P04-module integration fix: staged restore/outbox pause, skipLegacy, options.shared)",
+    "src/ui/strings.js",
+    "src/ui/machine.js",
+    "src/ui/adapter.js",
+    "src/ui/goals.js",
+    "src/ui/corrections.js",
+    "src/ui/economy.js",
+    "src/ui/progression.js",
+    "src/ui/encounters.js",
+    "src/ui/AGENTS.md",
+    "tests/ui/strings.test.mjs",
+    "tests/ui/machine.test.mjs",
+    "tests/ui/goals.test.mjs",
+    "tests/ui/economy.test.mjs",
+    "tests/ui/corrections.test.mjs",
+    "tests/ui/adapter.test.mjs",
+    "tests/ui/ui-surface.test.mjs",
+    "tests/ui/AGENTS.md",
+    "tests/browser-v2/fw040.test.mjs",
+    "tests/browser-v2/fw041.test.mjs",
+    "tests/browser-v2/AGENTS.md",
+    "evidence/P13/AGENTS.md",
+    "evidence/P13/node-ui-tests.txt",
+    "evidence/P13/fw-040-node.txt",
+    "evidence/P13/fw-040-solo.json",
+    "evidence/P13/fw-040-shared.json",
+    "evidence/P13/fw-040-conflict-reload.json",
+    "evidence/P13/fw-041-node.txt",
+    "evidence/P13/fw-041.json",
+    "evidence/P13/regression-v1-rules.txt",
+    "evidence/P13/regression-v1-reed.txt",
+    "evidence/P13/regression-v2-protocol.txt",
+    "evidence/P13/regression-convergence.txt",
+    "evidence/P13/regression-governance.txt",
+    "evidence/P13/regression-render.txt",
+    "evidence/P13/regression-encounters.txt",
+    "evidence/P13/regression-motion.txt",
+    "evidence/P13/regression-sync.txt",
+    "evidence/P13/regression-economy.txt",
+    "evidence/P13/regression-progression.txt",
+    "evidence/P13/regression-migrations.txt",
+    "evidence/P13/build-check.txt",
+    "evidence/P13/browser-blocked.txt",
+    "evidence/P13/environment.txt",
+    "evidence/P13/commands.txt",
+    "evidence/P13/local-gate.txt",
+    "reports/P13.md",
+    "reports/P13.json",
+    "reports/P13-playtest.md"
+  ],
+  "interface_diff": [
+    "New pure modules under src/ui/: strings (en/vi + stable error codes), machine (journey/identity/selection/draft/profile reset), adapter (single action adapter with injected ports), goals (starter/alternative/next goals), corrections (old/new outcome ID comparison), economy (P08 display projection), progression (P11 registry projection), encounters (P10 local preview controller).",
+    "src/main.js imports JSON registries with { type: 'json' } and wires all screens through createActionAdapter; preserves v1 selectors/IDs and start overlay leaves HUD playable underneath.",
+    "src/store.js additive options/API: options.shared boolean override, options.skipLegacy; store.stageRestore/commitRestore/cancelRestore; outboxPaused gate in dispatchOutbox/reconcile. Existing session/act/backup/restore/export/import APIs preserved.",
+    "src/index.html adds tabindex=0 and updated aria label on #game, pinch-zoom viewport, #start, #correction, #live (polite), #liveAlert (assertive); pre-existing IDs preserved.",
+    "src/world.css applies P12 accessibility/mobile patch (44px targets, focus-visible, reduced-motion CSS, <=420px nav grid, <=490px layout) plus P13 start/correction/live/badge styles.",
+    "No wire protocol, rules, fixtures, package/lock, bin, dist, FreeWorld.html or shared docs changed."
+  ],
+  "commands": [
+    "node --test tests/ui/*.test.mjs -> 21 pass 0 fail (evidence/P13/node-ui-tests.txt)",
+    "P13_WRITE_EVIDENCE=1 node --test tests/browser-v2/fw040.test.mjs -> 4 pass 0 fail (evidence/P13/fw-040-node.txt, fw-040-*.json)",
+    "P13_WRITE_EVIDENCE=1 node --test tests/browser-v2/fw041.test.mjs -> 1 pass 0 fail (evidence/P13/fw-041-node.txt, fw-041.json)",
+    "node --test tests/rules.test.mjs -> 11 pass (evidence/P13/regression-v1-rules.txt)",
+    "node --test tests/fixtures/reed-landing.test.mjs -> 5 pass (evidence/P13/regression-v1-reed.txt)",
+    "node --test tests/v2/protocol.test.mjs -> 9 pass (evidence/P13/regression-v2-protocol.txt)",
+    "node --test tests/convergence/convergence.test.mjs -> 10 pass (evidence/P13/regression-convergence.txt)",
+    "node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs -> 9 pass (evidence/P13/regression-governance.txt)",
+    "node --test tests/render/render.test.mjs -> 16 pass (evidence/P13/regression-render.txt)",
+    "node --test tests/encounters/encounter.test.mjs -> 11 pass (evidence/P13/regression-encounters.txt)",
+    "node --test tests/motion/motion.test.mjs -> 13 pass (evidence/P13/regression-motion.txt)",
+    "node --test tests/sync/*.test.mjs -> 31 pass (evidence/P13/regression-sync.txt)",
+    "node --test tests/economy/economy.test.mjs -> 14 pass (evidence/P13/regression-economy.txt)",
+    "node --test tests/progression/progression.test.mjs -> 13 pass (evidence/P13/regression-progression.txt)",
+    "node --test tests/migrations/migrations.test.mjs -> 7 pass (evidence/P13/regression-migrations.txt)",
+    "node --check src/main.js src/store.js src/ui/*.js -> all OK (evidence/P13/build-check.txt)",
+    "rm -rf /tmp/opencode/p13-build && mkdir -p /tmp/opencode/p13-build && cp -r bin /tmp/opencode/p13-build/ && FW_RELEASE=/tmp/opencode/p13-build node scripts/build.mjs -> exit 0, standalone FreeWorld.html 1,840,523 B, no eval/new Function (evidence/P13/build-check.txt)",
+    "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) -> 56 OK (evidence/P13/environment.txt)",
+    "python3 -c 'import playwright' -> ModuleNotFoundError (evidence/P13/browser-blocked.txt)",
+    "bash tools/local-gate.sh > evidence/P13/local-gate.txt 2>&1 -> PASS (FW-001; release NO-GO)",
+    "NOT RUN: cargo/rustc/justrust, npm run compile, npm run test:node, python3 tests/browser.py, any browser/headless Chromium/WebGL/mobile, any live node/network/publication, npm install, commit/stage"
+  ],
+  "environment": {
+    "os": "Linux x86-64 (Ubuntu 26.04 kernel 7.0.0-34-generic)",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": "missing",
+    "browser": "none launched",
+    "rust_toolchain": "not invoked",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "v1_baseline_fixture": "56/56 OK",
+    "network": "no live node/network/publication"
+  },
+  "fixtures": [
+    "content/seasons/registry.json (read-only P11 content source for progression projection)",
+    "content/encounters/registry.json (read-only P10 content source for local preview/NPC projection)",
+    "examples/Reed-Landing.json (bundled read-only sample imported into isolated fresh profile by Try Reed Landing)",
+    "tests/sync/fake-indexeddb.mjs + tests/sync/mock-world.mjs + tests/fixtures/identity.mjs (synthetic Node store/adapter test harness)",
+    "evidence/P13/fw-041.json (scripted depleted-spawn trace, seed 7351)"
+  ],
+  "results": [
+    {
+      "claim": "Start chooser offers Continue solo / Open shared atlas / Restore traveler / Try Reed Landing with profile, trust, privacy, durability and public visibility; isolated Reed demo never auto-merges live economy; solo works without node",
+      "status": "UNTESTED",
+      "evidence": "src/main.js, src/index.html, src/store.js (skipLegacy/shared), tests/ui/ui-surface.test.mjs, evidence/P13/build-check.txt; browser DOM UNTESTED",
+      "detail": "Start chooser implementation + static hooks present; isolation options (skipLegacy/shared override) tested in Node; browser DOM journey UNTESTED."
+    },
+    {
+      "claim": "One-screen three-step starter goal, next-goal choices, nearest reachable/renewable alternative, movement preserved when menu closed, stale target cancelled after teleport",
+      "status": "PASS",
+      "evidence": "tests/ui/goals.test.mjs, tests/ui/machine.test.mjs, src/ui/goals.js, src/main.js; browser input UNTESTED",
+      "detail": "goals/machine/static tests pass; browser keyboard/input UNTESTED."
+    },
+    {
+      "claim": "P08 display: confirmed vs predicted counts, parked items note, stable listing IDs, disabled buy button after listing disappears, P07 hidden listing placeholder with settlementRef",
+      "status": "PASS",
+      "evidence": "tests/ui/economy.test.mjs, tests/ui/adapter.test.mjs, tests/browser-v2/fw040.test.mjs",
+      "detail": "economy/adapter/fw040 tests pass; UI render browser UNTESTED."
+    },
+    {
+      "claim": "Corrections compare old/new outcomes by ID, render journal link, retry only with explicit consent, preserve draft",
+      "status": "PASS",
+      "evidence": "tests/ui/corrections.test.mjs, tests/ui/adapter.test.mjs; browser banner/rendering UNTESTED",
+      "detail": "corrections/adapter tests pass; correction banner browser rendering UNTESTED."
+    },
+    {
+      "claim": "Independent world/traveler restore; staged restore confirms identity/profile before spends; wrong passphrase/truncated preserves identity; denied storage temporary label/backup; map preview/import confirm; live region unsent announce; profile reset clears camera/peer labels/draft offers/selection",
+      "status": "PASS",
+      "evidence": "tests/browser-v2/fw040.test.mjs, evidence/P13/fw-040-shared.json, tests/ui/machine.test.mjs, src/store.js, src/main.js; temporary label/live region browser UNTESTED",
+      "detail": "store/adapter tests pass (staged restore, consent, independent import); browser dialogs/temporary label/live region UNTESTED."
+    },
+    {
+      "claim": "English + Vietnamese strings incl. translated errors with stable machine codes; Phosphor icon pattern; HIG/accessibility/touch/focus/keyboard/reduced motion; 360x740/740x360 CSS",
+      "status": "PASS",
+      "evidence": "tests/ui/strings.test.mjs, tests/ui/ui-surface.test.mjs, src/ui/strings.js, src/world.css",
+      "detail": "en/vi string table, translated errors, CSS/static hooks pass; real viewport/device UNTESTED."
+    },
+    {
+      "claim": "P12 UI patch applied: keymap load/save/rebind/reset, quality override, reduced-motion toggle/preference, rendering stats, map canvas keyboard label/focus, __fwScene/__fwUi with ?fwtest, pinch-zoom viewport",
+      "status": "PASS",
+      "evidence": "src/main.js, src/index.html, src/world.css, tests/ui/ui-surface.test.mjs, evidence/P13/build-check.txt",
+      "detail": "source/static hooks present; runtime browser interaction UNTESTED."
+    },
+    {
+      "claim": "P07 integration: staged restore, backup reminders, local mute/block/report, visibility projection, escaping/text nodes, sanitized map export/import validation",
+      "status": "PASS",
+      "evidence": "src/main.js, tests/ui/ui-surface.test.mjs, tests/ui/economy.test.mjs, evidence/P13/regression-governance.txt; no network upload path",
+      "detail": "safety/passport tests and main static wiring pass; browser clicks UNTESTED."
+    },
+    {
+      "claim": "P04 integration: temporary/failures/outbox/presence opt-out surface, explicit confirmed map import, staged restore pause/resume, Reed skipLegacy, shared override",
+      "status": "PASS",
+      "evidence": "src/main.js, src/store.js, evidence/P13/regression-sync.txt (31 pass); live node/browser UNTESTED",
+      "detail": "source + P04 sync suite 31/31 pass; browser/live node UNTESTED."
+    },
+    {
+      "claim": "P06 motion imports/reconcile/movement cost integrated as feasible",
+      "status": "UNTESTED",
+      "evidence": "tests/browser-v2/fw041.test.mjs (MotionWorld/findRoute), src/main.js cost display; scene.js v2 motion authority not wired (protocol pending)",
+      "detail": "P06 route validation used in FW-041 PASS and movement/action cost copy present; full MotionPredictor scene reconciliation not integrated (v2 protocol pending)."
+    },
+    {
+      "claim": "P08/P09/P10/P11/P12 UI integration: economy display, import/export/archive controls, encounter preview UI, progression/quests/seasons UI, stats/quality/keymap/reduced-motion",
+      "status": "PASS",
+      "evidence": "tests/ui/economy.test.mjs, tests/ui/strings.test.mjs (P10/P11 preview), tests/browser-v2/fw040.test.mjs (import preview/confirm), src/main.js; Rust/WASM modules uncompiled",
+      "detail": "projection/preview logic tests pass; durable v2 Rust/WASM authority BLOCKED."
+    },
+    {
+      "claim": "FW-040 solo and signed web UI two independent profiles: harvest, home, barter, concurrent purchase closes once, quest, portal, custom item, traveler recovery, consent, persisted conflict across reload",
+      "status": "PASS",
+      "evidence": "tests/browser-v2/fw040.test.mjs (4 pass), evidence/P13/fw-040-solo.json, fw-040-shared.json, fw-040-conflict-reload.json, fw-040-node.txt",
+      "detail": "Node store+adapter journey passes; browser UI/live node UNTESTED."
+    },
+    {
+      "claim": "FW-040 actual browser test report (two browser profiles UI, keyboard only, 360x740, back-forward cache, physical device)",
+      "status": "BLOCKED",
+      "evidence": "evidence/P13/browser-blocked.txt (Playwright Python missing; no browser launched); reports/P13-playtest.md script",
+      "detail": "Playwright Python missing; no browser launched."
+    },
+    {
+      "claim": "FW-041 starter world after spawn depleted: nearest reachable alternative (seed 7351 (15,6), 15.13 tiles, 15-step P06 route) and renewable grove path without reset",
+      "status": "PASS",
+      "evidence": "tests/browser-v2/fw041.test.mjs, evidence/P13/fw-041.json, fw-041-node.txt",
+      "detail": "Node scripted open-solo trace passes."
+    },
+    {
+      "claim": "FW-041 browser/human pilot playtest both profiles and 10-minute playtest results",
+      "status": "UNTESTED",
+      "evidence": "reports/P13-playtest.md script provided; no human/browser run possible in P13 environment",
+      "detail": "Script provided in reports/P13-playtest.md; no human/browser run possible."
+    },
+    {
+      "claim": "Preserved regressions: v1 rules, Reed fixture, v2 protocol, convergence, governance+passport, render, encounters, motion, sync, economy, progression, migrations",
+      "status": "PASS",
+      "evidence": "evidence/P13/regression-*.txt (all 0 fail)",
+      "detail": "Node regression logs all 0 fail."
+    },
+    {
+      "claim": "Isolated esbuild bundle with new UI modules and no eval/new Function; repo generated outputs untouched",
+      "status": "PASS",
+      "evidence": "evidence/P13/build-check.txt (FreeWorld.html 1,840,523 B); repo FreeWorld.html timestamp unchanged",
+      "detail": "Isolated build passes; repo dist/FreeWorld.html rebuild pending P00/P16."
+    },
+    {
+      "claim": "Rust native/WASM compile/tests and P00/P07-P11 integration patches",
+      "status": "BLOCKED",
+      "evidence": "Environment prohibits cargo/rustc/justrust; P13 edited no Rust/rules files",
+      "detail": "No cargo/rustc/justrust; P13 edited no Rust/rules."
+    },
+    {
+      "claim": "Live Freenet node, publication, release manifest, shared doc updates",
+      "status": "N/A",
+      "evidence": "No network/publication; shared docs untouched per ownership; proposed doc updates in reports/P13.md",
+      "detail": "No live node/network/publication; docs untouched and proposed in report."
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P13 UI/static tests",
+      "value": "21 pass, 0 fail, 157.33 ms",
+      "scope": "Node v22.23.4; evidence/P13/node-ui-tests.txt"
+    },
+    {
+      "metric": "FW-040 Node store/adapter",
+      "value": "4 pass, 0 fail, 1275.49 ms",
+      "scope": "evidence/P13/fw-040-node.txt; synthetic IDs + fake IDB + MockContractWorld"
+    },
+    {
+      "metric": "FW-041 scripted trace",
+      "value": "1 pass; drained wood tiles 119; alt (15,6) 15.13 tiles; route 15 steps; resets 0; final wood 6 seed 2",
+      "scope": "evidence/P13/fw-041.json"
+    },
+    {
+      "metric": "Isolated standalone bundle",
+      "value": "FreeWorld.html 1,840,523 B; no eval/new Function",
+      "scope": "evidence/P13/build-check.txt; /tmp/opencode/p13-build only"
+    },
+    {
+      "metric": "Preserved Node regression suites",
+      "value": "v1 rules 11, Reed 5, v2 9, convergence 10, governance+passport 9, render 16, encounters 11, motion 13, sync 31, economy 14, progression 13, migrations 7 (all 0 fail)",
+      "scope": "evidence/P13/regression-*.txt"
+    },
+    {
+      "metric": "Browser/GPU/mobile/device measurements",
+      "value": "none (UNTESTED/BLOCKED)",
+      "scope": "Playwright Python missing; no browser launched"
+    }
+  ],
+  "failure_evidence": [
+    "evidence/P13/browser-blocked.txt: Playwright Python ModuleNotFoundError; no browser launched; browser tests UNTESTED",
+    "No JS test failures in P13 or preserved suites. One pueue convergence attempt (task 1437) hung due mis-quoted bash -c command; P13 killed its own task and reran convergence directly (10/10 pass) recorded in evidence/P13/commands.txt and regression-convergence.txt."
+  ],
+  "residual_risks": [
+    "Browser DOM wiring in src/main.js has only static/Node-adjacent test coverage; uncaught runtime DOM issues may appear only when Playwright/browser runs (start overlay, dialog flows, keymap capture, mobile layout, scene integration).",
+    "v2 economy/encounter/progression/snapshot/governance/motion Rust modules remain uncompiled/unrun; UI previews may diverge from future Rust authority and rewards/contributions are intentionally disabled.",
+    "src/store.js adds skipLegacy/shared override and staged restore; P04 owner should review/merge into the P04 module and re-run live-node/browser tests.",
+    "Generated dist/FreeWorld.html are stale relative to source; P16 release must rebuild and record hashes; Try Reed Landing depends on bundling examples/Reed-Landing.json in the rebuilt bundle.",
+    "Legacy v1 panel copy remains English; Vietnamese coverage is complete for new P13 strings/errors but not every pre-existing panel sentence.",
+    "P06 movement prediction/spatial intent authority and P09 SnapshotV2 archive/restore CLI are not wired into the browser UI; v1 client-authoritative movement and v1 durable adapter remain in use.",
+    "P12 physical-device FW-039 (touch/targets/frame p95) remains unverified; CSS targets are static only."
+  ],
+  "rollback": [
+    "Remove P13-created directories/files: src/ui/, tests/ui/, tests/browser-v2/, evidence/P13/, reports/P13.md, reports/P13.json, reports/P13-playtest.md.",
+    "Revert P13 changes in src/main.js, src/index.html, src/world.css (or revert them together with reports/P12-ui.patch since P12 patch was applied by P13).",
+    "Revert only P13-added hunks in src/store.js: passport staged restore imports/methods, outboxPaused gates, skipLegacy branch, options.shared override; preserve P04 baseline changes.",
+    "Remove /tmp/opencode/p13-build if desired. No rules/fixtures/bin/dist/FreeWorld.html/package/docs/shared-docs/commits/staging to revert; no external/publication state changed."
+  ],
+  "next_owner": "P00/P16 for shared DOX/docs, Rust/WASM integration build (P04/P06/P07/P08/P09/P10/P11 patches), P09 snapshot-field rerun after P10/P11, generated-output rebuild and release gates; P13 follow-up/P14/P16 for Playwright browser DOM, keyboard/mobile/viewport, live Freenet node and physical-device FW-039 evidence; human playtest owner for 10-minute playtest results.",
+  "docs_intentionally_left_unchanged": [
+    "Root AGENTS.md, src/AGENTS.md, tests/AGENTS.md, evidence/AGENTS.md, docs/**, README.md, ARCHITECTURE.md, VERIFICATION.md (ownership); proposed updates listed in reports/P13.md. New child AGENTS.md created only under src/ui/, tests/ui/, tests/browser-v2/, evidence/P13/."
+  ],
+  "playtest_script": "reports/P13-playtest.md"
+}

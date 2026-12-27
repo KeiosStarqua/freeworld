@@ -1,0 +1,99 @@
+{
+  "rows": [
+    {
+      "group": "atlas-core",
+      "asset": "stone",
+      "openingInternal": 0,
+      "closingPlayer": 0,
+      "closingEscrow": 0,
+      "closingProject": 1,
+      "closingInternal": 1,
+      "minted": 2,
+      "burned": 1,
+      "expected": 1,
+      "drift": 0,
+      "sources": {
+        "genesis": 2
+      },
+      "sinks": {
+        "community": 1
+      },
+      "categories": {
+        "genesis": {
+          "mints": 2,
+          "burns": 0,
+          "internal": 2
+        },
+        "community": {
+          "mints": 0,
+          "burns": 1,
+          "internal": 2
+        }
+      }
+    },
+    {
+      "group": "atlas-core",
+      "asset": "wood",
+      "openingInternal": 0,
+      "closingPlayer": 5,
+      "closingEscrow": 0,
+      "closingProject": 0,
+      "closingInternal": 5,
+      "minted": 5,
+      "burned": 0,
+      "expected": 5,
+      "drift": 0,
+      "sources": {
+        "genesis": 5
+      },
+      "sinks": {},
+      "categories": {
+        "genesis": {
+          "mints": 5,
+          "burns": 0,
+          "internal": 5
+        }
+      }
+    }
+  ],
+  "categories": {
+    "genesis": {
+      "ops": 2,
+      "mints": 7,
+      "burns": 0,
+      "internal": 7
+    },
+    "community": {
+      "ops": 2,
+      "mints": 0,
+      "burns": 1,
+      "internal": 2
+    },
+    "migration": {
+      "ops": 4,
+      "mints": 0,
+      "burns": 0,
+      "internal": 0
+    },
+    "disconnect": {
+      "ops": 1,
+      "mints": 0,
+      "burns": 0,
+      "internal": 0
+    }
+  },
+  "sourceMetrics": {
+    "atlas-core|wood|genesis": 5,
+    "atlas-core|stone|genesis": 2
+  },
+  "sinkMetrics": {
+    "atlas-core|stone|community": 1
+  },
+  "oneUnitDriftRejected": true,
+  "escrowMismatchRejected": true,
+  "driftCases": {
+    "corruptedPlayerWood": "CONSERVATION_DRIFT",
+    "corruptedOpenEscrow": "ESCROW_MISMATCH",
+    "corruptedEscrowUnused": true
+  }
+}

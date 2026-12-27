@@ -1,0 +1,147 @@
+{
+  "quests": [
+    {
+      "id": "q_first_landing",
+      "kind": "first_session",
+      "optional": false,
+      "ending": false,
+      "prerequisites": [],
+      "steps": 5,
+      "recovery": "resume",
+      "rewardId": "reward.first_landing"
+    },
+    {
+      "id": "q_explorer_path",
+      "kind": "explorer",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "steps": 2,
+      "recovery": "resume",
+      "rewardId": "reward.explorer"
+    },
+    {
+      "id": "q_builder_path",
+      "kind": "builder",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "steps": 2,
+      "recovery": "retry_safe",
+      "rewardId": "reward.builder"
+    },
+    {
+      "id": "q_cultivator_path",
+      "kind": "cultivator",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "steps": 2,
+      "recovery": "resume",
+      "rewardId": "reward.cultivator"
+    },
+    {
+      "id": "q_coop_lighthouse",
+      "kind": "coop",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "steps": 2,
+      "recovery": "rejoin",
+      "rewardId": "reward.coop_lighthouse"
+    },
+    {
+      "id": "q_coop_grove",
+      "kind": "coop",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "steps": 2,
+      "recovery": "rejoin",
+      "rewardId": "reward.coop_grove"
+    },
+    {
+      "id": "q_coop_archive",
+      "kind": "coop",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_coop_lighthouse"
+      ],
+      "steps": 2,
+      "recovery": "rejoin",
+      "rewardId": "reward.coop_archive"
+    },
+    {
+      "id": "q_peaceful_route",
+      "kind": "peaceful",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "steps": 1,
+      "recovery": "retry_safe",
+      "rewardId": "reward.peaceful"
+    },
+    {
+      "id": "q_restoration_prep",
+      "kind": "restoration",
+      "optional": false,
+      "ending": false,
+      "prerequisites": [],
+      "steps": 2,
+      "recovery": "retry_safe",
+      "rewardId": "reward.restoration_prep"
+    },
+    {
+      "id": "q_restoration_ending",
+      "kind": "restoration",
+      "optional": false,
+      "ending": true,
+      "prerequisites": [
+        "q_restoration_prep"
+      ],
+      "steps": 1,
+      "recovery": "resume",
+      "rewardId": "reward.restoration"
+    },
+    {
+      "id": "q_expedition_repeatable",
+      "kind": "expedition",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "steps": 1,
+      "recovery": "retry_safe",
+      "rewardId": "reward.expedition"
+    },
+    {
+      "id": "q_community_memorial",
+      "kind": "community",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_coop_lighthouse"
+      ],
+      "steps": 1,
+      "recovery": "rejoin",
+      "rewardId": "reward.memorial"
+    }
+  ],
+  "reachable": true,
+  "acyclic": true,
+  "kahnAlgorithm": true
+}

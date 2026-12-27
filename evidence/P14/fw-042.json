@@ -1,0 +1,261 @@
+{
+  "case": "FW-042",
+  "status": "PASS",
+  "scope": "real Freenet 1.0.0 nodes on isolated private loopback network; compiled v1 atlas contract/WASM (v2 contract WASM BLOCKED)",
+  "profile": "open (v1 compiled contract; Stewarded not available in v1 contract)",
+  "tier": "pilot",
+  "started_at": "2026-12-27T15:58:17.351Z",
+  "environment": {
+    "os": "Linux 7.0.0-34-generic x64",
+    "distro": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-34-generic",
+    "cpu_model": "AMD Ryzen 5 5500U with Radeon Graphics",
+    "cpu_count": 12,
+    "total_memory_bytes": 32408576000,
+    "assigned_memory_bytes": 32408576000,
+    "mem_total_kb": 31649000,
+    "loadavg": "1.18 1.31 1.22 1/2872 591780",
+    "node": "v22.23.4",
+    "freenet": "Freenet version: 1.0.0 (7907b3fce619)",
+    "fdev": "Freenet Development Tool 0.3.344",
+    "playwright": false,
+    "lab_netns": true,
+    "tool_note": "P14 lab uses Linux user+network namespace, loopback only, synthetic keys; no browser/Chromium and no Rust/cargo.",
+    "metadata_correction": "hardwareProfile probe fixed in scripts/lab/cluster.mjs; playwright=false and lab_netns=true verified from actual environment"
+  },
+  "completed_at": "2026-12-27T15:58:29.506Z",
+  "checks": {
+    "distinct_node_identities": true,
+    "distinct_config_data_log_dirs": true,
+    "private_topology_verified_before_publish": true,
+    "publish_only_at_A": true,
+    "B_fetched_over_peer_links": true,
+    "C_fetched_over_peer_links": true,
+    "equal_roots_after_transfer": true,
+    "no_public_bootstrap_or_target": true,
+    "cleanup_no_leftovers": true
+  },
+  "topology_before": {
+    "captured_at": "2026-12-27T15:58:19.967Z",
+    "distinct_peer_ids": true,
+    "peer_id_count": 3,
+    "nodes": {
+      "A": {
+        "peerId": "4xpcu2mXRMUSa6iZp",
+        "type": "gateway",
+        "listeningAddress": "127.0.0.1:34100",
+        "location": "0.348467",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "3N6RiZtfBiUACvPAV",
+            "address": "127.0.0.1:34101"
+          },
+          {
+            "peerId": "BzZVpCwEQ2jB2Z2H",
+            "address": "127.0.0.1:34102"
+          }
+        ]
+      },
+      "B": {
+        "peerId": "3N6RiZtfBiUACvPAV",
+        "type": "regular",
+        "listeningAddress": "127.0.0.1:34101",
+        "location": "0.839218",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "4xpcu2mXRMUSa6iZp",
+            "address": "127.0.0.1:34100"
+          },
+          {
+            "peerId": "BzZVpCwEQ2jB2Z2H",
+            "address": "127.0.0.1:34102"
+          }
+        ]
+      },
+      "C": {
+        "peerId": "BzZVpCwEQ2jB2Z2H",
+        "type": "regular",
+        "listeningAddress": "127.0.0.1:34102",
+        "location": "0.952791",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "3N6RiZtfBiUACvPAV",
+            "address": "127.0.0.1:34101"
+          },
+          {
+            "peerId": "4xpcu2mXRMUSa6iZp",
+            "address": "127.0.0.1:34100"
+          }
+        ]
+      }
+    }
+  },
+  "topology_after": {
+    "captured_at": "2026-12-27T15:58:22.965Z",
+    "distinct_peer_ids": true,
+    "peer_id_count": 3,
+    "nodes": {
+      "A": {
+        "peerId": "4xpcu2mXRMUSa6iZp",
+        "type": "gateway",
+        "listeningAddress": "127.0.0.1:34100",
+        "location": "0.348467",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "3N6RiZtfBiUACvPAV",
+            "address": "127.0.0.1:34101"
+          },
+          {
+            "peerId": "BzZVpCwEQ2jB2Z2H",
+            "address": "127.0.0.1:34102"
+          }
+        ]
+      },
+      "B": {
+        "peerId": "3N6RiZtfBiUACvPAV",
+        "type": "regular",
+        "listeningAddress": "127.0.0.1:34101",
+        "location": "0.839218",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "4xpcu2mXRMUSa6iZp",
+            "address": "127.0.0.1:34100"
+          },
+          {
+            "peerId": "BzZVpCwEQ2jB2Z2H",
+            "address": "127.0.0.1:34102"
+          }
+        ]
+      },
+      "C": {
+        "peerId": "BzZVpCwEQ2jB2Z2H",
+        "type": "regular",
+        "listeningAddress": "127.0.0.1:34102",
+        "location": "0.952791",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "3N6RiZtfBiUACvPAV",
+            "address": "127.0.0.1:34101"
+          },
+          {
+            "peerId": "4xpcu2mXRMUSa6iZp",
+            "address": "127.0.0.1:34100"
+          }
+        ]
+      }
+    }
+  },
+  "node_identities": {
+    "aliases": {
+      "A": {
+        "peer_id": "4xpcu2mXRMUSa6iZp",
+        "role": "gateway",
+        "transport_pubkey_hash": "0b68d708ae86322d"
+      },
+      "B": {
+        "peer_id": "3N6RiZtfBiUACvPAV",
+        "role": "peer",
+        "transport_pubkey_hash": "e98f0a663a3a3200"
+      },
+      "C": {
+        "peer_id": "BzZVpCwEQ2jB2Z2H",
+        "role": "peer",
+        "transport_pubkey_hash": "563a6f3d1c3d1f7c"
+      }
+    },
+    "distinct_peer_ids": true,
+    "distinct_transport_keys": true,
+    "distinct_dirs": true
+  },
+  "publish": {
+    "at": "A",
+    "ok": true,
+    "elapsed_ms": 2598.8833509999995,
+    "contract_key": "4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3"
+  },
+  "transfer": {
+    "action_id": "9177b01d8ac0cdff9325882ee820f131",
+    "action_kind": "Gather[0,7] synthetic",
+    "send_ack_ms_at_A": 44.053954999999405,
+    "A": {
+      "eventCount": 1,
+      "durableCount": 1,
+      "durableRoot": "e062130bdf3be5b83802bc46c401ce09e31185a8eadad4de3fb54d87a03290d3",
+      "stateDigest": "8a9a5085c619caf489535ff9d5f06e21dd4c4f66c18c696f1b9fdf12ca422ca7",
+      "outcomeDigest": "d3046bfaa8ba7e3588e4d7ec91bc747e2d5ead39f1cf8a3d7ea0bb3da998d05b",
+      "inventoryDigest": "872d83a96f7be0db94bc42d3a2a9cb4ca99b74f2f9316a44f72f393c9a626e16",
+      "appliedCount": 1,
+      "rejectedCount": 0,
+      "unresolvedIds": [],
+      "openTradeIds": [],
+      "supply": {
+        "seed": 1,
+        "wood": 3
+      },
+      "rejected": {}
+    },
+    "B": {
+      "fetched_from_peer_links_ms": 10.711741999999504,
+      "observed_init_action": true,
+      "full_key_received": true,
+      "open_ms": 7.383152999999766,
+      "event_count": 1,
+      "durable_root": "e062130bdf3be5b83802bc46c401ce09e31185a8eadad4de3fb54d87a03290d3",
+      "state_digest": "8a9a5085c619caf489535ff9d5f06e21dd4c4f66c18c696f1b9fdf12ca422ca7",
+      "data_dir_bytes_before": 1934398,
+      "data_dir_files_before": 20,
+      "node_data_dir_alias": "B",
+      "peer_id": "3N6RiZtfBiUACvPAV"
+    },
+    "C": {
+      "fetched_from_peer_links_ms": 14.73667100000057,
+      "observed_init_action": true,
+      "full_key_received": true,
+      "open_ms": 7.129853000000367,
+      "event_count": 1,
+      "durable_root": "e062130bdf3be5b83802bc46c401ce09e31185a8eadad4de3fb54d87a03290d3",
+      "state_digest": "8a9a5085c619caf489535ff9d5f06e21dd4c4f66c18c696f1b9fdf12ca422ca7",
+      "data_dir_bytes_before": 1935359,
+      "data_dir_files_before": 20,
+      "node_data_dir_alias": "C",
+      "peer_id": "BzZVpCwEQ2jB2Z2H"
+    },
+    "all_roots_equal": true
+  },
+  "cleanup": {
+    "stopped": [
+      {
+        "name": "A",
+        "pid": 591791,
+        "exitCode": 0,
+        "forcedKill": false
+      },
+      {
+        "name": "B",
+        "pid": 591810,
+        "exitCode": 0,
+        "forcedKill": false
+      },
+      {
+        "name": "C",
+        "pid": 591831,
+        "exitCode": 0,
+        "forcedKill": false
+      }
+    ],
+    "partition_rules_remaining": 0,
+    "leftover_pids": [],
+    "workdir_removed": true,
+    "log": [
+      "stop A pid=591791",
+      "stop B pid=591810",
+      "stop C pid=591831"
+    ]
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "scenario": "cancel refunds once per recorded receipt; memorial visibility after departure",
+  "project": "p_grove_sanctuary",
+  "stage": "s1",
+  "receiptsBefore": 3,
+  "refundedCount": 3,
+  "refunded": [
+    {
+      "receiptId": "ac4d353b1552d4d3bf28716dc6c46b423c2f0ba7415d7a0c01a1c22faff62006",
+      "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "asset": "seed",
+      "amount": 4,
+      "seasonId": "season_2026_12"
+    },
+    {
+      "receiptId": "13fabb4a377ee7a5e9710e7866de684f635c384e78d1834f0e9c2d5fcbe83d1f",
+      "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "asset": "seed",
+      "amount": 6,
+      "seasonId": "season_2026_12"
+    },
+    {
+      "receiptId": "dddbce5bfd39c52d98ff752b9be15c62fec17bb8a8c8e9ef2b88b8927551f335",
+      "actor": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "asset": "grain",
+      "amount": 5,
+      "seasonId": "season_2026_12"
+    }
+  ],
+  "secondCancelDuplicate": true,
+  "secondRefundedCount": 0,
+  "balancesRestored": {
+    "A_seed": 10,
+    "B_grain": 5
+  },
+  "conserved": true,
+  "memorialIncludesDeparted": true,
+  "memorial": [
+    {
+      "receiptId": "ac4d353b1552d4d3bf28716dc6c46b423c2f0ba7415d7a0c01a1c22faff62006",
+      "projectId": "p_grove_sanctuary",
+      "stageId": "s1",
+      "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "asset": "seed",
+      "requested": 4,
+      "accepted": 4,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "refunded",
+      "refunded": true,
+      "seq": 0
+    },
+    {
+      "receiptId": "13fabb4a377ee7a5e9710e7866de684f635c384e78d1834f0e9c2d5fcbe83d1f",
+      "projectId": "p_grove_sanctuary",
+      "stageId": "s1",
+      "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "asset": "seed",
+      "requested": 6,
+      "accepted": 6,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "refunded",
+      "refunded": true,
+      "seq": 1
+    },
+    {
+      "receiptId": "dddbce5bfd39c52d98ff752b9be15c62fec17bb8a8c8e9ef2b88b8927551f335",
+      "projectId": "p_grove_sanctuary",
+      "stageId": "s1",
+      "actor": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "asset": "grain",
+      "requested": 5,
+      "accepted": 5,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "refunded",
+      "refunded": true,
+      "seq": 2
+    }
+  ]
+}

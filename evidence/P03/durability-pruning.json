@@ -1,0 +1,22 @@
+{
+  "durable_packets": 3,
+  "records": {
+    "04de7c55e4d7e13c4ea06c35bece9bd90b13956d914d0bdf45dcb5a8b86507f7": [
+      "applied",
+      [
+        "8dcb549f7de0a71b8a2782764738086d6250643c7bff5703ce049462a78c569c"
+      ]
+    ],
+    "36af2cb2bb51e556110eda357e237681dd0e5d100e5ff1aba889c612a5e41e48": [
+      "rejected",
+      "RULE_DENIED"
+    ],
+    "3624b92f9155621416568faf7fe13a5ada1d12b183fb29dbe13d424dfb35640c": [
+      "applied",
+      [
+        "a98c4d909e7c4cb69692b20caf9e32e2755c79c7caf1b9d787a3f7910c666a4d"
+      ]
+    ]
+  },
+  "checkpoint_eviction_did_not_prune_log": true
+}

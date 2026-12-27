@@ -1,0 +1,22 @@
+{
+  "schema": "freeworld.progression.content.v1",
+  "contentVersion": "seasons-2026-12-27.1",
+  "bytes": 26977,
+  "quests": 12,
+  "projects": 3,
+  "projectStages": 6,
+  "unlocks": 10,
+  "firstSessionSteps": 5,
+  "cycleCode": "QUEST_CYCLE",
+  "updateMigration": {
+    "ok": true,
+    "migrations": [
+      {
+        "from": "q_expedition_repeatable",
+        "to": "q_tidewatch"
+      }
+    ]
+  },
+  "cliExit": 0,
+  "invalidCliExit": 1
+}

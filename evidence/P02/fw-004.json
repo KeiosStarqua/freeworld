@@ -1,0 +1,13 @@
+{
+  "case": "FW-004",
+  "duplicate_events": 3,
+  "unique_effects": 1,
+  "game_history": 1,
+  "wrong_context_admission_error": {
+    "index": 1,
+    "code": "BAD_DOMAIN"
+  },
+  "roots_equal_to_single": true,
+  "wrong_context_only_game_history": 0,
+  "wood_after_duplicates": 3
+}

@@ -1,0 +1,41 @@
+c84fdf60446ad886584e18c8371762d3d6ec16540ea2e3430ca98de723b7a0f5  docs/protocol-v2.md
+705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88  tests/fixtures/v2/profile.json
+2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c  tests/fixtures/v2/golden-intents.json
+9998606ed68017d1a24f16ee98cd95fc035ba00e8f3f8fa8c963cc7b1bcda037  tests/fixtures/v2/p03-sync-vectors.json
+5b4f953b93dafe7b3d34073b7dfc48548fd1762e5a83aaf992e4063b7c191474  tests/migrations/fixtures/p09-snapshot-vector.json
+--- rules/v2/mod.rs wired modules ---
+pub mod cache;
+pub mod codec;
+pub mod index;
+mod nfc;
+mod nfc_data;
+pub mod profile;
+pub mod reference;
+pub mod sync;
+mod convergence_tests;
+mod tests;
+--- unbuilt v2 Rust modules on disk ---
+11233 rules/presence.rs
+9021 rules/v2/cache.rs
+26029 rules/v2/codec.rs
+35301 rules/v2/convergence_tests.rs
+134814 rules/v2/economy.rs
+101364 rules/v2/encounter.rs
+85123 rules/v2/governance.rs
+21537 rules/v2/index.rs
+1923 rules/v2/mod.rs
+69541 rules/v2/motion.rs
+3566 rules/v2/nfc.rs
+570607 rules/v2/nfc_data.rs
+5848 rules/v2/profile.rs
+102327 rules/v2/progression.rs
+19488 rules/v2/reference.rs
+92552 rules/v2/snapshot.rs
+22303 rules/v2/sync.rs
+9783 rules/v2/tests.rs
+--- existence of P05/steward dirs ---
+services/steward absent
+rules/v2/steward absent
+tests/steward absent
+--- release manifest ---
+release-manifest.json absent

@@ -1,0 +1,3 @@
+705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88  tests/fixtures/v2/profile.json
+2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c  tests/fixtures/v2/golden-intents.json
+c84fdf60446ad886584e18c8371762d3d6ec16540ea2e3430ca98de723b7a0f5  docs/protocol-v2.md

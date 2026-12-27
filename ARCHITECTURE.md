@@ -30,6 +30,122 @@ This is a cooperative playable alpha. Do not use the inventory for cash, wagerin
 
 The journal is append-only. It retains rejected actions and the last presence packet per identity. Each update replays the log. The work and storage grow with world history, including content from strangers. The browser additionally performs periodic full GET reconciliation. Large networks, capacity limits, packet floods, mobile GPU compatibility and hostile traffic have not been qualified. Small groups should use separate atlas IDs, retain map backups and test recovery. In-game import has an 8 MB file limit. The format has no checkpoint compaction. A public-scale release needs measured resource budgets, a verified checkpoint and pruning design, admission controls, moderation and a migration policy for existing worlds.
 
+## Versioned v2 protocol (P02 interface freeze)
+
+`rules/v2/` adds a new protocol without reinterpreting v1 packets. A v2 profile
+is identified by `profileId`, derived from canonical immutable rules, a unique
+atlas namespace, terrain version, policy, profile type and genesis digest; it
+does not depend on the final contract key or compiled WASM digest. The signing
+domain derives from `profileId`, format version and separate contexts (`intent`,
+`presence`, `moderation`, `receipt`). The deployment manifest maps `profileId`
+to actual WASM digests, parameters and the `fdev` key.
+
+A durable v2 intent signs a fixed-order UTF-8 JSON array
+`[2, domain, author, seq, prevAuthor, basis, realm, actionTag, args]`, capped
+at 2,048 bytes, with canonical lowercase hex IDs, canonical decimal-string
+sequences, bounded integer fields, null absences and NFC-normalized allowed
+text. `decode_verified` rejects any byte sequence that differs from canonical
+re-encoding, malformed shapes, wrong contexts and bad signatures before
+admission.
+
+The reference reducer authenticates and unions packets by full SHA-256 body ID
+(deterministic bytewise tie-break for alternate valid signatures on equal
+bodies), orders resolved records by ascending dependency `(depth, ID)`, enforces
+per-author sequence/prevAuthor continuity, defers missing dependencies as
+`Pending` without effects, consumes an author slot even on gameplay rejection,
+and applies accepted gameplay atomically on a cloned v1 game. Open outcomes are
+`Applied(effectIds)`, `Rejected(code)` or `Pending(missingIds)` with literal
+codes `SEQ_CONFLICT`, `BAD_PREV`, `UNKNOWN_DEP`, `BAD_REALM`, `RULE_DENIED`.
+Late valid branches re-evaluate canonical order and report corrections; corrected
+commands are never silently re-signed.
+
+`stateRoots` separates the accepted game root from the protocol root (ordered
+IDs, outcomes, consumed heads and unresolved dependencies). Presence signing and
+storage are outside both roots. v1 parser, domain, 32-hex IDs, ordering and game
+rules remain unchanged; `rules/game.rs` only gained `Clone` derives for atomic
+v2 plans. Full wire/schema/API/root specification: `docs/protocol-v2.md`; golden
+vectors: `tests/fixtures/v2/`. P02 verified the JS signing bridge and reference
+mirror under Node; Rust/WASM compilation remains BLOCKED until tooling is
+available, and no v2 WASM artifact or release manifest has been produced.
+
+## Incremental replay, summaries and deltas (P03)
+
+`rules/v2/index.rs` wraps the reference state with a materialized dependency
+index (verified records, children, transitive missing dependencies, canonical
+`(depth, id)` order, author heads, outcomes, per-author/per-tile indexes and
+prefix commitments). `ReplayIndex::ingest` authenticates new packets through a
+signature cache keyed by exact immutable `(domain, m, s)` bytes, compares the
+new canonical order with the previous order, and reuses the latest validated
+checkpoint at or before the common prefix (default every 128 ordered records,
+max 8 projections). Checkpoints bind profile/domain/reducer version, exact
+prefix digest, game/head/outcome prefix and checksum; stale, corrupt or
+reordered prefixes drop affected checkpoints, count the invalidation and fall
+back to verified replay. Pending/cycle metadata and the protocol root are
+rebuilt; unresolved records still change the durable root. Checkpoint eviction
+only drops projections, never open-log packets or tombstones, and caches hold no
+signing secret. A tail extension replays only the new suffix and does not invoke
+a full reducer; the slow reference reducer remains the correctness oracle.
+
+`rules/v2/sync.rs` defines fixed binary sync format version 1. Durable IDs are
+partitioned into 64 disjoint buckets by the first six digest bits; each
+nonempty bucket commits to sorted `(id, packet_digest)` pairs, count and bucket
+number. Summaries are <=3072 bytes: tiny states use a sorted 16-byte packet
+fingerprint list when smaller, larger states use bucket commitments; header
+includes format version, raw profile ID, mode and durable root. Equal durable
+roots emit a zero-byte delta; empty/unknown summaries request full catch-up;
+fingerprint summaries send only absent local packets; bucket summaries send all
+local members of differing or missing buckets. Pending and rejected packets are
+durable and included. Deltas never carry validity authority: the receiver
+authenticates each packet before admission. Packet-set merge is normalized
+union (lexicographically smallest signature per ID) and satisfies identity,
+commutativity, associativity and idempotence; `Full`, `Delta` and
+`StateAndDelta` updates group equivalently. The deterministic contract state
+encoding plus stateless `contract_summarize_state`/`contract_get_state_delta`/
+`contract_apply_update` functions let a contract call decode state per
+invocation without process memory caches. P03 does not change v1
+`rules/contract.rs`; wiring v2 into the contract requires a permitted build.
+JS mirrors and framing vectors (`tests/convergence/`, `tests/fixtures/v2/
+p03-sync-vectors.json`) are verification scaffolding; Rust/WASM builds remain
+required before release.
+
+## Client modules and v2 extensions (P04–P16)
+
+P04 owns browser synchronization in `src/sync/` and the store/network integration:
+durable saves in the new `freeworld-v2-*` namespace, explicit legacy v1 opt-in,
+verified admissions before durable/local mutation (v1/v2 envelope/domain/bounds/
+canonical/Ed25519 checks), outbox state machine with observer/quarantine, reconnect
+backoff and reconciliation, separate presence channel with local-only fallback,
+map-export whitelist and preview/confirm import. `rules/presence.rs` is a standalone
+presence rule module wired into `rules/lib.rs`; production network presence and the
+separate presence contract remain unimplemented/seam-only.
+
+P06–P11 add `rules/v2/{motion,governance,economy,encounter,progression,snapshot}.rs`
+and JS/client mirrors. P16 wired these modules and re-exports into `rules/v2/mod.rs`
+(with the additive P11 `EconomyState::refund_community` helper), but **none of the
+Rust v2 modules have been compiled or run in this environment**: local cargo/rustc/
+justrust is prohibited/unavailable, `bin/*.wasm` remain the preserved v1 baseline
+binaries, and `docs/protocol-v2.md` fixture version 1 is unchanged. Proposed action
+extensions (spatial routes, v2 economy/moderation/encounter/progression records) need
+a reviewed protocol/fixture revision, new namespace/profile ID and contract identity
+before wire use. JS mirrors are verification scaffolding, not Rust authority.
+
+P12 adds rendering quality/accessibility helpers (`src/render/`), P13 integrates
+start chooser/profile disclosure, isolated Reed demo, staged restore, local safety/
+moderation visibility and preview-only UI panels for P08/P10/P11 (`src/ui/`).
+Browser Playwright/WebGL/IndexedDB/WebCrypto runtime and physical-device checks
+remain UNTESTED; the client remains desktop WebGL 2 targeted.
+
+P14 adds a private multi-node lab (`scripts/lab/`, `tests/lab/`, `reports/perf/`);
+measured FW-042..FW-044 used the preserved v1 contract on one host (3 peers, 8
+synthetic actors) and do not establish WAN/public capacity. P15 security review
+(agent-only; external FW-048 UNTESTED) found 16 issues; remediation fixed
+P15-01..07/12. P16 rebuilt the JS bundle, generated `release-manifest.json`/
+`SHA256SUMS`, applied integration wiring and produced runbooks/gates (`scripts/release/`,
+`docs/runbooks/`, `reports/release/`). Release remains **NO-GO** for all tiers/profiles:
+P15-08 (Rust v2/WASM unbuilt), P15-10 (no admission/capacity envelope), missing browser/
+live-node/WAN/external-review evidence, and Stewarded/P05 unsupported. See
+`reports/release/DECISION.md` and `KNOWN-LIMITATIONS.md`.
+
 ## Extending the source
 
 Start with the Action enum and Game::apply in rules/game.rs. Ensure a rejected action has no side effects. Avoid dependence on device time, random values, network arrival order or unsorted collections. Add a test with concurrent operations and one with reordered duplicates. For new resources, update the integer generator, visual model and UI labels together. Treat a change to the generator as a new game domain. Run the tests and fdev's merge checker before distributing a new release.

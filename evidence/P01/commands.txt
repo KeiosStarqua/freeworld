@@ -1,0 +1,40 @@
+# P01 commands (reproducible local commands actually run)
+# Environment: Linux Ubuntu 26.04.1, Node v22.23.4, Python 3.14.8, Chromium/Chrome present, Playwright Python MISSING.
+# Constraints observed: no cargo/rustc/local Rust build; no npm ci/install; no live network/publication; synthetic identities only.
+
+1. v1 baseline checksum verification (read-only fixture)
+   (cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)
+   -> exit 0; 56 listed files OK. Evidence: evidence/P01/baseline-verification.txt
+
+2. v1 baseline rules tests (read-only fixture copy)
+   (cd fixtures/v1-baseline && node --test tests/rules.test.mjs)
+   -> exit 0; 11 pass, 0 fail. Evidence: evidence/P01/node-baseline-tests.txt
+
+3. current tree rules tests
+   node --test tests/rules.test.mjs
+   -> exit 0; 11 pass, 0 fail. Evidence: evidence/P01/node-tests.txt
+
+4. P01 fixture/FW-002/FW-003 tests
+   node --test tests/fixtures/reed-landing.test.mjs
+   -> exit 0; 5 pass, 0 fail (baseline matches recorded digests; deliberate mismatch fails). Evidence: evidence/P01/fixtures-tests.txt
+
+5. deterministic workload regeneration example
+   node tests/fixtures/generate.mjs linear-name 10
+
+6. v1 local Freenet node integration (bounded 180 s; disposable local node only; no --network)
+   bash scripts/bench/node-integration.sh evidence/P01/node-integration.txt
+   -> exit 0; two sockets on one local node OK; invalid signature rejected; concurrent buyers one settlement; fdev verify-merge 58 cases held, 0 violations, 0 inconclusive. Evidence: evidence/P01/node-integration.txt, node-integration-summary.txt, node-scope.txt
+
+7. browser test attempt (expected BLOCKED/UNTESTED in this environment)
+   python3 tests/browser.py
+   -> exit 1: ModuleNotFoundError: No module named 'playwright'. No browser launched. Evidence: evidence/P01/browser-test.txt
+
+8. P01 full benchmark + stream + budget + negative control (via pueue default group; bounded max trial 20 s, max wall 480 s, 75% assigned RAM)
+   id=$(pueue add --group default --working-directory "$PWD" --print-task-id -- node scripts/bench/p01.mjs --out evidence/P01)
+   pueue wait --quiet --status success "$id"; pueue log --full "$id"
+   -> exit 0; 15 workload cases (3 workloads x 5 sizes), 3 warmups + 30 timed trials each; 30 timed signature, warm-action and cold-load samples; 3 synthetic partition trials; stream 1/8/32 actors. Evidence: evidence/P01/bench.ndjson, stream.ndjson, summary.json, analysis.md, workloads.json, reed-landing.json, negative-control.json, bench-pueue-log.txt
+
+Not run (explicit status):
+- npm run compile / cargo test --locked --features contract: BLOCKED by environment constraints (no local cargo/rustc; justrust unavailable; prebuilt bin/engine.wasm used).
+- npm run build: skipped to avoid rewriting user-owned generated bin/dist/FreeWorld.html artifacts.
+- live multi-peer network/partition or publication: N/A/UNTESTED; prohibited for P01.

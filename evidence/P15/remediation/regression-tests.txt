@@ -1,0 +1,102 @@
+$ node --test tests/regression/*.test.mjs
+TAP version 13
+# Subtest: P15-01 invalid-signature packet must not persist, brick reload or shadow valid packet
+ok 1 - P15-01 invalid-signature packet must not persist, brick reload or shadow valid packet
+  ---
+  duration_ms: 436.3854
+  type: 'test'
+  ...
+# Subtest: P15-02 successful staged restore must resume outbox dispatch
+ok 2 - P15-02 successful staged restore must resume outbox dispatch
+  ---
+  duration_ms: 247.98223
+  type: 'test'
+  ...
+# Subtest: P15-03 shared map import must require explicit confirmation by store API default
+ok 3 - P15-03 shared map import must require explicit confirmation by store API default
+  ---
+  duration_ms: 25.129838
+  type: 'test'
+  ...
+# Subtest: P15-04 v2 session must not auto-write v1 legacy DB or silently import v1 events
+ok 4 - P15-04 v2 session must not auto-write v1 legacy DB or silently import v1 events
+  ---
+  duration_ms: 33.877468
+  type: 'test'
+  ...
+# Subtest: P15-05 nation-scoped moderation hide must not globally hide same subject ID
+ok 5 - P15-05 nation-scoped moderation hide must not globally hide same subject ID
+  ---
+  duration_ms: 1.051624
+  type: 'test'
+  ...
+# Subtest: P15-06 DurableTransportClient must not drop valid signature twin after first invalid packet
+ok 6 - P15-06 DurableTransportClient must not drop valid signature twin after first invalid packet
+  ---
+  duration_ms: 63.331833
+  type: 'test'
+  ...
+# Subtest: P15-07 legacy Here presence must require a valid signature before showing a traveler
+ok 7 - P15-07 legacy Here presence must require a valid signature before showing a traveler
+  ---
+  duration_ms: 153.498506
+  type: 'test'
+  ...
+# Subtest: P15-01 stored invalid rows are ignored on reload and do not shadow a stored valid twin
+ok 8 - P15-01 stored invalid rows are ignored on reload and do not shadow a stored valid twin
+  ---
+  duration_ms: 19.408024
+  type: 'test'
+  ...
+# Subtest: P15-04 explicit legacy opt-in imports v1 events read-only
+ok 9 - P15-04 explicit legacy opt-in imports v1 events read-only
+  ---
+  duration_ms: 34.267697
+  type: 'test'
+  ...
+# Subtest: P15-12 staged restore surfaces identity persistence errors, keeps previous identity and resumes outbox; legacy restore fails closed
+ok 10 - P15-12 staged restore surfaces identity persistence errors, keeps previous identity and resumes outbox; legacy restore fails closed
+  ---
+  duration_ms: 249.327049
+  type: 'test'
+  ...
+# Subtest: P15-01 verifyPacket authenticates both v1 and v2 envelopes before ingest
+ok 11 - P15-01 verifyPacket authenticates both v1 and v2 envelopes before ingest
+  ---
+  duration_ms: 148.985783
+  type: 'test'
+  ...
+# Subtest: traveler backup/stage renders no key material and logs nothing
+ok 12 - traveler backup/stage renders no key material and logs nothing
+  ---
+  duration_ms: 209.693843
+  type: 'test'
+  ...
+# Subtest: store map export excludes presence and personal fields; sanitizer whitelists
+ok 13 - store map export excludes presence and personal fields; sanitizer whitelists
+  ---
+  duration_ms: 44.891473
+  type: 'test'
+  ...
+# Subtest: presence context and v2 signing domains are separated from intent domains
+ok 14 - presence context and v2 signing domains are separated from intent domains
+  ---
+  duration_ms: 3.218661
+  type: 'test'
+  ...
+# Subtest: host-map atomic write keeps 0600 mode, predecessor and recovery semantics
+ok 15 - host-map atomic write keeps 0600 mode, predecessor and recovery semantics
+  ---
+  duration_ms: 1.643986
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 15
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1556.982978
+exit=0

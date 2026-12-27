@@ -1,0 +1,33 @@
+--- a/rules/v2/mod.rs
++++ b/rules/v2/mod.rs
+@@ -8,6 +8,7 @@
+ mod nfc_data;
+ pub mod profile;
+ pub mod reference;
++pub mod snapshot;
+ pub mod sync;
+ 
+ pub use cache::{Checkpoint, CheckpointCache, SignatureCache, SignatureLookup};
+@@ -36,6 +37,22 @@
+     MAX_DELTA_BYTES, MAX_DELTA_PACKETS, MAX_SUMMARY_BYTES, STATE_FORMAT_VERSION,
+     SUMMARY_MODE_BUCKET, SUMMARY_MODE_FINGERPRINT, SYNC_FORMAT_VERSION,
+ };
++pub use snapshot::{
++    build_snapshot, can_delete_covered_hot_segments, compute_bundle_id, create_covered_ledger,
++    create_successor_atlas, decode_archive, decode_archive_with, deliver_covered_records,
++    encode_archive, encode_archive_with, make_stewarded_bundle, merge_successor_writes,
++    open_checkpoint_decision, parse_archive_stream, parse_snapshot, read_archive_stream,
++    resolve_stewarded_mode, rotate_stewarded_bundles, select_max_verified_bundle,
++    should_snapshot_stewarded, sign_anchor_with_key, steward_anchor_body, suffix_record_digest,
++    validate_extension_payload, validate_p10_extension, validate_p11_extension,
++    verify_archive_copies, verify_snapshot_basic, verify_snapshot_expected, verify_steward_anchor,
++    verify_stewarded_bundle, ArchiveCompression, ArchiveCopy, BundleRotation, Coverage,
++    CoverageDelivery, CoveredLedger, CoveredRecord, DeletionDecision, SectionEntry, SequenceFence,
++    SnapshotError, SnapshotInput, SnapshotLimits, SnapshotSections, SnapshotV2, StewardedBundle,
++    StewardedMode, SuffixRecord, CORE_SECTION_IDS, OPEN_UNLIMITED_HISTORY_SUPPORTED,
++    P10_ENCOUNTER_STATE_FIELDS, P10_EXTENSION_SCHEMA, P10_EXTENSION_SECTION,
++    P11_PROGRESSION_STATE_FIELDS, P11_EXTENSION_SCHEMA, P11_EXTENSION_SECTION, SNAPSHOT_SCHEMA,
++};
+ 
+ #[cfg(test)]
+ mod convergence_tests;

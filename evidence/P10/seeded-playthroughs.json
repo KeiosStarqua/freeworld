@@ -1,0 +1,74 @@
+{
+  "seeds": 120,
+  "failures": 0,
+  "sample": [
+    {
+      "seed": 0,
+      "encounterDef": "emberkiln_echo",
+      "partySize": 1,
+      "turns": 5,
+      "phase": "retreat",
+      "won": false
+    },
+    {
+      "seed": 1,
+      "encounterDef": "emberkiln_guardian",
+      "partySize": 2,
+      "turns": 11,
+      "phase": "reward",
+      "won": true
+    },
+    {
+      "seed": 2,
+      "encounterDef": "thornmere_bramble",
+      "partySize": 3,
+      "turns": 4,
+      "phase": "reward",
+      "won": true
+    },
+    {
+      "seed": 3,
+      "encounterDef": "tidewash_skitter",
+      "partySize": 4,
+      "turns": 2,
+      "phase": "reward",
+      "won": true
+    },
+    {
+      "seed": 4,
+      "encounterDef": "emberkiln_echo",
+      "partySize": 1,
+      "turns": 5,
+      "phase": "retreat",
+      "won": false
+    },
+    {
+      "seed": 5,
+      "encounterDef": "emberkiln_guardian",
+      "partySize": 2,
+      "turns": 11,
+      "phase": "reward",
+      "won": true
+    },
+    {
+      "seed": 6,
+      "encounterDef": "thornmere_bramble",
+      "partySize": 3,
+      "turns": 4,
+      "phase": "reward",
+      "won": true
+    },
+    {
+      "seed": 7,
+      "encounterDef": "tidewash_skitter",
+      "partySize": 4,
+      "turns": 2,
+      "phase": "reward",
+      "won": true
+    }
+  ],
+  "phases": {
+    "retreat": 30,
+    "reward": 90
+  }
+}

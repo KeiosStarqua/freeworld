@@ -1,0 +1,211 @@
+TAP version 13
+# Subtest: planBatches respects encoded byte and per-packet cost limits
+ok 1 - planBatches respects encoded byte and per-packet cost limits
+  ---
+  duration_ms: 1.900799
+  type: 'test'
+  ...
+# Subtest: jittered backoff stays between 0.5s and 30s for injected jitter
+ok 2 - jittered backoff stays between 0.5s and 30s for injected jitter
+  ---
+  duration_ms: 2.945903
+  type: 'test'
+  ...
+# Subtest: in-flight batches are capped at two and invalid batches split to isolate bad records
+ok 3 - in-flight batches are capped at two and invalid batches split to isolate bad records
+  ---
+  duration_ms: 39.299872
+  type: 'test'
+  ...
+# Subtest: limiter bounds concurrency and reconciler supports reconnect/focus/health triggers with GET rate limit
+ok 4 - limiter bounds concurrency and reconciler supports reconnect/focus/health triggers with GET rate limit
+  ---
+  duration_ms: 18.787619
+  type: 'test'
+  ...
+# Subtest: map import preview validates bytes/domain/shape and estimates changes
+ok 5 - map import preview validates bytes/domain/shape and estimates changes
+  ---
+  duration_ms: 30.219823
+  type: 'test'
+  ...
+# Subtest: map import requires confirmation for shared publication and commits atomically
+ok 6 - map import requires confirmation for shared publication and commits atomically
+  ---
+  duration_ms: 11.154828
+  type: 'test'
+  ...
+# Subtest: host-map helpers validate domain/prior map and omit presence
+ok 7 - host-map helpers validate domain/prior map and omit presence
+  ---
+  duration_ms: 2.234653
+  type: 'test'
+  ...
+# Subtest: atomic file write flushes via temp rename and keeps one good predecessor
+ok 8 - atomic file write flushes via temp rename and keeps one good predecessor
+  ---
+  duration_ms: 2.830413
+  type: 'test'
+  ...
+# Subtest: projection streams verified changes to worker when CSP permits with main fallback
+ok 9 - projection streams verified changes to worker when CSP permits with main fallback
+  ---
+  duration_ms: 1.08501
+  type: 'test'
+  ...
+# Subtest: outbox state machine enforces Draft -> SavedLocal -> Sent -> TransportAck -> ObservedInState
+ok 10 - outbox state machine enforces Draft -> SavedLocal -> Sent -> TransportAck -> ObservedInState
+  ---
+  duration_ms: 4.271179
+  type: 'test'
+  ...
+# Subtest: unknown send does read-and-compare first, then retries exact same bytes
+ok 11 - unknown send does read-and-compare first, then retries exact same bytes
+  ---
+  duration_ms: 24.01355
+  type: 'test'
+  ...
+# Subtest: quarantine only accepts terminal input errors and journal records rollback after inclusion
+ok 12 - quarantine only accepts terminal input errors and journal records rollback after inclusion
+  ---
+  duration_ms: 1.620066
+  type: 'test'
+  ...
+# Subtest: presence uses a separate signing context and independent per-author sequence ordering
+ok 13 - presence uses a separate signing context and independent per-author sequence ordering
+  ---
+  duration_ms: 29.428611
+  type: 'test'
+  ...
+# Subtest: presence drops stale avatars 15s after last newer live sample at 1Hz and never refreshes on GET
+ok 14 - presence drops stale avatars 15s after last newer live sample at 1Hz and never refreshes on GET
+  ---
+  duration_ms: 11.049237
+  type: 'test'
+  ...
+# Subtest: reconnect reads current sequence before sending; opt-out, disclosure and public-pilot policy
+ok 15 - reconnect reads current sequence before sending; opt-out, disclosure and public-pilot policy
+  ---
+  duration_ms: 10.473093
+  type: 'test'
+  ...
+# Subtest: FW-013 presence at 2000 durable events under 8 actors: zero durable replays, unchanged roots, p95 <=2ms
+not ok 16 - FW-013 presence at 2000 durable events under 8 actors: zero durable replays, unchanged roots, p95 <=2ms
+  ---
+  duration_ms: 529.669414
+  type: 'test'
+  location: '/home/keios/repos/mein/my-freenet/freeworld/tests/sync/presence.test.mjs:242:1'
+  failureType: 'testCodeFailure'
+  error: 'open presence p95 2.324412999999936'
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/keios/repos/mein/my-freenet/freeworld/tests/sync/presence.test.mjs:317:12)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: v2 namespace is distinct from v1 saves; storage denial is explicit volatile mode
+ok 17 - v2 namespace is distinct from v1 saves; storage denial is explicit volatile mode
+  ---
+  duration_ms: 13.889019
+  type: 'test'
+  ...
+# Subtest: commitIntent atomically persists signed bytes, ID, author head and outbox
+ok 18 - commitIntent atomically persists signed bytes, ID, author head and outbox
+  ---
+  duration_ms: 62.403245
+  type: 'test'
+  ...
+# Subtest: writer coordinator uses Web Locks when available and fails closed without lock/CAS
+ok 19 - writer coordinator uses Web Locks when available and fails closed without lock/CAS
+  ---
+  duration_ms: 1.624244
+  type: 'test'
+  ...
+# Subtest: concurrent same-author CAS commits fail closed with one winner
+ok 20 - concurrent same-author CAS commits fail closed with one winner
+  ---
+  duration_ms: 15.284538
+  type: 'test'
+  ...
+# update timeout
+# Subtest: FW-011 lose ACK then reload durable identity: one spend, pending record resolves by observed inclusion
+ok 21 - FW-011 lose ACK then reload durable identity: one spend, pending record resolves by observed inclusion
+  ---
+  duration_ms: 118.309243
+  type: 'test'
+  ...
+# node offline
+# Subtest: FW-012 storage denied: visible temporary status, map export and encrypted backup usable
+ok 22 - FW-012 storage denied: visible temporary status, map export and encrypted backup usable
+  ---
+  duration_ms: 413.787708
+  type: 'test'
+  ...
+# node offline
+# Subtest: FW-014 reconnect after queueing 100 intents and re-open a stale tab: no duplicate effect or stale write, failures visible
+ok 23 - FW-014 reconnect after queueing 100 intents and re-open a stale tab: no duplicate effect or stale write, failures visible
+  ---
+  duration_ms: 2518.346087
+  type: 'test'
+  ...
+# Subtest: switch identities and duplicate notifications: new acts use new author, history/dedup intact
+ok 24 - switch identities and duplicate notifications: new acts use new author, history/dedup intact
+  ---
+  duration_ms: 322.807149
+  type: 'test'
+  ...
+# Subtest: inject a parent after saving an orphan: signed orphan is recovered and applies once
+ok 25 - inject a parent after saving an orphan: signed orphan is recovered and applies once
+  ---
+  duration_ms: 84.155202
+  type: 'test'
+  ...
+# Subtest: presence heartbeat is separate local fallback: zero durable replays, sends and full serializations
+ok 26 - presence heartbeat is separate local fallback: zero durable replays, sends and full serializations
+  ---
+  duration_ms: 39.17784
+  type: 'test'
+  ...
+# Subtest: startup does GET -> subscribe -> gap GET, preserves full key, buffers and dedups notifications
+ok 27 - startup does GET -> subscribe -> gap GET, preserves full key, buffers and dedups notifications
+  ---
+  duration_ms: 34.883458
+  type: 'test'
+  ...
+# Subtest: callbacks, pending GETs, rejected/failed sends and onClose are fenced by generation
+ok 28 - callbacks, pending GETs, rejected/failed sends and onClose are fenced by generation
+  ---
+  duration_ms: 14.130888
+  type: 'test'
+  ...
+# Subtest: full key from read replaces initial key and is visible to callers
+ok 29 - full key from read replaces initial key and is visible to callers
+  ---
+  duration_ms: 1.870852
+  type: 'test'
+  ...
+# Subtest: v2 sync adapter uses P03 summary/delta seam with zero-byte equal state and sparse delta merge
+ok 30 - v2 sync adapter uses P03 summary/delta seam with zero-byte equal state and sparse delta merge
+  ---
+  duration_ms: 29.777133
+  type: 'test'
+  ...
+# Subtest: v1 adapter preserves old-save JSON GET/delta exchange
+ok 31 - v1 adapter preserves old-save JSON GET/delta exchange
+  ---
+  duration_ms: 2.265381
+  type: 'test'
+  ...
+1..31
+# tests 31
+# suites 0
+# pass 30
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3736.566806

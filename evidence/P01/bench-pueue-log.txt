@@ -1,0 +1,66 @@
+{
+  "out": "evidence/P01",
+  "cases": 15,
+  "stop": {
+    "last_successful_scale": {
+      "workload": "linear-name",
+      "size": 10000
+    },
+    "first_failed_scale": null,
+    "stopped": false,
+    "reason": null,
+    "total_wall_ms_limit": 480000,
+    "max_trial_ms": 20000,
+    "rss_limit_bytes": 24306432000
+  },
+  "reed": {
+    "counts": {
+      "attempted": 41,
+      "valid": 41,
+      "rejected": 0,
+      "pending": 0
+    },
+    "matches": true,
+    "negativeFails": true
+  },
+  "budgets": {
+    "warm_local_action_p95_ms": {
+      "target": 50,
+      "measured": 20.30011300003389,
+      "within_target": true,
+      "scope": "sign+try WASM+commit at realistic-mix 2000 actions, 8 actors, Node harness"
+    },
+    "presence_only_p95_ms": {
+      "target": 2,
+      "measured": 1.5837060000000065,
+      "within_target": true,
+      "scope": "8-actor Here stream, Node engine merge per presence mutation (stream-only, no durable base)"
+    },
+    "cold_interactive_load_ms": {
+      "target": 3000,
+      "measured": 435.45693100005155,
+      "within_target": true,
+      "scope": "Node fresh WASM instantiate+2000-action replay+commit; excludes browser DOM/WebGL draw"
+    },
+    "post_partition_reconciliation_ms": {
+      "target": 60000,
+      "measured": 2678.5916989999823,
+      "within_target": true,
+      "scope": "synthetic local 3-engine partition reconciliation, 2000 durable actions; no live node/network"
+    }
+  },
+  "stream": [
+    {
+      "actors": 1,
+      "p95": 7.644121000000013
+    },
+    {
+      "actors": 8,
+      "p95": 1.5837060000000065
+    },
+    {
+      "actors": 32,
+      "p95": 1.8693769999999859
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/keios/repos/mein/my-freenet/freeworld/tests/browser.py", line 2, in <module>
+    from playwright.sync_api import sync_playwright
+ModuleNotFoundError: No module named 'playwright'
+browser_test_exit: 1

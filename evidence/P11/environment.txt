@@ -1,0 +1,8 @@
+date: 2026-12-27T14:59:58Z
+node: v22.23.4
+npm: 10.9.9
+python: Python 3.14.8
+git_head: 70ce519741548915ca8deeedb816ab230e33e67d
+rust: NOT RUN (local cargo/rustc prohibited; justrust unavailable)
+wasm_v1_unchanged: a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2  bin/engine.wasm afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2  bin/contract.wasm 
+playwright: absent

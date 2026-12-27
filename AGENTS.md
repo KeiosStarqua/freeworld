@@ -126,3 +126,8 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 - `tests/AGENTS.md` — Rule tests, node integration script, and browser checks.
 - `bin/AGENTS.md` — Compiled WASM artifacts, atlas domain, contract key, and genesis state (generated outputs).
 - `examples/AGENTS.md` — Shipped starter map data.
+- `docs/AGENTS.md` — Release boundaries: decision records, module ownership, dependency ledger and build manifest plan.
+- `reports/AGENTS.md` — Task handoff reports (`Pxx.md`/`Pxx.json`) with claim statuses, evidence and rollback.
+- `evidence/AGENTS.md` — Raw sanitized verification logs and version records.
+- `fixtures/AGENTS.md` — Immutable test/rollback fixtures, including read-only `v1-baseline/`.
+- `tools/AGENTS.md` — Local gate and verification commands.

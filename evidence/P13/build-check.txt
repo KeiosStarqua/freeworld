@@ -1,0 +1,30 @@
+# P13 isolated build and syntax check
+date: 2026-12-27T15:39:58Z
+v22.23.4
+10.9.9
+
+## node --check
+OK src/main.js
+OK src/store.js
+OK src/ui/adapter.js
+OK src/ui/corrections.js
+OK src/ui/economy.js
+OK src/ui/encounters.js
+OK src/ui/goals.js
+OK src/ui/machine.js
+OK src/ui/progression.js
+OK src/ui/strings.js
+
+## isolated esbuild bundle (FW_RELEASE=/tmp/opencode/p13-build; repo dist/FreeWorld.html untouched)
+Built dist and standalone FreeWorld.html for 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+exit=0
+-rw-rw-r-- 1 keios keios 1840523 Dec 27 22:39 /tmp/opencode/p13-build/FreeWorld.html
+
+/tmp/opencode/p13-build/dist:
+total 1800
+-rw-rw-r-- 1 keios keios    2840 Dec 27 22:39 index.html
+-rw-rw-r-- 1 keios keios   15415 Dec 27 22:39 world.css
+-rw-rw-r-- 1 keios keios 1822318 Dec 27 22:39 world.js
+
+## standalone smoke assertions
+{"bytes":1840252,"hasStart":true,"hasLive":true,"hasEval":false,"hasNewFunction":false}

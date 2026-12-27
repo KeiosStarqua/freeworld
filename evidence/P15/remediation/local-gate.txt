@@ -1,0 +1,29 @@
+$ bash tools/local-gate.sh
+PASS  fixture directory exists: fixtures/v1-baseline
+PASS  fixture has 57 entries
+PASS  SHA256SUMS digest matches e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2
+PASS  fixture sorted file list digest matches
+PASS  sha256sum -c SHA256SUMS: 56 listed files OK
+PASS  bin/atlas literal bytes (24 bytes, no trailing newline)
+PASS  bin/key matches v1 atlas ID
+PASS  fixture files are read-only
+PASS  no live secrets, private keys, traveler files or node data in fixture
+PASS  decision record 0001-default-open.md
+PASS  decision record 0002-conditional-stewarded.md
+PASS  decision record 0003-v1-compatibility.md
+PASS  decision record 0004-one-economy-contract-per-atlas.md
+PASS  decision record 0005-independent-presence.md
+PASS  decision record 0006-immutable-game-rule-version.md
+PASS  decision record 0007-v2-saves-new-namespace.md
+PASS  decision record 0008-opt-in-import.md
+PASS  decision record 0009-zero-automatic-public-deployment.md
+PASS  decision record 0010-open-rollback-vs-trusted-settlement.md
+PASS  decision index present
+PASS  release doc present: docs/module-ownership.md
+PASS  release doc present: docs/dependency-ledger.md
+PASS  release doc present: docs/build-manifest.md
+PASS  reports/P00.md present
+PASS  reports/P00.json valid and matches report template keys
+PASS  evidence/P00/v1-verification.txt records checksum pass
+P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)
+exit=0

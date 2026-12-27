@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "store": "Open snapshot store (Node mirror)",
+  "activeA": "5ea619fc67bc4b5187577d32334338faeb9d27d6ecb63c3beedce3cd58522ff5",
+  "activeB": "be4c6ed61513cecc3ef36339f72caafb6378622bbf13529857490c61e25724e7",
+  "activeC": "a3e72a24acb4196862253c96c3bc1e60aae6f261a6823c9fe510fc02badd686d",
+  "truncationRejected": "TRUNCATED",
+  "interruptedReplacement": [
+    "beforePointerRename",
+    "duringPointerReplace"
+  ],
+  "interruptedOutcome": {
+    "activeRemainedValid": true,
+    "promotedPredecessorDigest": "5ea619fc67bc4b5187577d32334338faeb9d27d6ecb63c3beedce3cd58522ff5",
+    "invalidActivated": false
+  },
+  "staleBackupRejected": "STALE_SNAPSHOT",
+  "staleBackupOnRecovery": "not-promoted",
+  "missingArchiveActiveValid": false,
+  "recoveryWithoutGoodArchive": "NO_GOOD_ARCHIVE",
+  "rollback": {
+    "requiredReportWithoutWrites": "RECONCILIATION_REQUIRED",
+    "rolledBackTo": "5ea619fc67bc4b5187577d32334338faeb9d27d6ecb63c3beedce3cd58522ff5",
+    "reportDigest": "930aa076f1289b9a2f3f9a21c8f5270cb85c1f15203109bafdb24085aa5866b3",
+    "bothBranchesRetained": true
+  },
+  "errorsCovered": [
+    "TRUNCATED",
+    "WRONG_ATLAS",
+    "STALE_SNAPSHOT",
+    "INTERRUPTED_REPLACE",
+    "RECONCILIATION_REQUIRED",
+    "MISSING_ARCHIVE",
+    "NO_GOOD_ARCHIVE"
+  ]
+}

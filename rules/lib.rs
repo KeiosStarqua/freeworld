@@ -5,8 +5,10 @@ mod browser;
 #[cfg(feature = "contract")]
 mod contract;
 mod game;
+pub mod presence;
 mod profile;
 mod terrain;
+pub mod v2;
 use ed25519_dalek::{Signature, VerifyingKey};
 use game::{Action, Game};
 use serde::{Deserialize, Serialize};

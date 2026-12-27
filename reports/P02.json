@@ -1,0 +1,401 @@
+{
+  "task": "P02",
+  "status": "PASS",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture verified",
+    "P01": "PASS; fixtures/perf/budgets/evidence existing at 70ce519741548915ca8deeedb816ab230e33e67d",
+    "v1_baseline_sha256sums_digest": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "v1_baseline_sorted_file_list_digest": "bc2e65ad9f1f6d324fd86de006311d44c3ee40af4fc1c736ec8d6de3024a9e13",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "rust_toolchain": "not used; no local cargo/rustc; justrust unavailable per P00",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+    "domain_sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
+    "protocol_v2_fixture_version": 1,
+    "v2_profile_fixture_sha256": "705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88",
+    "v2_golden_fixture_sha256": "2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c",
+    "v2_profile_id": "4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+    "v2_genesis_digest": "e1c9efb2988ebe7395cd4043f4fd28b8d1302049e6c33aa05d4dd2c0f64da9db",
+    "v2_intent_domain": "freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree on base commit 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P02 files; no commit/stage (coordinator owns integration)",
+  "changed_files": [
+    "rules/v2/profile.rs",
+    "rules/v2/codec.rs",
+    "rules/v2/reference.rs",
+    "rules/v2/nfc.rs",
+    "rules/v2/nfc_data.rs",
+    "rules/v2/mod.rs",
+    "rules/v2/tests.rs",
+    "rules/v2/AGENTS.md",
+    "rules/lib.rs (added pub mod v2; only)",
+    "rules/game.rs (Clone derives only)",
+    "docs/protocol-v2.md",
+    "docs/AGENTS.md",
+    "docs/module-ownership.md",
+    "docs/dependency-ledger.md",
+    "docs/build-manifest.md",
+    "tests/v2/codec.mjs",
+    "tests/v2/reference.mjs",
+    "tests/v2/protocol.test.mjs",
+    "tests/v2/make-fixtures.mjs",
+    "tests/v2/AGENTS.md",
+    "tests/fixtures/v2/profile.json",
+    "tests/fixtures/v2/golden-intents.json",
+    "tests/AGENTS.md",
+    "tests/fixtures/AGENTS.md",
+    "evidence/AGENTS.md",
+    "rules/AGENTS.md",
+    "README.md",
+    "ARCHITECTURE.md",
+    "VERIFICATION.md",
+    "evidence/P02/**",
+    "reports/P02.md",
+    "reports/P02.json"
+  ],
+  "interface_diff": [
+    "rules/lib.rs: added pub mod v2; (v1 parser/domain/hash/order/game behavior unchanged)",
+    "rules/game.rs: added Clone derives on Building, Nation, Trade, Design, Realm, Game for atomic v2 reference plans; no v1 field/serialization/behavior change",
+    "rules/v2 public seam: encode_intent, decode_verified, reference_replay, plan, commit, state_roots plus types Packet, Intent, V2Action, Profile, ProfileType, SigningContext, ProtocolState, Outcome, RejectCode, Change, Plan, CommitReport, Roots, CodecError, ReplayError, AdmissionFailure, constants ACTION_TAGS/MAX_BODY_BYTES/MAX_ROUTE_STEPS/MAX_SEQ",
+    "docs/protocol-v2.md fixture version 1: fixed-order canonical signed body, profileId/domain derivation, action/effect/error schemas, roots, replay algorithm, deployment manifest schema",
+    "tests/v2 and tests/fixtures/v2: JS signing-bridge codec, test-only reference mirror, 21 golden vectors + normalization vector",
+    "No contract/browser WASM ABI change; no Cargo.toml/lockfile or package dependency change"
+  ],
+  "commands": [
+    {
+      "command": "node tests/v2/make-fixtures.mjs",
+      "exit_code": 0,
+      "result": "wrote tests/fixtures/v2/profile.json and golden-intents.json; 21 golden vectors + 1 normalization vector",
+      "evidence": "tests/fixtures/v2/profile.json, tests/fixtures/v2/golden-intents.json"
+    },
+    {
+      "command": "pueue add --group default --working-directory \"$PWD\" --print-task-id -- node --test tests/v2/protocol.test.mjs",
+      "exit_code": "removed-queued",
+      "result": "task 1424 queued behind unrelated long-running user render task; did not execute; removed task to avoid touching user work",
+      "evidence": "reports/P02.md"
+    },
+    {
+      "command": "node --test tests/v2/protocol.test.mjs",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail",
+      "evidence": "reports/P02.md"
+    },
+    {
+      "command": "P02_WRITE_EVIDENCE=1 node --test tests/v2/protocol.test.mjs",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail, duration_ms 8699.045568; wrote sanitized evidence under evidence/P02/",
+      "evidence": "evidence/P02/node-v2-tests.txt"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)",
+      "exit_code": 0,
+      "result": "56 listed entries OK; v1 fixture unchanged",
+      "evidence": "evidence/P02/v1-fixture-check.txt"
+    },
+    {
+      "command": "node --test tests/rules.test.mjs",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail (prebuilt v1 engine.wasm)",
+      "evidence": "evidence/P02/v1-rules-tests.txt"
+    },
+    {
+      "command": "node --test tests/fixtures/reed-landing.test.mjs",
+      "exit_code": 0,
+      "result": "5 pass, 0 fail (FW-002/FW-003 baseline fixture unchanged)",
+      "evidence": "evidence/P02/v1-reed-tests.txt"
+    },
+    {
+      "command": "not run: cargo/rustc/justrust/npm run compile/npm run test:node/python3 tests/browser.py",
+      "exit_code": null,
+      "result": "BLOCKED/UNTESTED by environment; no local Rust build attempted",
+      "evidence": "evidence/P02/environment.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)",
+      "evidence": "evidence/P02/local-gate-output.txt"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "node": "v22.23.4",
+    "expected_node": "24 (project baseline); deviation recorded",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": false,
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "rust_build_constraint": "no cargo/rustc/local Rust build executed; justrust unavailable per P00; no WASM rebuild",
+    "dependency_changes": "none; no npm ci or network",
+    "run_scope": "local Node tests and fixtures only; no node/network/publication",
+    "evidence_full": "evidence/P02/environment.txt"
+  },
+  "fixtures": [
+    {
+      "path": "tests/fixtures/v2/profile.json",
+      "sha256": "705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88",
+      "description": "P02 profile descriptor, constants, derived genesis/profile ID and intent/presence/moderation/receipt domains, fixture version 1",
+      "profile_id": "4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+      "genesis_digest": "e1c9efb2988ebe7395cd4043f4fd28b8d1302049e6c33aa05d4dd2c0f64da9db"
+    },
+    {
+      "path": "tests/fixtures/v2/golden-intents.json",
+      "sha256": "2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c",
+      "description": "21 byte-exact signed v2 bodies (20 durable action schemas + seq2 non-root) and decomposed NFC normalization vector; synthetic label-derived test keys only, no private keys",
+      "vectors": 21,
+      "normalization_id": "f2a32b589e0040b9bcd1d6ee64a2d249438f6b04b2209ae6ee9812fbcd15b8db"
+    },
+    {
+      "path": "tests/v2/protocol.test.mjs",
+      "description": "Node tests for golden vectors, codec negatives, FW-004..FW-007, concurrent buys, edge codes and 1,000 seeded traces; evidence writes gated by P02_WRITE_EVIDENCE=1"
+    },
+    {
+      "path": "evidence/P02/fw-004.json",
+      "description": "FW-004 duplicate/wrong-context report"
+    },
+    {
+      "path": "evidence/P02/fw-005-permutations.json",
+      "description": "FW-005 24-permutation report with roots/inventory/effects"
+    },
+    {
+      "path": "evidence/P02/fw-006-fork.json",
+      "description": "FW-006 fork ordered IDs/outcomes over 120 arrival orders"
+    },
+    {
+      "path": "evidence/P02/fw-007-restart-trace.json",
+      "description": "FW-007 pending/restart/parent/duplicate trace"
+    },
+    {
+      "path": "evidence/P02/random-traces-summary.json",
+      "description": "1,000 seeded trace summary; raw per-seed sanitized NDJSON in evidence/P02/random-traces.ndjson"
+    }
+  ],
+  "results": [
+    {
+      "claim": "v2 protocol/interface freeze docs and fixture version 1",
+      "status": "PASS",
+      "detail": "docs/protocol-v2.md includes wire body, canonical JSON/NFC, bounds, profile/domain derivation, deployment manifest schema, 20 action schemas, routing metadata, effects/errors, roots, replay algorithm and API seam",
+      "evidence": "docs/protocol-v2.md, tests/fixtures/v2/profile.json, tests/fixtures/v2/golden-intents.json"
+    },
+    {
+      "claim": "Profile derivation, domains, 21 golden vectors and NFC normalization on JS signing bridge",
+      "status": "PASS",
+      "detail": "profile_id/genesis/domains match fixture; all 21 bodies/ids/signatures verify; decomposed Cafe+U+0301 normalizes to Caf\u00e9 and non-NFC signed bytes rejected NON_CANONICAL",
+      "evidence": "evidence/P02/node-v2-tests.txt, evidence/P02/profile-golden.json"
+    },
+    {
+      "claim": "Codec rejects malformed field counts, wrong context/profile, bad keys/signatures, oversized, invalid seq/realm/prev/basis and noncanonical input",
+      "status": "PASS",
+      "detail": "18/18 negative cases returned expected machine codes on JS bridge mirror",
+      "evidence": "evidence/P02/codec-negative.json"
+    },
+    {
+      "claim": "FW-004 duplicate and wrong-context packets have one effect and unauthenticated input mutates nothing",
+      "status": "PASS",
+      "detail": "Three duplicates -> one effect/history entry/wood 3; wrong-context packet BAD_DOMAIN changes no roots and alone yields empty genesis game",
+      "evidence": "evidence/P02/fw-004.json"
+    },
+    {
+      "claim": "FW-005 four signed events in all 24 orders produce one canonical result and zero unexplained item drift",
+      "status": "PASS",
+      "detail": "24/24 permutations equal game/protocol roots, order, outcomes, effects and inventory; max drift 0",
+      "evidence": "evidence/P02/fw-005-permutations.json"
+    },
+    {
+      "claim": "FW-006 same-author seq 2 fork with seq 3 descendants applies only canonical chain",
+      "status": "PASS",
+      "detail": "120/120 arrival orders identical; winner applied, loser SEQ_CONFLICT; winner child applied, loser child BAD_PREV; consumed head seq3 winner child",
+      "evidence": "evidence/P02/fw-006-fork.json"
+    },
+    {
+      "claim": "FW-007 child before parent survives restart then executes at most once",
+      "status": "PASS",
+      "detail": "Pending missing parent survives 482-byte persisted packet JSON restart; plan/commit applies parent and child once; duplicate plan changes [] and effects/history unchanged",
+      "evidence": "evidence/P02/fw-007-restart-trace.json"
+    },
+    {
+      "claim": "Edge cases: equal-depth tie, missing dependency, malformed prev, failed spend slot consumption, BAD_PREV/BAD_REALM/UNKNOWN_DEP, stale plan, concurrent cross-author buys",
+      "status": "PASS",
+      "detail": "All expected codes/outcomes observed; 720/720 concurrent-buy permutations equal roots/outcomes/order; totals seed1 stone6 wood3",
+      "evidence": "evidence/P02/edge-cases.json, evidence/P02/concurrent-buys.json"
+    },
+    {
+      "claim": "1,000 seeded random traces produce equal roots, outcomes/effects and order under shuffled arrivals",
+      "status": "PASS",
+      "detail": "1,000/1,000 equal roots, outcomes/effects and order; 7,505 unique events; 200 pending traces; 971 with rejection; 334 injected admission failures; no negative balances",
+      "evidence": "evidence/P02/random-traces-summary.json, evidence/P02/random-traces.ndjson"
+    },
+    {
+      "claim": "v1 baseline, v1 rules and Reed Landing replay unchanged",
+      "status": "PASS",
+      "detail": "v1 fixture 56/56 checksums OK; rules 11/11 pass; Reed Landing fixture tests 5/5 pass; engine/contract/atlas hashes unchanged",
+      "evidence": "evidence/P02/v1-fixture-check.txt, evidence/P02/v1-rules-tests.txt, evidence/P02/v1-reed-tests.txt, evidence/P02/environment.txt"
+    },
+    {
+      "claim": "Rust native tests and both feature builds",
+      "status": "BLOCKED",
+      "detail": "No cargo/rustc/justrust execution allowed/available; rules/v2 and rules/v2/tests.rs uncompiled and unrun",
+      "evidence": "evidence/P02/environment.txt, reports/P02.md"
+    },
+    {
+      "claim": "WASM compile and native/WASM golden vector validation",
+      "status": "BLOCKED",
+      "detail": "No WASM rebuild; golden vectors verified on JS signing bridge and mirrored in Rust tests only; no artifact edited to fake a pass",
+      "evidence": "evidence/P02/environment.txt, reports/P02.md"
+    },
+    {
+      "claim": "Browser/UI test suite",
+      "status": "UNTESTED",
+      "detail": "Playwright Python absent per P01; no browser launched by P02",
+      "evidence": "evidence/P02/environment.txt"
+    },
+    {
+      "claim": "Live node/network/publication and v2 release manifest",
+      "status": "N/A",
+      "detail": "Prohibited for P02; release remains NO-GO; P16 owns clean-build manifest/gates",
+      "evidence": "reports/P02.md"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "v2 JS test suite",
+      "value": {
+        "pass": 9,
+        "fail": 0,
+        "duration_ms": 8699.045568
+      },
+      "unit": "tests/ms",
+      "scope": "Node v22.23.4 JS signing bridge + test-only reference mirror",
+      "evidence": "evidence/P02/node-v2-tests.txt"
+    },
+    {
+      "metric": "Golden codec vectors matched",
+      "value": {
+        "vectors": 21,
+        "normalization_vectors": 1,
+        "all_match": true
+      },
+      "unit": "vectors",
+      "scope": "byte-exact body/ID/signature/profile checks",
+      "evidence": "evidence/P02/profile-golden.json"
+    },
+    {
+      "metric": "FW-005 permutation invariance",
+      "value": {
+        "permutations": 24,
+        "all_same": true,
+        "max_item_drift": 0
+      },
+      "unit": "orders",
+      "evidence": "evidence/P02/fw-005-permutations.json"
+    },
+    {
+      "metric": "FW-006 fork arrival invariance",
+      "value": {
+        "permutations": 120,
+        "all_same": true,
+        "winner_child_applied": true,
+        "loser_child_code": "BAD_PREV"
+      },
+      "unit": "orders",
+      "evidence": "evidence/P02/fw-006-fork.json"
+    },
+    {
+      "metric": "Concurrent cross-author buy permutation invariance",
+      "value": {
+        "permutations": 720,
+        "all_same": true,
+        "settlements": 1,
+        "inventory": {
+          "seed": 1,
+          "stone": 6,
+          "wood": 3
+        }
+      },
+      "unit": "orders",
+      "evidence": "evidence/P02/concurrent-buys.json"
+    },
+    {
+      "metric": "Seeded random traces",
+      "value": {
+        "traces": 1000,
+        "unique_events": 7505,
+        "equal_roots": 1000,
+        "equal_effects_and_outcomes": 1000,
+        "equal_order": 1000,
+        "pending_traces": 200,
+        "rejected_traces": 971,
+        "injected_admission_failures": 334
+      },
+      "unit": "traces/events",
+      "scope": "seeds 0..999, two shuffled arrivals per trace",
+      "evidence": "evidence/P02/random-traces-summary.json"
+    },
+    {
+      "metric": "Negative codec cases",
+      "value": {
+        "cases": 18,
+        "all_rejected": true
+      },
+      "unit": "cases",
+      "evidence": "evidence/P02/codec-negative.json"
+    },
+    {
+      "metric": "v1 regression counts",
+      "value": {
+        "fixture_checksums_ok": 56,
+        "v1_rules_pass": 11,
+        "reed_landing_pass": 5
+      },
+      "unit": "checks/tests",
+      "evidence": "evidence/P02/v1-fixture-check.txt, evidence/P02/v1-rules-tests.txt, evidence/P02/v1-reed-tests.txt"
+    }
+  ],
+  "failure_evidence": [
+    {
+      "item": "Rust native/contract tests and WASM compile not run",
+      "evidence": "evidence/P02/environment.txt",
+      "detail": "Environment prohibits local cargo/rustc builds; justrust unavailable per P00; no Rust or compile command executed"
+    },
+    {
+      "item": "WASM golden-vector validation blocked",
+      "evidence": "reports/P02.md",
+      "detail": "Vectors verified on Node JS WebCrypto Ed25519 bridge only; Rust/WASM verification remains BLOCKED"
+    },
+    {
+      "item": "Browser suite not run",
+      "evidence": "evidence/P02/environment.txt",
+      "detail": "Playwright Python absent per P01; no browser launched by P02"
+    },
+    {
+      "item": "Node version deviation",
+      "evidence": "evidence/P02/environment.txt",
+      "detail": "Node v22.23.4 instead of project-expected Node 24"
+    },
+    {
+      "item": "pueue default group occupied by unrelated user render",
+      "evidence": "reports/P02.md",
+      "detail": "Queued P02 test task 1424 did not execute; removed and ran the 8.7 s test directly without interrupting user work"
+    }
+  ],
+  "residual_risks": [
+    "rules/v2 Rust modules have not been compiler-checked in this environment; borrow/type/compile errors could surface at first permitted build and must be fixed before P03 relies on them.",
+    "The JS reference mirror is verification scaffolding, not production authority; Rust/WASM root and outcome parity must be re-run after compilation.",
+    "NFC tables use Unicode 16.0.0 while Node 22 ICU reports Unicode 17.0.0; tested Latin normalization matches, but newly added Unicode code points may need table refresh if used in signed text.",
+    "rules/game.rs gained Clone derives; v1 behavior checksums on the read-only fixture are unchanged, but live v1 sources now differ from the v1 baseline fixture by these derive-only lines.",
+    "No v2 WASM/contract ABI or release manifest exists; P03+ need P00 integration and a permitted clean build; release remains NO-GO.",
+    "Route cap 64 and spatial routing metadata are frozen as proposed defaults for P06; no P06 action tags are accepted in P02 fixture version 1."
+  ],
+  "rollback": [
+    "Remove P02-created paths: rules/v2/, tests/v2/, tests/fixtures/v2/, evidence/P02/, reports/P02.md, reports/P02.json, docs/protocol-v2.md.",
+    "Revert rules/lib.rs pub mod v2; and Clone derives added to rules/game.rs.",
+    "Revert P02 edits to rules/AGENTS.md, docs/AGENTS.md, docs/module-ownership.md, docs/dependency-ledger.md, docs/build-manifest.md, tests/AGENTS.md, tests/fixtures/AGENTS.md, evidence/AGENTS.md, README.md, ARCHITECTURE.md, VERIFICATION.md.",
+    "Preserve fixtures/v1-baseline/ (read-only), v1 bin/dist/FreeWorld.html, keys, saves, pre-existing user changes and prior P00/P01 files."
+  ],
+  "next_owner": "P00 integration review and permitted Rust/WASM toolchain build of rules/v2 + rules/v2/tests.rs; then P03 (incremental replay/summaries/deltas) against docs/protocol-v2.md fixture version 1. P16 re-verifies golden vectors on Rust native/WASM before release gates."
+}

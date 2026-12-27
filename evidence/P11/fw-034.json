@@ -1,0 +1,74 @@
+{
+  "fixture": "FW-034",
+  "profiles": [
+    "open",
+    "stewarded"
+  ],
+  "formula": "totalXP(L) = 25 * L * (L - 1)",
+  "thresholds": [
+    0,
+    50,
+    150,
+    300,
+    500,
+    750,
+    1050,
+    1400,
+    1800,
+    2250
+  ],
+  "cases": [
+    {
+      "xp": 0,
+      "level": 1,
+      "actual": 1
+    },
+    {
+      "xp": 49,
+      "level": 1,
+      "actual": 1
+    },
+    {
+      "xp": 50,
+      "level": 2,
+      "actual": 2
+    },
+    {
+      "xp": 149,
+      "level": 2,
+      "actual": 2
+    },
+    {
+      "xp": 150,
+      "level": 3,
+      "actual": 3
+    },
+    {
+      "xp": 2249,
+      "level": 9,
+      "actual": 9
+    },
+    {
+      "xp": 2250,
+      "level": 10,
+      "actual": 10
+    }
+  ],
+  "promptCases": {
+    "49": 1,
+    "50": 2,
+    "149": 2,
+    "150": 3,
+    "2250": 10
+  },
+  "checkedMathRejected": [
+    "negative",
+    "fractional",
+    "over-max",
+    "level-0",
+    "level-11"
+  ],
+  "clientXpTimeFields": "BAD_EFFECT",
+  "rejectedMoveXp": 0,
+  "duplicateReceiptGrantedXp": 0
+}

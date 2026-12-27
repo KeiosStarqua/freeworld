@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: FW-008 late earlier branch invalidates cache and matches full replay on both profiles
+ok 1 - FW-008 late earlier branch invalidates cache and matches full replay on both profiles
+  ---
+  duration_ms: 98.036777
+  type: 'test'
+  ...
+# Subtest: tail extension uses cached checkpoint and does not invoke full reducer
+ok 2 - tail extension uses cached checkpoint and does not invoke full reducer
+  ---
+  duration_ms: 25.025129
+  type: 'test'
+  ...
+# Subtest: prefix replay and restore match full reference replay after every prefix
+ok 3 - prefix replay and restore match full reference replay after every prefix
+  ---
+  duration_ms: 126.127506
+  type: 'test'
+  ...
+# Subtest: corrupted or stale checkpoints and signature cache fall back to verified replay
+ok 4 - corrupted or stale checkpoints and signature cache fall back to verified replay
+  ---
+  duration_ms: 38.232782
+  type: 'test'
+  ...
+# Subtest: FW-009 reconcile full/delta/combined, empty/equal peer, zero-byte delta and four merge laws
+ok 5 - FW-009 reconcile full/delta/combined, empty/equal peer, zero-byte delta and four merge laws
+  ---
+  duration_ms: 71.321644
+  type: 'test'
+  ...
+# Subtest: summary and delta wire framing, bounds, missing buckets and stateless contract seam
+ok 6 - summary and delta wire framing, bounds, missing buckets and stateless contract seam
+  ---
+  duration_ms: 4.925505
+  type: 'test'
+  ...
+# Subtest: pending and rejected are durable in summary/delta; no blind prefix pruning or tombstone eviction
+ok 7 - pending and rejected are durable in summary/delta; no blind prefix pruning or tombstone eviction
+  ---
+  duration_ms: 6.946806
+  type: 'test'
+  ...
+# Subtest: large bucket summary, signature-tie handling and 2000-record benchmark (FW-010)
+ok 8 - large bucket summary, signature-tie handling and 2000-record benchmark (FW-010)
+  ---
+  duration_ms: 14040.442045
+  type: 'test'
+  ...
+# Subtest: P03 sync framing vectors match checked-in fixture
+ok 9 - P03 sync framing vectors match checked-in fixture
+  ---
+  duration_ms: 2.104118
+  type: 'test'
+  ...
+# Subtest: 1,000 fixed fault schedules match reference replay after every chunk and restore
+ok 10 - 1,000 fixed fault schedules match reference replay after every chunk and restore
+  ---
+  duration_ms: 9308.441611
+  type: 'test'
+  ...
+1..10
+# tests 10
+# suites 0
+# pass 10
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 23826.363241

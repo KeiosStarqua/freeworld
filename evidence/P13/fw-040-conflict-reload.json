@@ -1,0 +1,9 @@
+{
+  "acceptance": "FW-040",
+  "lane": "persisted-conflict-across-reload",
+  "rejectedId": "f02fdd3e28bcea4633be7b10c5830e96",
+  "historyBefore": 1,
+  "rejectedAfterReload": {
+    "f02fdd3e28bcea4633be7b10c5830e96": "Already gathered"
+  }
+}

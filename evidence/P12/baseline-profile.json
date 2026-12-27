@@ -1,0 +1,56 @@
+{
+  "generated_at": "2026-12-27T13:55:29.724Z",
+  "scope": "Source and fixture static profile only; no browser, WebGL, GPU, thermal or frame measurements were possible in this environment.",
+  "environment": {
+    "node": "v22.23.4",
+    "browser_measurements": "UNTESTED (no Playwright; no headless Chromium launched)",
+    "gpu_measurements": "UNTESTED (software/headless GPU unavailable per P00)",
+    "physical_mobile": "UNTESTED (FW-039)"
+  },
+  "world_bounds": {
+    "min": -72,
+    "max": 72,
+    "size": 145,
+    "chunk_size": 16,
+    "chunks_per_axis": 10
+  },
+  "fixture": {
+    "seed": 7351,
+    "resource_tiles": 3651,
+    "resource_tiles_in_old_populate_radius_2450": 2780,
+    "resource_tiles_in_old_near_radius_270": 262,
+    "old_distant_tree_tiles_beyond_270": 572,
+    "old_tree_tiles_in_radius": 695,
+    "old_non_tree_tiles_in_radius": 2085,
+    "estimated_full_detail_instances_near": 1554,
+    "estimated_distant_instances": 572
+  },
+  "old_populate": {
+    "tiles_scanned_per_call": 21025,
+    "sq_distance_render_cutoff": 2450,
+    "sq_distance_near_cutoff": 270,
+    "recenter_trigger_tiles": 6,
+    "draws_estimated_shape_material_batches": "<= 9 InstancedMesh per populate (shape x material pairs used)",
+    "world_diff_serialization": "full JSON.stringify of cleared/buildings/notes/home on each view update",
+    "shadow_refresh": "every moving frame + jump + goHome + world edit"
+  },
+  "synthetic_world_diff_key_bytes": 19026,
+  "hotspots": {
+    "src/scene.js (pre-P12)": [
+      "set(): JSON.stringify([w.cleared, w.buildings, w.notes, home]) on every view update",
+      "set(): populate() rebuilds all nearby scenery synchronously on any world edit",
+      "populate(): scans all 145x145 tiles per call, four fresh Batch collectors, one InstancedMesh per shape/material",
+      "draw(): populate() whenever player moves >6 tiles from center",
+      "walk(): renderer.shadowMap.needsUpdate=true on every moving frame/jump",
+      "resize(): fixed 1.6 DPR cap, no quality governor",
+      "displayPeers(): new T.Vector3 per peer per frame; dispose materials only, no resource registry",
+      "draw(): no context-loss handlers; no chunk invalidation counters; no LOD hysteresis"
+    ],
+    "src/art.js (pre-P12)": [
+      "Batch.add(): creates a new InstancedMesh every add; no buffer reuse or per-chunk buckets",
+      "Batch.put(): allocates a Matrix4 clone + Color per instance",
+      "traveller(): allocates a new MeshStandardMaterial per body part"
+    ]
+  },
+  "notes": "All frame/draw/triangle/memory/input metrics required by the P12 profile are recorded as UNTESTED until a browser/GPU runner exists."
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "freeworld.p09.p10-p11-rerun.v1",
+  "status": "PASS",
+  "migrationReportRevision": "freeworld.migration.p09.v2",
+  "snapshotRevision": "freeworld.snapshot.p09.v1",
+  "extensionSections": [
+    "ext.p10.encounters",
+    "ext.p11.progression"
+  ],
+  "extensionSchemas": {
+    "ext.p10.encounters": "freeworld.snapshot.p10.encounters.v1",
+    "ext.p11.progression": "freeworld.snapshot.p11.progression.v1"
+  },
+  "profileRuns": [
+    {
+      "profileType": "open",
+      "profileId": "d86a49f4c9af4e20077cfcee5229339b2ceedd64bff0e62d8987aaf279fe4471",
+      "encounterId": "fffa1651b91a7e2fba84cd88396b10d7f189fb9d836ee2ac2617efcb542cea08",
+      "encounterPhase": "reward",
+      "encounterTurn": 3,
+      "encounterWon": true,
+      "encounterStoryGranted": true,
+      "progressionContentVersion": "seasons-2026-12-27.1",
+      "progressionMode": {
+        "kind": "open"
+      },
+      "seasonIndex": 1,
+      "seasonId": "season_2026_12.s1",
+      "archivedSeasons": 1,
+      "seasonObjectiveCount": 2,
+      "projectCount": 3,
+      "projectStageCompleted": true,
+      "contributionCount": 2,
+      "usedReceiptCount": 40,
+      "cropCycleCount": 1,
+      "rewardClaimCount": 1,
+      "playerLevel": 5,
+      "epoch": null,
+      "initialSnapshotDigest": "3e9a3b4628865597eee89fbeb81d1737594f92f33bc63f57fc7f694885320b71",
+      "populatedSnapshotDigest": "f9085e7c84d0b342f7b180e31f8c8bb8be38a30f3977709812a7a971970294ca",
+      "archiveBytes": 7863,
+      "p10SectionSha256": "b309b5a2873ea8fbf751850c0fcfb7decdf475fffcb1d61bf7a8d86eae8ae77b",
+      "p11SectionSha256": "13f9e8f6f65c8dd1f54c128ea37c1cb973b63b61a4cc29fd0201f27b9004fc4b",
+      "migrationReportDigest": "e6e984f2be88ae9f1022ad038e00dc58bea146c03a105e5c497351de846118ce",
+      "migrationGenesisRoot": "4123e633ddf4d4bed4004f801f87f179dd27e4aa529f9d4fd4c8a912589a4717",
+      "legacyUnchanged": true
+    },
+    {
+      "profileType": "stewarded",
+      "profileId": "56b6455293fe815a1bf7dfe84477f521ff0e12a06c309bfe6bca125f8b79c9b6",
+      "encounterId": "466642956cd1f6ec06a4fee0ee93b3d9d12a77f8f7be51aaf1590026df4a177b",
+      "encounterPhase": "reward",
+      "encounterTurn": 3,
+      "encounterWon": true,
+      "encounterStoryGranted": true,
+      "progressionContentVersion": "seasons-2026-12-27.1",
+      "progressionMode": {
+        "kind": "stewarded",
+        "p05_enabled": true
+      },
+      "seasonIndex": 1,
+      "seasonId": "season_2026_12.s1",
+      "archivedSeasons": 1,
+      "seasonObjectiveCount": 2,
+      "projectCount": 3,
+      "projectStageCompleted": true,
+      "contributionCount": 2,
+      "usedReceiptCount": 40,
+      "cropCycleCount": 1,
+      "rewardClaimCount": 1,
+      "playerLevel": 5,
+      "epoch": 1,
+      "initialSnapshotDigest": "12b1e4efa1152404b7e33cbb958505f2d61a7da377dad23ff15b8425769091f4",
+      "populatedSnapshotDigest": "6bb32d2368557d892455211676ff10aa734ae0e6552beab539469b15e52e2cf2",
+      "archiveBytes": 7917,
+      "p10SectionSha256": "4793327f2076c85d46ce274e2dfda93a1786d07aec28b3fb67428c4aaf3b866c",
+      "p11SectionSha256": "c314af0d3530793108d056c9f7938651ec7b0c6a0367ec897f20fd2565a91fb9",
+      "migrationReportDigest": "c098f241eb88e9bab4198336969d94a552d9c8634c636eea81305450ad969f6c",
+      "migrationGenesisRoot": "a48b850a582960d2f94c786756775346b0a4d8f162a38f9cb46b59c24c73eee6",
+      "legacyUnchanged": true
+    }
+  ]
+}

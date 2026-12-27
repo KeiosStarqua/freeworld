@@ -1,0 +1,97 @@
+{
+  "fixture": "FW-036",
+  "arc": "co-op",
+  "players": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ],
+  "project": "p_harbor_beacon",
+  "stagesCompleted": 2,
+  "stage1Debited": {
+    "wood": 30,
+    "stone": 15
+  },
+  "stage2Debited": {
+    "plank": 6,
+    "crystal": 2
+  },
+  "bothReachedEnding": true,
+  "combatUsed": false,
+  "conserved": true,
+  "levels": {
+    "A": 4,
+    "B": 4
+  },
+  "contributions": [
+    {
+      "receiptId": "3e2d74058fe95142febc45dfc1cb69a695c3ea1ad4c2711586350524c0d3179a",
+      "projectId": "p_harbor_beacon",
+      "stageId": "s1",
+      "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "asset": "wood",
+      "requested": 20,
+      "accepted": 20,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "active",
+      "refunded": false,
+      "seq": 0
+    },
+    {
+      "receiptId": "3e56614a3fe4477384dc0b59de407de46543fdca95f5ca36605a58f2e6c040b5",
+      "projectId": "p_harbor_beacon",
+      "stageId": "s1",
+      "actor": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "asset": "stone",
+      "requested": 15,
+      "accepted": 15,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "active",
+      "refunded": false,
+      "seq": 1
+    },
+    {
+      "receiptId": "f631be8b66d8b9febff3c32b6a430400c61d17750a22f63aa850323101d24579",
+      "projectId": "p_harbor_beacon",
+      "stageId": "s1",
+      "actor": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "asset": "wood",
+      "requested": 10,
+      "accepted": 10,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "active",
+      "refunded": false,
+      "seq": 2
+    },
+    {
+      "receiptId": "b7e00d6010b17abe365c03de9a82b590c8bc0b2f580788fcb060f4114aa1f654",
+      "projectId": "p_harbor_beacon",
+      "stageId": "s2",
+      "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "asset": "plank",
+      "requested": 6,
+      "accepted": 6,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "active",
+      "refunded": false,
+      "seq": 0
+    },
+    {
+      "receiptId": "1cbe48bfaa0a2c2172c8b942a6658cdbc4fdbddb5fdbf8ea24e5f9e3f5682ba1",
+      "projectId": "p_harbor_beacon",
+      "stageId": "s2",
+      "actor": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "asset": "crystal",
+      "requested": 2,
+      "accepted": 2,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "active",
+      "refunded": false,
+      "seq": 1
+    }
+  ]
+}

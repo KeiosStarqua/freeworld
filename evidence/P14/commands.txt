@@ -1,0 +1,23 @@
+# P14 commands (sanitized)
+# Model (offline JS mirror; no sockets)
+P14_WRITE_EVIDENCE=1 node --test tests/lab/model.test.mjs > evidence/P14/model-test.txt 2>&1
+
+# FW-042 / FW-043 real private peers via pueue (isolated netns)
+scripts/lab/netns.sh node scripts/lab/scenarios.mjs --only fw042 --out reports/perf --evidence evidence/P14
+scripts/lab/netns.sh node scripts/lab/scenarios.mjs --only fw043 --out reports/perf --evidence evidence/P14
+
+# FW-044 full acceptance load (pueue default group)
+scripts/lab/netns.sh node scripts/lab/load.mjs --out reports/perf --evidence evidence/P14 --tag fw044 --actors 8 --reps 3 --warmup 60 --steady 300 --recovery 60 --presence on
+
+# Supplementary short no-presence comparison (not acceptance duration)
+scripts/lab/netns.sh node scripts/lab/load.mjs --out reports/perf --evidence evidence/P14 --tag fw044-nopresence --actors 8 --reps 1 --warmup 20 --steady 40 --recovery 20 --presence off --reconnect-start-ms 5000 --reconnect-interval-ms 60000
+
+# Local gate / regression checks
+bash tools/local-gate.sh > evidence/P14/local-gate.txt 2>&1
+node --test tests/lab/model.test.mjs
+node --test tests/fixtures/reed-landing.test.mjs > evidence/P14/regression-v1-reed.txt 2>&1
+node --test tests/rules.test.mjs > evidence/P14/regression-v1-rules.txt 2>&1
+node --test tests/v2/protocol.test.mjs > evidence/P14/regression-v2-protocol.txt 2>&1
+node --test tests/convergence/convergence.test.mjs > evidence/P14/regression-convergence.txt 2>&1
+node --test tests/sync/*.test.mjs > evidence/P14/regression-sync.txt 2>&1   # 30/31 under external pueue CPU contention; FW-013 p95 2.32/3.91 ms vs <=2 ms; no src change
+node --check scripts/lab/cluster.mjs scripts/lab/scenarios.mjs scripts/lab/load.mjs tests/lab/model.test.mjs

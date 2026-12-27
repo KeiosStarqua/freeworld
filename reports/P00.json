@@ -1,0 +1,299 @@
+{
+  "task": "P00",
+  "status": "PASS",
+  "prerequisite_versions": {},
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree; uncommitted P00 files on base commit 70ce519741548915ca8deeedb816ab230e33e67d (coordinator owns integration)",
+  "changed_files": [
+    "fixtures/v1-baseline/** (57 files copied from FreeWorld-Agent-Pack/FreeWorld/, read-only)",
+    "docs/decisions/README.md",
+    "docs/decisions/0001-default-open.md",
+    "docs/decisions/0002-conditional-stewarded.md",
+    "docs/decisions/0003-v1-compatibility.md",
+    "docs/decisions/0004-one-economy-contract-per-atlas.md",
+    "docs/decisions/0005-independent-presence.md",
+    "docs/decisions/0006-immutable-game-rule-version.md",
+    "docs/decisions/0007-v2-saves-new-namespace.md",
+    "docs/decisions/0008-opt-in-import.md",
+    "docs/decisions/0009-zero-automatic-public-deployment.md",
+    "docs/decisions/0010-open-rollback-vs-trusted-settlement.md",
+    "docs/module-ownership.md",
+    "docs/dependency-ledger.md",
+    "docs/build-manifest.md",
+    "docs/AGENTS.md",
+    "reports/AGENTS.md",
+    "evidence/AGENTS.md",
+    "fixtures/AGENTS.md",
+    "tools/AGENTS.md",
+    "AGENTS.md",
+    "tools/local-gate.sh",
+    "evidence/P00/environment.txt",
+    "evidence/P00/fixture-sha256-verify.txt",
+    "evidence/P00/v1-verification.txt",
+    "evidence/P00/pack-sha256-verify.txt",
+    "evidence/P00/live-repo-state.txt",
+    "evidence/P00/local-gate.txt",
+    "reports/P00.md",
+    "reports/P00.json"
+  ],
+  "interface_diff": [],
+  "commands": [
+    {
+      "command": "cd FreeWorld-Agent-Pack/FreeWorld && sha256sum -c SHA256SUMS",
+      "exit_code": 0,
+      "result": "56 listed files OK; SHA256SUMS sha256 e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2"
+    },
+    {
+      "command": "cd FreeWorld-Agent-Pack && sha256sum -c PACK-SHA256SUMS",
+      "exit_code": 0,
+      "result": "85 pack entries OK"
+    },
+    {
+      "command": "cp -a FreeWorld-Agent-Pack/FreeWorld/. fixtures/v1-baseline/ && chmod -R a-w fixtures/v1-baseline && cd fixtures/v1-baseline && sha256sum -c SHA256SUMS",
+      "exit_code": 0,
+      "result": "57 fixture files; 56 listed entries OK; read-only"
+    },
+    {
+      "command": "node --version; npm --version; python3 --version; git --version; rustc --version; cargo --version; fdev --version; freenet --version; chromium --version; google-chrome --version",
+      "exit_code": 0,
+      "result": "versions recorded in evidence/P00/environment.txt; no build commands run"
+    },
+    {
+      "command": "sha256sum -c SHA256SUMS (live repo root)",
+      "exit_code": 0,
+      "result": "8 mismatches from preserved user commits after v1 baseline; fixture remains unmodified; recorded in evidence/P00/live-repo-state.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (FW-001; release remains NO-GO); output in evidence/P00/local-gate.txt"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "os": "Linux 7.0.0-34-generic x86_64 GNU/Linux",
+    "distro": "Ubuntu 26.04.1 LTS",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "git": "2.56.0",
+    "rustc": "1.93.1 (version only; no build run)",
+    "cargo": "1.93.1 (version only; no build run)",
+    "rustup": "MISSING",
+    "justrust": "MISSING",
+    "wasm32_target": "UNKNOWN (rustup absent)",
+    "fdev": "0.3.344",
+    "freenet": "1.0.0 (7907b3fce619)",
+    "chromium": "157.0.8103.38",
+    "google_chrome": "156.0.8078.79",
+    "playwright_cli": "MISSING",
+    "branch": "main",
+    "head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "network_used": false,
+    "local_rust_build_used": false,
+    "publication": "none"
+  },
+  "fixtures": [
+    {
+      "path": "fixtures/v1-baseline/",
+      "role": "isolated read-only v1 rollback fixture",
+      "file_count": 57,
+      "manifest": "SHA256SUMS",
+      "manifest_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+      "file_list_sha256": "bc2e65ad9f1f6d324fd86de006311d44c3ee40af4fc1c736ec8d6de3024a9e13",
+      "checksum_result": "56/56 listed files OK; 57 total entries",
+      "read_only": true,
+      "atlas_id": "4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3",
+      "atlas_domain": "freeworld/v1/archipelago",
+      "bin_atlas_bytes": 24,
+      "bin_atlas_last_byte_hex": "6f",
+      "bin_atlas_trailing_newline": false,
+      "bin_atlas_sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
+      "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+      "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+      "example_sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+      "live_secrets": "none (only public bin/key and disposable example identity)",
+      "evidence": "evidence/P00/fixture-sha256-verify.txt, evidence/P00/v1-verification.txt"
+    },
+    {
+      "path": "evidence/P00/local-gate.txt",
+      "role": "captured local gate output",
+      "evidence": "bash tools/local-gate.sh"
+    }
+  ],
+  "results": [
+    {
+      "claim": "FW-001 unmodified v1 input verified: 57 entries match, isolated rollback fixture exists, no live secrets",
+      "status": "PASS",
+      "evidence": [
+        "evidence/P00/fixture-sha256-verify.txt",
+        "evidence/P00/pack-sha256-verify.txt",
+        "evidence/P00/v1-verification.txt",
+        "fixtures/v1-baseline/"
+      ],
+      "observed": "57 files in extracted v1 tree and fixture; 56 SHA256SUMS entries OK exit 0; SHA256SUMS digest e0391f6f...; PACK-SHA256SUMS 85 entries OK; fixture read-only; no live secrets"
+    },
+    {
+      "claim": "Prompt-named v1 archive SHA-256 991704a70f64606cdbbec47732e2f4c372ede3fcb35145a0d122b99228d4c52b recomputed from archive bytes",
+      "status": "BLOCKED",
+      "evidence": [
+        "evidence/P00/v1-verification.txt"
+      ],
+      "observed": "Archive file not present in workspace. Workspace FreeWorld-Agent-Pack.zip is fe1024c1699afa53636912cb20845b871690ecf36f3ea19afcdd95c7e531ab34; extracted tree verified against SHA256SUMS instead."
+    },
+    {
+      "claim": "bin/atlas preserved as literal bytes with no trailing newline",
+      "status": "PASS",
+      "evidence": [
+        "evidence/P00/v1-verification.txt",
+        "tools/local-gate.sh"
+      ],
+      "observed": "24 bytes, sha256 d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227, last byte 0x6f"
+    },
+    {
+      "claim": "Decision records cover all required decisions and choose open rollback vs trusted settlement explicitly",
+      "status": "PASS",
+      "evidence": [
+        "docs/decisions/README.md",
+        "docs/decisions/0001-default-open.md",
+        "docs/decisions/0002-conditional-stewarded.md",
+        "docs/decisions/0003-v1-compatibility.md",
+        "docs/decisions/0004-one-economy-contract-per-atlas.md",
+        "docs/decisions/0005-independent-presence.md",
+        "docs/decisions/0006-immutable-game-rule-version.md",
+        "docs/decisions/0007-v2-saves-new-namespace.md",
+        "docs/decisions/0008-opt-in-import.md",
+        "docs/decisions/0009-zero-automatic-public-deployment.md",
+        "docs/decisions/0010-open-rollback-vs-trusted-settlement.md"
+      ],
+      "observed": "10 decision records plus index; default Open, Stewarded conditional/off, open rollback default vs trusted settlement only in Stewarded"
+    },
+    {
+      "claim": "Module ownership table, dependency ledger and build manifest status/plan delivered",
+      "status": "PASS",
+      "evidence": [
+        "docs/module-ownership.md",
+        "docs/dependency-ledger.md",
+        "docs/build-manifest.md"
+      ],
+      "observed": "Ownership, task/interface/tool dependency ledger and v2 manifest plan; release-manifest.json intentionally absent until P16 build"
+    },
+    {
+      "claim": "One command runs the local P00 gate",
+      "status": "PASS",
+      "evidence": [
+        "tools/local-gate.sh",
+        "evidence/P00/local-gate.txt"
+      ],
+      "observed": "bash tools/local-gate.sh -> P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)"
+    },
+    {
+      "claim": "Tool versions recorded",
+      "status": "PASS",
+      "evidence": [
+        "evidence/P00/environment.txt"
+      ],
+      "observed": "Node 22.23.4, npm 10.9.9, Python 3.14.8, git 2.56.0, rustc/cargo 1.93.1 version-only, fdev 0.3.344, freenet 1.0.0, Chromium 157, justrust/rustup/Playwright MISSING"
+    },
+    {
+      "claim": "Rust/native/contract/WASM build or test verification",
+      "status": "BLOCKED",
+      "evidence": [
+        "evidence/P00/environment.txt"
+      ],
+      "observed": "Local cargo/rustc builds prohibited by environment rules; justrust and rustup are absent; wasm32 target unknown. P00 did not run any Rust build/test. Full verification deferred to P01/P16 when hosted build path and Node 24 are available."
+    },
+    {
+      "claim": "v2 Node/browser/node-integration test suites",
+      "status": "UNTESTED",
+      "evidence": [
+        "docs/build-manifest.md"
+      ],
+      "observed": "No v2 feature implemented in P00; installed Node v22.23.4 is below project-expected Node 24 and Playwright CLI is absent. P01 owns reproduction; all FW-002..FW-052 remain UNTESTED."
+    },
+    {
+      "claim": "v2 release manifest and release gate decisions",
+      "status": "UNTESTED",
+      "evidence": [
+        "docs/build-manifest.md",
+        "reports/P00.md"
+      ],
+      "observed": "No root release-manifest.json exists; release remains NO-GO; P16 creates manifest after clean builds and evidence."
+    },
+    {
+      "claim": "Public deployment, real identities, live network",
+      "status": "N/A",
+      "evidence": [
+        "docs/decisions/0009-zero-automatic-public-deployment.md"
+      ],
+      "observed": "Prohibited by P00; none performed."
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "v1 fixture file count",
+      "value": 57,
+      "unit": "files"
+    },
+    {
+      "metric": "SHA256SUMS entries verified",
+      "value": 56,
+      "unit": "files",
+      "result": "all OK, exit 0"
+    },
+    {
+      "metric": "PACK-SHA256SUMS entries verified",
+      "value": 85,
+      "unit": "files",
+      "result": "all OK, exit 0"
+    },
+    {
+      "metric": "bin/atlas size",
+      "value": 24,
+      "unit": "bytes",
+      "result": "last byte 0x6f, no trailing newline"
+    },
+    {
+      "metric": "decision records",
+      "value": 10,
+      "unit": "records"
+    },
+    {
+      "metric": "live root SHA256SUMS mismatches from preserved user commits",
+      "value": 8,
+      "unit": "files",
+      "result": "expected user work; fixture untouched"
+    }
+  ],
+  "failure_evidence": [
+    {
+      "item": "Prompt-named v1 archive SHA-256 not independently recomputable",
+      "status": "BLOCKED",
+      "detail": "Archive bytes absent; extracted tree checksums and PACK-SHA256SUMS verified. Recorded in evidence/P00/v1-verification.txt."
+    },
+    {
+      "item": "justrust/rustup/Node 24/Playwright unavailable",
+      "status": "BLOCKED",
+      "detail": "Rust build/test verification and full Node/browser reproduction not run in P00; no local cargo executed."
+    },
+    {
+      "item": "Live root differs from v1 SHA256SUMS in 8 files",
+      "status": "PRESERVED_USER_WORK",
+      "detail": "Pre-existing user commits after v1 baseline; listed in evidence/P00/live-repo-state.txt; P00 did not modify or revert them."
+    }
+  ],
+  "residual_risks": [
+    "Read-only fixture permissions are filesystem metadata; verify SHA256SUMS before use or copying.",
+    "Dependency ledger references untracked pack; use fixtures/v1-baseline as the isolated verified reference.",
+    "P01 must re-measure baseline on Node 24/Rust/Freenet; prior v1 evidence from pack is historical only and was not rerun in P00.",
+    "No v2 release identity or evidence exists; all release tiers are NO-GO until P16."
+  ],
+  "rollback": [
+    "Restore old source/artifacts from read-only fixtures/v1-baseline/ after verifying SHA256SUMS.",
+    "Revert P00-created docs, reports, evidence, fixtures, tools files and AGENTS.md DOX index change; leave pre-existing user commits/untracked files intact.",
+    "No source, binary, save, key, node data or public state was modified, so no data rollback is required."
+  ],
+  "next_owner": "P01"
+}

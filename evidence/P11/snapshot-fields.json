@@ -1,0 +1,25 @@
+{
+  "schema": "freeworld.progression.snapshot-fields.v1",
+  "fields": [
+    "version",
+    "profileId",
+    "contentVersion",
+    "mode",
+    "seasonIndex",
+    "baseSeasonId",
+    "seasonId",
+    "seasonObjectives",
+    "archivedSeasons",
+    "players",
+    "usedReceipts",
+    "cropCycles",
+    "projects",
+    "contributions",
+    "rewardClaims",
+    "epoch"
+  ],
+  "roundtripEqual": true,
+  "extraFieldRejected": "BAD_SNAPSHOT",
+  "badLevelRejected": "BAD_SNAPSHOT",
+  "note": "P09 snapshot/migration must include these fields and be re-run after P11 adds them"
+}

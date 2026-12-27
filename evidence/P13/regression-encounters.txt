@@ -1,0 +1,76 @@
+TAP version 13
+# Subtest: content registry validates bounded definitions and rejects malformed content
+ok 1 - content registry validates bounded definitions and rejects malformed content
+  ---
+  duration_ms: 3.569675
+  type: 'test'
+  ...
+# Subtest: hash/canonical JSON/IDs/formulas match pinned golden vectors
+ok 2 - hash/canonical JSON/IDs/formulas match pinned golden vectors
+  ---
+  duration_ms: 2.492654
+  type: 'test'
+  ...
+# Subtest: NPC placement reproducible from seed/content version with deterministic blocked fallback; P06 reach and P07 visibility
+ok 3 - NPC placement reproducible from seed/content version with deterministic blocked fallback; P06 reach and P07 visibility
+  ---
+  duration_ms: 26.582932
+  type: 'test'
+  ...
+# Subtest: FW-032 both profiles: Guard turns 5 into 3, duplicate winning turn yields exactly one reward receipt
+ok 4 - FW-032 both profiles: Guard turns 5 into 3, duplicate winning turn yields exactly one reward receipt
+  ---
+  duration_ms: 17.015268
+  type: 'test'
+  ...
+# Subtest: FW-033 both profiles: absent member blocks without timeout; rejoin same turn; remaining exit without reward or loss
+ok 5 - FW-033 both profiles: absent member blocks without timeout; rejoin same turn; remaining exit without reward or loss
+  ---
+  duration_ms: 2.741105
+  type: 'test'
+  ...
+# Subtest: guardian multi-stage and retreat give no partial boss reward; peaceful alternative grants equivalent story access
+ok 6 - guardian multi-stage and retreat give no partial boss reward; peaceful alternative grants equivalent story access
+  ---
+  duration_ms: 1.247755
+  type: 'test'
+  ...
+# Subtest: turn determinism: all choice permutations and 30/120 Hz polling match; duplicate/conflict/stale rejection
+ok 7 - turn determinism: all choice permutations and 30/120 Hz polling match; duplicate/conflict/stale rejection
+  ---
+  duration_ms: 7.211497
+  type: 'test'
+  ...
+# Subtest: party rules: Open unanimous continue vote, Stewarded withdrawal, parallel run rejection and travel surrender
+ok 8 - party rules: Open unanimous continue vote, Stewarded withdrawal, parallel run rejection and travel surrender
+  ---
+  duration_ms: 1.109102
+  type: 'test'
+  ...
+# Subtest: Stewarded deadline in signed receipt ticks assigns Guard to missing participant; Open rejects
+ok 9 - Stewarded deadline in signed receipt ticks assigns Guard to missing participant; Open rejects
+  ---
+  duration_ms: 5.879653
+  type: 'test'
+  ...
+# Subtest: end-to-end quest: guide -> encounter -> journal; tutorial/controls/focus/telegraph text alternatives and fail-retry
+ok 10 - end-to-end quest: guide -> encounter -> journal; tutorial/controls/focus/telegraph text alternatives and fail-retry
+  ---
+  duration_ms: 1.447594
+  type: 'test'
+  ...
+# Subtest: engagement invariants across seeded deterministic playthroughs
+ok 11 - engagement invariants across seeded deterministic playthroughs
+  ---
+  duration_ms: 17.167778
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 173.649883

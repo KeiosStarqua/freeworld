@@ -1,0 +1,342 @@
+{
+  "schema": "freeworld.encounters.content.v1",
+  "content_version": "encounters-2026-12-27.1",
+  "limits": {
+    "max_party": 4,
+    "max_turns": 20,
+    "max_reward_slots": 4,
+    "max_stages": 4,
+    "max_text_chars": 160
+  },
+  "biomes": [
+    {
+      "id": "thornmere_grove",
+      "name": "Thornmere Grove",
+      "realm": "haven",
+      "kind": "grove",
+      "description": "A low-poly meadow of wind-bent thorn trees and berry ferns."
+    },
+    {
+      "id": "tidewash_shoals",
+      "name": "Tidewash Shoals",
+      "realm": "haven",
+      "kind": "shore",
+      "description": "Glass-still shallows and pale shingle at the edge of Haven."
+    },
+    {
+      "id": "emberkiln_ruin",
+      "name": "Emberkiln Ruin",
+      "realm": "ember",
+      "kind": "ruin",
+      "description": "A sunken kiln court in Ember Reach, overgrown with verdigris."
+    }
+  ],
+  "npcs": [
+    {
+      "id": "harbor_guide",
+      "name": "Mara Tidewrit",
+      "role": "harbor_guide",
+      "realm": "haven",
+      "biome": "tidewash_shoals",
+      "anchor": { "x": 2, "z": 8 },
+      "teaches": "gathering",
+      "unlocks": "tutorial_gathering",
+      "story_id": "journal.guide.gathering",
+      "tutorial": [
+        "Select a resource tile adjacent to your traveler.",
+        "Choose Gather to spend one action and collect the resource.",
+        "Rest restores your action points; travel back to the harbor guide any time."
+      ],
+      "lines": [
+        {
+          "code": "HARBOR_GUIDE_WELCOME",
+          "text": "Welcome ashore. Gather fiber and wood, then bring them to the gardener."
+        }
+      ]
+    },
+    {
+      "id": "gardener",
+      "name": "Rowan Thistlewick",
+      "role": "gardener",
+      "realm": "haven",
+      "biome": "thornmere_grove",
+      "anchor": { "x": -2, "z": 7 },
+      "teaches": "seed_projects",
+      "unlocks": "seed_projects",
+      "story_id": "journal.gardener.seed_projects",
+      "tutorial": [
+        "Keep at least one seed for planting.",
+        "Build a farm or grove on open ground to start a seed project.",
+        "Tend your plant until it is ready, then reap it once per cycle."
+      ],
+      "lines": [
+        {
+          "code": "GARDENER_WELCOME",
+          "text": "Seeds remember the sun. Plant one and tend it gently."
+        }
+      ]
+    },
+    {
+      "id": "cartographer",
+      "name": "Elsbeth Marrow",
+      "role": "cartographer",
+      "realm": "haven",
+      "biome": "tidewash_shoals",
+      "anchor": { "x": 3, "z": 8 },
+      "teaches": "ruin_directions",
+      "unlocks": "ruin_directions",
+      "story_id": "journal.cartographer.ruin_optional",
+      "points_to_encounter": "emberkiln_echo",
+      "tutorial": [
+        "The Emberkiln Ruin is an optional journey through the portal.",
+        "You may calm the ruin peacefully or face its echo; either grants the same story access.",
+        "Return to the harbor whenever you prefer to keep building."
+      ],
+      "lines": [
+        {
+          "code": "CARTOGRAPHER_WELCOME",
+          "text": "The Emberkiln Ruin lies beyond the portal. It is a choice, never a duty."
+        }
+      ]
+    }
+  ],
+  "opponents": [
+    {
+      "id": "bramble_warden",
+      "name": "Bramble Warden",
+      "kind": "standard",
+      "biome": "thornmere_grove",
+      "stages": [
+        {
+          "id": "bramble",
+          "name": "Bramble Warden",
+          "max_hp": 9,
+          "armor": 2,
+          "pattern": ["thorn_lash"]
+        }
+      ],
+      "telegraphs": [
+        {
+          "id": "thorn_lash",
+          "code": "THORN_LASH",
+          "text": "Bramble vines coil for a lashing strike.",
+          "damage": 5,
+          "icon": "plant"
+        }
+      ]
+    },
+    {
+      "id": "tideglass_skitter",
+      "name": "Tideglass Skitter",
+      "kind": "standard",
+      "biome": "tidewash_shoals",
+      "stages": [
+        {
+          "id": "skitter",
+          "name": "Tideglass Skitter",
+          "max_hp": 9,
+          "armor": 2,
+          "pattern": ["brine_feint", "riptide_cut"]
+        }
+      ],
+      "telegraphs": [
+        {
+          "id": "brine_feint",
+          "code": "BRINE_FEINT",
+          "text": "The skitter hides behind glassy brine; no damage this turn.",
+          "damage": 0,
+          "icon": "waves"
+        },
+        {
+          "id": "riptide_cut",
+          "code": "RIPTIDE_CUT",
+          "text": "The skitter lunges from the tide for 5 damage.",
+          "damage": 5,
+          "icon": "waves"
+        }
+      ]
+    },
+    {
+      "id": "ashbound_echo",
+      "name": "Ashbound Echo",
+      "kind": "standard",
+      "biome": "emberkiln_ruin",
+      "stages": [
+        {
+          "id": "echo",
+          "name": "Ashbound Echo",
+          "max_hp": 12,
+          "armor": 2,
+          "pattern": ["cinder_wail", "cinder_wail", "smolder"]
+        }
+      ],
+      "telegraphs": [
+        {
+          "id": "cinder_wail",
+          "code": "CINDER_WAIL",
+          "text": "Ash gathers into a wailing ember strike for 5 damage.",
+          "damage": 5,
+          "icon": "fire"
+        },
+        {
+          "id": "smolder",
+          "code": "SMOLDER",
+          "text": "The echo dims and smolders; no damage this turn.",
+          "damage": 0,
+          "icon": "fire"
+        }
+      ]
+    },
+    {
+      "id": "verdigris_colossus",
+      "name": "Verdigris Colossus",
+      "kind": "guardian",
+      "biome": "emberkiln_ruin",
+      "stages": [
+        {
+          "id": "mossbound_shell",
+          "name": "Mossbound Shell",
+          "max_hp": 12,
+          "armor": 2,
+          "pattern": ["verdigris_sweep"]
+        },
+        {
+          "id": "rune_heart",
+          "name": "Rune Heart",
+          "max_hp": 9,
+          "armor": 2,
+          "pattern": ["runewake", "still_heart"]
+        }
+      ],
+      "telegraphs": [
+        {
+          "id": "verdigris_sweep",
+          "code": "VERDIGRIS_SWEEP",
+          "text": "The colossus lifts a mossbound fist for 5 damage.",
+          "damage": 5,
+          "icon": "shield"
+        },
+        {
+          "id": "runewake",
+          "code": "RUNEWAKE",
+          "text": "Runes flare across the heart for 5 damage.",
+          "damage": 5,
+          "icon": "sparkle"
+        },
+        {
+          "id": "still_heart",
+          "code": "STILL_HEART",
+          "text": "The rune heart pauses to gather dust; no damage this turn.",
+          "damage": 0,
+          "icon": "heart"
+        }
+      ]
+    }
+  ],
+  "encounters": [
+    {
+      "id": "thornmere_bramble",
+      "name": "Thornmere Bramble",
+      "biome": "thornmere_grove",
+      "realm": "haven",
+      "site": "thornmere_grove",
+      "site_tile": { "x": 12, "z": 12 },
+      "opponent": "bramble_warden",
+      "difficulty": 1,
+      "story_id": "story.thornmere",
+      "drop_table": [
+        { "slot": "core", "asset": "fiber", "amount": 2, "source": "loot" }
+      ],
+      "peaceful": {
+        "steps": ["observe_growth", "offer_seed", "listen"],
+        "story_id": "story.thornmere",
+        "lines": [
+          { "code": "PEACEFUL_GROVE", "text": "You watch the brambles breathe, offer a seed, and listen." }
+        ]
+      },
+      "tutorial": [
+        "Strike deals attack 5 plus assist minus armor 2, at least 1.",
+        "Guard halves incoming damage rounded up: 5 becomes 3.",
+        "Mend restores 3 HP to the lowest-health ally."
+      ]
+    },
+    {
+      "id": "tidewash_skitter",
+      "name": "Tidewash Skitter",
+      "biome": "tidewash_shoals",
+      "realm": "haven",
+      "site": "tidewash_shoals",
+      "site_tile": { "x": 16, "z": 8 },
+      "opponent": "tideglass_skitter",
+      "difficulty": 1,
+      "story_id": "story.tidewash",
+      "drop_table": [
+        { "slot": "core", "asset": "stone", "amount": 2, "source": "loot" }
+      ],
+      "peaceful": {
+        "steps": ["watch_tide", "offer_grain", "listen"],
+        "story_id": "story.tidewash",
+        "lines": [
+          { "code": "PEACEFUL_SHOALS", "text": "You watch the tide, offer grain, and listen to the glasswing hum." }
+        ]
+      },
+      "tutorial": [
+        "The skitter telegraphs a feint before its cut; read the text cue.",
+        "Assist adds 2 damage to every strike this turn, capped at one bonus.",
+        "Retreat always withdraws without losing already committed spends."
+      ]
+    },
+    {
+      "id": "emberkiln_echo",
+      "name": "Emberkiln Echo",
+      "biome": "emberkiln_ruin",
+      "realm": "ember",
+      "site": "emberkiln_ruin",
+      "site_tile": { "x": -10, "z": -10 },
+      "opponent": "ashbound_echo",
+      "difficulty": 2,
+      "story_id": "story.emberkiln",
+      "drop_table": [
+        { "slot": "core", "asset": "crystal", "amount": 1, "source": "loot" }
+      ],
+      "peaceful": {
+        "steps": ["circle_ruin", "return_ember", "listen"],
+        "story_id": "story.emberkiln",
+        "lines": [
+          { "code": "PEACEFUL_ECHO", "text": "You circle the kiln, return a warm ember, and listen." }
+        ]
+      },
+      "tutorial": [
+        "The echo wails twice, then smolders; plan Guard for the wails.",
+        "The same story is granted by talking the ruin calm without any fight.",
+        "Boss rewards require a completed guardian encounter."
+      ]
+    },
+    {
+      "id": "emberkiln_guardian",
+      "name": "Emberkiln Guardian",
+      "biome": "emberkiln_ruin",
+      "realm": "ember",
+      "site": "emberkiln_guardian",
+      "site_tile": { "x": -12, "z": -12 },
+      "opponent": "verdigris_colossus",
+      "difficulty": 3,
+      "story_id": "story.emberkiln.guardian",
+      "drop_table": [
+        { "slot": "heart", "asset": "crystal", "amount": 2, "source": "loot" }
+      ],
+      "peaceful": {
+        "steps": ["bow_to_guardian", "offer_crystal", "listen"],
+        "story_id": "story.emberkiln.guardian",
+        "lines": [
+          { "code": "PEACEFUL_GUARDIAN", "text": "You bow to the colossus, offer a crystal, and listen to the rune heart." }
+        ]
+      },
+      "tutorial": [
+        "The guardian has two stages; the mossbound shell breaks first.",
+        "A defeated stage deals no damage that turn.",
+        "Leaving midway awards no guardian reward."
+      ]
+    }
+  ]
+}

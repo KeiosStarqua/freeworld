@@ -1,0 +1,63 @@
+{
+  "seed": 7351,
+  "contentVersion": "encounters-2026-12-27.1",
+  "anchorLocation": {
+    "npcId": "harbor_guide",
+    "anchor": {
+      "x": 2,
+      "z": 8
+    },
+    "tile": {
+      "x": 2,
+      "z": 8
+    },
+    "fallbackIndex": 0,
+    "blockedAnchor": false
+  },
+  "blockedFallback": {
+    "npcId": "harbor_guide",
+    "anchor": {
+      "x": 2,
+      "z": 8
+    },
+    "tile": {
+      "x": 7,
+      "z": 12
+    },
+    "fallbackIndex": 1,
+    "blockedAnchor": true
+  },
+  "blockedFallbackSeed4242": {
+    "npcId": "harbor_guide",
+    "anchor": {
+      "x": 2,
+      "z": 8
+    },
+    "tile": {
+      "x": -1,
+      "z": 9
+    },
+    "fallbackIndex": 1,
+    "blockedAnchor": true
+  },
+  "interactionStory": "journal.guide.gathering",
+  "entryPath": {
+    "approach": {
+      "x": 11,
+      "z": 11
+    },
+    "steps": 11,
+    "cost": 1226
+  },
+  "hiddenNpcProjectsToPlaceholder": true,
+  "p07Projection": {
+    "kind": "npc",
+    "id": "npc:gardener",
+    "settlementRef": "npc:gardener",
+    "hidden": true,
+    "hiddenReason": "moderator",
+    "placeholder": "Hidden content",
+    "deleted": false,
+    "historicalBytesPreserved": true
+  }
+}

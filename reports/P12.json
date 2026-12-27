@@ -1,0 +1,403 @@
+{
+  "task": "P12",
+  "status": "BLOCKED",
+  "status_note": "P12 implementation and Node tests/harness PASS; FW-037 Node invalidation PASS; FW-038 mesh lifecycle PASS but 1080p GPU p95 BLOCKED; FW-039 physical devices UNTESTED; current full-tree build blocked by concurrent P04 shared file mismatch (not P12).",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture created",
+    "P01": "PASS; Node v22.23.4 deviation; Playwright Python missing; no Rust toolchain/justrust",
+    "v1_baseline_sha256sums_digest": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "v1_baseline_sorted_file_list_digest": "bc2e65ad9f1f6d324fd86de006311d44c3ee40af4fc1c736ec8d6de3024a9e13",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": "missing",
+    "browser_runner": "absent; no headless Chromium launched",
+    "gpu_runner": "absent; software/headless GPU unavailable per P00",
+    "physical_mobile": "absent",
+    "rust_toolchain": "not used; no cargo/rustc; justrust unavailable per P00",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+    "domain_sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
+    "terrain_fixture": "tests/fixtures/terrain-7351-resources.json (seed 7351, 3651 tiles, P01)",
+    "p12_source_bundle_check": "evidence/P12/scene-bundle-check.json"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree on base commit 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P12 files; no commit/stage (coordinator owns integration); reports/P12-ui.patch unapplied proposed shared UI patch",
+  "changed_files": [
+    "src/scene.js",
+    "src/art.js",
+    "src/render/chunks.js",
+    "src/render/worldDiff.js",
+    "src/render/instanceIndex.js",
+    "src/render/lod.js",
+    "src/render/quality.js",
+    "src/render/scheduler.js",
+    "src/render/resources.js",
+    "src/render/stats.js",
+    "src/render/accessibility.js",
+    "src/render/chunkRenderer.js",
+    "src/render/AGENTS.md",
+    "tests/render/render.test.mjs",
+    "tests/render/baseline-profile.mjs",
+    "tests/render/benchmark.mjs",
+    "tests/render/AGENTS.md",
+    "evidence/P12/AGENTS.md",
+    "evidence/P12/baseline-profile.json",
+    "evidence/P12/fw-037.json",
+    "evidence/P12/fw-038.json",
+    "evidence/P12/fw-039.json",
+    "evidence/P12/summary.json",
+    "evidence/P12/node-prep-timings.ndjson",
+    "evidence/P12/node-tests.txt",
+    "evidence/P12/benchmark-pueue-log.txt",
+    "evidence/P12/build-check.txt",
+    "evidence/P12/isolated-build-check.txt",
+    "evidence/P12/scene-bundle-check.json",
+    "evidence/P12/syntax-check.txt",
+    "evidence/P12/commands.txt",
+    "reports/P12.md",
+    "reports/P12.json",
+    "reports/P12-ui.patch"
+  ],
+  "interface_diff": [
+    "src/art.js: adds exports geometries (shared shape geometries) and materials (shared materials); Batch.batches entries become {matrix,color,tile}; Batch.put signature unchanged; Batch.add sets instanceMatrix/instanceColor needsUpdate and computeBoundingSphere.",
+    "src/scene.js: imports src/render helpers; existing createScene return API preserved; additive methods stats()/getQuality()/setQuality(level|name|null)/setKeymap()/getKeymap()/setReducedMotion()/setSun()/getSun()/dispose(); existing info() fields unchanged.",
+    "src/render/chunks.js: WORLD_MIN=-72/WORLD_MAX=72/WORLD_SIZE=145/CHUNK_SIZE=16/CHUNKS_PER_AXIS=10; tileToChunk/chunkId/parseChunkId/tileKey/parseTileKey/tileChunkId/chunkBounds/chunkDistanceToPoint/chunkCenter/invalidatedChunksForTiles/allChunkIds.",
+    "src/render/worldDiff.js: WorldDiffTracker {update(world,home)->{changedTiles,revision,clearedChanged,buildingsChanged,notesChanged,homeChanged}, revisionForTile(tile), reset()}.",
+    "src/render/instanceIndex.js: InstanceIndex {add,set,remove(swap-delete with movedKey/movedIndex),get,getIndex,has,clear,keys,values,size}.",
+    "src/render/lod.js: LOD_FULL/LOD_SIMPLIFIED/LOD_IMPOSTOR, NEAR_TILES=16, SIMPLIFIED_TILES=48, LOD_HYSTERESIS=2, lodForDistance(distance,current).",
+    "src/render/quality.js: QUALITY_LEVELS (high 1024/1.6/1 -> shadow-512 -> shadow-256 -> dpr-1.25 -> dpr-1.0 -> foliage-low 256/1.0/0.5), QualityGovernor {record(frameMs,nowMs),evaluate,setManual(level|null),config,manual}.",
+    "src/render/scheduler.js: SliceScheduler {schedule(work,{priority,id,onDone}),run({shouldStop}),cancel,clear,busy}; FrameBudget {reset,charge,remaining,exhausted}.",
+    "src/render/resources.js: ResourceTracker {track,release,releaseMany,disposeAll,size,has,disposed}.",
+    "src/render/stats.js: nearestRank(samples,p), FrameStats {add,percentile,summary,clear}.",
+    "src/render/accessibility.js: TOUCH_TARGET_MIN_CSS_PX=44, DEFAULT_KEY_BINDINGS, Keymap {actionForCode,codesFor,bind,reset,toJSON,fromJSON}, createKeymap/loadKeymap/saveKeymap/prefersReducedMotion/meetsTouchTarget.",
+    "src/render/chunkRenderer.js: ChunkBucket/ChunkRenderer {rebuildChunk(chunkId,lod,batch),removeChunk,disposeAll,setLodShadows,setShadowsEnabled,stats} with per shape/material/chunk InstancedMesh capacity reuse and swap-delete stale-key removal.",
+    "No changes to shared UI (src/main.js, src/index.html, src/world.css), rules/, store/network/core/passport, package/locks, dist/, FreeWorld.html, or existing parent AGENTS.md; proposed shared UI changes are in reports/P12-ui.patch."
+  ],
+  "commands": [
+    {
+      "command": "node tests/render/baseline-profile.mjs --out evidence/P12",
+      "exit_code": 0,
+      "result": "Pre-change static/fixture renderer profile written (3651 resource tiles; 21025 old tiles scanned per populate; hotspots recorded; browser/GPU metrics explicitly UNTESTED)",
+      "evidence": "evidence/P12/baseline-profile.json"
+    },
+    {
+      "command": "node --test tests/render/render.test.mjs",
+      "exit_code": 0,
+      "result": "16 pass, 0 fail (chunks, world diff revisions, InstanceIndex swap-delete, LOD hysteresis, quality governor, scheduler/budget, resource tracker, stats, accessibility keymap/motion/touch, art Batch, ChunkRenderer reuse/disposal/20 cycles, scene source guardrails)",
+      "evidence": "evidence/P12/node-tests.txt"
+    },
+    {
+      "command": "id=$(pueue add --group default --working-directory \"$PWD\" --print-task-id -- node tests/render/benchmark.mjs --out evidence/P12); pueue wait --quiet --status success \"$id\"; pueue log --full \"$id\"",
+      "exit_code": 0,
+      "result": "Final pueue task 1435: FW-037 PASS counters; FW-038 lifecycle PASS + GPU p95 BLOCKED; FW-039 UNTESTED",
+      "evidence": "evidence/P12/benchmark-pueue-log.txt, evidence/P12/fw-037.json, evidence/P12/fw-038.json, evidence/P12/fw-039.json, evidence/P12/summary.json"
+    },
+    {
+      "command": "node --check src/scene.js && node --check src/art.js && node --check tests/render/benchmark.mjs && git diff --check -- src/scene.js src/art.js",
+      "exit_code": 0,
+      "result": "Syntax and whitespace checks OK",
+      "evidence": "evidence/P12/syntax-check.txt"
+    },
+    {
+      "command": "node --input-type=module -e \"import {build} from 'esbuild'; const r=await build({entryPoints:['src/scene.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2022',external:['ws']}); ...\"",
+      "exit_code": 0,
+      "result": "scene bundle 602455 B; eval false; new Function false; external assets false",
+      "evidence": "evidence/P12/scene-bundle-check.json"
+    },
+    {
+      "command": "FW_RELEASE=/tmp/opencode/p12-build node scripts/build.mjs",
+      "exit_code": 1,
+      "result": "BLOCKED by concurrent shared file mismatch: src/store.js imports missing presenceContext export from src/sync/presence.js (P04 parallel wave, not P12); no repo dist/FreeWorld.html touched",
+      "evidence": "evidence/P12/build-check.txt"
+    },
+    {
+      "command": "(cd /tmp/opencode/p12-iso && node scripts/build.mjs)  # isolated temp tree with P12 files + preserved v1 baseline shared files",
+      "exit_code": 0,
+      "result": "Built dist and standalone FreeWorld.html for 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3; dist/world.js 1600661 B; FreeWorld.html 1613333 B; no eval/new Function/external assets",
+      "evidence": "evidence/P12/isolated-build-check.txt"
+    },
+    {
+      "command": "python3 tests/browser.py (not run)",
+      "exit_code": null,
+      "result": "NOT RUN / BLOCKED: Playwright Python missing per P01; no headless browser launched",
+      "evidence": "reports/P01.md, evidence/P01/browser-test.txt"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "os": "Linux x86-64 (Ubuntu 26.04.1 LTS)",
+    "node": "v22.23.4",
+    "expected_node": "24 (project baseline); deviation recorded per P00/P01",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": false,
+    "browser_launched": false,
+    "gpu": "none; software/headless GPU unavailable per P00",
+    "physical_mobile": "none",
+    "rust_toolchain": "not used; no cargo/rustc/local build",
+    "pueue_benchmark_task": 1435,
+    "full_tree_build_status": "blocked by concurrent P04 shared src/store.js vs src/sync/presence.js mismatch (not P12)",
+    "isolated_build_status": "PASS in /tmp/opencode/p12-iso with preserved v1 shared files",
+    "scope": "Node pure-module tests, Node render-prep/resource-lifecycle harness, isolated esbuild/standalone build check; no WebGL/GPU/mobile measurements"
+  },
+  "fixtures": [
+    {
+      "path": "tests/fixtures/terrain-7351-resources.json",
+      "description": "P01 v1 seed 7351 resource coordinates (3,651 tiles) reused read-only by P12 baseline/benchmark; not modified",
+      "count": 3651
+    },
+    {
+      "path": "tests/render/baseline-profile.mjs",
+      "description": "Reproducible static source/fixture renderer baseline profile script; synthetic world cache-key sample",
+      "repository": "untracked P12 tests/render"
+    },
+    {
+      "path": "tests/render/benchmark.mjs",
+      "description": "Deterministic Node harness for FW-037/038/039; synthetic world snapshots built from terrain fixture; no live network/identities",
+      "repository": "untracked P12 tests/render"
+    }
+  ],
+  "results": [
+    {
+      "claim": "16x16 chunks floor((tile+72)/16), per shape/material/chunk buffers, tile lookup/swap-delete, dirty chunk + seam invalidation",
+      "status": "PASS",
+      "detail": "Chunk math and invalidatedChunksForTiles verified; ChunkRenderer reuses InstancedMesh buffers, swap-deletes stale keys and updates moved indices; removal/dispose tests pass",
+      "evidence": "tests/render/render.test.mjs, evidence/P12/node-tests.txt, src/render/chunks.js, src/render/chunkRenderer.js"
+    },
+    {
+      "claim": "Replace world-collection JSON.stringify with changed tile IDs and stable revisions",
+      "status": "PASS",
+      "detail": "WorldDiffTracker presence update yields changedTiles=[] and unchanged revision; single cleared-tile edit yields one tile and revision+1; scene source guard confirms no JSON.stringify",
+      "evidence": "tests/render/render.test.mjs, evidence/P12/node-tests.txt, src/render/worldDiff.js, src/scene.js"
+    },
+    {
+      "claim": "Distance LOD 16/48 with 2-tile hysteresis, frustum culling, 4ms slices, per-frame allocation budget",
+      "status": "PASS",
+      "detail": "Pure LOD/scheduler/budget tests pass; scene uses ChunkRenderer lod, frustum.intersectsBox, SliceScheduler maxSliceMs 4, FrameBudget 2048 units; real browser frame behavior UNTESTED",
+      "evidence": "tests/render/render.test.mjs, evidence/P12/node-tests.txt, src/render/lod.js, src/render/scheduler.js, src/scene.js"
+    },
+    {
+      "claim": "Quality governor 120-frame window, 2 over-budget drops, 5 sub-75% raises, >=5s interval, shadow->DPR->foliage, manual override",
+      "status": "PASS",
+      "detail": "Tumbling 120-frame window average, streak/interval tests, ordered levels and manual override tests pass; UI manual override button only in proposed reports/P12-ui.patch",
+      "evidence": "tests/render/render.test.mjs, evidence/P12/node-tests.txt, src/render/quality.js, src/scene.js"
+    },
+    {
+      "claim": "Nearby shadows refresh on actor/sun/tile changes; resource disposal on realm changes; context-loss handlers",
+      "status": "PASS",
+      "detail": "Scene casts shadows only for full-LOD chunks and actors; markShadowDirty on movement/peers/sun/tiles/quality/realm; resource trackers and ChunkRenderer disposal tested; webglcontextlost/restored handlers present; actual browser context-loss recovery UNTESTED",
+      "evidence": "src/scene.js, tests/render/render.test.mjs, evidence/P12/node-tests.txt"
+    },
+    {
+      "claim": "FW-037 local presence then one-tile edit: no static chunk rebuilt for presence, only dirty region for edit",
+      "status": "PASS",
+      "detail": "Node harness counters: 5 presence updates 0 invalidated/rebuilt chunks; edit tile 2,6 changed 1 tile, invalidated/rebuilt 1 chunk (id 44), 0 seam chunks, instances 183->182; seam edge tile -56,25 invalidates exactly chunks 60,61; browser runtime trace UNTESTED",
+      "evidence": "evidence/P12/fw-037.json, evidence/P12/summary.json, tests/render/benchmark.mjs"
+    },
+    {
+      "claim": "FW-037 browser runtime invalidation counters and renderer profile",
+      "status": "UNTESTED",
+      "detail": "No Playwright/browser runner; baseline-profile.json records static hotspots/counts only; no frame/draw/triangle/memory/input/before-after image measurements",
+      "evidence": "evidence/P12/baseline-profile.json, evidence/P12/commands.txt"
+    },
+    {
+      "claim": "FW-038 20 realm switches with no monotonic live mesh growth",
+      "status": "PASS",
+      "detail": "Node lifecycle simulation of production ChunkRenderer/ResourceTracker: 20 switches, 12 loaded chunks/realm, max live meshes 48, cumulative created=disposed=960, live meshes/chunks/tracked resources 0 after each dispose; Node render-prep p95 6.3122 ms (not GPU frame time)",
+      "evidence": "evidence/P12/fw-038.json, evidence/P12/node-prep-timings.ndjson, evidence/P12/summary.json"
+    },
+    {
+      "claim": "FW-038 p95 frame <=20 ms at 1080p on supported desktop GPU",
+      "status": "BLOCKED",
+      "detail": "No browser/GPU/software WebGL runner; hardware_frame_metrics null/UNTESTED; do not infer from Node timings",
+      "evidence": "evidence/P12/fw-038.json"
+    },
+    {
+      "claim": "FW-039 physical Android and iPhone mobile support (p95 <=33.3 ms low quality, usable touch controls, no clipped menus)",
+      "status": "UNTESTED",
+      "detail": "No physical devices; accessibility helper module tests pass; proposed UI patch unapplied",
+      "evidence": "evidence/P12/fw-039.json, reports/P12-ui.patch"
+    },
+    {
+      "claim": "Reduced motion, remappable keys/keyboard alternatives, touch targets >=44 CSS px, visible focus, 360x740 and 740x360 layouts",
+      "status": "PASS",
+      "detail": "Helpers/keymap/reduced-motion/touch-target tests pass in Node; scene honors prefers-reduced-motion and setKeymap; UI CSS/markup/Profile remap/quality/`?fwtest` hook are in reports/P12-ui.patch, NOT applied to shared files; real layouts and UI behavior UNTESTED until P13 applies and tests",
+      "evidence": "tests/render/render.test.mjs, src/render/accessibility.js, src/scene.js, reports/P12-ui.patch"
+    },
+    {
+      "claim": "Standalone single-file and hosted CSP-compatible build (no dynamic eval, no external assets)",
+      "status": "PASS",
+      "detail": "P12 source bundles standalone; isolated temp build with preserved v1 shared files produces dist/world.js and FreeWorld.html with no eval/new Function/external assets; current full-tree build BLOCKED by concurrent P04 missing presenceContext export in src/sync/presence.js (not P12), so repo dist/FreeWorld.html untouched and needs rebuild after merge",
+      "evidence": "evidence/P12/scene-bundle-check.json, evidence/P12/isolated-build-check.txt, evidence/P12/build-check.txt"
+    },
+    {
+      "claim": "Browser/UI test suite tests/browser.py and existing gameplay preserved",
+      "status": "BLOCKED",
+      "detail": "Playwright Python missing per P01; browser.py not run; no headless browser launched; existing scene API and art helpers preserved by compatibility tests and isolated build",
+      "evidence": "reports/P01.md, evidence/P01/browser-test.txt, tests/render/render.test.mjs, evidence/P12/isolated-build-check.txt"
+    },
+    {
+      "claim": "Rust native/contract build/tests",
+      "status": "N/A",
+      "detail": "No Rust/rules changes in P12; local cargo/rustc prohibited and justrust unavailable per P00",
+      "evidence": "reports/P00.md, evidence/P12/commands.txt"
+    },
+    {
+      "claim": "Live publication/real identities/network load",
+      "status": "N/A",
+      "detail": "Prohibited and not performed; synthetic fixture only",
+      "evidence": "evidence/P12/commands.txt"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P12 Node render test suite",
+      "value": {"pass": 16, "fail": 0},
+      "unit": "tests",
+      "scope": "Node v22.23.4, pure modules + Three.js InstancedMesh object lifecycle (no WebGL)",
+      "evidence": "evidence/P12/node-tests.txt"
+    },
+    {
+      "metric": "Pre-change baseline fixture/static renderer profile",
+      "value": {
+        "resource_tiles": 3651,
+        "old_populate_tiles_scanned_per_call": 21025,
+        "resource_tiles_in_old_radius_2450": 2780,
+        "resource_tiles_in_old_near_radius_270": 262,
+        "old_distant_tree_tiles_beyond_270": 572,
+        "estimated_full_detail_instances_near": 1554,
+        "estimated_distant_instances": 572,
+        "synthetic_world_diff_key_bytes": 19026
+      },
+      "unit": "tiles / instances / bytes",
+      "scope": "Static source/fixture profile; no browser/WebGL metrics",
+      "evidence": "evidence/P12/baseline-profile.json"
+    },
+    {
+      "metric": "FW-037 invalidation counters",
+      "value": {
+        "presence_updates": 5,
+        "static_chunk_invalidations_for_presence": 0,
+        "static_chunks_rebuilt_for_presence": 0,
+        "presence_revision_unchanged": true,
+        "edit_tile": "2,6",
+        "edit_changed_tiles": 1,
+        "edit_chunk_invalidations": 1,
+        "edit_chunks_rebuilt": 1,
+        "edit_invalidated_chunk_ids": [44],
+        "edit_seam_chunks": 0,
+        "edit_chunk_instances_before": 183,
+        "edit_chunk_instances_after": 182,
+        "seam_edge_tile": "-56,25",
+        "seam_edge_invalidated_chunks": [60, 61]
+      },
+      "unit": "counters",
+      "scope": "Node harness using production WorldDiffTracker, chunk helper and ChunkRenderer; browser runtime trace UNTESTED",
+      "evidence": "evidence/P12/fw-037.json, evidence/P12/summary.json"
+    },
+    {
+      "metric": "FW-038 20 realm switches resource lifecycle",
+      "value": {
+        "realm_switches": 20,
+        "loaded_chunks_per_realm": 12,
+        "max_live_meshes": 48,
+        "cumulative_created_meshes": 960,
+        "cumulative_disposed_meshes": 960,
+        "live_meshes_after_each_dispose": 0,
+        "live_chunks_after_each_dispose": 0,
+        "tracked_terrain_after_each_dispose": 0,
+        "tracked_actors_after_each_dispose": 0
+      },
+      "unit": "meshes/resources",
+      "scope": "Node Three.js object lifecycle simulation, no GPU upload/WebGL",
+      "evidence": "evidence/P12/fw-038.json, evidence/P12/node-prep-timings.ndjson"
+    },
+    {
+      "metric": "FW-038 Node render-prep timing (NOT GPU frame time)",
+      "value": {"n": 20, "p50_ms": 3.5278, "p95_ms": 6.3122, "min_ms": 2.5386, "max_ms": 7.5328},
+      "unit": "ms",
+      "scope": "Node geometry batch construction + Three object creation per realm; excludes WebGL/GPU/compositor",
+      "evidence": "evidence/P12/fw-038.json"
+    },
+    {
+      "metric": "FW-038 1080p supported desktop GPU p95 frame",
+      "value": {"p95_ms": null, "p99_ms": null, "budget_p95_ms": 20, "status": "BLOCKED"},
+      "unit": "ms",
+      "scope": "UNTESTED — browser/GPU unavailable",
+      "evidence": "evidence/P12/fw-038.json"
+    },
+    {
+      "metric": "FW-039 mobile low-quality p95 frame and device recordings",
+      "value": {"p95_ms": null, "budget_p95_ms": 33.3, "status": "UNTESTED"},
+      "unit": "ms",
+      "scope": "UNTESTED — physical Android/iPhone unavailable",
+      "evidence": "evidence/P12/fw-039.json"
+    },
+    {
+      "metric": "Bundle sizes and CSP checks",
+      "value": {
+        "scene_esbuild_bytes": 602455,
+        "isolated_dist_world_js_bytes": 1600661,
+        "isolated_standalone_html_bytes": 1613333,
+        "eval": false,
+        "new_Function": false,
+        "external_assets": false
+      },
+      "unit": "bytes / booleans",
+      "scope": "esbuild in-memory scene check and isolated /tmp build against preserved v1 shared files; no repo generated outputs modified",
+      "evidence": "evidence/P12/scene-bundle-check.json, evidence/P12/isolated-build-check.txt"
+    }
+  ],
+  "failure_evidence": [
+    {
+      "item": "Current full-tree build failed in shared concurrent P04 code",
+      "evidence": "evidence/P12/build-check.txt",
+      "exit_code": 1,
+      "detail": "src/store.js imports presenceContext from src/sync/presence.js, which currently has no such export. P12 did not modify either file; isolated build with preserved v1 shared files exits 0."
+    },
+    {
+      "item": "Browser/Playwright unavailable; no browser/headless Chromium run",
+      "evidence": "reports/P01.md, evidence/P01/browser-test.txt, evidence/P12/baseline-profile.json",
+      "exit_code": null,
+      "detail": "Playwright Python missing; no browser launched; all browser/GPU frame/shader/draw/memory/input/context-loss/video metrics UNTESTED/BLOCKED."
+    },
+    {
+      "item": "Physical mobile devices unavailable",
+      "evidence": "evidence/P12/fw-039.json",
+      "exit_code": null,
+      "detail": "No midrange Android or iPhone Safari hardware/recordings; FW-039 UNTESTED."
+    },
+    {
+      "item": "Shared UI accessibility patch unapplied",
+      "evidence": "reports/P12-ui.patch, reports/P12.md",
+      "exit_code": null,
+      "detail": "src/world.css 44px targets/2-row mobile bar/reduced-motion CSS and src/main.js keymap/Profile/quality/fwtest hook are proposed only because shared UI files are P13-owned; real layouts and UI behavior remain UNTESTED until P13 applies and checks them."
+    },
+    {
+      "item": "Generated outputs stale",
+      "evidence": "reports/P12.md",
+      "exit_code": null,
+      "detail": "dist/ and FreeWorld.html were intentionally not edited (P00/P16 ownership); rebuild via npm run build after shared merge."
+    }
+  ],
+  "residual_risks": [
+    "Node-only lifecycle/prep measurements cannot prove WebGL/GPU frame pacing, shader compilation, memory, thermal, context-loss recovery or real-device mobile performance; FW-038 p95 and FW-039 remain unverified.",
+    "LOD is per chunk AABB: tiles within 16 tiles are guaranteed full detail, but a partly-near chunk may render full detail beyond 16 tiles; 2-tile hysteresis is on promotion (demote at 16/48, promote at 14/46).",
+    "Quality governor uses 120 active-frame tumbling windows and average frame time, not per-frame p95; manual override UI is only proposed in reports/P12-ui.patch while scene.setQuality/getQuality APIs exist.",
+    "Geometry generator yields per chunk row; a single pathological 16-tile row may exceed the 4 ms slice target between yields; allocation budget caps tiles per frame at 2048 units (4/tile).",
+    "Shadow map still refreshes on moving actor frames for nearby actor shadows; far chunks do not cast shadows. Real shadow cost/visbility remains unmeasured.",
+    "Shared reports/P12-ui.patch is based on baseline src/main.js/index.html/world.css and may need rebasing after concurrent P04/P13 edits; it was not applied or browser-tested.",
+    "Full-tree build currently depends on concurrent P04 completing src/sync/presence.js; repo dist/FreeWorld.html does not yet include P12 changes.",
+    "P12 created child AGENTS.md files only; parent DOX indexes (src/AGENTS.md, tests/AGENTS.md, evidence/AGENTS.md) and root docs remain to be updated by their owners."
+  ],
+  "rollback": [
+    "Remove P12-created paths: src/render/, tests/render/, evidence/P12/, reports/P12.md, reports/P12.json, reports/P12-ui.patch.",
+    "Revert only src/scene.js and src/art.js to their pre-P12 versions; preserve concurrent package edits in shared files.",
+    "No changes were made to shared UI/rules/store/network/core/passport/package/locks/bin/dist/FreeWorld.html or existing parent AGENTS.md; no commits/stage, publication, real identities or network activity to undo.",
+    "Optionally delete temp build directories /tmp/opencode/p12-build and /tmp/opencode/p12-iso."
+  ],
+  "next_owner": "P13 for shared UI patch application (reports/P12-ui.patch) and browser UI telemetry hook; P00/P16 for post-merge npm run build/generated outputs and release gates; P12 follow-up when Playwright/browser, supported desktop GPU and physical Android/iPhone are available for FW-037 browser trace, FW-038 1080p p95 <=20 ms and FW-039 physical mobile."
+}

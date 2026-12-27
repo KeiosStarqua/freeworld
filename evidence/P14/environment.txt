@@ -1,0 +1,26 @@
+# P14 environment (sanitized)
+Date: 2026-12-27
+Repo: /home/keios/repos/mein/my-freenet/freeworld
+Git HEAD: 70ce519741548915ca8deeedb816ab230e33e67d (uncommitted P14 lab files; no commit/stage)
+OS: Linux 7.0.0-34-generic x86_64, Ubuntu 26.04.1 LTS
+CPU: AMD Ryzen 5 5500U with Radeon Graphics, 12 logical CPUs
+Memory: 32,408,576,000 bytes total/assigned (cgroup memory.max not restrictive)
+Node: v22.23.4 (project baseline expects Node 24; deviation recorded)
+Freenet: 1.0.0 (commit 7907b3fce619, build 2026-12-25T15:21:59Z)
+fdev: 0.3.344
+Playwright: absent (python3 -c 'import playwright' -> ModuleNotFoundError); no Chromium launched
+Rust: no cargo/rustc/justrust invoked; prebuilt bin/engine.wasm and bin/contract.wasm used
+v1 fixture SHA256SUMS sha256: e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2
+Isolation: scripts/lab/netns.sh -> unshare -Urn, loopback only, iptables for lab partition
+Pueue: default group (parallel 1) for scenarios/load/bench tasks
+
+Commands run (sanitized; full pueue logs not copied):
+- `P14_WRITE_EVIDENCE=1 node --test tests/lab/model.test.mjs` -> 2 pass, 0 fail (~0.50 s)
+- `pueue add --group default ... -- scripts/lab/netns.sh node scripts/lab/scenarios.mjs --out reports/perf --evidence evidence/P14` (FW-042 PASS; first FW-043 attempt blocked by harness parser bug, fixed; final `--only fw043` PASS, pueue task 1442)
+- `pueue task 1446`: `scripts/lab/netns.sh node scripts/lab/load.mjs --out reports/perf --evidence evidence/P14 --tag fw044-nopresence --actors 8 --reps 1 --warmup 20 --steady 40 --recovery 20 --presence off --reconnect-start-ms 5000 --reconnect-interval-ms 60000` -> PASS (supplementary short no-presence comparison; not the full 60/300/60 acceptance matrix)
+- `pueue task 1447` (running at time of writing): `scripts/lab/netns.sh node scripts/lab/load.mjs --out reports/perf --evidence evidence/P14 --tag fw044 --actors 8 --reps 3 --warmup 60 --steady 300 --recovery 60 --presence on` -> see reports/perf/fw044.json
+- smoke run (pueue task 1444, `/tmp/opencode` outputs only): 8 actors, 2/5/3 s, accelerated intervals -> PASS harness debugging
+- `bash tools/local-gate.sh` -> see evidence/P14/local-gate.txt
+- `node --test tests/lab/model.test.mjs` (non-evidence rerun) -> see report
+
+NOT run: cargo/rustc/justrust, npm run compile, npm run test:node, python3 tests/browser.py, any browser/Chromium/Playwright, any public/internet network, publication, real identity, npm install.

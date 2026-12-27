@@ -1,0 +1,33 @@
+{
+  "case": "FW-008",
+  "late_earlier_branch_before_cached_prefix": [
+    {
+      "profile": "open",
+      "checkpoints_before": 5,
+      "common_prefix": 0,
+      "cache_hit": false,
+      "cache_hits_total": 0,
+      "cache_invalidations_total": 4,
+      "full_reducer_calls_total": 2,
+      "root_matches_full_replay": true,
+      "roots": {
+        "game_root": "37452af63ad575e93af810b492e2ced5d1c8219cc60326c2ef98dc2bf5bf1513",
+        "protocol_root": "2b389daa3a42f7d828e732603f62dc2836affaffb16cfc409245a2e9993051d5"
+      }
+    },
+    {
+      "profile": "stewarded",
+      "checkpoints_before": 5,
+      "common_prefix": 0,
+      "cache_hit": false,
+      "cache_hits_total": 0,
+      "cache_invalidations_total": 4,
+      "full_reducer_calls_total": 2,
+      "root_matches_full_replay": true,
+      "roots": {
+        "game_root": "be1f655936702e2778dd4d1af15627ecc1a79727e0ee49e67ae3e777d6b5eff3",
+        "protocol_root": "6da432e74f6e31be76c9966c311189c8c65caae5b16a1546ae16e849d54b3a59"
+      }
+    }
+  ]
+}

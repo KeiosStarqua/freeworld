@@ -1,0 +1,33 @@
+{
+  "outOfBounds": "OUTSIDE_MAP",
+  "diagonalCorner": "DIAGONAL_CORNER_CUT",
+  "hill": {
+    "from": {
+      "x": -3,
+      "z": -55
+    },
+    "to": {
+      "x": -3,
+      "z": -54
+    },
+    "dir": "S",
+    "code": "HEIGHT_TOO_STEEP",
+    "rampAllowed": true
+  },
+  "water": {
+    "from": {
+      "x": -25,
+      "z": -55
+    },
+    "to": {
+      "x": -25,
+      "z": -56
+    },
+    "dir": "N",
+    "cost": 200
+  },
+  "bridge": {
+    "cost": 100
+  },
+  "diagonalCost": 142
+}

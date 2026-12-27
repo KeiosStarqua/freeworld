@@ -1,0 +1,7 @@
+P06 Rust build/test status: BLOCKED
+- rules/v2/motion.rs was written and manually reviewed but NOT compiled or executed.
+- No cargo/rustc/justrust command was run (environment constraint: local Rust builds prohibited; justrust unavailable).
+- rules/v2/mod.rs was NOT edited (shared file ownership); coordinator must add `pub mod motion;` and re-exports.
+- Rust unit tests checked into motion.rs (`#[cfg(test)] mod tests`) cover FW-018..FW-021 plus route/collision/A*/portal/spawn/encounter cases, but are UNRUN.
+- JS mirror in src/motion/ + tests/motion/ passed 13/13 tests on Node v22.23.4; this is verification scaffolding, not a Rust/WASM pass.
+- No WASM/contract artifact was rebuilt or edited.

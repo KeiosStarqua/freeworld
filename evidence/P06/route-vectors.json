@@ -1,0 +1,23 @@
+{
+  "directions": [
+    "N",
+    "E",
+    "S",
+    "W",
+    "NE",
+    "SE",
+    "SW",
+    "NW"
+  ],
+  "routeCap": 64,
+  "route64BytesSameDirection": 2,
+  "route64BytesAlternating": 128,
+  "route65": "ROUTE_TOO_LONG",
+  "invalidCountZero": "INVALID_ROUTE_COUNT",
+  "validatedEnd": {
+    "x": 64,
+    "z": 8
+  },
+  "validatedSteps": 64,
+  "validatedCost": 6400
+}

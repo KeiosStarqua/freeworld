@@ -3,5 +3,26 @@
 /.tools/
 /atlases/
 *.traveler
+*.traveler.json
 /FreeWorld-*.json
 *.tmp
+*.zip
+*.log
+.DS_Store
+/.opencode/
+# Local secrets / keys / node and traveler data (never commit)
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+.env
+.env.*
+/.keys/
+/keys/
+/website-keys/
+/node-data/
+/node_data/
+/host-map/
+*.pass
+*.passphrase

@@ -1,0 +1,60 @@
+{
+  "guideStory": "journal.guide.gathering",
+  "gardenerUnlock": "seed_projects",
+  "cartographerPointsTo": "emberkiln_echo",
+  "encounterStory": "story.thornmere",
+  "controls": [
+    {
+      "action": "strike",
+      "label": "Strike",
+      "keyHint": "1"
+    },
+    {
+      "action": "guard",
+      "label": "Guard",
+      "keyHint": "2"
+    },
+    {
+      "action": "mend",
+      "label": "Mend",
+      "keyHint": "3"
+    },
+    {
+      "action": "assist",
+      "label": "Assist",
+      "keyHint": "4"
+    },
+    {
+      "action": "retreat",
+      "label": "Retreat",
+      "keyHint": "5"
+    }
+  ],
+  "keyboardFocusOrder": [
+    "strike",
+    "guard",
+    "mend",
+    "assist",
+    "retreat"
+  ],
+  "telegraphAriaLabel": "THORN_LASH: Bramble vines coil for a lashing strike. Incoming damage 5. Target 1eeeeeee.",
+  "tutorialSteps": [
+    "Strike deals attack 5 plus assist minus armor 2, at least 1.",
+    "Guard halves incoming damage rounded up: 5 becomes 3.",
+    "Mend restores 3 HP to the lowest-health ally."
+  ],
+  "hiddenJournalProjected": true,
+  "failRetry": {
+    "canRetry": true,
+    "reason": "abandoned",
+    "hint": "Form a new run under a new generation; committed spends are not refunded."
+  },
+  "claimableExample": {
+    "actor": "1eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "slot": "core",
+    "asset": "fiber",
+    "amount": 2,
+    "source": "loot",
+    "rewardId": "b144a4516a88f0d5219b5fe455d22dc9184ffbddef29d96534ee1c1db9db55ed"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "acceptance": "FW-040",
+  "lane": "shared-two-independent-profiles",
+  "tier": "local-store-mock-contract-ui-adapter (no live node/browser)",
+  "profiles": {
+    "A": "07a65869",
+    "B": "bd9c2840",
+    "C": "546245ff"
+  },
+  "events": 18,
+  "rejected": 1,
+  "raceClosedOnce": true,
+  "portalTraveled": true,
+  "travelerRestore": {
+    "wrongPassphrasePreservedIdentity": true,
+    "unconfirmedDidNotCommit": true,
+    "restoredPkMatches": true,
+    "mapStayedIndependentUntilConfirmed": true,
+    "importCommittedAfterConsent": true
+  },
+  "browserDom": "UNTESTED (Playwright absent)"
+}

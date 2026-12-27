@@ -1,0 +1,161 @@
+{
+  "task": "P07",
+  "status": "PASS (JS/Node mirror, safety helpers, passport hardening, FW-022/FW-023/FW-024 Node); Rust native/WASM BLOCKED; browser FW-024 UNTESTED",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture 56/56 checksums OK",
+    "P02": "PASS for protocol/JS bridge; Rust/WASM BLOCKED; fixture version 1 frozen in docs/protocol-v2.md",
+    "P03": "PASS for incremental/sync JS mirror; Rust/WASM BLOCKED; sync format version 1 unchanged",
+    "v1_baseline_sha256sums_digest": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "rust_toolchain": "not used; local cargo/rustc prohibited; justrust unavailable",
+    "playwright": "absent"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree at 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P07 files; no commit/stage; proposed shared-file patch in reports/P07-integration.patch",
+  "changed_files": [
+    "rules/v2/governance.rs",
+    "src/passport.js",
+    "src/safety/text.js",
+    "src/safety/preferences.js",
+    "src/safety/visibility.js",
+    "src/safety/moderation.js",
+    "src/safety/report.js",
+    "src/safety/imports.js",
+    "src/safety/index.js",
+    "src/safety/AGENTS.md",
+    "tests/governance/governance.mjs",
+    "tests/governance/governance.test.mjs",
+    "tests/governance/passport.test.mjs",
+    "tests/governance/AGENTS.md",
+    "evidence/P07/**",
+    "reports/P07.md",
+    "reports/P07.json",
+    "reports/P07-moderation-runbook.md",
+    "reports/P07-integration.patch"
+  ],
+  "interface_diff": [
+    "rules/v2/governance.rs (created, not yet wired in mod.rs): permission matrix/scopes, LandAccess/JoinPolicy, invites, membership/recovery, ClaimBook, TradeBook hide/cancel policy, signed moderation/governance records in v2 moderation signing context with canonical body, deterministic replay/root, appeals/reversals; embedded unrun Rust tests",
+    "src/passport.js: preserved backup(identity,password) and restore(file,password) v1 behavior; added validateTravelerFile, stageRestore, confirmRestore, cancelRestore, backupReminder, TRAVELER_SAFETY_NOTICE; restore optional metadata options; stage keeps key material in module-private WeakMap",
+    "src/safety/index.js: pure local preferences (replicatedState null, stripPersonalFields), visibility projection/placeholders/text nodes, moderation validation/reversal index, redacted report export, map export whitelist, strict map import validation",
+    "tests/governance/*: JS mirror + Node Web Crypto tests for FW-022/FW-023/FW-024 and P07 matrices; synthetic identities only",
+    "No shared files edited; no Cargo.toml/Cargo.lock/package.json changes; no v1/v2 fixture or artifact changes"
+  ],
+  "commands": [
+    {
+      "command": "P07_WRITE_EVIDENCE=1 node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail, ~1.08 s; wrote evidence/P07/*.json",
+      "evidence": "evidence/P07/node-governance-tests.txt"
+    },
+    {
+      "command": "pueue add --group default --working-directory \"$PWD\" -- env P07_WRITE_EVIDENCE=1 node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs",
+      "exit_code": 0,
+      "result": "task 1436 completed successfully; 9 pass, 0 fail",
+      "evidence": "reports/P07.md"
+    },
+    {
+      "command": "node --test tests/rules.test.mjs",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail (v1 regression incl. traveler round trip)",
+      "evidence": "evidence/P07/v1-rules-tests.txt"
+    },
+    {
+      "command": "node --test tests/fixtures/reed-landing.test.mjs",
+      "exit_code": 0,
+      "result": "5 pass, 0 fail",
+      "evidence": "evidence/P07/v1-reed-tests.txt"
+    },
+    {
+      "command": "node --test tests/v2/protocol.test.mjs",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail",
+      "evidence": "evidence/P07/v2-protocol-tests.txt"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)",
+      "exit_code": 0,
+      "result": "56 listed entries OK",
+      "evidence": "evidence/P07/v1-fixture-check.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)",
+      "evidence": "evidence/P07/local-gate.txt"
+    },
+    {
+      "command": "not run: cargo/rustc/justrust/npm run compile/npm run test:node/python3 tests/browser.py/network/publication",
+      "exit_code": null,
+      "result": "BLOCKED/UNTESTED by environment; no local Rust build attempted; no browser launched",
+      "evidence": "evidence/P07/environment.txt"
+    }
+  ],
+  "environment": {
+    "os": "Linux x86-64 (Ubuntu 26.04.1 LTS)",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "wasm": "v1 bin/engine.wasm a35ccf8c... and bin/contract.wasm afa0034f... unchanged; bin/atlas 24 bytes unchanged",
+    "rust": "unused; local cargo/rustc prohibited; justrust unavailable",
+    "playwright": "absent",
+    "identity_policy": "synthetic label-derived test keys only; no real identities/traces"
+  },
+  "fixtures": [
+    "tests/governance/governance.mjs (test-only JS mirror)",
+    "tests/governance/governance.test.mjs",
+    "tests/governance/passport.test.mjs",
+    "evidence/P07/fw-022.json",
+    "evidence/P07/fw-023.json",
+    "evidence/P07/fw-024.json",
+    "evidence/P07/permissions-matrix.json",
+    "evidence/P07/report-export.json"
+  ],
+  "results": [
+    {"id": "FW-022", "tier": "local · both", "status": "PASS (JS/Node); Rust BLOCKED", "evidence": "evidence/P07/fw-022.json; tests/governance/governance.test.mjs"},
+    {"id": "FW-023", "tier": "local · both", "status": "PASS (JS/Node); Rust BLOCKED", "evidence": "evidence/P07/fw-023.json; tests/governance/governance.test.mjs"},
+    {"id": "FW-024", "tier": "local · both", "status": "PASS (Node Web Crypto); browser UNTESTED", "evidence": "evidence/P07/fw-024.json; tests/governance/passport.test.mjs"},
+    {"id": "permission-matrix", "status": "PASS (JS/Node); Rust BLOCKED", "evidence": "evidence/P07/permissions-matrix.json"},
+    {"id": "reversal-appeal-offline-merge", "status": "PASS (JS/Node); Rust BLOCKED", "evidence": "tests/governance/governance.test.mjs"},
+    {"id": "local-block-root-independence", "status": "PASS (JS/Node)", "evidence": "tests/governance/governance.test.mjs"},
+    {"id": "same-display-name-distinction", "status": "PASS (JS/Node)", "evidence": "tests/governance/governance.test.mjs"},
+    {"id": "export-redaction-map-whitelist-import-bounds", "status": "PASS (JS/Node)", "evidence": "evidence/P07/report-export.json"},
+    {"id": "v1-regression", "status": "PASS", "evidence": "evidence/P07/v1-fixture-check.txt; v1-rules-tests.txt; v1-reed-tests.txt; v2-protocol-tests.txt"},
+    {"id": "rust-native-wasm-tests", "status": "BLOCKED", "evidence": "no cargo/rustc/justrust run; rules/v2/governance.rs uncompiled and not in mod.rs"},
+    {"id": "browser-fw-024", "status": "UNTESTED", "evidence": "Playwright absent; no browser launched"},
+    {"id": "live-node-network-publication", "status": "N/A", "evidence": "prohibited for P07; none performed"}
+  ],
+  "measurements": [
+    {"metric": "P07 governance+passport Node suite", "value": 9, "unit": "tests passed (0 failed)", "evidence": "evidence/P07/node-governance-tests.txt"},
+    {"metric": "P07 Node suite duration", "value": 1075.1, "unit": "ms", "evidence": "evidence/P07/node-governance-tests.txt"},
+    {"metric": "Permission matrix cells", "value": 80, "unit": "role×permission booleans (4 roles × 20 permissions)", "evidence": "evidence/P07/permissions-matrix.json"},
+    {"metric": "Offline merge orders checked", "value": 4, "unit": "arrival permutations/duplicates identical", "evidence": "tests/governance/governance.test.mjs"},
+    {"metric": "Hidden listing refunds", "value": 1, "unit": "refund after cancel; second cancel rejected", "evidence": "evidence/P07/fw-023.json"},
+    {"metric": "Restore console calls", "value": 0, "unit": "calls during wrong-password/truncated/staging tests", "evidence": "evidence/P07/fw-024.json"},
+    {"metric": "v1 fixture checksums", "value": 56, "unit": "listed entries OK", "evidence": "evidence/P07/v1-fixture-check.txt"}
+  ],
+  "failure_evidence": [
+    "No failures in executed Node/P07/v1/P02 suites.",
+    "Rust cargo/rustc/justrust and v2 contract/WASM builds were not run (environment prohibition); rules/v2/governance.rs is uncompiled/unrun.",
+    "Browser suite not run (Playwright absent); FW-024 browser tier remains UNTESTED.",
+    "Empty no browser/WASM failure logs are recorded in evidence/P07/environment.txt and commands.txt."
+  ],
+  "residual_risks": [
+    "Uncompiled Rust draft may have compile/borrow issues or diverge from the JS mirror; build/test on a permitted toolchain is required before durable use.",
+    "Governance wire schema uses the moderation signing context but is not yet frozen in docs/protocol-v2.md or admitted by v2 sync/replay; P00 must approve a protocol/fixture revision or separate moderation log without changing fixture version 1 semantics.",
+    "Shared UI/store wiring is pending (P13/P04): old restore UI, render/search surfaces, local prefs/report UI and import/export sanitizers are not yet connected.",
+    "Hiding cannot erase peer copies/historical bytes; moderation only changes visibility and never transfers/confiscates.",
+    "Staged restore relies on caller-provided atomic commitIdentity and outbox pause/resume; browser-level FW-024 remains untested.",
+    "JS mirror is verification scaffolding only; production authority remains Rust.",
+    "Node v22 vs project-expected Node 24 deviation persists."
+  ],
+  "rollback": [
+    "Remove P07-created paths: rules/v2/governance.rs, src/safety/, tests/governance/, evidence/P07/, reports/P07.md, reports/P07.json, reports/P07-moderation-runbook.md, reports/P07-integration.patch.",
+    "Restore src/passport.js to pre-P07 version (git checkout -- src/passport.js in clean integration workspace); shared files were not changed by P07.",
+    "Leave fixtures/v1-baseline/, v1 bin/dist/FreeWorld.html, docs/protocol-v2.md, tests/fixtures/v2/, P00-P03 files and pre-existing user changes untouched."
+  ],
+  "next_owner": "P00 integration (apply reports/P07-integration.patch) + permitted Rust/WASM build/test; P13 UI wiring of store/passport staged restore and safety render/search/filter/export/import; P08 economy consume publication costs/caps/recovery; P16 release gates and runbook incorporation. Moderation runbook: reports/P07-moderation-runbook.md."
+}

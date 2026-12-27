@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: permission matrix separates four scopes and forbids moderator overreach
+ok 1 - permission matrix separates four scopes and forbids moderator overreach
+  ---
+  duration_ms: 2.467869
+  type: 'test'
+  ...
+# Subtest: FW-022 expired invite, reused invite, revoked role and former member access
+ok 2 - FW-022 expired invite, reused invite, revoked role and former member access
+  ---
+  duration_ms: 16.904605
+  type: 'test'
+  ...
+# Subtest: FW-023 hide then cancel refunds once; personal blocks never change world root
+ok 3 - FW-023 hide then cancel refunds once; personal blocks never change world root
+  ---
+  duration_ms: 4.214163
+  type: 'test'
+  ...
+# Subtest: reversal and appeal history are deterministic and chain-aware
+ok 4 - reversal and appeal history are deterministic and chain-aware
+  ---
+  duration_ms: 10.509415
+  type: 'test'
+  ...
+# Subtest: offline merge converges across arrival orders and rejects tampering
+ok 5 - offline merge converges across arrival orders and rejects tampering
+  ---
+  duration_ms: 17.687125
+  type: 'test'
+  ...
+# Subtest: export redaction, map whitelist, import limits and untrusted text escaping
+ok 6 - export redaction, map whitelist, import limits and untrusted text escaping
+  ---
+  duration_ms: 12.161822
+  type: 'test'
+  ...
+# Subtest: v1 traveler format compatibility and strict pre-crypto validation
+ok 7 - v1 traveler format compatibility and strict pre-crypto validation
+  ---
+  duration_ms: 398.624559
+  type: 'test'
+  ...
+# Subtest: FW-024 wrong passphrase or truncated file preserves identity and signed queue
+ok 8 - FW-024 wrong passphrase or truncated file preserves identity and signed queue
+  ---
+  duration_ms: 299.611058
+  type: 'test'
+  ...
+# Subtest: staging cancel, backup reminder and repeated confirmation guards
+ok 9 - staging cancel, backup reminder and repeated confirmation guards
+  ---
+  duration_ms: 300.403888
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1075.074206

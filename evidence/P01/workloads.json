@@ -1,0 +1,302 @@
+[
+  {
+    "workload": "linear-name",
+    "size": 10,
+    "events": 10,
+    "eventsDigest": "9c1c4f6342f528ac50c4204317c35568bfc3dc18beb5df84e810ea4803811cc4",
+    "eventsBytes": 3113,
+    "actors": 1,
+    "genMs": 8.385884000000004,
+    "counts": {
+      "attempted": 10,
+      "valid": 10,
+      "rejected": 0,
+      "pending": 0
+    },
+    "digests": {
+      "state": "440c9e8818fc2168d4759d4bf896d5ee16eadf2fcce2eac1a5a08f632d15b260",
+      "outcome": "fc230b93e6e7dc877603cb62d7316fac515f30670d5e5fad75cf9b8fd677c62f",
+      "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+    }
+  },
+  {
+    "workload": "linear-name",
+    "size": 100,
+    "events": 100,
+    "eventsDigest": "311fcc3f25a22d312b056ba5e9cbfc517e6b589b84a64163e45e639129126b58",
+    "eventsBytes": 31463,
+    "actors": 1,
+    "genMs": 12.174361000000005,
+    "counts": {
+      "attempted": 100,
+      "valid": 100,
+      "rejected": 0,
+      "pending": 0
+    },
+    "digests": {
+      "state": "3243151a25986ab9a54cf3e626ff80cae872f67630e9395b37980f9624acb55a",
+      "outcome": "9b55f0488d7c0bf66ddc365003e8d64e7d8debafe78fd4b0b045ec67f8eef8b7",
+      "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+    }
+  },
+  {
+    "workload": "linear-name",
+    "size": 500,
+    "events": 500,
+    "eventsDigest": "0e27e3f6c870507df2c9b09fc5db548052c08b180450f2523c6fd8490314eadb",
+    "eventsBytes": 157863,
+    "actors": 1,
+    "genMs": 49.65127799999999,
+    "counts": {
+      "attempted": 500,
+      "valid": 500,
+      "rejected": 0,
+      "pending": 0
+    },
+    "digests": {
+      "state": "d53aae03e0c8aceb5b9cf1233216cc0f7dae1862c67fd5fe43cf83acb503dd64",
+      "outcome": "dfb48d14794cb463e48173a3f83bbfde2e35b5f70862a7fe2518b47bd8ac0266",
+      "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+    }
+  },
+  {
+    "workload": "linear-name",
+    "size": 2000,
+    "events": 2000,
+    "eventsDigest": "be02437448acbf882d88d872b72a41a55000b3c8b327af94147cbfdbc36ff479",
+    "eventsBytes": 632863,
+    "actors": 1,
+    "genMs": 168.39202699999998,
+    "counts": {
+      "attempted": 2000,
+      "valid": 2000,
+      "rejected": 0,
+      "pending": 0
+    },
+    "digests": {
+      "state": "ae9096915e37bfadd82055cc137353ca3e875381d7cb1bb593976cef61134d44",
+      "outcome": "614eee5913efc882b0a3e63c1004c1b999943b6b3db757a3aefd7eaf512d3b41",
+      "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+    }
+  },
+  {
+    "workload": "linear-name",
+    "size": 10000,
+    "events": 10000,
+    "eventsDigest": "13d40302acb71f15190fd5e7f8a94407c2ffea01d5f767db247571d1d1a4fbe8",
+    "eventsBytes": 3168863,
+    "actors": 1,
+    "genMs": 749.335956,
+    "counts": {
+      "attempted": 10000,
+      "valid": 10000,
+      "rejected": 0,
+      "pending": 0
+    },
+    "digests": {
+      "state": "840acb1ccfa338760f020c95f378dd704439f3c05a3a2e0257246cd8dc4e1a0c",
+      "outcome": "17215508d6fcc9657517f67c6c3da4762fe6274fd5d604a17835ff315484ee80",
+      "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+    }
+  },
+  {
+    "workload": "branching-8",
+    "size": 10,
+    "events": 10,
+    "eventsDigest": "7c62da4a820c9d43a54be44fb9a7b795ce3ceeb37ae7e61b0c72f5d3e5a988bd",
+    "eventsBytes": 2917,
+    "actors": 8,
+    "genMs": 7.794223999999758,
+    "counts": {
+      "attempted": 10,
+      "valid": 9,
+      "rejected": 0,
+      "pending": 1
+    },
+    "digests": {
+      "state": "02a22038ad1d7fe0b9c9c02b06b1ac96876b99eec954f383aaa7c2f0543f35f3",
+      "outcome": "5f3f3199aa76b277db6568f82a697cb355014bf69ced3247a1b90aeedf9e60e7",
+      "inventory": "215897904d880ec8a7ef6b463dcf271141f39efcacb5f3527cd6573c3e5b4e1b"
+    }
+  },
+  {
+    "workload": "branching-8",
+    "size": 100,
+    "events": 100,
+    "eventsDigest": "3a70949198f3b05b7965f250603e854286e689627371193f9a2eb18c2f950df4",
+    "eventsBytes": 31861,
+    "actors": 8,
+    "genMs": 11.599995000000035,
+    "counts": {
+      "attempted": 100,
+      "valid": 83,
+      "rejected": 16,
+      "pending": 1
+    },
+    "digests": {
+      "state": "aeadd49888d5a91c15c9549f0f02332f29225583d5be184e8a954a96fb772f7c",
+      "outcome": "50d46aadb8eb2f1e5af7891be19cfdfa358461a3a7a71b1e09609ffa3e74f71a",
+      "inventory": "867a1ce7b7e68cb2eaa535f0c0dd5df0710870a03852f31feb6024ed7078b8c6"
+    }
+  },
+  {
+    "workload": "branching-8",
+    "size": 500,
+    "events": 500,
+    "eventsDigest": "aaf78f585bdff6fe997f46b092dc0c91983ee4fdb2d5afccb2f07d8a42914c18",
+    "eventsBytes": 160310,
+    "actors": 8,
+    "genMs": 42.62932499999988,
+    "counts": {
+      "attempted": 500,
+      "valid": 395,
+      "rejected": 104,
+      "pending": 1
+    },
+    "digests": {
+      "state": "8fe59d1e5937e91bf491c147c118bb6d5d0d6559128eed153dab2d0080e2cb82",
+      "outcome": "238d317e73d380cc51abfd01f9df49f5f08dbd0275612e649abf7fca5699b343",
+      "inventory": "bc89d8354bc48814cff19d23d5e93ef0605beef6500648b81d1b982837686dd0"
+    }
+  },
+  {
+    "workload": "branching-8",
+    "size": 2000,
+    "events": 2000,
+    "eventsDigest": "f4075d97adb657ac5ea78982b1b2b8c47bfd06718406de75b75e7733f32e1c3a",
+    "eventsBytes": 643343,
+    "actors": 8,
+    "genMs": 200.97495599999957,
+    "counts": {
+      "attempted": 2000,
+      "valid": 1514,
+      "rejected": 485,
+      "pending": 1
+    },
+    "digests": {
+      "state": "44351042da2adcaf769ebe658826f016a5de870c9a316643a2a16fefe62b3a7e",
+      "outcome": "7646f5d0634bce07e077aff0144890ec14d91a36eea04705b69708f9565f3f25",
+      "inventory": "5f25e60cf805cc101bb101c08bbc7e5edeb92a20afdeb4713e8b3507e8d5f1f9"
+    }
+  },
+  {
+    "workload": "branching-8",
+    "size": 10000,
+    "events": 10000,
+    "eventsDigest": "949588054ac4341ddbaf02d4cdaff39d60aec04edf4901caa6327844dfd93a52",
+    "eventsBytes": 3216573,
+    "actors": 8,
+    "genMs": 698.9036899999992,
+    "counts": {
+      "attempted": 10000,
+      "valid": 7557,
+      "rejected": 2442,
+      "pending": 1
+    },
+    "digests": {
+      "state": "82bfd399b6109565b3fec1472e6967c7f11d3908436c9a6f17d67e69422780e0",
+      "outcome": "23178963ac555d668b1e6e4b3529f58757de366fd7a4f89c301d7e148bd47180",
+      "inventory": "e42d5e64e8ea96b10d443405433ce5a82acd21329bad50be17cecd09b1c7dbe7"
+    }
+  },
+  {
+    "workload": "realistic-mix",
+    "size": 10,
+    "events": 10,
+    "eventsDigest": "eefcdc94e27936bcb6f7499863a470357655fef4a8c4e6f90b22b3ead5a150cf",
+    "eventsBytes": 2993,
+    "actors": 8,
+    "genMs": 3.237113999999565,
+    "counts": {
+      "attempted": 10,
+      "valid": 3,
+      "rejected": 7,
+      "pending": 0
+    },
+    "digests": {
+      "state": "a475c879cb97eabe3a74652bc6f761f90a85af8db8437e00898110b99d491a4a",
+      "outcome": "dd5e19cc783940799d3d262d52018e087438551d412232ce6d0d107ee24be7db",
+      "inventory": "2a77c12ad4fe2f95edd44df1115dd75fa91bd394bbc5028420035d96881d8a91"
+    }
+  },
+  {
+    "workload": "realistic-mix",
+    "size": 100,
+    "events": 100,
+    "eventsDigest": "bc6983f958f708b33eb8ecabbe8fcb694bd0f40f79f2c69488d90a7499ad8864",
+    "eventsBytes": 31922,
+    "actors": 8,
+    "genMs": 9.731941000000006,
+    "counts": {
+      "attempted": 100,
+      "valid": 36,
+      "rejected": 64,
+      "pending": 0
+    },
+    "digests": {
+      "state": "1e648c04f6b7999a1fd5fb3fe05f44fafb8cc5d94dd62e31efa2b1a466b1ad9e",
+      "outcome": "4d016c3e4c09e5ef005fe919dfc2e7247bca10df067dc46167db4370578c3aaf",
+      "inventory": "bb1189be71d801de3f60f1c383fc5828c16576627ef1fffc9a5aa8684d6d5ce5"
+    }
+  },
+  {
+    "workload": "realistic-mix",
+    "size": 500,
+    "events": 500,
+    "eventsDigest": "04b0c9b5d307fa3e513039c4514e2249013d01a3bc71ec1323585d53594cb6cf",
+    "eventsBytes": 160710,
+    "actors": 8,
+    "genMs": 39.0247159999999,
+    "counts": {
+      "attempted": 500,
+      "valid": 186,
+      "rejected": 314,
+      "pending": 0
+    },
+    "digests": {
+      "state": "0d5b19fe3173e98c122e7c8ae3f07ebe4c9716fd62f33a7dceee0056260e4e95",
+      "outcome": "40dbd8c5f0278149bc0fa21e5f8102c60bc28534feaa1a1396e834e6078ff4fe",
+      "inventory": "8df5aa29da5e666b984e2542a97d1f7ee2fde93c1fd121ffd02c7d06034c0003"
+    }
+  },
+  {
+    "workload": "realistic-mix",
+    "size": 2000,
+    "events": 2000,
+    "eventsDigest": "4c6c56ac0bfb49ae7a9a6e571279b10ed1eeeb64b601f6e60bf2827b66658058",
+    "eventsBytes": 644113,
+    "actors": 8,
+    "genMs": 146.9071530000001,
+    "counts": {
+      "attempted": 2000,
+      "valid": 751,
+      "rejected": 1249,
+      "pending": 0
+    },
+    "digests": {
+      "state": "47d437874543cb6d8d221b8552cde3bdd4c1dcc191e2d48c90c6a0762e71def1",
+      "outcome": "63011e702ea31e6fe7a1680fd3234cad6b19a11646b25293b0c78f2d0df44b33",
+      "inventory": "67c999524f631ecc8e3c4f9b8fbcb27a2b2c055bf66d45612118b1f6c1a490f1"
+    }
+  },
+  {
+    "workload": "realistic-mix",
+    "size": 10000,
+    "events": 10000,
+    "eventsDigest": "06d08d8407b28d2804b3de2b1b730cb4d8362bca81ba355bc03ed3d1900a9e1a",
+    "eventsBytes": 3220813,
+    "actors": 8,
+    "genMs": 671.5350049999997,
+    "counts": {
+      "attempted": 10000,
+      "valid": 3780,
+      "rejected": 6220,
+      "pending": 0
+    },
+    "digests": {
+      "state": "f73b5970f4301935593eb6c053e4a23d53d7c1ff4bfe8b411fbf1d471abbd579",
+      "outcome": "1abb819138cabb1a487de66e52191415f94d0e72817e24f19cf2fa870441ab5f",
+      "inventory": "af1fe319d4b5e924d43fc845836239a474c91c5bbe33b5a4c384f7b612fd4492"
+    }
+  }
+]

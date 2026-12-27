@@ -1,0 +1,10 @@
+{
+  "routeRleBytes64SameDirection": 2,
+  "routeRleBytes64Alternating": 128,
+  "unsignedMoveIntentJsonBytes64Steps": 86,
+  "envelopeJsonBytesWithDummySignature": 247,
+  "perFrameHereBytesExample": 121,
+  "durableEventsFor64StepMoveAt30Hz": 1,
+  "animationFramesSavedPerJourney": 64,
+  "note": "1 RLE spatial intent persists; no durable write per animation frame; Here presence is non-authoritative and excluded from roots."
+}

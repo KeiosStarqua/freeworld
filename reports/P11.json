@@ -1,0 +1,233 @@
+{
+  "task": "P11",
+  "status": "PASS",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture 56/56 checksums OK",
+    "P02": "PASS for protocol/JS bridge; Rust/WASM BLOCKED; docs/protocol-v2.md fixture version 1 unchanged (sha256 c84fdf60446ad886584e18c8371762d3d6ec16540ea2e3430ca98de723b7a0f5)",
+    "P03": "PASS for incremental/sync JS mirror; Rust/WASM BLOCKED; p03-sync-vectors unchanged (sha256 9998606ed68017d1a24f16ee98cd95fc035ba00e8f3f8fa8c963cc7b1bcda037)",
+    "P06": "PASS for motion JS mirror; Rust/WASM BLOCKED; movement/action budget constraints documented",
+    "P07": "PASS for governance/safety JS mirror; Rust/WASM BLOCKED; departure visibility modeled by membership-independent memorial records",
+    "P08": "PASS for economy JS mirror; Rust/WASM BLOCKED; project ledger, typed SourceReceipt/grantSourceReward, contribute/burn community consumed; additive refund_community helper proposed",
+    "P10": "PASS for encounter JS mirror/content/evidence; Rust/WASM BLOCKED; journalEntry/peaceful route consumed by progression",
+    "P09": "still running concurrently (snapshot/migration); NOT touched; rerun required after P11 fields are integrated",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "rust_toolchain": "not invoked; local cargo/rustc prohibited; justrust unavailable",
+    "playwright": "absent; no browser run"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree at 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P11 files; no commit/stage; proposed shared-file patch reports/P11-integration.patch (rules/v2/mod.rs wiring + additive P08 refund_community)",
+  "changed_files": [
+    "rules/v2/progression.rs",
+    "content/seasons/registry.json",
+    "content/seasons/AGENTS.md",
+    "tests/progression/progression.mjs",
+    "tests/progression/progression.test.mjs",
+    "tests/progression/validate.mjs",
+    "tests/progression/AGENTS.md",
+    "evidence/P11/AGENTS.md",
+    "reports/P11.md",
+    "reports/P11.json",
+    "reports/P11-integration.patch",
+    "evidence/P11/balance-simulation.json",
+    "evidence/P11/commands.txt",
+    "evidence/P11/content-validation.json",
+    "evidence/P11/environment.txt",
+    "evidence/P11/fw-034.json",
+    "evidence/P11/fw-035.json",
+    "evidence/P11/fw-036-builder.json",
+    "evidence/P11/fw-036-coop.json",
+    "evidence/P11/fw-036-peaceful.json",
+    "evidence/P11/local-gate.txt",
+    "evidence/P11/node-progression-tests.txt",
+    "evidence/P11/project-cancellation.json",
+    "evidence/P11/project-ledger.json",
+    "evidence/P11/protocol-v2-unchanged-hashes.txt",
+    "evidence/P11/protocol-v2-unchanged.txt",
+    "evidence/P11/quest-dag.json",
+    "evidence/P11/regression-economy.txt",
+    "evidence/P11/regression-encounters.txt",
+    "evidence/P11/regression-v1-reed.txt",
+    "evidence/P11/regression-v1-rules.txt",
+    "evidence/P11/reward-receipts.json",
+    "evidence/P11/reward-table.json",
+    "evidence/P11/rust-blocked.txt",
+    "evidence/P11/season-rollover.json",
+    "evidence/P11/snapshot-fields.json",
+    "evidence/P11/v1-fixture-check.txt",
+    "evidence/P11/validate-cli.txt"
+  ],
+  "interface_diff": [
+    "rules/v2/progression.rs new draft module: validate_content/validate_content_update, total_xp_for_level/level_for_xp (25*L*(L-1), L1..10, cap 2250), receipt ID helpers, ProgressionState (apply_effect, apply_encounter_outcome, contribute_project, cancel_project_stage, contribution_memorial, advance_season, reward_receipt_for, claim_reward, migrate_content, snapshot_json/restore_snapshot), simulate_balance, PROGRESSION_STATE_FIELDS",
+    "content/seasons/registry.json new schema freeworld.progression.content.v1 content_version seasons-2026-12-27.1",
+    "reports/P11-integration.patch adds pub mod progression + re-exports to rules/v2/mod.rs and additive EconomyState::refund_community(group, project, actor, asset, amount) to rules/v2/economy.rs",
+    "tests/progression/progression.mjs and validate.mjs provide test-only JS mirror and content validation CLI",
+    "no changes to rules/v2/mod.rs, rules/lib.rs, rules/game.rs, docs/protocol-v2.md, fixtures or v1 artifacts"
+  ],
+  "commands": [
+    "env P11_WRITE_EVIDENCE=1 node --test tests/progression/progression.test.mjs > evidence/P11/node-progression-tests.txt 2>&1 (exit 0; 13 pass)",
+    "node tests/progression/validate.mjs content/seasons/registry.json > evidence/P11/validate-cli.txt 2>&1 (exit 0)",
+    "node --test tests/encounters/encounter.test.mjs > evidence/P11/regression-encounters.txt 2>&1 (exit 0; 11 pass)",
+    "node --test tests/economy/economy.test.mjs > evidence/P11/regression-economy.txt 2>&1 (exit 0; 14 pass)",
+    "node --test tests/v2/protocol.test.mjs > evidence/P11/protocol-v2-unchanged.txt 2>&1 (exit 0; 9 pass)",
+    "node --test tests/rules.test.mjs > evidence/P11/regression-v1-rules.txt 2>&1 (exit 0; 11 pass)",
+    "node --test tests/fixtures/reed-landing.test.mjs > evidence/P11/regression-v1-reed.txt 2>&1 (exit 0; 5 pass)",
+    "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P11/v1-fixture-check.txt 2>&1 (exit 0; 56 OK)",
+    "bash tools/local-gate.sh > evidence/P11/local-gate.txt 2>&1 (exit 0; PASS, release NO-GO)",
+    "patch -p1 --dry-run < reports/P11-integration.patch (clean on base rules/v2/{mod.rs,economy.rs} temp copy)"
+  ],
+  "environment": {
+    "os": "Linux x86-64",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python": "3.14.8",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d plus parallel uncommitted worktree changes preserved",
+    "rust": "NOT RUN (cargo/rustc prohibited; justrust unavailable)",
+    "wasm": "prebuilt v1 bin/engine.wasm and bin/contract.wasm untouched",
+    "network": "none",
+    "publication": "none"
+  },
+  "fixtures": [
+    "content/seasons/registry.json (seasons-2026-12-27.1, 26977 bytes)",
+    "tests/progression/progression.mjs (test-only JS mirror)",
+    "tests/progression/validate.mjs (validation CLI)",
+    "evidence/P11/*.json sanitized scenario/fixture outputs"
+  ],
+  "results": [
+    {
+      "claim": "FW-034 level thresholds 49->1, 50->2, 149->2, 150->3, 2250->10 and checked math",
+      "status": "PASS (JS mirror); Rust BLOCKED",
+      "evidence": "evidence/P11/fw-034.json; node-progression-tests.txt"
+    },
+    {
+      "claim": "Content validation, Kahn cycle rejection, reachability, satisfiable P08 costs, CLI, update migration",
+      "status": "PASS (JS mirror); Rust BLOCKED",
+      "evidence": "evidence/P11/content-validation.json; quest-dag.json; validate-cli.txt"
+    },
+    {
+      "claim": "Balance simulation all three non-exclusive paths meet thresholds within caps",
+      "status": "PASS (JS mirror); Rust BLOCKED",
+      "evidence": "evidence/P11/balance-simulation.json"
+    },
+    {
+      "claim": "FW-035 exact contribution two players offer 5 wood when 2 needed: only 2 debited, one stage completion, conservation",
+      "status": "PASS (JS mirror); Rust BLOCKED",
+      "evidence": "evidence/P11/fw-035.json; project-ledger.json"
+    },
+    {
+      "claim": "Cancellation refunds once per recorded receipt; second cancel no-op; memorial survives member departure",
+      "status": "PASS (JS mirror); Rust BLOCKED (needs P08 refund_community)",
+      "evidence": "evidence/P11/project-cancellation.json"
+    },
+    {
+      "claim": "Typed P08 signed reward receipts claim once; duplicate/mismatch/bad signature rejected; conservation",
+      "status": "PASS (JS mirror); Rust BLOCKED",
+      "evidence": "evidence/P11/reward-receipts.json"
+    },
+    {
+      "claim": "Seasons Open objective-count explicit transition, Stewarded certified epoch, P05-disabled unsupported, rollover preserves permanent state",
+      "status": "PASS (JS mirror); Rust BLOCKED",
+      "evidence": "evidence/P11/season-rollover.json"
+    },
+    {
+      "claim": "FW-036 builder-only and co-op arcs reach ending with no mandatory combat; peaceful P10 encounter drives peaceful quest",
+      "status": "PASS (JS mirror traces); Rust BLOCKED",
+      "evidence": "evidence/P11/fw-036-builder.json; fw-036-coop.json; fw-036-peaceful.json"
+    },
+    {
+      "claim": "P09 snapshot field hooks and roundtrip validation",
+      "status": "PASS (JS mirror); Rust BLOCKED; P09 rerun pending",
+      "evidence": "evidence/P11/snapshot-fields.json"
+    },
+    {
+      "claim": "Frozen protocol fixture version 1 unchanged",
+      "status": "N/A (unchanged; new protocol revision required for wire use)",
+      "evidence": "evidence/P11/protocol-v2-unchanged-hashes.txt"
+    },
+    {
+      "claim": "Regressions encounters/economy/v2 protocol/v1 rules/Reed/v1 fixture/local gate",
+      "status": "PASS",
+      "evidence": "evidence/P11/regression-*.txt; v1-fixture-check.txt; local-gate.txt"
+    },
+    {
+      "claim": "Rust native tests/WASM compile and native-WASM comparison",
+      "status": "BLOCKED",
+      "evidence": "evidence/P11/rust-blocked.txt; reports/P11-integration.patch"
+    },
+    {
+      "claim": "Human-consented playtest retention metrics",
+      "status": "UNTESTED (out of local scope; simulated traces do not count)",
+      "evidence": "none; P13/P16 required"
+    },
+    {
+      "claim": "P13 UI/browser suite, live node/network/publication, release manifest",
+      "status": "UNTESTED / N/A / NO-GO",
+      "evidence": "out of P11 scope"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P11 JS test suite",
+      "value": "13 pass / 0 fail / 280.95 ms",
+      "unit": "tests / ms",
+      "evidence": "evidence/P11/node-progression-tests.txt"
+    },
+    {
+      "metric": "Content registry size",
+      "value": "26977",
+      "unit": "bytes",
+      "evidence": "evidence/P11/content-validation.json"
+    },
+    {
+      "metric": "Balance simulation seasons to L10",
+      "value": "explorer 2, builder 4, cultivator 2",
+      "unit": "seasons",
+      "evidence": "evidence/P11/balance-simulation.json"
+    },
+    {
+      "metric": "FW-035 debited wood when 2 needed",
+      "value": "2",
+      "unit": "wood units",
+      "evidence": "evidence/P11/fw-035.json"
+    },
+    {
+      "metric": "Cancellation refunds",
+      "value": "3 receipts -> 3 refunds once; repeat 0",
+      "unit": "receipts",
+      "evidence": "evidence/P11/project-cancellation.json"
+    },
+    {
+      "metric": "Regressions",
+      "value": "encounters 11, economy 14, v2 protocol 9, v1 rules 11, Reed 5, v1 fixture 56 OK, gate PASS",
+      "unit": "tests/files",
+      "evidence": "evidence/P11/*"
+    }
+  ],
+  "failure_evidence": [
+    "Rust compile/native/WASM tests BLOCKED (no permitted Rust toolchain); progression.rs and embedded tests uncompiled/unrun",
+    "P08 refund_community helper not yet applied; Rust cancellation depends on additive patch",
+    "Shared rules/v2/mod.rs not edited by ownership; module unreachable until patch integration",
+    "No v2 protocol/fixture revision for progression/season/community wire actions; frozen fixture version 1 untouched",
+    "P09 snapshot/migration rerun pending after P11 fields; P13 UI/browser and human playtest untested"
+  ],
+  "residual_risks": [
+    "Uncompiled Rust may diverge from JS mirror; both depend on uncompiled P08 economy integration",
+    "Content balance defaults are proposed and may change after human playtest (requires new content_version/evidence/migration)",
+    "Quest progression requires upstream reducer/P13 to emit typed effects from accepted commands only",
+    "Rust snapshot field names are snake_case while JS mirror is camelCase; P09 must pin canonical snapshot encoding",
+    "used_receipts grows across seasons (no bounded permanent history claim); may be compacted under new protocol/reducer version",
+    "Reward authorities and Stewarded operator keys must be configured by P05/P00; Open has no default reward authority"
+  ],
+  "rollback": [
+    "Remove rules/v2/progression.rs",
+    "Remove content/seasons/ (registry.json and AGENTS.md)",
+    "Remove tests/progression/",
+    "Remove evidence/P11/",
+    "Remove reports/P11.md, reports/P11.json, reports/P11-integration.patch",
+    "If integration patch applied later: remove pub mod progression + re-exports from rules/v2/mod.rs and refund_community from rules/v2/economy.rs in coordinated commit",
+    "Leave untouched: fixtures/v1-baseline/, v1 bin/dist/FreeWorld.html, docs/protocol-v2.md, tests/fixtures/v2/, P00-P10/P12 files, P09 snapshot.rs and pre-existing user changes"
+  ],
+  "next_owner": "P00 integration + permitted Rust/WASM build (apply reports/P11-integration.patch, P08 sign-off for refund_community); P09 snapshot/migration rerun including P11 fields; P13 UI wiring; P16 release gates and human playtest"
+}

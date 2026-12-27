@@ -1,0 +1,11 @@
+{
+  "openWithdrawContinueRequired": true,
+  "openVoteRequiredCode": "VOTE_REQUIRED",
+  "openContinueUnanimous": true,
+  "openDeclinedPhase": "retreat",
+  "stewardedWithdrawContinued": true,
+  "parallelRunCode": "PARALLEL_RUN",
+  "travelSurrenderEncounterId": "c3db3e40a75bfb269486b98a72c27626f70f5fa0ef60978234ce5aa62e9c2fc5",
+  "travelSurrenderStatus": "exited",
+  "deterministicReplayEqual": true
+}

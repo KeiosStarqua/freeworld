@@ -1,0 +1,5 @@
+node --test tests/v2/protocol.test.mjs (P02_WRITE_EVIDENCE=1) exit 0; 9 pass, 0 fail
+node tests/v2/make-fixtures.mjs exit 0; 21 golden vectors + normalization vector
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) exit 0; 56 entries OK
+node --test tests/rules.test.mjs exit 0; 11 pass
+node --test tests/fixtures/reed-landing.test.mjs exit 0; 5 pass

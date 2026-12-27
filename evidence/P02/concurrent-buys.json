@@ -1,0 +1,18 @@
+{
+  "permutations": 720,
+  "all_same": true,
+  "applied_buy": "5dbc9cedbd9f23db2b229b79418514918826daf40b39f4c3a1d09c29ff32b23d",
+  "rejected_buy": {
+    "id": "e11b49ae578a16d23d4dc959ba07d7d0f2248df8bf63586fb8c2375c4567706e",
+    "code": "UNKNOWN_DEP"
+  },
+  "roots": {
+    "game_root": "0741fccb44d1876b1d24caa3f8aac5af505b7fb23ac825dd2b34e82191a7a602",
+    "protocol_root": "2ca80b966a2b1bfed10fd868357b46f97700edf4d73e8f2ed292addb6bdf2590"
+  },
+  "inventory": {
+    "seed": 1,
+    "stone": 6,
+    "wood": 3
+  }
+}

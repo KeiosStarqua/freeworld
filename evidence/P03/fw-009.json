@@ -1,0 +1,47 @@
+{
+  "case": "FW-009",
+  "reconcile": [
+    {
+      "profile": "open",
+      "durable_root": "157d6c0cfc47ae4cb2f124cfacd120a956ef386d8f9f1c63adc443c4dbaa977d",
+      "summary_bytes": 166,
+      "equal_delta_bytes": 0,
+      "full_delta_bytes": 2399,
+      "full_delta_packets": 6,
+      "sparse_delta_bytes": 827,
+      "sparse_delta_packets": 2,
+      "bucket_delta_bytes": 492,
+      "bucket_delta_packets": 1,
+      "merge_laws": {
+        "identity": true,
+        "commutative": true,
+        "associative": true,
+        "idempotent": true
+      },
+      "orphan_changes_durable_root": true,
+      "signature_tie_detected": true
+    },
+    {
+      "profile": "stewarded",
+      "durable_root": "f2bf83c4843ec3b79f27d2b251ec258e8eacb8a8dc8eb24f28229af133c1b72a",
+      "summary_bytes": 166,
+      "equal_delta_bytes": 0,
+      "full_delta_bytes": 2399,
+      "full_delta_packets": 6,
+      "sparse_delta_bytes": 827,
+      "sparse_delta_packets": 2,
+      "bucket_delta_bytes": 492,
+      "bucket_delta_packets": 1,
+      "merge_laws": {
+        "identity": true,
+        "commutative": true,
+        "associative": true,
+        "idempotent": true
+      },
+      "orphan_changes_durable_root": true,
+      "signature_tie_detected": true
+    }
+  ],
+  "merge_update_grouping_equivalent": true,
+  "equal_peer_zero_bytes": true
+}

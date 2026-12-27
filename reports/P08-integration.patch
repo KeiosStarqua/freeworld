@@ -1,0 +1,32 @@
+--- a/rules/v2/mod.rs
++++ b/rules/v2/mod.rs
+@@ -3,7 +3,9 @@
+ //! v1 modules remain untouched in path/semantics; v2 never reinterprets v1 packets.
+ pub mod cache;
+ pub mod codec;
++pub mod economy;
+ pub mod index;
++pub mod motion;
+ mod nfc;
+ mod nfc_data;
+ pub mod profile;
+@@ -16,6 +18,19 @@
+     sign_intent, CodecError, EncodedIntent, Intent, Packet, V2Action, VerifiedIntent,
+     ACTION_TAGS, MAX_BODY_BYTES, MAX_PACKET_BYTES, MAX_ROUTE_STEPS, MAX_SEQ,
+ };
++pub use economy::{
++    apply_spatial_economy_intent, aggregate_bill, construction_bill, operator_tick_body,
++    sign_operator_tick, sign_source_receipt, source_receipt_body, validate_manifest,
++    verify_ed25519, verifying_key_hex, Account, AppliedEconomyMotion, AssetClass, BalanceReport,
++    CancelResult, Category, CategoryCell, CategorySummary, CraftResult, EconomyError,
++    EconomyManifest, EconomyMode, EconomyRealm, EconomyState, ExpiryTrigger, GatherId,
++    GatherResult, GroupAssetBalance, GroupId, GroupState, HarvestReceipt, Ledger, ManifestRealm,
++    Metrics, OperatorTick, Order, OrderKind, OrderStatus, Plant, PlayerState, Posting,
++    Recipe, RewardGrant, RewardSource, SettlementResult, SinkKind, SourceKind, SourceReceipt,
++    Structure, TerminalOrder, Transaction, TravelView, FARM_BASE_YIELD, FARM_MILL_BONUS,
++    FARM_SEED_YIELD, MAX_BALANCE, MAX_DESIGN_AMOUNT, MAX_ORDER_QTY, MAX_RECIPE_LINES,
++    MAX_RECIPE_UNITS, MAX_TITLE_CHARS, OPEN_EFFORT_COST, STEWARDED_FARM_COOLDOWN_TICKS,
++};
+ pub use index::{
+     DependencyIndex, IndexConfig, ReplayCounters, ReplayIndex, UpdateReport,
+     DEFAULT_CHECKPOINT_INTERVAL, DEFAULT_MAX_CHECKPOINTS, DEFAULT_SIGNATURE_CACHE_ENTRIES,

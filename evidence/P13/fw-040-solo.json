@@ -1,0 +1,32 @@
+{
+  "acceptance": "FW-040",
+  "lane": "solo",
+  "tier": "local-store-ui-adapter",
+  "actionsApplied": 8,
+  "inventory": {
+    "be335ac6f71a41195c874d8af746ca62": 0,
+    "crystal": 1,
+    "plank": 0,
+    "seed": 1,
+    "stone": 1,
+    "wood": 0
+  },
+  "home": {
+    "haven": [
+      0,
+      7
+    ]
+  },
+  "exportedMapBytes": 2601,
+  "notices": [
+    "gathered 3 wood",
+    "crafted plank",
+    "gathered 3 stone",
+    "built hut at 0, 7",
+    "published the Sun Pearl recipe",
+    "crafted Sun Pearl",
+    "gathered 1 crystal",
+    "built Sun Pearl at 4, 9"
+  ],
+  "browserDom": "UNTESTED (Playwright absent)"
+}

@@ -1,0 +1,2073 @@
+{
+  "task": "P01",
+  "generated_at": "2026-12-27T12:53:42.413Z",
+  "environment": {
+    "date": "2026-12-27T12:48:21.151Z",
+    "os": "Linux 7.0.0-34-generic x64",
+    "distro": "Ubuntu 26.04.1 LTS",
+    "node": "v22.23.4",
+    "expected_node": "24 (project baseline); environment deviation recorded",
+    "v8": "12.4.254.21-node.57",
+    "npm": "10.9.9",
+    "python": "Python 3.14.8",
+    "playwright_python": false,
+    "cpu_model": "AMD Ryzen 5 5500U with Radeon Graphics",
+    "cpu_count": 12,
+    "total_memory_bytes": 32408576000,
+    "assigned_memory_bytes": 32408576000,
+    "loadavg": "1.89 2.06 2.25 1/2643 272570",
+    "machine_load": [
+      1.89,
+      2.06,
+      2.25
+    ],
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "domain_sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+    "reed_landing_sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+    "budgets_file": "tests/perf/budgets.json",
+    "budgets_status": "PROPOSED_FOR_P00_APPROVAL",
+    "memory_measurement_scope": "Node harness process only; excludes browser compositor/WebGL/GPU and Freenet node",
+    "rust_toolchain_note": "No cargo/rustc/local Rust build was run; prebuilt bin/engine.wasm used. justrust unavailable per P00."
+  },
+  "methodology": {
+    "warmups": 3,
+    "timed_trials": 30,
+    "randomized_order": true,
+    "random_seed_base": 20261227,
+    "percentile": "sorted nearest rank ceil(p*n)-1 zero based; p99 omitted when n<100",
+    "stage_observability": {
+      "signature_generation_ms": "measured separately (signature_sample records)",
+      "signature_checks_ms": "inside WASM wasm_run_ms; not separately observable through JS ABI",
+      "input_decoding_ms": "inside WASM wasm_run_ms; not separately observable through JS ABI",
+      "ordering_ms": "inside WASM wasm_run_ms; not separately observable through JS ABI",
+      "reducer_ms": "inside WASM wasm_run_ms; not separately observable through JS ABI",
+      "serialization_ms": "inside WASM wasm_run_ms; not separately observable through JS ABI",
+      "wasm_boundary_ms": "measured: reserve+copy-in+run+output slice",
+      "js_commit_ms": "measured: store-like event record Map rebuild",
+      "draw_ms": "not observable in Node; no compositor/WebGL (browser test UNTESTED)",
+      "network_wait_ms": "N/A local replay; no socket"
+    },
+    "stop_limits": {
+      "last_successful_scale": {
+        "workload": "linear-name",
+        "size": 10000
+      },
+      "first_failed_scale": null,
+      "stopped": false,
+      "reason": null,
+      "total_wall_ms_limit": 480000,
+      "max_trial_ms": 20000,
+      "rss_limit_bytes": 24306432000
+    }
+  },
+  "reed_landing": {
+    "fixture_sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+    "counts": {
+      "attempted": 41,
+      "valid": 41,
+      "rejected": 0,
+      "pending": 0
+    },
+    "digests": {
+      "state": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+      "outcome": "b2848eaf448e33a5ceb0cb2c3de04db794010afabee701f0c25f8703efb84d1e",
+      "inventory": "300cb9375ae8a28ca8d5ebbf95212db605f9c49c6c7278b3202e64f4620957ba"
+    },
+    "expected_digests": {
+      "state": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+      "outcome": "b2848eaf448e33a5ceb0cb2c3de04db794010afabee701f0c25f8703efb84d1e",
+      "inventory": "300cb9375ae8a28ca8d5ebbf95212db605f9c49c6c7278b3202e64f4620957ba"
+    },
+    "matches_expected": true,
+    "negative_control": {
+      "type": "negative_control",
+      "fixture": "tests/fixtures/reed-landing.v1.json",
+      "fixture_sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+      "expected_digest": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+      "actual_digest": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+      "correct_baseline_passes": true,
+      "deliberately_wrong_digest": "0543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+      "negative_control_fails": true,
+      "comparison_failed_as_expected": true
+    }
+  },
+  "cases": [
+    {
+      "workload": "linear-name",
+      "size": 10,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 10,
+        "valid": 10,
+        "rejected": 0,
+        "pending": 0
+      },
+      "eventsDigest": "9c1c4f6342f528ac50c4204317c35568bfc3dc18beb5df84e810ea4803811cc4",
+      "digests": {
+        "state": "440c9e8818fc2168d4759d4bf896d5ee16eadf2fcce2eac1a5a08f632d15b260",
+        "outcome": "fc230b93e6e7dc877603cb62d7316fac515f30670d5e5fad75cf9b8fd677c62f",
+        "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+      },
+      "genMs": 8.385884000000004,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 1.9281880000198726,
+        "max": 4.364506999991136,
+        "mean": 2.528653600000204,
+        "p50": 2.1125759999995353,
+        "p95": 4.30993300001137,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.012434000003850088,
+          "max": 0.05559600000560749,
+          "mean": 0.026932099999248747,
+          "p50": 0.026330000000598375,
+          "p95": 0.03761100000701845,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.0009419999842066318,
+          "max": 0.010790000000270084,
+          "mean": 0.004795266667739876,
+          "p50": 0.004367999994428828,
+          "p95": 0.008935999998357147,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 1.893421999993734,
+          "max": 4.275497999973595,
+          "mean": 2.456113433333667,
+          "p50": 2.0534649999972316,
+          "p95": 4.208421999996062,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 1.8943639999779407,
+          "max": 4.280868000001647,
+          "mean": 2.4609087000014065,
+          "p50": 2.05898500001058,
+          "p95": 4.216557000007015,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.01771400001598522,
+          "max": 0.054473000003781635,
+          "mean": 0.03279560000034205,
+          "p50": 0.031229000000166707,
+          "p95": 0.05315100000007078,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.002865000016754493,
+          "max": 0.008025999995879829,
+          "mean": 0.005058833335109133,
+          "p50": 0.005109000019729137,
+          "p95": 0.007464000009349547,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 1.9281880000198726,
+          "max": 4.364506999991136,
+          "mean": 2.528653600000204,
+          "p50": 2.1125759999995353,
+          "p95": 4.30993300001137,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 0.5621629999950528,
+        "max": 0.6093030000047293,
+        "mean": 0.5805382333307837,
+        "p50": 0.5780239999876358,
+        "p95": 0.6083410000137519,
+        "p99": null
+      },
+      "signature_packets_per_trial": 10,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05621629999950528,
+        "max": 0.06093030000047293,
+        "mean": 0.058053823333078375,
+        "p50": 0.057802399998763576,
+        "p95": 0.060834100001375194,
+        "p99": null
+      }
+    },
+    {
+      "workload": "linear-name",
+      "size": 100,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 100,
+        "valid": 100,
+        "rejected": 0,
+        "pending": 0
+      },
+      "eventsDigest": "311fcc3f25a22d312b056ba5e9cbfc517e6b589b84a64163e45e639129126b58",
+      "digests": {
+        "state": "3243151a25986ab9a54cf3e626ff80cae872f67630e9395b37980f9624acb55a",
+        "outcome": "9b55f0488d7c0bf66ddc365003e8d64e7d8debafe78fd4b0b045ec67f8eef8b7",
+        "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+      },
+      "genMs": 12.174361000000005,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 18.954957999987528,
+        "max": 21.931579999996757,
+        "mean": 19.763420133331966,
+        "p50": 19.2221040000004,
+        "p95": 21.859402999980375,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.07761699997354299,
+          "max": 0.10855500001343898,
+          "mean": 0.09026186666839446,
+          "p50": 0.0928260000073351,
+          "p95": 0.10560999999870546,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.002094000024953857,
+          "max": 0.011662000004434958,
+          "mean": 0.005688733333712056,
+          "p50": 0.0044280000001890585,
+          "p95": 0.011462000002211425,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 18.749408999981824,
+          "max": 21.647871999994095,
+          "mean": 19.51469253333174,
+          "p50": 18.911877000005916,
+          "p95": 21.595893999998225,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 18.751503000006778,
+          "max": 21.659333999996306,
+          "mean": 19.52038126666545,
+          "p50": 18.91488299999037,
+          "p95": 21.602796999999555,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.08979999998700805,
+          "max": 0.1755620000185445,
+          "mean": 0.11860266666675064,
+          "p50": 0.11632999998982996,
+          "p95": 0.1587500000023283,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.02271299998392351,
+          "max": 0.03825199999846518,
+          "mean": 0.029222666666222117,
+          "p50": 0.02932600000349339,
+          "p95": 0.0371599999780301,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 18.954957999987528,
+          "max": 21.931579999996757,
+          "mean": 19.763420133331966,
+          "p50": 19.2221040000004,
+          "p95": 21.859402999980375,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.683702999987872,
+        "max": 8.772475000005215,
+        "mean": 6.418531266667802,
+        "p50": 6.134884999977658,
+        "p95": 7.838048000005074,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.056837029999878726,
+        "max": 0.08772475000005216,
+        "mean": 0.06418531266667801,
+        "p50": 0.06134884999977658,
+        "p95": 0.07838048000005074,
+        "p99": null
+      }
+    },
+    {
+      "workload": "linear-name",
+      "size": 500,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 500,
+        "valid": 500,
+        "rejected": 0,
+        "pending": 0
+      },
+      "eventsDigest": "0e27e3f6c870507df2c9b09fc5db548052c08b180450f2523c6fd8490314eadb",
+      "digests": {
+        "state": "d53aae03e0c8aceb5b9cf1233216cc0f7dae1862c67fd5fe43cf83acb503dd64",
+        "outcome": "dfb48d14794cb463e48173a3f83bbfde2e35b5f70862a7fe2518b47bd8ac0266",
+        "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+      },
+      "genMs": 49.65127799999999,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 94.95928100001765,
+        "max": 105.49608400001307,
+        "mean": 96.53600086666968,
+        "p50": 95.76859100000001,
+        "p95": 98.58906699999352,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.46112200000789016,
+          "max": 0.5304639999958454,
+          "mean": 0.48659776666609106,
+          "p50": 0.483555000013439,
+          "p95": 0.526335000002291,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.009026999992784113,
+          "max": 0.02245299999776762,
+          "mean": 0.01739990000060061,
+          "p50": 0.01841499999864027,
+          "p95": 0.021831999998539686,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 93.78732299999683,
+          "max": 104.15042800002266,
+          "mean": 95.30918203333204,
+          "p50": 94.57832999998936,
+          "p95": 97.36054299998796,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 93.79634999998962,
+          "max": 104.1690430000017,
+          "mean": 95.32658193333263,
+          "p50": 94.59251600000425,
+          "p95": 97.3823749999865,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.5597689999995055,
+          "max": 0.7673720000020694,
+          "mean": 0.5900011000012455,
+          "p50": 0.5775030000077095,
+          "p95": 0.6863389999780338,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.10799400001997128,
+          "max": 0.15715800000180025,
+          "mean": 0.1263150000027963,
+          "p50": 0.13268099999550031,
+          "p95": 0.14836099999956787,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 94.95928100001765,
+          "max": 105.49608400001307,
+          "mean": 96.53600086666968,
+          "p50": 95.76859100000001,
+          "p95": 98.58906699999352,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.73604200000409,
+        "max": 7.623722999996971,
+        "mean": 6.4679491999976255,
+        "p50": 6.4750090000161435,
+        "p95": 7.306773000018438,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05736042000004091,
+        "max": 0.07623722999996971,
+        "mean": 0.06467949199997626,
+        "p50": 0.06475009000016144,
+        "p95": 0.07306773000018438,
+        "p99": null
+      }
+    },
+    {
+      "workload": "linear-name",
+      "size": 2000,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 2000,
+        "valid": 2000,
+        "rejected": 0,
+        "pending": 0
+      },
+      "eventsDigest": "be02437448acbf882d88d872b72a41a55000b3c8b327af94147cbfdbc36ff479",
+      "digests": {
+        "state": "ae9096915e37bfadd82055cc137353ca3e875381d7cb1bb593976cef61134d44",
+        "outcome": "614eee5913efc882b0a3e63c1004c1b999943b6b3db757a3aefd7eaf512d3b41",
+        "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+      },
+      "genMs": 168.39202699999998,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 380.9081279999955,
+        "max": 395.7375910000119,
+        "mean": 385.75876786666726,
+        "p50": 383.6416690000042,
+        "p95": 393.64621500000067,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 1.7278890000015963,
+          "max": 4.429360000009183,
+          "mean": 1.8916107000006983,
+          "p50": 1.7860190000210423,
+          "p95": 2.207035999999789,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.05272999999579042,
+          "max": 0.10660099999950035,
+          "mean": 0.06558026666631728,
+          "p50": 0.062428000004729256,
+          "p95": 0.07910999999876367,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 375.91137499999604,
+          "max": 391.3156559999916,
+          "mean": 380.8181614666656,
+          "p50": 379.01049800001783,
+          "p95": 389.19185899999866,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 375.9859160000051,
+          "max": 391.36838599998737,
+          "mean": 380.8837417333319,
+          "p50": 379.0739880000183,
+          "p95": 389.2568409999949,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 2.047432999999728,
+          "max": 6.104477999993833,
+          "mean": 2.456775633334958,
+          "p50": 2.104100999975344,
+          "p95": 4.634126999997534,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.4347520000010263,
+          "max": 0.6362839999783318,
+          "mean": 0.5183041333313061,
+          "p50": 0.531726000001072,
+          "p95": 0.6155450000078417,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 380.9081279999955,
+          "max": 395.7375910000119,
+          "mean": 385.75876786666726,
+          "p50": 383.6416690000042,
+          "p95": 393.64621500000067,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.769655000010971,
+        "max": 8.506893000012496,
+        "mean": 6.611918833336676,
+        "p50": 6.351034999999683,
+        "p95": 7.988922999997158,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05769655000010971,
+        "max": 0.08506893000012497,
+        "mean": 0.06611918833336677,
+        "p50": 0.06351034999999683,
+        "p95": 0.07988922999997157,
+        "p99": null
+      }
+    },
+    {
+      "workload": "linear-name",
+      "size": 10000,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 10000,
+        "valid": 10000,
+        "rejected": 0,
+        "pending": 0
+      },
+      "eventsDigest": "13d40302acb71f15190fd5e7f8a94407c2ffea01d5f767db247571d1d1a4fbe8",
+      "digests": {
+        "state": "840acb1ccfa338760f020c95f378dd704439f3c05a3a2e0257246cd8dc4e1a0c",
+        "outcome": "17215508d6fcc9657517f67c6c3da4762fe6274fd5d604a17835ff315484ee80",
+        "inventory": "f13ba26f63ca66a8c50ed2a32ecb10196f67d577d822712ebbca69a148672e70"
+      },
+      "genMs": 749.335956,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 1921.2907160000177,
+        "max": 1980.4010380000109,
+        "mean": 1940.947042433334,
+        "p50": 1936.0142590000178,
+        "p95": 1976.6831749999837,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 8.90901400000439,
+          "max": 13.55487200000789,
+          "mean": 9.506983566665683,
+          "p50": 9.051272999990033,
+          "p95": 11.19948700000532,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.3568749999976717,
+          "max": 0.5091430000029504,
+          "mean": 0.39933683333462494,
+          "p50": 0.37936799999442883,
+          "p95": 0.48596900000120513,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 1896.9459409999836,
+          "max": 1955.1005949999962,
+          "mean": 1915.0443723999992,
+          "p50": 1908.4467969999969,
+          "p95": 1953.6036139999924,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 1897.3214210000006,
+          "max": 1955.555755999987,
+          "mean": 1915.443709233334,
+          "p50": 1908.8207649999968,
+          "p95": 1954.0309019999986,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 10.178005000001576,
+          "max": 24.845661999992444,
+          "mean": 12.127641566665261,
+          "p50": 10.363975999993272,
+          "p95": 24.353762000013376,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 2.9960980000032578,
+          "max": 8.282128000006196,
+          "mean": 3.8596592333318163,
+          "p50": 3.4791109999932814,
+          "p95": 7.958985999997822,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 1921.2907160000177,
+          "max": 1980.4010380000109,
+          "mean": 1940.947042433334,
+          "p50": 1936.0142590000178,
+          "p95": 1976.6831749999837,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.81922800000757,
+        "max": 11.627846999996109,
+        "mean": 7.091801133333744,
+        "p50": 6.381934000004549,
+        "p95": 9.662970000004862,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.058192280000075695,
+        "max": 0.1162784699999611,
+        "mean": 0.07091801133333744,
+        "p50": 0.06381934000004548,
+        "p95": 0.09662970000004861,
+        "p99": null
+      }
+    },
+    {
+      "workload": "branching-8",
+      "size": 10,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 10,
+        "valid": 9,
+        "rejected": 0,
+        "pending": 1
+      },
+      "eventsDigest": "7c62da4a820c9d43a54be44fb9a7b795ce3ceeb37ae7e61b0c72f5d3e5a988bd",
+      "digests": {
+        "state": "02a22038ad1d7fe0b9c9c02b06b1ac96876b99eec954f383aaa7c2f0543f35f3",
+        "outcome": "5f3f3199aa76b277db6568f82a697cb355014bf69ced3247a1b90aeedf9e60e7",
+        "inventory": "215897904d880ec8a7ef6b463dcf271141f39efcacb5f3527cd6573c3e5b4e1b"
+      },
+      "genMs": 7.794223999999758,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 1.9949939999787603,
+        "max": 4.414041000010911,
+        "mean": 2.7664041333298277,
+        "p50": 2.489400000005844,
+        "p95": 4.4015070000023115,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.01937700000416953,
+          "max": 0.04297199999564327,
+          "mean": 0.029641166667230816,
+          "p50": 0.02970600000116974,
+          "p95": 0.03873400000156835,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.0012320000096224248,
+          "max": 0.009759000007761642,
+          "mean": 0.005213433333847206,
+          "p50": 0.004809000005479902,
+          "p95": 0.009057000002940185,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 1.9436169999826234,
+          "max": 4.291087999998126,
+          "mean": 2.6795608333333805,
+          "p50": 2.406202000012854,
+          "p95": 4.283502999984194,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 1.9448489999922458,
+          "max": 4.29610799998045,
+          "mean": 2.6847742666672274,
+          "p50": 2.413104999999632,
+          "p95": 4.293261999991955,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.024295999988680705,
+          "max": 0.07331900001736358,
+          "mean": 0.0435383666663256,
+          "p50": 0.04186900000786409,
+          "p95": 0.07130500000494067,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.002925999986473471,
+          "max": 0.008926999995310325,
+          "mean": 0.005022599997998137,
+          "p50": 0.004498999987845309,
+          "p95": 0.008406000008108094,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 1.9949939999787603,
+          "max": 4.414041000010911,
+          "mean": 2.7664041333298277,
+          "p50": 2.489400000005844,
+          "p95": 4.4015070000023115,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 0.5849469999957364,
+        "max": 0.7361419999797363,
+        "mean": 0.6055030999996234,
+        "p50": 0.5951760000025388,
+        "p95": 0.6975099999981467,
+        "p99": null
+      },
+      "signature_packets_per_trial": 10,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05849469999957364,
+        "max": 0.07361419999797363,
+        "mean": 0.06055030999996233,
+        "p50": 0.05951760000025388,
+        "p95": 0.06975099999981467,
+        "p99": null
+      }
+    },
+    {
+      "workload": "branching-8",
+      "size": 100,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 100,
+        "valid": 83,
+        "rejected": 16,
+        "pending": 1
+      },
+      "eventsDigest": "3a70949198f3b05b7965f250603e854286e689627371193f9a2eb18c2f950df4",
+      "digests": {
+        "state": "aeadd49888d5a91c15c9549f0f02332f29225583d5be184e8a954a96fb772f7c",
+        "outcome": "50d46aadb8eb2f1e5af7891be19cfdfa358461a3a7a71b1e09609ffa3e74f71a",
+        "inventory": "867a1ce7b7e68cb2eaa535f0c0dd5df0710870a03852f31feb6024ed7078b8c6"
+      },
+      "genMs": 11.599995000000035,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 19.17219899999327,
+        "max": 24.284329999994952,
+        "mean": 20.229206633332797,
+        "p50": 19.530788000003668,
+        "p95": 22.230615000000398,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.07965100000728853,
+          "max": 0.1320689999993192,
+          "mean": 0.09893113333528163,
+          "p50": 0.0956609999993816,
+          "p95": 0.1294449999986682,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.0023249999794643372,
+          "max": 0.015549999996437691,
+          "mean": 0.006673100000625709,
+          "p50": 0.006090999988373369,
+          "p95": 0.012123000000428874,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 18.92209599999478,
+          "max": 23.889452999996138,
+          "mean": 19.931238733332187,
+          "p50": 19.234858000010718,
+          "p95": 21.911550999997417,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 18.925321999995504,
+          "max": 23.90068500000052,
+          "mean": 19.937911833332812,
+          "p50": 19.239647000009427,
+          "p95": 21.923673999997845,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.12855300001683645,
+          "max": 0.23000499999034218,
+          "mean": 0.1595898666671322,
+          "p50": 0.1508560000002035,
+          "p95": 0.21494599999277852,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.02322400000412017,
+          "max": 0.03286199999274686,
+          "mean": 0.028190800000205248,
+          "p50": 0.028553999989526346,
+          "p95": 0.031921000001602806,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 19.17219899999327,
+          "max": 24.284329999994952,
+          "mean": 20.229206633332797,
+          "p50": 19.530788000003668,
+          "p95": 22.230615000000398,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.647754000005079,
+        "max": 6.743296999979066,
+        "mean": 5.9468121666645555,
+        "p50": 5.772599999996601,
+        "p95": 6.486862000019755,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05647754000005079,
+        "max": 0.06743296999979066,
+        "mean": 0.05946812166664557,
+        "p50": 0.057725999999966006,
+        "p95": 0.06486862000019755,
+        "p99": null
+      }
+    },
+    {
+      "workload": "branching-8",
+      "size": 500,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 500,
+        "valid": 395,
+        "rejected": 104,
+        "pending": 1
+      },
+      "eventsDigest": "aaf78f585bdff6fe997f46b092dc0c91983ee4fdb2d5afccb2f07d8a42914c18",
+      "digests": {
+        "state": "8fe59d1e5937e91bf491c147c118bb6d5d0d6559128eed153dab2d0080e2cb82",
+        "outcome": "238d317e73d380cc51abfd01f9df49f5f08dbd0275612e649abf7fca5699b343",
+        "inventory": "bc89d8354bc48814cff19d23d5e93ef0605beef6500648b81d1b982837686dd0"
+      },
+      "genMs": 42.62932499999988,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 95.9153600000136,
+        "max": 105.72200099999463,
+        "mean": 97.89561196666449,
+        "p50": 96.6545269999915,
+        "p95": 101.3823510000002,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.47855500000878237,
+          "max": 3.6983459999901243,
+          "mean": 0.6966492333320882,
+          "p50": 0.5119589999958407,
+          "p95": 2.620026999997208,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.010370000003604218,
+          "max": 0.027342000001226552,
+          "mean": 0.01814973333166563,
+          "p50": 0.01810499999555759,
+          "p95": 0.025689000001875684,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 94.59646400000202,
+          "max": 104.38915999999881,
+          "mean": 96.26835679999883,
+          "p50": 95.29215999999724,
+          "p95": 100.01191899999685,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 94.60722400000668,
+          "max": 104.41208299999562,
+          "mean": 96.2865065333305,
+          "p50": 95.31128700000409,
+          "p95": 100.03461200000311,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.6437580000056187,
+          "max": 2.5502050000068266,
+          "mean": 0.7802594000022509,
+          "p50": 0.679535000002943,
+          "p95": 1.1158410000207368,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.10837500001071021,
+          "max": 0.15342000000237022,
+          "mean": 0.1258343333315376,
+          "p50": 0.13380299997515976,
+          "p95": 0.14520399998582434,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 95.9153600000136,
+          "max": 105.72200099999463,
+          "mean": 97.89561196666449,
+          "p50": 96.6545269999915,
+          "p95": 101.3823510000002,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.649527000001399,
+        "max": 6.27145400000154,
+        "mean": 5.859216133334363,
+        "p50": 5.765245999995386,
+        "p95": 6.249863000004552,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05649527000001399,
+        "max": 0.0627145400000154,
+        "mean": 0.05859216133334363,
+        "p50": 0.05765245999995386,
+        "p95": 0.062498630000045526,
+        "p99": null
+      }
+    },
+    {
+      "workload": "branching-8",
+      "size": 2000,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 2000,
+        "valid": 1514,
+        "rejected": 485,
+        "pending": 1
+      },
+      "eventsDigest": "f4075d97adb657ac5ea78982b1b2b8c47bfd06718406de75b75e7733f32e1c3a",
+      "digests": {
+        "state": "44351042da2adcaf769ebe658826f016a5de870c9a316643a2a16fefe62b3a7e",
+        "outcome": "7646f5d0634bce07e077aff0144890ec14d91a36eea04705b69708f9565f3f25",
+        "inventory": "5f25e60cf805cc101bb101c08bbc7e5edeb92a20afdeb4713e8b3507e8d5f1f9"
+      },
+      "genMs": 200.97495599999957,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 384.6990490000171,
+        "max": 416.90940299999784,
+        "mean": 391.20692516666844,
+        "p50": 388.5320000000065,
+        "p95": 412.67194699999527,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 1.7997350000077859,
+          "max": 2.291875999973854,
+          "mean": 1.8761773333300273,
+          "p50": 1.8529149999958463,
+          "p95": 1.996898000012152,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.05362200000672601,
+          "max": 0.08943900000303984,
+          "mean": 0.06498260000104589,
+          "p50": 0.06216800000402145,
+          "p95": 0.08590200002072379,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 379.7932889999938,
+          "max": 411.871312999996,
+          "mean": 385.3379741333323,
+          "p50": 382.9797159999871,
+          "p95": 396.6674000000057,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 379.851828999992,
+          "max": 411.9301240000059,
+          "mean": 385.4029567333334,
+          "p50": 383.04545099999814,
+          "p95": 396.75683900000877,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 2.4692009999998845,
+          "max": 13.121713000000454,
+          "mean": 3.2981446333345956,
+          "p50": 2.5613959999900544,
+          "p95": 7.129908000002615,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.4403430000238586,
+          "max": 3.761274999997113,
+          "mean": 0.6217952666675652,
+          "p50": 0.5316759999986971,
+          "p95": 0.6131999999997788,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 384.6990490000171,
+          "max": 416.90940299999784,
+          "mean": 391.20692516666844,
+          "p50": 388.5320000000065,
+          "p95": 412.67194699999527,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.71593400000711,
+        "max": 8.751576000009663,
+        "mean": 7.136104833334684,
+        "p50": 7.22871500000474,
+        "p95": 8.512994000018807,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.0571593400000711,
+        "max": 0.08751576000009663,
+        "mean": 0.07136104833334683,
+        "p50": 0.0722871500000474,
+        "p95": 0.08512994000018807,
+        "p99": null
+      }
+    },
+    {
+      "workload": "branching-8",
+      "size": 10000,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 10000,
+        "valid": 7557,
+        "rejected": 2442,
+        "pending": 1
+      },
+      "eventsDigest": "949588054ac4341ddbaf02d4cdaff39d60aec04edf4901caa6327844dfd93a52",
+      "digests": {
+        "state": "82bfd399b6109565b3fec1472e6967c7f11d3908436c9a6f17d67e69422780e0",
+        "outcome": "23178963ac555d668b1e6e4b3529f58757de366fd7a4f89c301d7e148bd47180",
+        "inventory": "e42d5e64e8ea96b10d443405433ce5a82acd21329bad50be17cecd09b1c7dbe7"
+      },
+      "genMs": 698.9036899999992,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 1941.1735990000016,
+        "max": 2028.4997799999837,
+        "mean": 1963.741244266666,
+        "p50": 1958.536676000018,
+        "p95": 1999.6209469999885,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 9.019593000004534,
+          "max": 14.27780999999959,
+          "mean": 9.391536633330057,
+          "p50": 9.21059500001138,
+          "p95": 9.563852999999654,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.3630469999916386,
+          "max": 0.4618639999971492,
+          "mean": 0.399856799999543,
+          "p50": 0.39182200000504963,
+          "p95": 0.4578460000047926,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 1915.1490269999777,
+          "max": 2002.0026430000144,
+          "mean": 1935.7960529333352,
+          "p50": 1932.3600159999987,
+          "p95": 1973.131075000012,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 1915.5256899999804,
+          "max": 2002.3878010000044,
+          "mean": 1936.1959097333347,
+          "p50": 1932.7487110000002,
+          "p95": 1973.5213530000183,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 12.002997000003234,
+          "max": 27.33283699999447,
+          "mean": 14.506956633332447,
+          "p50": 13.402965000015683,
+          "p95": 24.350635999995575,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 2.9666819999984,
+          "max": 9.13780699999188,
+          "mean": 3.6383444999982504,
+          "p50": 3.3450580000062473,
+          "p95": 9.103772999995272,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 1941.1735990000016,
+          "max": 2028.4997799999837,
+          "mean": 1963.741244266666,
+          "p50": 1958.536676000018,
+          "p95": 1999.6209469999885,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.7076579999993555,
+        "max": 9.068556000012904,
+        "mean": 6.847805399998712,
+        "p50": 6.758916999999201,
+        "p95": 8.583087000006344,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.057076579999993556,
+        "max": 0.09068556000012905,
+        "mean": 0.0684780539999871,
+        "p50": 0.06758916999999201,
+        "p95": 0.08583087000006344,
+        "p99": null
+      }
+    },
+    {
+      "workload": "realistic-mix",
+      "size": 10,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 10,
+        "valid": 3,
+        "rejected": 7,
+        "pending": 0
+      },
+      "eventsDigest": "eefcdc94e27936bcb6f7499863a470357655fef4a8c4e6f90b22b3ead5a150cf",
+      "digests": {
+        "state": "a475c879cb97eabe3a74652bc6f761f90a85af8db8437e00898110b99d491a4a",
+        "outcome": "dd5e19cc783940799d3d262d52018e087438551d412232ce6d0d107ee24be7db",
+        "inventory": "2a77c12ad4fe2f95edd44df1115dd75fa91bd394bbc5028420035d96881d8a91"
+      },
+      "genMs": 3.237113999999565,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 1.9635650000127498,
+        "max": 4.59803799999645,
+        "mean": 2.72178266666815,
+        "p50": 2.1861950000020443,
+        "p95": 4.467521999991732,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.013345000013941899,
+          "max": 0.03957399999490008,
+          "mean": 0.025999100002081832,
+          "p50": 0.02621999999973923,
+          "p95": 0.037580999996862374,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.0009919999865815043,
+          "max": 0.016151000003446825,
+          "mean": 0.005000166667256659,
+          "p50": 0.004258000000845641,
+          "p95": 0.010550000006332994,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 1.9221060000127181,
+          "max": 4.49020400000154,
+          "mean": 2.6384419333340094,
+          "p50": 2.0974980000028154,
+          "p95": 4.355128999988665,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 1.9231180000060704,
+          "max": 4.496095000009518,
+          "mean": 2.6434421000012662,
+          "p50": 2.101756000003661,
+          "p95": 4.371279999992112,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.022031000000424683,
+          "max": 0.07792799999879207,
+          "mean": 0.04309753333121383,
+          "p50": 0.037450999981956556,
+          "p95": 0.07584399997722358,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.002905000001192093,
+          "max": 0.016480999998748302,
+          "mean": 0.005601000000266746,
+          "p50": 0.004318999999668449,
+          "p95": 0.010329000004276168,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 1.9635650000127498,
+          "max": 4.59803799999645,
+          "mean": 2.72178266666815,
+          "p50": 2.1861950000020443,
+          "p95": 4.467521999991732,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 0.5620730000082403,
+        "max": 0.9310309999855235,
+        "mean": 0.6079487999998189,
+        "p50": 0.5833439999842085,
+        "p95": 0.8621010000060778,
+        "p99": null
+      },
+      "signature_packets_per_trial": 10,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05620730000082404,
+        "max": 0.09310309999855235,
+        "mean": 0.060794879999981885,
+        "p50": 0.05833439999842085,
+        "p95": 0.08621010000060778,
+        "p99": null
+      }
+    },
+    {
+      "workload": "realistic-mix",
+      "size": 100,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 100,
+        "valid": 36,
+        "rejected": 64,
+        "pending": 0
+      },
+      "eventsDigest": "bc6983f958f708b33eb8ecabbe8fcb694bd0f40f79f2c69488d90a7499ad8864",
+      "digests": {
+        "state": "1e648c04f6b7999a1fd5fb3fe05f44fafb8cc5d94dd62e31efa2b1a466b1ad9e",
+        "outcome": "4d016c3e4c09e5ef005fe919dfc2e7247bca10df067dc46167db4370578c3aaf",
+        "inventory": "bb1189be71d801de3f60f1c383fc5828c16576627ef1fffc9a5aa8684d6d5ce5"
+      },
+      "genMs": 9.731941000000006,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 19.181336999987252,
+        "max": 24.204318999996758,
+        "mean": 19.994888000000113,
+        "p50": 19.511430999991717,
+        "p95": 22.389225999999326,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.08574200001021381,
+          "max": 0.11572899999737274,
+          "mean": 0.10095626666855727,
+          "p50": 0.1015719999850262,
+          "p95": 0.11058899999625282,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.00305499997921288,
+          "max": 0.01496900000347523,
+          "mean": 0.007095466666699698,
+          "p50": 0.005680999995092861,
+          "p95": 0.012494000009610318,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 18.92966000000888,
+          "max": 23.77581800000189,
+          "mean": 19.701301133334347,
+          "p50": 19.235419000004185,
+          "p95": 21.997933999999077,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 18.933898000002955,
+          "max": 23.790787000005366,
+          "mean": 19.708396600001045,
+          "p50": 19.239996999996947,
+          "p95": 22.010428000008687,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.11552900000242516,
+          "max": 0.2580279999965569,
+          "mean": 0.15151933333157405,
+          "p50": 0.1413180000090506,
+          "p95": 0.22929399998974986,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.02374400000553578,
+          "max": 0.03786099998978898,
+          "mean": 0.029120833331641432,
+          "p50": 0.029194999995524995,
+          "p95": 0.03670899999997346,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 19.181336999987252,
+          "max": 24.204318999996758,
+          "mean": 19.994888000000113,
+          "p50": 19.511430999991717,
+          "p95": 22.389225999999326,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.738546000007773,
+        "max": 7.982671999983722,
+        "mean": 6.538504966666611,
+        "p50": 6.242980000009993,
+        "p95": 7.91621500000474,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05738546000007773,
+        "max": 0.07982671999983722,
+        "mean": 0.06538504966666611,
+        "p50": 0.06242980000009993,
+        "p95": 0.07916215000004741,
+        "p99": null
+      }
+    },
+    {
+      "workload": "realistic-mix",
+      "size": 500,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 500,
+        "valid": 186,
+        "rejected": 314,
+        "pending": 0
+      },
+      "eventsDigest": "04b0c9b5d307fa3e513039c4514e2249013d01a3bc71ec1323585d53594cb6cf",
+      "digests": {
+        "state": "0d5b19fe3173e98c122e7c8ae3f07ebe4c9716fd62f33a7dceee0056260e4e95",
+        "outcome": "40dbd8c5f0278149bc0fa21e5f8102c60bc28534feaa1a1396e834e6078ff4fe",
+        "inventory": "8df5aa29da5e666b984e2542a97d1f7ee2fde93c1fd121ffd02c7d06034c0003"
+      },
+      "genMs": 39.0247159999999,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 95.73985699999321,
+        "max": 105.06996799999615,
+        "mean": 98.17441296666512,
+        "p50": 97.15938199998345,
+        "p95": 102.94007899999269,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 0.4638879999984056,
+          "max": 0.6270159999985481,
+          "mean": 0.5126995333344287,
+          "p50": 0.5032020000217017,
+          "p95": 0.5879220000060741,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.013014999989536591,
+          "max": 0.02751200000056997,
+          "mean": 0.019327533333125757,
+          "p50": 0.01936599999316968,
+          "p95": 0.026409999998577405,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 94.42630200000713,
+          "max": 101.0809009999939,
+          "mean": 96.2837680666659,
+          "p50": 95.46077900001546,
+          "p95": 99.25022800001898,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 94.43931699999666,
+          "max": 101.10841299999447,
+          "mean": 96.30309559999903,
+          "p50": 95.47918400002527,
+          "p95": 99.26976500000455,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 0.6667810000071768,
+          "max": 7.322313000011491,
+          "mean": 1.2256652999991882,
+          "p50": 0.6977300000144169,
+          "p95": 7.092216999997618,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.1081150000100024,
+          "max": 0.15453200000047218,
+          "mean": 0.12609916666454712,
+          "p50": 0.13333200001216028,
+          "p95": 0.15223799999512266,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 95.73985699999321,
+          "max": 105.06996799999615,
+          "mean": 98.17441296666512,
+          "p50": 97.15938199998345,
+          "p95": 102.94007899999269,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.7302610000188,
+        "max": 7.428002000000561,
+        "mean": 6.162418900000436,
+        "p50": 6.016452000010759,
+        "p95": 7.131942000007257,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.057302610000188,
+        "max": 0.07428002000000561,
+        "mean": 0.06162418900000437,
+        "p50": 0.06016452000010759,
+        "p95": 0.07131942000007258,
+        "p99": null
+      }
+    },
+    {
+      "workload": "realistic-mix",
+      "size": 2000,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 2000,
+        "valid": 751,
+        "rejected": 1249,
+        "pending": 0
+      },
+      "eventsDigest": "4c6c56ac0bfb49ae7a9a6e571279b10ed1eeeb64b601f6e60bf2827b66658058",
+      "digests": {
+        "state": "47d437874543cb6d8d221b8552cde3bdd4c1dcc191e2d48c90c6a0762e71def1",
+        "outcome": "63011e702ea31e6fe7a1680fd3234cad6b19a11646b25293b0c78f2d0df44b33",
+        "inventory": "67c999524f631ecc8e3c4f9b8fbcb27a2b2c055bf66d45612118b1f6c1a490f1"
+      },
+      "genMs": 146.9071530000001,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 383.41782500001136,
+        "max": 409.74326600000495,
+        "mean": 388.36043353333395,
+        "p50": 386.48332500000834,
+        "p95": 396.2243129999988,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 1.8104650000022957,
+          "max": 3.9665830000012647,
+          "mean": 1.9332990333316653,
+          "p50": 1.8522139999986393,
+          "p95": 2.137262999996892,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.05344099999638274,
+          "max": 0.0880170000018552,
+          "mean": 0.06533866666723043,
+          "p50": 0.062408000012510456,
+          "p95": 0.08010200000717305,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 378.7073039999814,
+          "max": 404.38317699999607,
+          "mean": 383.2461646000016,
+          "p50": 381.53135699999984,
+          "p95": 391.33303900000465,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 378.76188700000057,
+          "max": 404.4711939999979,
+          "mean": 383.3115032666688,
+          "p50": 381.5880140000081,
+          "p95": 391.3981630000053,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 2.3379230000136886,
+          "max": 6.411529000004521,
+          "mean": 2.6000116333341188,
+          "p50": 2.380854000002728,
+          "p95": 4.5071460000181105,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 0.4356039999984205,
+          "max": 0.6330269999962184,
+          "mean": 0.5073406333329331,
+          "p50": 0.5262050000019372,
+          "p95": 0.6027199999953154,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 383.41782500001136,
+          "max": 409.74326600000495,
+          "mean": 388.36043353333395,
+          "p50": 386.48332500000834,
+          "p95": 396.2243129999988,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.698990999982925,
+        "max": 8.585512000019662,
+        "mean": 6.786389299999185,
+        "p50": 6.7193719999922905,
+        "p95": 7.999333000014303,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05698990999982925,
+        "max": 0.08585512000019663,
+        "mean": 0.06786389299999183,
+        "p50": 0.06719371999992291,
+        "p95": 0.07999333000014303,
+        "p99": null
+      }
+    },
+    {
+      "workload": "realistic-mix",
+      "size": 10000,
+      "status": "passed",
+      "stopReason": null,
+      "counts": {
+        "attempted": 10000,
+        "valid": 3780,
+        "rejected": 6220,
+        "pending": 0
+      },
+      "eventsDigest": "06d08d8407b28d2804b3de2b1b730cb4d8362bca81ba355bc03ed3d1900a9e1a",
+      "digests": {
+        "state": "f73b5970f4301935593eb6c053e4a23d53d7c1ff4bfe8b411fbf1d471abbd579",
+        "outcome": "1abb819138cabb1a487de66e52191415f94d0e72817e24f19cf2fa870441ab5f",
+        "inventory": "af1fe319d4b5e924d43fc845836239a474c91c5bbe33b5a4c384f7b612fd4492"
+      },
+      "genMs": 671.5350049999997,
+      "warmup_n": 3,
+      "timed_n": 30,
+      "cold_replay_total_ms": {
+        "n": 30,
+        "min": 1938.8523480000003,
+        "max": 2049.117683999997,
+        "mean": 1964.6362136999996,
+        "p50": 1954.742008000001,
+        "p95": 2023.704838000005,
+        "p99": null
+      },
+      "stages": {
+        "js_request_encode_ms": {
+          "n": 30,
+          "min": 9.003121000001556,
+          "max": 13.802972000004956,
+          "mean": 9.722774866668624,
+          "p50": 9.301867000001948,
+          "p95": 12.583153999992646,
+          "p99": null
+        },
+        "wasm_copy_in_ms": {
+          "n": 30,
+          "min": 0.35974099999293685,
+          "max": 0.4850480000022799,
+          "mean": 0.40586976666624347,
+          "p50": 0.39952599999378435,
+          "p95": 0.46123200000147335,
+          "p99": null
+        },
+        "wasm_run_ms": {
+          "n": 30,
+          "min": 1914.889645999996,
+          "max": 2023.9668040000033,
+          "mean": 1939.0848678333339,
+          "p50": 1930.6017100000172,
+          "p95": 1996.120185000007,
+          "p99": null
+        },
+        "wasm_boundary_ms": {
+          "n": 30,
+          "min": 1915.259917000003,
+          "max": 2024.4054030000043,
+          "mean": 1939.4907376,
+          "p50": 1931.0471520000137,
+          "p95": 1996.5772200000065,
+          "p99": null
+        },
+        "js_response_decode_ms": {
+          "n": 30,
+          "min": 11.201960999998846,
+          "max": 15.40335999999661,
+          "mean": 11.944214666668994,
+          "p50": 11.506376999983331,
+          "p95": 14.978697000013199,
+          "p99": null
+        },
+        "js_commit_ms": {
+          "n": 30,
+          "min": 2.953718000004301,
+          "max": 6.707769000000553,
+          "mean": 3.4690276333349175,
+          "p50": 3.3549269999930402,
+          "p95": 4.611604000005173,
+          "p99": null
+        },
+        "total_ms": {
+          "n": 30,
+          "min": 1938.8523480000003,
+          "max": 2049.117683999997,
+          "mean": 1964.6362136999996,
+          "p50": 1954.742008000001,
+          "p95": 2023.704838000005,
+          "p99": null
+        }
+      },
+      "signature_generation": {
+        "n": 30,
+        "min": 5.865596000017831,
+        "max": 8.038356000004569,
+        "mean": 6.712979366668151,
+        "p50": 6.624822999991011,
+        "p95": 7.707851999992272,
+        "p99": null
+      },
+      "signature_packets_per_trial": 100,
+      "signature_per_packet_ms": {
+        "n": 30,
+        "min": 0.05865596000017831,
+        "max": 0.08038356000004569,
+        "mean": 0.06712979366668151,
+        "p50": 0.0662482299999101,
+        "p95": 0.07707851999992271,
+        "p99": null
+      }
+    }
+  ],
+  "warm_action": [
+    {
+      "workload": "linear-name",
+      "size": 2000,
+      "n": 30,
+      "stats": {
+        "n": 30,
+        "min": 14.874288999999408,
+        "max": 21.446632000035606,
+        "mean": 16.40911849999878,
+        "p50": 15.878538999997545,
+        "p95": 18.59462600000552,
+        "p99": null
+      }
+    },
+    {
+      "workload": "branching-8",
+      "size": 2000,
+      "n": 30,
+      "stats": {
+        "n": 30,
+        "min": 18.404175999981817,
+        "max": 29.720112999959383,
+        "mean": 20.361946500007374,
+        "p50": 19.272860000026412,
+        "p95": 27.92785300000105,
+        "p99": null
+      }
+    },
+    {
+      "workload": "realistic-mix",
+      "size": 2000,
+      "n": 30,
+      "stats": {
+        "n": 30,
+        "min": 17.294676999968942,
+        "max": 20.31549200002337,
+        "mean": 18.157445499999447,
+        "p50": 17.613019999989774,
+        "p95": 20.30011300003389,
+        "p99": null
+      }
+    }
+  ],
+  "cold_load": {
+    "workload": "realistic-mix",
+    "size": 2000,
+    "n": 30,
+    "stats": {
+      "n": 30,
+      "min": 388.1867069999571,
+      "max": 479.1391270000022,
+      "mean": 405.0565527666651,
+      "p50": 401.0068500000052,
+      "p95": 435.45693100005155,
+      "p99": null
+    },
+    "scope": "Node WASM instantiate+replay+commit; excludes browser DOM/WebGL draw (full browser cold load UNTESTED)"
+  },
+  "partition_reconciliation": {
+    "n": 3,
+    "peers": 3,
+    "durable_actions": 2000,
+    "converged": true,
+    "reconciliation_ms_stats": {
+      "n": 3,
+      "min": 2338.7318850000156,
+      "max": 2678.5916989999823,
+      "mean": 2521.6973086666744,
+      "p50": 2547.768342000025,
+      "p95": 2678.5916989999823,
+      "p99": null
+    },
+    "trials": [
+      {
+        "trial": 0,
+        "peers": 3,
+        "durable_actions": 2000,
+        "base_events": 41,
+        "events_total": 2041,
+        "summary_bytes": 33968,
+        "delta_bytes": 1288227,
+        "converged": true,
+        "reconciliation_ms": 2338.7318850000156,
+        "converged_state_digest": "fa5dfb57ea7e038adbdcb93e600b7f6fd95b7878a4db888562bcaaf1565c9e25",
+        "note": "synthetic local 3-engine partition; no live socket/node/network partition"
+      },
+      {
+        "trial": 1,
+        "peers": 3,
+        "durable_actions": 2000,
+        "base_events": 41,
+        "events_total": 2041,
+        "summary_bytes": 33968,
+        "delta_bytes": 1288227,
+        "converged": true,
+        "reconciliation_ms": 2678.5916989999823,
+        "converged_state_digest": "fa5dfb57ea7e038adbdcb93e600b7f6fd95b7878a4db888562bcaaf1565c9e25",
+        "note": "synthetic local 3-engine partition; no live socket/node/network partition"
+      },
+      {
+        "trial": 2,
+        "peers": 3,
+        "durable_actions": 2000,
+        "base_events": 41,
+        "events_total": 2041,
+        "summary_bytes": 33968,
+        "delta_bytes": 1288227,
+        "converged": true,
+        "reconciliation_ms": 2547.768342000025,
+        "converged_state_digest": "fa5dfb57ea7e038adbdcb93e600b7f6fd95b7878a4db888562bcaaf1565c9e25",
+        "note": "synthetic local 3-engine partition; no live socket/node/network partition"
+      }
+    ],
+    "target_ms": 60000,
+    "note": "synthetic local 3-engine partition; no live peers/network; live multi-peer partition UNTESTED"
+  },
+  "stream": [
+    {
+      "type": "stream_summary",
+      "actorCount": 1,
+      "mutations": 16,
+      "total_packets_sent": 16,
+      "bytes_sent": 4822,
+      "bytes_sent_per_mutation": 301.375,
+      "object_allocations_logical": 48,
+      "allocation_note": "logical harness objects counted; Node does not expose per-object profiler counts",
+      "heap_used_bytes_peak": 5411872,
+      "peak_rss_bytes": 60727296,
+      "proc_max_rss_bytes": 298070016,
+      "memory_scope": "Node harness process only; excludes browser compositor/WebGL/GPU and Freenet node",
+      "wasm_memory_pages_initial": 18,
+      "wasm_memory_pages_peak": 18,
+      "event_count_final": 1,
+      "summary_bytes": 16,
+      "delta_bytes_warm": 300,
+      "delta_bytes_identical_peer": 0,
+      "delta_bytes_cold_peer": 300,
+      "idle_bytes_sent": 0,
+      "idle_window_ms": 250.87722,
+      "work_per_mutation_ms_mean": 1.2357746875000029,
+      "work_per_mutation_ms_p95": 7.644121000000013,
+      "reconnect_replay_ms_samples": [
+        4.94385299999999,
+        6.001524000000018,
+        10.345170999999993
+      ],
+      "reconnect_replay_ms_p95": 10.345170999999993,
+      "reconnect_events": 1,
+      "notes": "No live socket was opened; bytes are encoded signed packet/update payload sizes; summary is v1 16-byte fingerprint summary over latest events; delta is JSON of unknown packets; reconnect replays stored events into a new WASM engine instance."
+    },
+    {
+      "type": "stream_summary",
+      "actorCount": 8,
+      "mutations": 32,
+      "total_packets_sent": 32,
+      "bytes_sent": 9645,
+      "bytes_sent_per_mutation": 301.40625,
+      "object_allocations_logical": 96,
+      "allocation_note": "logical harness objects counted; Node does not expose per-object profiler counts",
+      "heap_used_bytes_peak": 5996608,
+      "peak_rss_bytes": 64659456,
+      "proc_max_rss_bytes": 298070016,
+      "memory_scope": "Node harness process only; excludes browser compositor/WebGL/GPU and Freenet node",
+      "wasm_memory_pages_initial": 18,
+      "wasm_memory_pages_peak": 18,
+      "event_count_final": 8,
+      "summary_bytes": 128,
+      "delta_bytes_warm": 302,
+      "delta_bytes_identical_peer": 0,
+      "delta_bytes_cold_peer": 2408,
+      "idle_bytes_sent": 0,
+      "idle_window_ms": 250.58170200000006,
+      "work_per_mutation_ms_mean": 0.7391993125000091,
+      "work_per_mutation_ms_p95": 1.5837060000000065,
+      "reconnect_replay_ms_samples": [
+        6.6315759999999955,
+        10.011308999999983,
+        6.377214999999978
+      ],
+      "reconnect_replay_ms_p95": 10.011308999999983,
+      "reconnect_events": 8,
+      "notes": "No live socket was opened; bytes are encoded signed packet/update payload sizes; summary is v1 16-byte fingerprint summary over latest events; delta is JSON of unknown packets; reconnect replays stored events into a new WASM engine instance."
+    },
+    {
+      "type": "stream_summary",
+      "actorCount": 32,
+      "mutations": 128,
+      "total_packets_sent": 128,
+      "bytes_sent": 38542,
+      "bytes_sent_per_mutation": 301.109375,
+      "object_allocations_logical": 384,
+      "allocation_note": "logical harness objects counted; Node does not expose per-object profiler counts",
+      "heap_used_bytes_peak": 6714984,
+      "peak_rss_bytes": 70955008,
+      "proc_max_rss_bytes": 298070016,
+      "memory_scope": "Node harness process only; excludes browser compositor/WebGL/GPU and Freenet node",
+      "wasm_memory_pages_initial": 18,
+      "wasm_memory_pages_peak": 20,
+      "event_count_final": 32,
+      "summary_bytes": 512,
+      "delta_bytes_warm": 301,
+      "delta_bytes_identical_peer": 0,
+      "delta_bytes_cold_peer": 9595,
+      "idle_bytes_sent": 0,
+      "idle_window_ms": 250.41281099999992,
+      "work_per_mutation_ms_mean": 1.0999910468750027,
+      "work_per_mutation_ms_p95": 1.8693769999999859,
+      "reconnect_replay_ms_samples": [
+        13.76217500000007,
+        15.110025000000178,
+        13.985366999999997
+      ],
+      "reconnect_replay_ms_p95": 15.110025000000178,
+      "reconnect_events": 32,
+      "notes": "No live socket was opened; bytes are encoded signed packet/update payload sizes; summary is v1 16-byte fingerprint summary over latest events; delta is JSON of unknown packets; reconnect replays stored events into a new WASM engine instance."
+    }
+  ],
+  "budgets": {
+    "status": "PROPOSED_FOR_P00_APPROVAL",
+    "targets": {
+      "warm_local_action_p95_ms": 50,
+      "presence_only_p95_ms": 2,
+      "cold_interactive_load_ms": 3000,
+      "post_partition_reconciliation_ms": 60000
+    },
+    "measured": {
+      "warm_local_action_p95_ms": {
+        "target": 50,
+        "measured": 20.30011300003389,
+        "within_target": true,
+        "scope": "sign+try WASM+commit at realistic-mix 2000 actions, 8 actors, Node harness"
+      },
+      "presence_only_p95_ms": {
+        "target": 2,
+        "measured": 1.5837060000000065,
+        "within_target": true,
+        "scope": "8-actor Here stream, Node engine merge per presence mutation (stream-only, no durable base)"
+      },
+      "cold_interactive_load_ms": {
+        "target": 3000,
+        "measured": 435.45693100005155,
+        "within_target": true,
+        "scope": "Node fresh WASM instantiate+2000-action replay+commit; excludes browser DOM/WebGL draw"
+      },
+      "post_partition_reconciliation_ms": {
+        "target": 60000,
+        "measured": 2678.5916989999823,
+        "within_target": true,
+        "scope": "synthetic local 3-engine partition reconciliation, 2000 durable actions; no live node/network"
+      }
+    }
+  },
+  "stop_state": {
+    "last_successful_scale": {
+      "workload": "linear-name",
+      "size": 10000
+    },
+    "first_failed_scale": null,
+    "stopped": false,
+    "reason": null,
+    "total_wall_ms_limit": 480000,
+    "max_trial_ms": 20000,
+    "rss_limit_bytes": 24306432000
+  }
+}

@@ -1,0 +1,9 @@
+P09 RUST BUILD STATUS: BLOCKED
+rules/v2/snapshot.rs is checked in self-contained and unwired from shared rules/v2/mod.rs.
+Local cargo/rustc builds are prohibited in this environment and justrust is unavailable.
+No rustc/cargo/justrust command was run. Embedded Rust tests are uncompiled/unrun,
+including the P10/P11 extension-payload validation tests added for the roadmap re-run.
+Proposed integration patch: reports/P09-integration.patch (adds pub mod snapshot; and re-exports).
+Node JS mirror tests and evidence do not prove Rust/WASM behavior.
+gzip in Rust requires a P00-approved standard codec seam (encode_archive_with/decode_archive_with);
+Node archive uses bounded zlib gzip with maxOutputLength. WASM memory budget remains UNMEASURED.

@@ -1,0 +1,277 @@
+{
+  "task": "P10",
+  "status": "PASS",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture 56/56 checksums OK",
+    "P02": "PASS for protocol/JS bridge; Rust/WASM BLOCKED; docs/protocol-v2.md fixture version 1 unchanged (sha256 c84fdf60446ad886584e18c8371762d3d6ec16540ea2e3430ca98de723b7a0f5)",
+    "P03": "PASS for incremental/sync JS mirror; Rust/WASM BLOCKED; p03-sync-vectors unchanged",
+    "P06": "PASS for motion JS mirror and src/motion; Rust/WASM BLOCKED; checked interaction/find_route/tile_center consumed by encounters",
+    "P07": "PASS for governance/safety/visibility JS mirror; Rust/WASM BLOCKED; projectItem/projectNpcList/projectEncounterJournal visibility projection consumed",
+    "P08": "PASS for economy JS mirror; Rust/WASM BLOCKED; typed source reward receipt API (SourceReceipt/grant_source_reward) consumed; protocol revision decision still required for wire use",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "rust_toolchain": "not invoked; local cargo/rustc prohibited; justrust unavailable",
+    "playwright": "absent; no browser run"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree at 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P10 files; no commit/stage; proposed shared-file patch reports/P10-integration.patch (apply after P08/P07 wiring)",
+  "changed_files": [
+    "rules/v2/encounter.rs",
+    "content/encounters/registry.json",
+    "content/encounters/AGENTS.md",
+    "src/encounters/constants.js",
+    "src/encounters/hash.js",
+    "src/encounters/content.js",
+    "src/encounters/engine.js",
+    "src/encounters/client.js",
+    "src/encounters/index.js",
+    "src/encounters/AGENTS.md",
+    "tests/encounters/encounter.test.mjs",
+    "tests/encounters/golden-vectors.json",
+    "tests/encounters/AGENTS.md",
+    "evidence/P10/**",
+    "reports/P10.md",
+    "reports/P10.json",
+    "reports/P10-integration.patch"
+  ],
+  "interface_diff": [
+    "rules/v2/encounter.rs (created, not wired in mod.rs): bounded content Registry::embedded/from_json validation; Encounter ID = sha256([\"freeworld-encounter\",1,profileId,realm,site,generation]); rewardId = sha256([\"freeworld-encounter-reward\",1,encounterId,participant,slot]); deterministic pick hash using [\"freeworld-encounter-pick\",1,seed,identity,turn,purpose]; constants PLAYER_MAX_HP=12, PLAYER_ATTACK=5, ENEMY_ARMOR=2, ENEMY_DAMAGE=5, ASSIST_BONUS=2, MEND_HEAL=3, MAX_PARTY=4, MAX_TURNS=20; Phase Dormant->Telegraph->Collect->Resolve->Reward|Retreat->Closed; actions Strike/Guard/Mend/Assist/Retreat; fixed resolution order Guard/Mend/Assist/Strikes/enemy action/status decay sorted by actor ID; threat targeting (highest threat then lowest actor ID); idempotent duplicate choice/resolve; absent/rejoin/exit/withdraw Open unanimous continue vote; Stewarded signed-tick deadline Guard assignment; peaceful alternative resolution; guardian multi-stage; P06 find_route/check_interaction entry and NPC placement fallback; P07 hidden-content hook; P08 typed receipt reward claim; EncounterBook party locking/parallel-run rejection/travel surrender; ENCOUNTER_STATE_FIELDS/encounter_snapshot_fields for P09; embedded Rust tests unrun/uncompiled",
+    "content/encounters/registry.json (freeworld.encounters.content.v1): content_version encounters-2026-12-27.1; 3 biomes (thornmere_grove, tidewash_shoals, emberkiln_ruin); 3 NPCs (harbor_guide, gardener, cartographer); 4 opponents (3 standard + 1 two-stage guardian) with 8 distinct telegraph codes; 4 encounters each with bounded drop table and peaceful alternative sharing the same story id; pure bounded data, no scripts",
+    "src/encounters/**: pure browser/Node JS mirror and client view helpers (constants.js, hash.js sync SHA-256+canonical JSON, content.js, engine.js EncounterBook, client.js controls/focus/tutorial/telegraph text alternatives/fail-retry/journal/claim request/P07 projection, index.js)",
+    "tests/encounters/encounter.test.mjs (11 tests) + golden-vectors.json (freeworld.encounters.golden.v1) verifying FW-032/FW-033, formulas, determinism/permutations/frame polling, party/travel, steward deadline, boss/peaceful, NPC/P06/P07, client view, 120 seeded invariants",
+    "No shared files edited; no changes to rules/v2/mod.rs, rules/lib.rs, rules/game.rs, rules/v2/{codec,reference,profile,index,cache,sync,motion,governance,economy}.rs, src/{main,scene,store,network,passport}.js, src/motion/**, src/safety/**, package.json, lock files, docs/**, existing AGENTS.md, fixtures or v1 WASM artifacts",
+    "P09 snapshot hook: Rust ENCOUNTER_STATE_FIELDS/encounter_snapshot_fields() and JS ENCOUNTER_STATE_FIELDS/snapshotFields/snapshotEncounter/restoreEncounter cover id/profile/realm/site/generation/contentVersion/encounterDef/phase/turn/enemyStage/enemyHp/enemyArmor/telegraph/members/continueRequired/continueVotes/storyGranted/won/peaceful/lastResolved/closedReason/deadlineTick/deadlineGuards/peacefulSteps/manifest plus EncounterBook encounters/activeByActor; re-run P09 snapshot coverage after P11 adds progression fields",
+    "Wire integration still requires a P00-approved protocol/fixture revision (frozen fixture version 1 unchanged); encounter state/rewards are not yet durable intent actions"
+  ],
+  "commands": [
+    {
+      "command": "P10_WRITE_EVIDENCE=1 node --test tests/encounters/encounter.test.mjs > evidence/P10/node-encounters-tests.txt 2>&1",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail, 172.6 ms; wrote evidence/P10 JSON artifacts",
+      "evidence": "evidence/P10/node-encounters-tests.txt"
+    },
+    {
+      "command": "node --test tests/v2/protocol.test.mjs > evidence/P10/protocol-v2-unchanged.txt 2>&1",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail",
+      "evidence": "evidence/P10/protocol-v2-unchanged.txt"
+    },
+    {
+      "command": "node --test tests/rules.test.mjs; node --test tests/fixtures/reed-landing.test.mjs; node --test tests/motion/motion.test.mjs; node --test tests/economy/economy.test.mjs; node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs",
+      "exit_code": 0,
+      "result": "v1 rules 11/11; Reed 5/5; motion 13/13; economy 14/14; governance+passport 9/9",
+      "evidence": "evidence/P10/regression-tests.txt"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P10/v1-fixture-check.txt 2>&1",
+      "exit_code": 0,
+      "result": "56 listed entries OK",
+      "evidence": "evidence/P10/v1-fixture-check.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh > evidence/P10/local-gate.txt 2>&1",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)",
+      "evidence": "evidence/P10/local-gate.txt"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python": "3.14.8",
+    "platform": "Linux x86-64",
+    "rust": "not invoked (local cargo/rustc prohibited; justrust unavailable)",
+    "playwright": "absent",
+    "evidence": "evidence/P10/environment.txt"
+  },
+  "fixtures": [
+    "content/encounters/registry.json",
+    "tests/encounters/golden-vectors.json",
+    "tests/encounters/encounter.test.mjs",
+    "evidence/P10/fw-032.json",
+    "evidence/P10/fw-033.json",
+    "evidence/P10/formulas.json",
+    "evidence/P10/content-validation.json",
+    "evidence/P10/npc-affordances.json",
+    "evidence/P10/boss-peaceful.json",
+    "evidence/P10/determinism.json",
+    "evidence/P10/party-travel.json",
+    "evidence/P10/stewarded-deadline.json",
+    "evidence/P10/client-quest.json",
+    "evidence/P10/seeded-playthroughs.json"
+  ],
+  "results": [
+    {
+      "claim": "FW-032 both profiles: Guard on 5 damage takes 3; duplicate winning turn yields 3 strike damage and exactly one reward receipt",
+      "status": "PASS",
+      "scope": "JS/Node mirror (Open + Stewarded)",
+      "evidence": "evidence/P10/fw-032.json; tests/encounters/encounter.test.mjs test 4; Rust test checked in unrun"
+    },
+    {
+      "claim": "FW-033 both profiles: absent member blocks without timeout; rejoin same turn; remaining players exit without deadlock, reward or item loss; new run new ID",
+      "status": "PASS",
+      "scope": "JS/Node mirror (Open + Stewarded)",
+      "evidence": "evidence/P10/fw-033.json; tests/encounters/encounter.test.mjs test 5; Rust test checked in unrun"
+    },
+    {
+      "claim": "Strike formula max(1, attack+assist-armor), Guard ceil(incoming/2), 12 HP, 5 attack, armor 2, Assist +2 capped, Mend +3, turn cap 20, clamp HP",
+      "status": "PASS",
+      "scope": "JS/Node mirror; golden vectors pinned",
+      "evidence": "evidence/P10/formulas.json; tests/encounters/golden-vectors.json"
+    },
+    {
+      "claim": "Deterministic state machine/enemy telegraphing/targeting/fixed resolution order: 6/6 choice permutations identical, duplicate choice idempotent, conflict/stale rejected, 30/120/900 frame polling identical state",
+      "status": "PASS",
+      "scope": "JS/Node mirror",
+      "evidence": "evidence/P10/determinism.json"
+    },
+    {
+      "claim": "Multi-stage guardian gives no partial boss reward; peaceful alternatives for all four encounters grant equivalent story access without combat",
+      "status": "PASS",
+      "scope": "JS/Node mirror",
+      "evidence": "evidence/P10/boss-peaceful.json"
+    },
+    {
+      "claim": "Party locking/parallel-run rejection, Open unanimous continue vote after voluntary withdrawal, Stewarded withdrawal, deterministic travel surrender persisted and replay-equal",
+      "status": "PASS",
+      "scope": "JS/Node mirror",
+      "evidence": "evidence/P10/party-travel.json"
+    },
+    {
+      "claim": "Stewarded announced deadline in signed receipt ticks assigns Guard to missing participant; Open/P05-disabled rejected; early/forged ticks rejected; no browser timeout input",
+      "status": "PASS",
+      "scope": "JS/Node mirror using P08 verifyOperatorTick",
+      "evidence": "evidence/P10/stewarded-deadline.json"
+    },
+    {
+      "claim": "Bounded validated content: 3 NPCs, 3 standard opponents + 1 multi-stage guardian with distinct telegraphs, 3 biomes, 4 encounters with peaceful alternatives; malformed/unknown/oversize/script keys rejected",
+      "status": "PASS",
+      "scope": "content/encounters/registry.json + JS validator",
+      "evidence": "evidence/P10/content-validation.json"
+    },
+    {
+      "claim": "Interactive NPC locations reproducible from seed/content version with deterministic blocked-anchor fallback; P06 route/reach entry and NPC interaction; P07 hidden-content visibility projection",
+      "status": "PASS",
+      "scope": "JS mirror using src/motion and src/safety",
+      "evidence": "evidence/P10/npc-affordances.json; evidence/P10/client-quest.json"
+    },
+    {
+      "claim": "Rewards issue only through P08 typed signed source receipts; rewardId unique per (encounter, participant, slot); mismatch/repeat/forged rejected; conservation held",
+      "status": "PASS",
+      "scope": "JS mirror + tests/economy adapter",
+      "evidence": "evidence/P10/fw-032.json; tests/encounters/encounter.test.mjs test 4"
+    },
+    {
+      "claim": "Client controls, keyboard focus order, tutorial, text alternatives to color telegraphs, fail/retry hints, journal and claim requests; guide -> encounter -> journal end-to-end",
+      "status": "PASS",
+      "scope": "pure JS client helpers (P13 UI wiring pending)",
+      "evidence": "evidence/P10/client-quest.json"
+    },
+    {
+      "claim": "120 seeded deterministic playthroughs keep HP bounds, turn cap <=20, reward only on victory, retreat never won",
+      "status": "PASS",
+      "scope": "JS/Node mirror",
+      "evidence": "evidence/P10/seeded-playthroughs.json"
+    },
+    {
+      "claim": "Rust native tests and WASM compile of rules/v2/encounter.rs; native Rust vs browser WASM replay comparison",
+      "status": "BLOCKED",
+      "scope": "no cargo/rustc/justrust permitted; module unwired in rules/v2/mod.rs; embedded Rust tests unrun",
+      "evidence": "evidence/P10/rust-blocked.txt; reports/P10-integration.patch"
+    },
+    {
+      "claim": "Frozen protocol fixture version 1 unchanged; P10 durable intent/wire integration not defined",
+      "status": "N/A",
+      "scope": "fixture version 1 hashes unchanged; P00 protocol revision required before wire use",
+      "evidence": "evidence/P10/protocol-v2-unchanged-hashes.txt"
+    },
+    {
+      "claim": "Preserved v1/P02/P06/P07/P08 regressions: fixture 56/56, v1 rules 11/11, Reed 5/5, v2 protocol 9/9, motion 13/13, economy 14/14, governance 9/9, local gate PASS",
+      "status": "PASS",
+      "scope": "prebuilt v1 WASM and Node tests",
+      "evidence": "evidence/P10/v1-fixture-check.txt; evidence/P10/regression-tests.txt; evidence/P10/protocol-v2-unchanged.txt; evidence/P10/local-gate.txt"
+    },
+    {
+      "claim": "Browser/UI suite (Playwright), live node/network/publication, release manifest",
+      "status": "UNTESTED",
+      "scope": "Playwright absent; P13 owns UI; P16 release NO-GO",
+      "evidence": "evidence/P10/environment.txt"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P10 JS encounter suite",
+      "value": "11 pass / 0 fail",
+      "unit": "tests",
+      "duration_ms": 172.62,
+      "scope": "Node v22.23.4",
+      "evidence": "evidence/P10/node-encounters-tests.txt"
+    },
+    {
+      "metric": "FW-032 guard and reward",
+      "value": "5 incoming -> 3 damage; duplicate winning turn -> 1 reward receipt; fiber +2; conservation drift 0",
+      "unit": "HP/receipts/units",
+      "scope": "Open and Stewarded profiles",
+      "evidence": "evidence/P10/fw-032.json"
+    },
+    {
+      "metric": "FW-033 rejoin/abandon trace",
+      "value": "rejoin turn 1; retreat reason abandoned; 0 reward receipts; balances unchanged; new run ID differs",
+      "unit": "trace fields",
+      "scope": "Open and Stewarded profiles",
+      "evidence": "evidence/P10/fw-033.json"
+    },
+    {
+      "metric": "Turn permutations / frame rates",
+      "value": "6/6 permutations identical; 30/120/900 frame polls identical state",
+      "unit": "permutations/frame rates",
+      "scope": "JS mirror",
+      "evidence": "evidence/P10/determinism.json"
+    },
+    {
+      "metric": "Seeded playthroughs",
+      "value": 120,
+      "unit": "seeds",
+      "scope": "0 failures; HP clamped, turn <=20",
+      "evidence": "evidence/P10/seeded-playthroughs.json"
+    },
+    {
+      "metric": "Content definitions",
+      "value": "3 biomes, 3 NPCs, 4 opponents (3 standard + 1 two-stage guardian), 8 telegraph codes, 4 encounters with peaceful alternatives",
+      "unit": "definitions",
+      "scope": "content/encounters/registry.json",
+      "evidence": "evidence/P10/content-validation.json"
+    },
+    {
+      "metric": "Regressions",
+      "value": "fixture 56/56; v1 rules 11/11; Reed 5/5; v2 protocol 9/9; motion 13/13; economy 14/14; governance 9/9; local gate PASS",
+      "unit": "checks/tests",
+      "scope": "prebuilt v1 WASM/Node",
+      "evidence": "evidence/P10/regression-tests.txt"
+    }
+  ],
+  "failure_evidence": [
+    "No failures in the P10 Node JS suite (11/11 pass).",
+    "BLOCKED: Rust rules/v2/encounter.rs and embedded tests are uncompiled/unrun; no cargo/rustc/justrust, no WASM/native replay comparison (evidence/P10/rust-blocked.txt).",
+    "N/A: frozen docs/protocol-v2.md fixture version 1 is unchanged; encounter intents/NPC interactions/reward claims need a P00-approved protocol/fixture revision before durable wire use.",
+    "UNTESTED: P13 browser UI integration and Playwright tests (Playwright absent); live node/network/publication prohibited and release remains NO-GO."
+  ],
+  "residual_risks": [
+    "Uncompiled Rust may contain compile/borrow/type errors or diverge from the JS mirror until built on a permitted toolchain; the JS mirror is verification scaffolding.",
+    "Balance defaults (MEND_HEAL=3, ASSIST_BONUS=2, threat gains, telegraph patterns/damage) are proposed and pinned by tests/encounters/golden-vectors.json; balance changes require refreshing golden vectors.",
+    "Encounter state must be included in P09 snapshots/checkpoints under the new reducer version (ENCOUNTER_STATE_FIELDS, EncounterBook encounters/activeByActor); P09 must re-run coverage after P11 adds progression fields.",
+    "Reward issuance requires an authority/trust anchor configured in P08 EconomyState; without it receipts are rejected. Open has no default authority.",
+    "Content registry uses ASCII-only bounded text; localization must stay in UI strings keyed by machine codes (telegraph codes, line codes).",
+    "Client helpers are not wired into src/main.js/store.js; P13 must render controls with keyboard focus and text alternatives, and keep cosmetic wildlife client-side."
+  ],
+  "rollback": [
+    "Remove P10-created paths: rules/v2/encounter.rs, content/encounters/, src/encounters/, tests/encounters/, evidence/P10/, reports/P10.md, reports/P10.json, reports/P10-integration.patch.",
+    "No shared files were edited (rules/v2/mod.rs, rules/lib.rs, rules/game.rs, src/**, docs/**, fixtures/**, bin/**, dist/**, FreeWorld.html untouched); if reports/P10-integration.patch is later applied by P00, remove encounter module wiring/re-exports from rules/v2/mod.rs in the coordinated rollback.",
+    "Leave fixtures/v1-baseline/, v1 bin/dist/FreeWorld.html, docs/protocol-v2.md fixture version 1, tests/fixtures/v2/, P00-P08/P12 files and pre-existing user changes untouched."
+  ],
+  "next_owner": "P00 integration (apply reports/P10-integration.patch after P08/P07 wiring, approve protocol/fixture revision for encounter actions/receipts, run permitted Rust/WASM build and fix uncompiled Rust) + P09 snapshot field coverage (re-run after P11) + P11 XP/season/progression consuming encounter outcomes/story flags/reward grants + P13 UI wiring of src/encounters client view + P16 release gates."
+}

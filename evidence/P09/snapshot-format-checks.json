@@ -1,0 +1,27 @@
+{
+  "snapshotDigest": "bea4b2980883583cab5d782862239faeb099cd8d318fa67bcd87e6a589744f72",
+  "canonicalBytes": 3975,
+  "rawArchiveBytes": 4027,
+  "gzipArchiveBytes": 1484,
+  "sectionCount": 17,
+  "coreSections": 17,
+  "errorsChecked": [
+    "TRUNCATED",
+    "TRAILING_BYTES",
+    "BAD_MAGIC",
+    "BAD_CANONICAL_DIGEST",
+    "BAD_SECTION_DIGEST",
+    "WRONG_ATLAS",
+    "WRONG_PROFILE",
+    "WRONG_PROFILE_TYPE",
+    "WRONG_FIXTURE_VERSION",
+    "DECODE_LIMIT",
+    "TOO_LARGE",
+    "FORBIDDEN_FIELD",
+    "FORBIDDEN_SECTION",
+    "MISSING_SECTION",
+    "BAD_EXTENSION",
+    "BAD_EXTENSION_PAYLOAD",
+    "BAD_PREVIOUS_DIGEST"
+  ]
+}

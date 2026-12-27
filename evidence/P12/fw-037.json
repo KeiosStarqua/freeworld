@@ -1,0 +1,106 @@
+{
+  "scenario": "FW-037 local presence then edit one tile",
+  "status": "PASS",
+  "scope": "Pure Node harness using the production WorldDiffTracker, chunk invalidation helper and ChunkRenderer with real Three.js InstancedMesh objects; no browser/WebGL trace.",
+  "fixture_seed": 7351,
+  "world_bounds": {
+    "min": -72,
+    "max": 72,
+    "size": 145,
+    "chunk_size": 16,
+    "chunks_per_axis": 10
+  },
+  "loaded_chunks": 25,
+  "loaded_radius_tiles": 34,
+  "initial_chunk_rebuilds": 25,
+  "initial_live_meshes": 99,
+  "presence_updates": [
+    {
+      "iteration": 0,
+      "changed_tiles": 0,
+      "revision": 1,
+      "invalidated_chunks": 0,
+      "rebuilt_chunks": 0
+    },
+    {
+      "iteration": 1,
+      "changed_tiles": 0,
+      "revision": 1,
+      "invalidated_chunks": 0,
+      "rebuilt_chunks": 0
+    },
+    {
+      "iteration": 2,
+      "changed_tiles": 0,
+      "revision": 1,
+      "invalidated_chunks": 0,
+      "rebuilt_chunks": 0
+    },
+    {
+      "iteration": 3,
+      "changed_tiles": 0,
+      "revision": 1,
+      "invalidated_chunks": 0,
+      "rebuilt_chunks": 0
+    },
+    {
+      "iteration": 4,
+      "changed_tiles": 0,
+      "revision": 1,
+      "invalidated_chunks": 0,
+      "rebuilt_chunks": 0
+    }
+  ],
+  "edit": {
+    "tile": "2,6",
+    "tile_resource": 3,
+    "source": "interior resource tile cleared; tree geometry removed",
+    "changed_tiles": [
+      "2,6"
+    ],
+    "revision_before": 1,
+    "revision_after": 2,
+    "invalidated_chunks": [
+      44
+    ],
+    "rebuilt_chunks": [
+      44
+    ],
+    "own_chunks": [
+      44
+    ],
+    "seam_chunks": [],
+    "chunk_instances_before": 183,
+    "chunk_instances_after": 182,
+    "meshes_before": 99,
+    "meshes_after": 99,
+    "reused_buffers_delta": 4
+  },
+  "seam_edge_validation": {
+    "tile": "-56,25",
+    "invalidated_chunks": [
+      60,
+      61
+    ],
+    "note": "A tile on a chunk seam dirties its own chunk and only the adjacent seam chunk(s)."
+  },
+  "counters": {
+    "static_chunks_rebuilt_for_presence": 0,
+    "static_chunk_invalidations_for_presence": 0,
+    "edit_chunk_invalidations": 1,
+    "edit_chunks_rebuilt": 1,
+    "edit_seam_chunks": 0
+  },
+  "assertions": {
+    "presence_changed_no_static_chunk": true,
+    "edit_changed_one_tile": true,
+    "edit_invalidated_one_interior_chunk": true,
+    "edit_rebuilt_only_that_chunk": true,
+    "edit_removed_tile_instances": true,
+    "edge_seam_adds_only_adjacent_chunk": true
+  },
+  "browser_runtime_trace": {
+    "status": "UNTESTED",
+    "reason": "No Playwright/browser runner available; counters come from the Node harness."
+  }
+}

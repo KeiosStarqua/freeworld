@@ -1,0 +1,161 @@
+{
+  "contentVersion": "encounters-2026-12-27.1",
+  "biomeCount": 3,
+  "npcRoles": [
+    "cartographer",
+    "gardener",
+    "harbor_guide"
+  ],
+  "opponents": [
+    {
+      "id": "bramble_warden",
+      "kind": "standard",
+      "stages": 1,
+      "telegraphs": [
+        {
+          "code": "THORN_LASH",
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "id": "tideglass_skitter",
+      "kind": "standard",
+      "stages": 1,
+      "telegraphs": [
+        {
+          "code": "BRINE_FEINT",
+          "damage": 0
+        },
+        {
+          "code": "RIPTIDE_CUT",
+          "damage": 5
+        }
+      ]
+    },
+    {
+      "id": "ashbound_echo",
+      "kind": "standard",
+      "stages": 1,
+      "telegraphs": [
+        {
+          "code": "CINDER_WAIL",
+          "damage": 5
+        },
+        {
+          "code": "SMOLDER",
+          "damage": 0
+        }
+      ]
+    },
+    {
+      "id": "verdigris_colossus",
+      "kind": "guardian",
+      "stages": 2,
+      "telegraphs": [
+        {
+          "code": "VERDIGRIS_SWEEP",
+          "damage": 5
+        },
+        {
+          "code": "RUNEWAKE",
+          "damage": 5
+        },
+        {
+          "code": "STILL_HEART",
+          "damage": 0
+        }
+      ]
+    }
+  ],
+  "encounters": [
+    {
+      "id": "thornmere_bramble",
+      "realm": "haven",
+      "site": "thornmere_grove",
+      "difficulty": 1,
+      "drops": [
+        {
+          "slot": "core",
+          "asset": "fiber",
+          "amount": 2,
+          "source": "loot"
+        }
+      ],
+      "storyId": "story.thornmere",
+      "peacefulSteps": [
+        "observe_growth",
+        "offer_seed",
+        "listen"
+      ]
+    },
+    {
+      "id": "tidewash_skitter",
+      "realm": "haven",
+      "site": "tidewash_shoals",
+      "difficulty": 1,
+      "drops": [
+        {
+          "slot": "core",
+          "asset": "stone",
+          "amount": 2,
+          "source": "loot"
+        }
+      ],
+      "storyId": "story.tidewash",
+      "peacefulSteps": [
+        "watch_tide",
+        "offer_grain",
+        "listen"
+      ]
+    },
+    {
+      "id": "emberkiln_echo",
+      "realm": "ember",
+      "site": "emberkiln_ruin",
+      "difficulty": 2,
+      "drops": [
+        {
+          "slot": "core",
+          "asset": "crystal",
+          "amount": 1,
+          "source": "loot"
+        }
+      ],
+      "storyId": "story.emberkiln",
+      "peacefulSteps": [
+        "circle_ruin",
+        "return_ember",
+        "listen"
+      ]
+    },
+    {
+      "id": "emberkiln_guardian",
+      "realm": "ember",
+      "site": "emberkiln_guardian",
+      "difficulty": 3,
+      "drops": [
+        {
+          "slot": "heart",
+          "asset": "crystal",
+          "amount": 2,
+          "source": "loot"
+        }
+      ],
+      "storyId": "story.emberkiln.guardian",
+      "peacefulSteps": [
+        "bow_to_guardian",
+        "offer_crystal",
+        "listen"
+      ]
+    }
+  ],
+  "rejectedCases": [
+    "oversize",
+    "schema",
+    "unknownKey",
+    "unknownAsset",
+    "scriptKey",
+    "guardianPosture"
+  ]
+}

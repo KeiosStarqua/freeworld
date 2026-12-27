@@ -1,0 +1,78 @@
+{
+  "schema": "freeworld.economy.balance.v1",
+  "profile": "open",
+  "max_balance": 1000000000000,
+  "native_assets": ["wood", "fiber", "stone", "seed", "grain", "crystal", "water"],
+  "assets": {
+    "wood": { "id": "wood", "class": "native" },
+    "fiber": { "id": "fiber", "class": "native" },
+    "stone": { "id": "stone", "class": "native" },
+    "seed": { "id": "seed", "class": "native" },
+    "grain": { "id": "grain", "class": "native" },
+    "crystal": { "id": "crystal", "class": "native" },
+    "water": { "id": "water", "class": "native" },
+    "plank": { "id": "plank", "class": "crafted" },
+    "cloth": { "id": "cloth", "class": "crafted" },
+    "lantern": { "id": "lantern", "class": "crafted" },
+    "bread": { "id": "bread", "class": "crafted" },
+    "axe": {
+      "id": "axe",
+      "class": "tool",
+      "tool_bonus": { "resources": [1, 5], "bonus": 2 }
+    },
+    "pick": {
+      "id": "pick",
+      "class": "tool",
+      "tool_bonus": { "resources": [2, 4], "bonus": 2 }
+    }
+  },
+  "recipes": {
+    "axe": { "bill": [["wood", 2], ["stone", 2]], "output": "axe", "quantity": 1, "class": "tool" },
+    "plank": { "bill": [["wood", 2]], "output": "plank", "quantity": 2, "class": "crafted" },
+    "cloth": { "bill": [["fiber", 2]], "output": "cloth", "quantity": 1, "class": "crafted" },
+    "lantern": { "bill": [["crystal", 1], ["wood", 1]], "output": "lantern", "quantity": 1, "class": "crafted" },
+    "bread": { "bill": [["grain", 2]], "output": "bread", "quantity": 1, "class": "crafted" },
+    "pick": { "bill": [["stone", 3], ["wood", 1]], "output": "pick", "quantity": 1, "class": "tool" }
+  },
+  "construction_costs": {
+    "hut": [["plank", 2], ["stone", 2]],
+    "hall": [["plank", 3], ["stone", 3], ["cloth", 1]],
+    "farm": [["wood", 1], ["seed", 1]],
+    "grove": [["seed", 1]],
+    "bridge": [["wood", 2]],
+    "portal": [["stone", 2], ["crystal", 1]],
+    "beacon": [["lantern", 1]],
+    "fence": [["wood", 1]],
+    "path": [["stone", 1]],
+    "mill": [["plank", 2], ["cloth", 1]],
+    "tent": [["cloth", 1], ["wood", 1]]
+  },
+  "farm": {
+    "base_yield": 3,
+    "base_yield_scales_with_realm_yield": true,
+    "mill_bonus": 2,
+    "mill_radius": 4,
+    "seed_yield": 1,
+    "open_effort_cost": 100,
+    "open_water_cost": 0,
+    "stewarded_cooldown_ticks": 1
+  },
+  "trade": {
+    "max_order_qty": 999,
+    "max_title_chars": 48,
+    "max_design_name_chars": 22,
+    "max_design_amount": 24,
+    "max_recipe_lines": 8,
+    "max_recipe_units": 64,
+    "design_materials": ["wood", "stone", "crystal", "grain", "cloth", "bread", "plank", "fiber"]
+  },
+  "authored_realms": {
+    "haven": { "economy_group": "atlas-core", "share_group_permitted": true, "yield_rate_from_profile": true, "grow_from_profile": true },
+    "ember": { "economy_group": "atlas-core", "share_group_permitted": true, "yield_rate": 2, "grow": 3 }
+  },
+  "groups": {
+    "atlas-core": { "authored_realms": ["haven", "ember"], "share_group_permitted": true }
+  },
+  "reconciliation_categories": ["genesis", "gather", "farm_yield", "mill_bonus", "farm_input", "craft", "loot", "construction", "community", "trade", "cancellation", "migration", "disconnect", "reward", "expiry"],
+  "reward_sources": ["loot", "quest", "community", "season"]
+}

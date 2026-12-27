@@ -1,0 +1,35 @@
+{
+  "fixture": "FW-036",
+  "arc": "builder-only",
+  "profile": "open + steward-unavailable",
+  "combatUsed": false,
+  "coOpUsed": false,
+  "reachedEnding": true,
+  "xp": 345,
+  "level": 4,
+  "unlocks": [
+    "1:exploration:lookout_trail",
+    "2:recipe:plank_recipe",
+    "3:decoration:hearth_banner",
+    "4:exploration:tidewash_map"
+  ],
+  "completedQuests": [
+    {
+      "quest": "q_first_landing",
+      "completedSeason": "season_2026_12"
+    },
+    {
+      "quest": "q_builder_path",
+      "completedSeason": "season_2026_12"
+    },
+    {
+      "quest": "q_restoration_prep",
+      "completedSeason": "season_2026_12"
+    },
+    {
+      "quest": "q_restoration_ending",
+      "completedSeason": "season_2026_12"
+    }
+  ],
+  "stewardUnavailableEnding": true
+}

@@ -1,0 +1,67 @@
+{
+  "kind": "FW-043 offline model (JS mirror)",
+  "cases": [
+    {
+      "profile": "open",
+      "setup_packets": 5,
+      "partition_packets": {
+        "A": 2,
+        "B": 2,
+        "C": 1
+      },
+      "total_packets": 10,
+      "durable_root": "bc41baa0857ee8791c605859a24b99fddd57d200617b972ccbd95be502e3ff55",
+      "state_roots": {
+        "game_root": "f682d5379f9c29599c843365033c845cf42f9e4e0dc83cef8bcf9e523ab61551",
+        "protocol_root": "3b335a97ed1ad2b264bd42096e59e9fbe41e201fa58b77a35ab277739328eb24"
+      },
+      "applied_buy": "5be43a10da2ae05eef9ce1351d6229f42baf2abcac058c594f86126d0820b47c",
+      "rejected_buy": "68efc90795742f24fdc21f2f00558879910af2c24e25bdea0b026d0d2a3b1167",
+      "rejected_codes": {
+        "buy": "UNKNOWN_DEP",
+        "gather": "RULE_DENIED"
+      },
+      "dependent_craft_applied": true,
+      "open_trades": 0,
+      "supply": {
+        "stone": 6,
+        "wood": 7,
+        "seed": 3,
+        "plank": 2
+      },
+      "history_length": 8,
+      "merge_order_invariant": true
+    },
+    {
+      "profile": "stewarded",
+      "setup_packets": 5,
+      "partition_packets": {
+        "A": 2,
+        "B": 2,
+        "C": 1
+      },
+      "total_packets": 10,
+      "durable_root": "901cb3e9e327cb2ee86054c78bc28617352fbc690307176659b47902adf35514",
+      "state_roots": {
+        "game_root": "ccbe64a570b3a3ee99deb43dd8970ce3efaf5f525e409804e05782de0a06579e",
+        "protocol_root": "ed8afb24f8acc2a3fa8b7d2e2eb365233bf358c2780327c7921e1aaf389acd50"
+      },
+      "applied_buy": "b5d622fd7d1c3363f803657d2fb3d83cfbe1262653e323235200bf92cac4d6b7",
+      "rejected_buy": "fcf14656a5d4f450ff9d77b244c8739b81a3163212836d07a7449ac69dbae8df",
+      "rejected_codes": {
+        "buy": "UNKNOWN_DEP",
+        "gather": "RULE_DENIED"
+      },
+      "dependent_craft_applied": true,
+      "open_trades": 0,
+      "supply": {
+        "wood": 7,
+        "seed": 3,
+        "stone": 6,
+        "plank": 2
+      },
+      "history_length": 8,
+      "merge_order_invariant": true
+    }
+  ]
+}

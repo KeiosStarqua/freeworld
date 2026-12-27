@@ -1,0 +1,28 @@
+{
+  "ok": true,
+  "file": "content/seasons/registry.json",
+  "bytes": 26977,
+  "schema": "freeworld.progression.content.v1",
+  "contentVersion": "seasons-2026-12-27.1",
+  "xpRules": 8,
+  "unlocks": 10,
+  "landmarks": 20,
+  "expeditions": 3,
+  "seasonObjectives": 10,
+  "objectivesRequired": 8,
+  "projects": 3,
+  "projectStages": 6,
+  "quests": 12,
+  "coopQuests": 3,
+  "endingQuests": 1,
+  "peacefulQuests": 1,
+  "firstSessionSteps": 5,
+  "rewards": 12,
+  "sumOfRuleAmounts": 155,
+  "balanceAllPathsMeetThresholds": true,
+  "balanceSeasonsToLevel10": {
+    "explorer": 2,
+    "builder": 4,
+    "cultivator": 2
+  }
+}

@@ -1,0 +1,9 @@
+--- a/rules/v2/mod.rs
++++ b/rules/v2/mod.rs
+@@ -3,6 +3,7 @@
+ pub mod cache;
+ pub mod codec;
++pub mod governance;
+ pub mod index;
+ mod nfc;
+ mod nfc_data;

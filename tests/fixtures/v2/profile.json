@@ -1,0 +1,56 @@
+{
+  "schema": "freeworld.protocol.v2.profile",
+  "format_version": 2,
+  "constants": {
+    "max_body_bytes": 2048,
+    "max_route_steps": 64,
+    "max_seq": 4294967295,
+    "action_tags": [
+      "name",
+      "gather",
+      "craft",
+      "build",
+      "remove",
+      "tend",
+      "reap",
+      "home",
+      "nation",
+      "join",
+      "law",
+      "leave",
+      "offer",
+      "buy",
+      "cancel",
+      "realm",
+      "travel",
+      "return",
+      "design",
+      "note"
+    ],
+    "signing_contexts": [
+      "intent",
+      "presence",
+      "moderation",
+      "receipt"
+    ]
+  },
+  "profile": {
+    "rules_version": "freeworld-rules/v2",
+    "atlas_namespace": "freeworld-v2-test",
+    "terrain_version": 1,
+    "profile_type": "open",
+    "seed": 7351,
+    "yield_rate": 1,
+    "grow": 2,
+    "commons": false,
+    "genesis_digest": "e1c9efb2988ebe7395cd4043f4fd28b8d1302049e6c33aa05d4dd2c0f64da9db",
+    "profile_id": "4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+    "domains": {
+      "intent": "freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+      "presence": "freeworld/v2/presence/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+      "moderation": "freeworld/v2/moderation/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+      "receipt": "freeworld/v2/receipt/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3"
+    },
+    "intent_domain": "freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3"
+  }
+}

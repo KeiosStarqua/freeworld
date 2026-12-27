@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: route RLE/order/cap 64/65 and canonical bytes
+ok 1 - route RLE/order/cap 64/65 and canonical bytes
+  ---
+  duration_ms: 3.970853
+  type: 'test'
+  ...
+# Subtest: collision: out-of-bounds, diagonal corner, hill, water, bridge
+ok 2 - collision: out-of-bounds, diagonal corner, hill, water, bridge
+  ---
+  duration_ms: 27.723615
+  type: 'test'
+  ...
+# Subtest: FW-018 exact reach 222 allowed, 223 denied, LOS and bag unchanged
+ok 3 - FW-018 exact reach 222 allowed, 223 denied, LOS and bag unchanged
+  ---
+  duration_ms: 1.9924
+  type: 'test'
+  ...
+# Subtest: FW-019 blocked corner, invalid route, stale anchor/destination and stale path no effect
+ok 4 - FW-019 blocked corner, invalid route, stale anchor/destination and stale path no effect
+  ---
+  duration_ms: 1.44792
+  type: 'test'
+  ...
+# Subtest: octile A* tie-break, diagonal cost and unreachable
+ok 5 - octile A* tie-break, diagonal cost and unreachable
+  ---
+  duration_ms: 331.348708
+  type: 'test'
+  ...
+# Subtest: Home must target the reached tile
+ok 6 - Home must target the reached tile
+  ---
+  duration_ms: 1.398546
+  type: 'test'
+  ...
+# Subtest: FW-020 occupied home safe landing, no-safe-landing and home removed
+ok 7 - FW-020 occupied home safe landing, no-safe-landing and home removed
+  ---
+  duration_ms: 1.066298
+  type: 'test'
+  ...
+# Subtest: remote portal uses protected destination spawn and spawn exit stays protected
+ok 8 - remote portal uses protected destination spawn and spawn exit stays protected
+  ---
+  duration_ms: 12.516091
+  type: 'test'
+  ...
+# Subtest: FW-021 Open rest/AP quotas and Stewarded signed-tick limits
+ok 9 - FW-021 Open rest/AP quotas and Stewarded signed-tick limits
+  ---
+  duration_ms: 1.187076
+  type: 'test'
+  ...
+# Subtest: unresolved encounter blocks Recall/Return until deterministic surrender
+ok 10 - unresolved encounter blocks Recall/Return until deterministic surrender
+  ---
+  duration_ms: 0.757243
+  type: 'test'
+  ...
+# Subtest: Move commits partial journey as a separate event
+ok 11 - Move commits partial journey as a separate event
+  ---
+  duration_ms: 0.336797
+  type: 'test'
+  ...
+# Subtest: prediction: 30/120 Hz equal endpoints, reconcile, explicit-only retry, Here ignored
+ok 12 - prediction: 30/120 Hz equal endpoints, reconcile, explicit-only retry, Here ignored
+  ---
+  duration_ms: 1.282597
+  type: 'test'
+  ...
+# Subtest: data-volume cost of movement packets (route RLE vs per-frame Here)
+ok 13 - data-volume cost of movement packets (route RLE vs per-frame Here)
+  ---
+  duration_ms: 0.566882
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 481.081384

@@ -1,0 +1,329 @@
+{
+  "task": "P06",
+  "status": "PASS",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture verified",
+    "P01": "PASS; fixtures/perf/budgets/evidence existing at base commit",
+    "P02": "PASS for protocol/JS bridge/fixtures; Rust/WASM build BLOCKED; protocol-v2 fixture version 1 unchanged",
+    "P03": "PASS for convergence/JS mirror; Rust/WASM build BLOCKED; sync format version 1 unchanged",
+    "P05": "optional/off; Stewarded without P05 reports explicit STEWARDED_UNSUPPORTED and Open remains usable",
+    "v1_baseline_sha256sums_digest": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "rust_toolchain": "not used; no local cargo/rustc; justrust unavailable per P00",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+    "domain_sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
+    "protocol_v2_fixture_version": 1,
+    "p02_profile_fixture_sha256": "705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88",
+    "p02_golden_fixture_sha256": "2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c",
+    "p03_sync_vectors_sha256": "9998606ed68017d1a24f16ee98cd95fc035ba00e8f3f8fa8c963cc7b1bcda037",
+    "sync_format_version": 1
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree on base commit 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P06 files; no commit/stage (coordinator owns integration)",
+  "changed_files": [
+    "rules/v2/motion.rs",
+    "src/motion/constants.js",
+    "src/motion/world.js",
+    "src/motion/rules.js",
+    "src/motion/prediction.js",
+    "src/motion/index.js",
+    "src/motion/AGENTS.md",
+    "tests/motion/motion.test.mjs",
+    "tests/motion/AGENTS.md",
+    "evidence/P06/**",
+    "reports/P06.md",
+    "reports/P06.json"
+  ],
+  "interface_diff": [
+    "rules/v2/motion.rs (new, not wired into shared rules/v2/mod.rs): deterministic constants/types/functions for Tile, Anchor{tile,revision}, PosHundredths, Direction order N,E,S,W,NE,SE,SW,NW, RouteRun, Route RLE cap 64, OverrideKind, MotionWorld (from_realm/from_game), InteractionKind, Budget, MotionProfile::{Open,Stewarded{p05_enabled}}, MotionState/PlayerMotion, SpatialAction::{Move,Act(V2Action),Recall,Rest,Surrender}, SpatialIntent, ValidatedMotion, AppliedMotion, RoutePlan, MotionError codes, validate_step/step_cost/validate_route, reach_delta_sq/check_reach, line_cells/line_blocked/check_line_of_interaction/check_reach_and_interaction/check_interaction, action_target/action_interaction, spawn_exit/has_spawn_exit/portal_spawn/recall_landing, rest_open/spend_movement/spend_action, reconcile_stewarded, validate_spatial_intent, apply_spatial_intent, find_route",
+    "src/motion/index.js public client API: MotionWorld/worldFromRealm, route encode/decode/expand/validate, collision/reach/line-of-interaction, findRoute, recallLanding, portalSpawn, hasSpawnExit, MotionPredictor, simulatePrediction, OPEN/stewarded, budget helpers, reconcileStewarded, validateSpatialIntent",
+    "No changes to shared files: rules/lib.rs, rules/v2/mod.rs, rules/v2/{codec,reference,profile,index,cache,sync}.rs, rules/game.rs, rules/terrain.rs, rules/browser.rs, rules/contract.rs, src/scene.js, src/main.js, package.json, lock files, existing AGENTS/docs, v1 fixtures/artifacts",
+    "Proposed protocol routing extension requires new fixture/protocol revision and namespace/profile ID per docs/protocol-v2.md; P02 fixture version 1 untouched; integration steps recorded in reports/P06.md"
+  ],
+  "commands": [
+    {
+      "command": "node --test tests/motion/motion.test.mjs",
+      "exit_code": 0,
+      "result": "13 pass, 0 fail",
+      "evidence": "reports/P06.md"
+    },
+    {
+      "command": "mkdir -p evidence/P06 && env P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.mjs > evidence/P06/node-motion-tests.txt 2>&1",
+      "exit_code": 0,
+      "result": "13 pass, 0 fail, duration_ms 481.081384; wrote sanitized evidence/P06 JSON artifacts",
+      "evidence": "evidence/P06/node-motion-tests.txt"
+    },
+    {
+      "command": "node --test tests/v2/protocol.test.mjs > evidence/P06/v2-protocol-regression.txt 2>&1",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail (P02 regression preserved)",
+      "evidence": "evidence/P06/v2-protocol-regression.txt"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P06/v1-fixture-check.txt 2>&1",
+      "exit_code": 0,
+      "result": "56 listed entries OK; v1 fixture unchanged",
+      "evidence": "evidence/P06/v1-fixture-check.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh > evidence/P06/local-gate-output.txt 2>&1",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (release remains NO-GO)",
+      "evidence": "evidence/P06/local-gate-output.txt"
+    },
+    {
+      "command": "not run: cargo/rustc/justrust/npm install/npm ci/npm run compile/npm run test:node/python3 tests/browser.py/v2 contract fdev",
+      "exit_code": null,
+      "result": "BLOCKED/UNTESTED by environment; no local Rust build attempted",
+      "evidence": "evidence/P06/rust-blocked.txt, evidence/P06/environment.txt"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "node": "v22.23.4",
+    "expected_node": "24 (project baseline); deviation recorded",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": false,
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "rust_build_constraint": "no cargo/rustc/local Rust build executed; justrust unavailable per P00; rules/v2/motion.rs uncompiled/unrun; no WASM rebuild",
+    "v2_contract_wasm": "not built; rules/contract.rs v1 untouched; v2 fdev BLOCKED",
+    "dependency_changes": "none; no npm ci/install or network",
+    "run_scope": "local Node tests only; no browser/live node/publication",
+    "evidence_full": "evidence/P06/environment.txt"
+  },
+  "fixtures": [
+    {
+      "path": "evidence/P06/fw-018.json",
+      "description": "FW-018 exact 222/223 reach vectors, line-of-sight and bag unchanged on failure"
+    },
+    {
+      "path": "evidence/P06/fw-019.json",
+      "description": "FW-019 blocked corner, invalid route, stale anchor/destination and stale path after construction rejected without movement/inventory effect"
+    },
+    {
+      "path": "evidence/P06/fw-020.json",
+      "description": "FW-020 occupied home deterministic safe landing, NO_SAFE_LANDING and NO_HOME"
+    },
+    {
+      "path": "evidence/P06/fw-021.json",
+      "description": "FW-021 Open Rest/AP quotas and Stewarded signed-tick fixture with client clock ignored"
+    },
+    {
+      "path": "evidence/P06/collision-vectors.json",
+      "description": "OOB, diagonal corner, hill/ramp, water/bridge/diagonal cost vectors"
+    },
+    {
+      "path": "evidence/P06/route-vectors.json",
+      "description": "Direction order, RLE cap 64/65, byte sizes and validated 64-step route"
+    },
+    {
+      "path": "evidence/P06/prediction-hz.json",
+      "description": "30 Hz vs 120 Hz equal endpoints, reconcile, explicit-only retry and Here ignored"
+    },
+    {
+      "path": "evidence/P06/data-volume.json",
+      "description": "Movement packet/route RLE/envelope JSON byte measurements"
+    }
+  ],
+  "results": [
+    {
+      "claim": "FW-018: exact reach 222 allowed, 223 denied, valid line of sight, bag unchanged on failure",
+      "status": "PASS",
+      "detail": "JS mirror: 222 hundredths allowed (49284 sq); 223 denied OUT_OF_REACH; solid intermediate LINE_BLOCKED; failed action leaves bag/history/state unchanged. Rust test checked in unrun.",
+      "evidence": "evidence/P06/fw-018.json"
+    },
+    {
+      "claim": "FW-019: blocked corner, invalid route, stale anchor/destination, stale path after construction rejected with no movement/inventory effect",
+      "status": "PASS",
+      "detail": "JS mirror codes DIAGONAL_CORNER_CUT, ROUTE_TOO_LONG, STALE_ANCHOR, WRONG_REALM, BLOCKED_TILE; state/history/bag unchanged. Rust test checked in unrun.",
+      "evidence": "evidence/P06/fw-019.json"
+    },
+    {
+      "claim": "FW-020: recall after home occupied gives deterministic safe landing or explicit no-safe-landing; home removed explicit NO_HOME",
+      "status": "PASS",
+      "detail": "JS mirror: occupied (2,8) lands (2,7) via (distance²,z,x) tie-break; all 8 neighbors blocked NO_SAFE_LANDING; removed home NO_HOME; bag unchanged. Rust test checked in unrun.",
+      "evidence": "evidence/P06/fw-020.json"
+    },
+    {
+      "claim": "FW-021: advancing client clock with operator tick fixed grants no extra movement/action credit",
+      "status": "PASS",
+      "detail": "JS mirror: fixed signed tick 10 + client ms advances leaves budget unchanged; tick 10->11 adds 100 each; burst caps at 800; P05-disabled STEWARDED_UNSUPPORTED; Stewarded Rest REST_UNSUPPORTED_IN_STEWARDED; Open Rest +1600 capped 3200 separate quotas. Rust test checked in unrun.",
+      "evidence": "evidence/P06/fw-021.json"
+    },
+    {
+      "claim": "Route RLE direction order, 64/65 cap, invalid count rejection and canonical 2..128 byte encoding",
+      "status": "PASS",
+      "detail": "JS mirror: 64 same-direction steps=2 bytes; 64 alternating=128 bytes; 65 ROUTE_TOO_LONG; count 0 INVALID_ROUTE_COUNT; 64-step bridge route cost 6400.",
+      "evidence": "evidence/P06/route-vectors.json"
+    },
+    {
+      "claim": "Collision/cost matrix: OOB, diagonal corner, hill (>4 eighths) + ramp bypass, water 2x, bridge 1x, diagonal 142/orth 100",
+      "status": "PASS",
+      "detail": "JS mirror verified against seed 7351 terrain and synthetic overrides.",
+      "evidence": "evidence/P06/collision-vectors.json"
+    },
+    {
+      "claim": "Octile A* tie-break (f,h,z,x), expansion cap, UNREACHABLE, door target interaction adjacent and resource interaction on solid target",
+      "status": "PASS",
+      "detail": "JS mirror passed; Rust tests checked in unrun.",
+      "evidence": "evidence/P06/node-motion-tests.txt"
+    },
+    {
+      "claim": "Home requires reached tile; remote portal protected spawn; spawn build/exit protections",
+      "status": "PASS",
+      "detail": "JS mirror passed: HOME_NOT_REACHED, PROTECTED_SPAWN, SPAWN_EXIT_BLOCKED, portal arrival anchor (0,8), fallback spawn (0,7) when spawn solid.",
+      "evidence": "evidence/P06/node-motion-tests.txt"
+    },
+    {
+      "claim": "Unresolved encounter blocks Recall/Return until deterministic surrender without item mint",
+      "status": "PASS",
+      "detail": "JS mirror passed; surrender clears encounter, anchor revision increments, bag unchanged.",
+      "evidence": "evidence/P06/node-motion-tests.txt"
+    },
+    {
+      "claim": "Prediction 30/120 Hz equal endpoints, reconcile to committed anchor, explicit-only retry, Here never authoritative",
+      "status": "PASS",
+      "detail": "JS mirror passed: both Hz end at {x:300,z:800}; onHere authoritative=false; noteRejected snaps to committed; only new explicit action retry true.",
+      "evidence": "evidence/P06/prediction-hz.json"
+    },
+    {
+      "claim": "Movement packet data-volume cost recorded",
+      "status": "PASS",
+      "detail": "64-step route 2 B same direction / 128 B alternating; unsigned Move intent JSON 86 B; envelope with dummy signature 247 B; 1 durable event vs 64 animation frames.",
+      "evidence": "evidence/P06/data-volume.json"
+    },
+    {
+      "claim": "Preserved v1/P02 regression",
+      "status": "PASS",
+      "detail": "v1 fixture 56/56 checksums OK; P02 protocol 9/9 pass; no shared/v1 artifact edited.",
+      "evidence": "evidence/P06/v1-fixture-check.txt, evidence/P06/v2-protocol-regression.txt"
+    },
+    {
+      "claim": "Rust native tests/compile for rules/v2/motion.rs",
+      "status": "BLOCKED",
+      "detail": "No cargo/rustc/justrust run permitted/available; motion.rs uncompiled/unrun; Rust tests checked in.",
+      "evidence": "evidence/P06/rust-blocked.txt, evidence/P06/environment.txt"
+    },
+    {
+      "claim": "Rust/WASM builds and browser WASM vectors",
+      "status": "BLOCKED",
+      "detail": "No Rust build permitted; no artifact edited; rules/v2/mod.rs not wired per ownership.",
+      "evidence": "evidence/P06/rust-blocked.txt"
+    },
+    {
+      "claim": "Browser/UI test suite",
+      "status": "UNTESTED",
+      "detail": "Playwright Python absent per P01/P02; no browser launched; P13 owns UI integration.",
+      "evidence": "evidence/P06/environment.txt"
+    },
+    {
+      "claim": "Live node/network/publication and v2 release manifest",
+      "status": "N/A",
+      "detail": "Prohibited for P06; release remains NO-GO; P16 owns manifest/clean-build gates.",
+      "evidence": "reports/P06.md"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P06 JS motion suite",
+      "value": {"pass": 13, "fail": 0, "duration_ms": 481.081384},
+      "unit": "tests/ms",
+      "scope": "Node v22.23.4 JS mirror only",
+      "evidence": "evidence/P06/node-motion-tests.txt"
+    },
+    {
+      "metric": "Reach boundary",
+      "value": {"allowed_hundredths": 222, "allowed_sq": 49284, "denied_hundredths": 223, "denied_code": "OUT_OF_REACH"},
+      "unit": "hundredths of tile",
+      "scope": "FW-018 unit vector with valid line of sight",
+      "evidence": "evidence/P06/fw-018.json"
+    },
+    {
+      "metric": "Route RLE data size and cap",
+      "value": {"same_direction_64_bytes": 2, "alternating_64_bytes": 128, "steps_64_allowed": true, "steps_65_code": "ROUTE_TOO_LONG", "validated_64_step_cost": 6400},
+      "unit": "bytes/steps/cost units",
+      "scope": "64-step bridge override route, JS mirror",
+      "evidence": "evidence/P06/route-vectors.json"
+    },
+    {
+      "metric": "Step cost matrix",
+      "value": {"orth": 100, "diagonal": 142, "water_orth": 200, "bridge_orth": 100},
+      "unit": "movement units",
+      "scope": "seed 7351 dry/water/bridge vectors",
+      "evidence": "evidence/P06/collision-vectors.json"
+    },
+    {
+      "metric": "Movement packet data volume",
+      "value": {"route_rle_64_same_bytes": 2, "route_rle_64_alternating_bytes": 128, "unsigned_move_intent_json_bytes": 86, "envelope_json_dummy_signature_bytes": 247, "per_frame_here_json_bytes": 121, "durable_events_64_step_move": 1, "animation_frames_saved": 64},
+      "unit": "bytes/events/frames",
+      "scope": "Proposed P06 spatial intent schema, synthetic dummy signature; not frozen wire format",
+      "evidence": "evidence/P06/data-volume.json"
+    },
+    {
+      "metric": "Prediction endpoint parity 30 Hz vs 120 Hz",
+      "value": {"hz30": {"x": 300, "z": 800}, "hz120": {"x": 300, "z": 800}, "equal": true},
+      "unit": "hundredths of tile",
+      "scope": "3-tile East route, speed 286 hundredths/s",
+      "evidence": "evidence/P06/prediction-hz.json"
+    },
+    {
+      "metric": "Open action-point budget and Rest",
+      "value": {"cap_each_quota": 3200, "rest_refill": 1600, "from": {"movement": 100, "action": 50}, "to": {"movement": 1700, "action": 1650}, "capped": {"movement": 3200, "action": 3200}, "separate_quotas": true},
+      "unit": "action-point units",
+      "scope": "Open spatial intent budget rules",
+      "evidence": "evidence/P06/fw-021.json"
+    },
+    {
+      "metric": "Stewarded signed-tick limits",
+      "value": {"tick_ms": 250, "refill_per_tick": 100, "burst_cap": 800, "fixed_tick_client_ms_advance_delta": 0, "tick_10_to_11": {"movement": 1100, "action": 1100}, "long_gap_burst": {"movement": 1900, "action": 1900}, "p05_disabled_code": "STEWARDED_UNSUPPORTED", "rest_code": "REST_UNSUPPORTED_IN_STEWARDED", "stale_tick_code": "INVALID_TICK"},
+      "unit": "action-point units / ms",
+      "scope": "Stewarded signed operator tick fixture; client clock ignored",
+      "evidence": "evidence/P06/fw-021.json"
+    },
+    {
+      "metric": "Recall landing",
+      "value": {"occupied_home": {"x": 2, "z": 8}, "safe_landing": {"x": 2, "z": 7}, "all_blocked_code": "NO_SAFE_LANDING", "removed_home_code": "NO_HOME"},
+      "unit": "tile coordinates / code",
+      "scope": "FW-020 tie-break (distance squared, z, x)",
+      "evidence": "evidence/P06/fw-020.json"
+    },
+    {
+      "metric": "v1/P02 regression counts",
+      "value": {"v1_fixture_checksums_ok": 56, "p02_protocol_pass": 9},
+      "unit": "checks/tests",
+      "scope": "Preserved v1 fixture and P02 JS suite",
+      "evidence": "evidence/P06/v1-fixture-check.txt, evidence/P06/v2-protocol-regression.txt"
+    }
+  ],
+  "failure_evidence": [
+    {
+      "item": "Rust native tests/compile for rules/v2/motion.rs not run",
+      "evidence": "evidence/P06/rust-blocked.txt",
+      "detail": "Environment prohibits local cargo/rustc; justrust unavailable per P00; motion.rs uncompiled/unrun"
+    },
+    {
+      "item": "Shared wiring not performed by P06",
+      "evidence": "reports/P06.md",
+      "detail": "rules/v2/mod.rs/reference.rs/docs/artifacts are shared/other-owner files; integration steps recorded for P00/P16"
+    }
+  ],
+  "residual_risks": [
+    "Uncompiled Rust in rules/v2/motion.rs may need borrow/type fixes on first permitted build; JS mirror is not proof of Rust/WASM behavior.",
+    "Durable MotionState (anchor/revision/budgets/encounter) must be included in v2 reducer state/root coverage under a new protocol/fixture revision before spatial intents become durable; frozen P02 fixture version 1 was intentionally untouched.",
+    "MotionWorld snapshots buildings/overrides at construction; callers must rebuild it after committed Build/Remove changes before next validation.",
+    "Cross-realm portal arrival uses protected static (0,8); destination realm collision must be revalidated by P13/integration.",
+    "Unknown/custom building kinds default to Solid unless bridge/path/ramp/portal; P08/P13 may extend traversable kinds under a protocol revision.",
+    "64-step A* paths longer than 64 return ROUTE_TOO_LONG; long journeys rely on explicit Move waypoint splitting."
+  ],
+  "rollback": [
+    "Remove P06-created paths: rules/v2/motion.rs, src/motion/, tests/motion/, evidence/P06/, reports/P06.md, reports/P06.json.",
+    "No shared edits to revert; if coordinator later adds pub mod motion/reference integration, remove those coordinated lines and leave P02/P03/v1 fixtures, bin/, dist/, FreeWorld.html, keys, saves and pre-existing user/parallel-agent changes untouched."
+  ],
+  "next_owner": "P00 integration review + permitted Rust/WASM build environment to compile rules/v2/motion.rs, wire pub mod motion and the new protocol revision/reducer state roots; then P08/P10/P13 consumers and P16 release verification."
+}

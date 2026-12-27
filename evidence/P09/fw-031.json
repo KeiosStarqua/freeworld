@@ -1,0 +1,102 @@
+{
+  "status": "PASS",
+  "profile": "stewarded",
+  "operatorKey": "cdcc3a7a65231cba9f34911d2181e97155cd748957eb3642f31da93f0950f065",
+  "profileId": "cc7c82448cb5385fcf74804315085da4fdf1da3db8b8a8589759a2753993a98c",
+  "bundleId": "a506ec4a369620e9e897cc4db71aa6e11cb7ea6dbd89cf1ee4bfd952ded9d9e5",
+  "bundleEpoch": 1,
+  "bundleEndIndex": 3,
+  "anchorSignatureVerified": true,
+  "anchorBaseRoot": "fc6a9e3460dfc3752ef6c9b4579cadd1006544aff3547574355a3400bfccce1f",
+  "anchorEndRoot": "ceb53bee11e4677138bb36fe1d3b70513d6c60f6857f2e536a46cc6b512beb58",
+  "snapshotDigest": "516fcc68d6bdabc2bac334d29f61199f0f8733be1b352c621788689c2af44498",
+  "suffixIndices": [
+    1,
+    2
+  ],
+  "coveredReceiptIds": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  ],
+  "closedClaims": [
+    "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  ],
+  "sequenceFences": [
+    {
+      "author": "fb0a40fbd79c70a11764cce5d8e4ce3259556719e55132c498b7f235d2df7d2b",
+      "seq": 2,
+      "headId": "2bdacf79125624a21ddb4f3d635e12ccd3b4b5aad6dd5e0b9ca31d9c9346d52e"
+    }
+  ],
+  "coveredReplay": {
+    "replayed": 3,
+    "appliedNew": 1,
+    "totalPayout": 1,
+    "replayedPayout": 0,
+    "economyBalanceUnchanged": true,
+    "receiptReplayRejected": "RECEIPT_REUSED",
+    "closedOrderReplayRejected": "ORDER_CLOSED"
+  },
+  "totalOrder": {
+    "compared": [
+      "a506ec4a369620e9e897cc4db71aa6e11cb7ea6dbd89cf1ee4bfd952ded9d9e5",
+      "9f2588e02121133e283252eda6e04ac13be43ec5158eede936fbb9e3526ca153",
+      "fdc400040d6bd231b750f96081bb6bba243445207f3facf06ba8bdd1180f48a8"
+    ],
+    "selectedEpoch2": "fdc400040d6bd231b750f96081bb6bba243445207f3facf06ba8bdd1180f48a8",
+    "selectedKey": [
+      2,
+      3,
+      "fdc400040d6bd231b750f96081bb6bba243445207f3facf06ba8bdd1180f48a8"
+    ],
+    "staleEpochRejected": true
+  },
+  "rotation": {
+    "current": "00896074b7dd6152fb2548dea27c2ee99301dd1ebf56cb5d6dd4024f54af9d0f",
+    "priorCount": 2,
+    "allCount": 3,
+    "retiredCount": 1
+  },
+  "deletionGuard": {
+    "missingArchive": {
+      "delete": false,
+      "code": "MISSING_ARCHIVE",
+      "archiveCopies": 0,
+      "stores": [],
+      "reason": "two independently stored archive copies required"
+    },
+    "oneCopy": {
+      "delete": false,
+      "code": "MISSING_ARCHIVE",
+      "archiveCopies": 1,
+      "stores": [
+        "local-a"
+      ],
+      "reason": "two independently stored archive copies required"
+    },
+    "deleteAllowed": {
+      "delete": true,
+      "code": "DELETE_ALLOWED",
+      "archiveCopies": 2,
+      "stores": [
+        "local-a",
+        "remote-b"
+      ],
+      "coveredReceiptIds": [
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      ],
+      "keepPriorBundles": 2
+    },
+    "threshold256": true
+  },
+  "stewardedUnsupported": {
+    "profileType": "stewarded",
+    "stewardAvailable": false,
+    "code": "STEWARDED_UNSUPPORTED",
+    "fallback": "open",
+    "localOnly": true,
+    "networkConsensus": false
+  },
+  "noFakeNetworkConsensus": true
+}

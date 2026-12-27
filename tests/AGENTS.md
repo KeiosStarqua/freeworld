@@ -2,30 +2,63 @@
 
 ## Purpose
 
-Automated checks for the game rules, node integration, and browser client.
+Automated checks for the game rules, v2 protocol/sync/governance/economy/progression/encounters/migrations, rendering/UI, private lab, security regressions, node integration, and browser client.
 
 ## Ownership
 
-- `rules.test.mjs` — Node tests (`node --test`) for browser WASM rules: gathering, construction, farming, claims, barter races, escrow, travel, item creation, forgery, orphan recovery, presence, traveler files, atlas config.
+- `rules.test.mjs` — Node tests (`node --test`) for browser WASM v1 rules: gathering, construction, farming, claims, barter races, escrow, travel, item creation, forgery, orphan recovery, presence, traveler files, atlas config.
 - `node.mjs` — live local Freenet node integration script driven by `scripts/test-node.sh`.
-- `browser.py` — headless browser check script.
+- `browser.py` — headless browser check script (Playwright absent in this environment).
+- `v2/` — P02 v2 protocol tests, JS signing bridge and test-only reference mirror (`v2/AGENTS.md`).
+- `convergence/` — P03 incremental replay, cache, summary/delta and merge-law tests with JS mirror (`convergence/AGENTS.md`).
+- `fixtures/` — P01 deterministic synthetic identities, Reed Landing v1 fixture/digests and workload generators, P02 v2 golden protocol vectors and P03 sync framing vectors (`fixtures/AGENTS.md`).
+- `perf/` — P01 instrumented engine, stream/presence harness and proposed budgets (`perf/AGENTS.md`).
+- `sync/` — P04 transport/storage/outbox/batching/presence/map/adapter/store tests (`sync/AGENTS.md`).
+- `motion/`, `governance/`, `economy/`, `migrations/`, `encounters/`, `progression/` — P06–P11 JS mirror/client tests and fixtures (`*/AGENTS.md`).
+- `render/` — P12 chunk/LOD/quality/accessibility render tests (`render/AGENTS.md`).
+- `ui/`, `browser-v2/` — P13 UI surface/projection/machine/economy/goals and FW-040/041 Node traces (`ui/AGENTS.md`, `browser-v2/AGENTS.md`).
+- `lab/` — P14 offline model tests for shuffled/partitioned v2 batches (`lab/AGENTS.md`).
+- `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
 
 ## Local Contracts
 
 - Tests exercise the shipped rules engine deterministically; do not weaken or delete tests to make a change pass.
-- Node tests use `bin/engine.wasm`; rebuild via `npm run compile` after changing `rules/`.
-- Integration tests rely on `FW_NODE_DIR`/`FW_PORT` and exported map state written by `scripts/test-node.sh`.
+- Node tests use `bin/engine.wasm` (preserved v1 baseline in this environment); Rust v2 modules are uncompiled and JS mirrors are test scaffolding, not Rust authority. Rebuild via `npm run compile` after changing `rules/` only when a permitted Rust build is available.
+- Integration tests rely on `FW_NODE_DIR`/`FW_PORT` and exported map state written by `scripts/test-node.sh`; never use public network/real identities.
+- Browser-v2/UI Node tests use mock contracts/storage; browser Playwright/WebGL/IndexedDB/WebCrypto runtime remains UNTESTED until actually run.
+- Test fixtures/benchmarks must use synthetic identities/keys only, deterministic seeds, and no live network/publication.
 
 ## Work Guidance
 
 - Add a rule test for every new action or game-rule edge case, including concurrent and reordered/duplicate operations.
 - Run browser checks through the project's existing scripts; terminate any headless browser you start.
+- Keep JS mirrors byte-aligned with Rust/fixtures; regenerate fixtures intentionally and document protocol revision requirements.
 
 ## Verification
 
-- `npm test` — rule tests.
-- `npm run test:node` — local node integration suite.
+- `npm test` — v1 rule tests (11 pass).
+- `npm run test:node` — local node integration suite (requires node; not run in P16).
+- Full Node suite: `node --test $(find tests -name '*.test.mjs' | sort)` — 190 pass / 0 fail baseline on Node v22.23.4 (P15 remediation; P16 rerun evidence in `evidence/P16/all-node-tests.txt`).
+- `node --test tests/fixtures/reed-landing.test.mjs` — P01 fixtures, FW-002 and FW-003 negative control.
+- `node --test tests/regression/*.test.mjs` — P15 remediation regressions/controls (all pass; 15 tests).
+- `node --test tests/lab/model.test.mjs` — P14 offline model suite.
+- `node scripts/bench/p01.mjs --out evidence/P01` — P01 benchmark/budget evidence (run via pueue).
 
 ## Child DOX Index
 
-No child documents.
+- `fixtures/AGENTS.md` — deterministic synthetic identities, Reed Landing fixture/digests, workload generators and v2 golden protocol vectors.
+- `perf/AGENTS.md` — stage-instrumented engine, stream/presence harness and proposed budgets.
+- `v2/AGENTS.md` — P02 codec/reference tests, JS signing bridge and test-only mirror contracts.
+- `convergence/AGENTS.md` — P03 incremental replay/cache/sync JS mirror, convergence tests and framing-vector generator.
+- `sync/AGENTS.md` — P04 sync/outbox/storage/presence/map-import/v2-adapter tests.
+- `motion/AGENTS.md` — P06 movement/reach/action-cost JS mirror tests.
+- `governance/AGENTS.md` — P07 identity/moderation/passport tests.
+- `economy/AGENTS.md` — P08 conservation/escrow/farming/trade tests.
+- `migrations/AGENTS.md` — P09 snapshot/archive/migration tests.
+- `encounters/AGENTS.md` — P10 encounters/fixtures tests.
+- `progression/AGENTS.md` — P11 XP/quest/season/community tests.
+- `render/AGENTS.md` — P12 renderer/LOD/quality/accessibility tests.
+- `ui/AGENTS.md` — P13 UI projection/surface/goals/economy tests.
+- `browser-v2/AGENTS.md` — P13 FW-040/041 Node/browser-v2 test scripts.
+- `lab/AGENTS.md` — P14 offline model tests.
+- `regression/AGENTS.md` — P15 security review regressions and controls.

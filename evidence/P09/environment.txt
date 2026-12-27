@@ -1,0 +1,9 @@
+date: 2026-12-27
+git_head: 70ce519741548915ca8deeedb816ab230e33e67d
+node: v22.23.4
+npm: 10.9.9
+python: Python 3.14.8
+platform: Linux 7.0.0-34-generic x86_64 GNU/Linux
+rust: not invoked (local cargo/rustc prohibited; justrust unavailable)
+playwright: absent; no browser run
+network: none; no publication

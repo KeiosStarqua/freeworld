@@ -1,0 +1,11 @@
+{
+  "schedules": 1000,
+  "comparisons": 3041,
+  "restores": 77,
+  "profile_split": "500 open / 500 stewarded (seed parity)",
+  "corruptions_injected": 105,
+  "all_match_reference": true,
+  "total_cache_hits": 382,
+  "total_cache_invalidations": 542,
+  "total_full_reducer_calls": 2582
+}

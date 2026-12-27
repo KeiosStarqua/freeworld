@@ -1,0 +1,11 @@
+{
+  "traces": 1000,
+  "total_unique_events": 7505,
+  "equal_roots": 1000,
+  "equal_effects_and_outcomes": 1000,
+  "equal_order": 1000,
+  "injection_admission_failures": 334,
+  "pending_traces": 200,
+  "rejected_traces": 971,
+  "seeds": "0..999 (mulberry32 seeded by 0x51f15e)"
+}

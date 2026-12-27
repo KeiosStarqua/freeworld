@@ -1,0 +1,10 @@
+env P11_WRITE_EVIDENCE=1 node --test tests/progression/progression.test.mjs > evidence/P11/node-progression-tests.txt 2>&1
+node tests/progression/validate.mjs content/seasons/registry.json > evidence/P11/validate-cli.txt 2>&1
+node --test tests/encounters/encounter.test.mjs > evidence/P11/regression-encounters.txt 2>&1
+node --test tests/economy/economy.test.mjs > evidence/P11/regression-economy.txt 2>&1
+node --test tests/v2/protocol.test.mjs > evidence/P11/protocol-v2-unchanged.txt 2>&1
+node --test tests/rules.test.mjs > evidence/P11/regression-v1-rules.txt 2>&1
+node --test tests/fixtures/reed-landing.test.mjs > evidence/P11/regression-v1-reed.txt 2>&1
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P11/v1-fixture-check.txt 2>&1
+bash tools/local-gate.sh > evidence/P11/local-gate.txt 2>&1
+sha256sum docs/protocol-v2.md tests/fixtures/v2/profile.json tests/fixtures/v2/golden-intents.json tests/fixtures/v2/p03-sync-vectors.json > evidence/P11/protocol-v2-unchanged-hashes.txt

@@ -1,0 +1,8 @@
+{
+  "profile_id": "4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+  "domain": "freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+  "golden_vectors": 21,
+  "all_golden_match": true,
+  "normalization_id": "f2a32b589e0040b9bcd1d6ee64a2d249438f6b04b2209ae6ee9812fbcd15b8db",
+  "decomposed_rejected": "NON_CANONICAL"
+}

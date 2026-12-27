@@ -1,0 +1,70 @@
+{
+  "fixture": "FW-035",
+  "profiles": [
+    "open",
+    "stewarded"
+  ],
+  "firstProject": "p_harbor_beacon",
+  "required": {
+    "wood": 30,
+    "stone": 15
+  },
+  "twoNeeded": {
+    "offers": [
+      {
+        "actor": "A",
+        "wood": 5
+      },
+      {
+        "actor": "B",
+        "wood": 5
+      }
+    ],
+    "debited": {
+      "wood": 2
+    },
+    "accepted": [
+      {
+        "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "asset": "wood",
+        "requested": 5,
+        "accepted": 2,
+        "receiptId": "473aff280eca7f306a6fa5b8371e663757cfc1676cf89389c4f4f14a90260202"
+      }
+    ]
+  },
+  "stageCompletions": 1,
+  "completionReceiptId": "8b46063ecbdefa80592392d352c40bc084bcb9b1aedf860d39a8d6f2b658f6b7",
+  "permissions": {
+    "A": {
+      "before": 10,
+      "after": 8
+    },
+    "B": {
+      "before": 10,
+      "after": 10
+    },
+    "C": {
+      "before": 0,
+      "after": 0
+    }
+  },
+  "projectEscrowAfter": 0,
+  "replayInputOrderSame": true,
+  "idempotentRepeat": true,
+  "miniCase": {
+    "debited": {
+      "wood": 2
+    },
+    "accepted": [
+      {
+        "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "asset": "wood",
+        "requested": 5,
+        "accepted": 2,
+        "receiptId": "3e2d74058fe95142febc45dfc1cb69a695c3ea1ad4c2711586350524c0d3179a"
+      }
+    ],
+    "conserved": true
+  }
+}

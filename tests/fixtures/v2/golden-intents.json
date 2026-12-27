@@ -1,0 +1,372 @@
+{
+  "schema": "freeworld.protocol.v2.golden-intents",
+  "format_version": 2,
+  "profile_reference": "tests/fixtures/v2/profile.json",
+  "signer_note": "Synthetic label-derived test-only Ed25519 identity; no private key is stored.",
+  "vectors": [
+    {
+      "name": "name",
+      "action": {
+        "tag": "name",
+        "text": "Ada"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"name\",[\"Ada\"]]",
+      "id": "19b3f0eb42233e378999f53a8024740c85b1e407f50e05fdeca127102b0e9a75",
+      "signature": "275901e568cfa6dc3700fdc724d2b95b30e4073d7990364e253936aba050012e975188c36d8eda6a2c56034639ba42cbdab3e90e11b6dbcb2e177311fae0be06"
+    },
+    {
+      "name": "gather",
+      "action": {
+        "tag": "gather",
+        "x": 0,
+        "z": 7
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"gather\",[0,7]]",
+      "id": "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+      "signature": "45679e52ba00db026215dd9bf70c73b143c3c25dd7442bbf8dddc10830f0ff8aef582cb6db341387c3293abadaac00563e39fa53a5bad345631889accac7e30a"
+    },
+    {
+      "name": "craft",
+      "action": {
+        "tag": "craft",
+        "item": "plank"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"craft\",[\"plank\"]]",
+      "id": "770c18ca129261ef83cddd7deb0235c482f83d6cce9f1f6c6d6dca63aca00d07",
+      "signature": "95a4b50d046fac1a0f1b596dc3ab6fac449ecb6362741c30794198786839b1f5a7d2d375c1b1efc114a1c68740efda4a3e300f07cb830794b7b0caa39a55600e"
+    },
+    {
+      "name": "build",
+      "action": {
+        "tag": "build",
+        "x": 0,
+        "z": 7,
+        "kind": "hut",
+        "label": ""
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"build\",[0,7,\"hut\",\"\"]]",
+      "id": "866038d1fd293ce343171e52d43b07f15e331a4d503e45e977d566d764ad8826",
+      "signature": "70e17de20e7f8304ba08aecba96be501ec24ac5af56226008c6770536e5fef8f56e9f88d37e2b57d66a06874ec8d2ebb7907f150774ff27cbd13fabe08a3b800"
+    },
+    {
+      "name": "remove",
+      "action": {
+        "tag": "remove",
+        "x": 0,
+        "z": 7
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"remove\",[0,7]]",
+      "id": "8b1dfdfbb6c5bbe9d018e35b4d1d1224691cb0f015e194f3f30ac5db64c20013",
+      "signature": "817b853346ae843f8a3d74983dc654ae8862ec259e1f96ad87b7f4f9b39308b20ec191fd730cb1dd665eb79ae9801723c663c043b66172e35b3ac105310ff807"
+    },
+    {
+      "name": "tend",
+      "action": {
+        "tag": "tend",
+        "x": 1,
+        "z": 8
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"tend\",[1,8]]",
+      "id": "6c0f4080a999aab2fdb5735884e71620e78757ea9d0ef4aa0c3e7159fb75c5bb",
+      "signature": "05fc32743926acbf4166c3497d415daf5fb73dcbb03f642d1499a7bc877007f3cb77d6c973e9303eae0e3df03310aa9e00faab234904778eaefda8b92c42c007"
+    },
+    {
+      "name": "reap",
+      "action": {
+        "tag": "reap",
+        "x": 1,
+        "z": 8
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"reap\",[1,8]]",
+      "id": "db8d6d2d3e33187aa6867427e9b4998f578914d1ed471eb3e51efda13f7c2cc3",
+      "signature": "e771c9f8b215cae35c61971dc1dcee2eb8b6b679c0a294f28dec8e9d47f491f0b57c62212de6f9f6b9efe75bb31de11fdd53538e947fc7f4a1afaab9ba518a0c"
+    },
+    {
+      "name": "home",
+      "action": {
+        "tag": "home",
+        "x": 0,
+        "z": 7
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"home\",[0,7]]",
+      "id": "3458336fe9a97390518a4ceb6e892ce72558e6b510a9ed092e648f644725b651",
+      "signature": "aa57492dfa530eaacdd163d80c596226661cc2ac4be215330ea6e8d65bbf6ab7036bb716ecc46151d13f1ac11b003b37eeeba308f211c8cb87c3acf7d4df1600"
+    },
+    {
+      "name": "nation",
+      "action": {
+        "tag": "nation",
+        "name": "Dawn"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"nation\",[\"Dawn\"]]",
+      "id": "cd40df12f2249a4c141b5fc4c1c00c966ed8354693bb1eab34d35a1db00ffe37",
+      "signature": "7344eeea56173ce5c6960d485785c42ae356d9a1e528ab8edff6e8728a299774fa6f86e6a3ead36bd8abfd6f1f02e63c87afe38a64b1c3df45a20677a696600e"
+    },
+    {
+      "name": "join",
+      "action": {
+        "tag": "join",
+        "owner": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"join\",[\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\"]]",
+      "id": "55062ec7ea8d65c40e351ff160df87b469b169880445bd07fef0531f8da11099",
+      "signature": "363b0e2a376788c667ca73db43b762b7b1470bca7b76b135a014a7f584a4e8f209c25997aa10e60f9489dd28e35bcf4bdf80fad8cfaf5a8e30d7d85e77c6f007"
+    },
+    {
+      "name": "law",
+      "action": {
+        "tag": "law",
+        "closed": true
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"law\",[true]]",
+      "id": "25c23b7a31c4459c542b62a978bbe1b4bb12c5ce7cfc1ccbaabdabea3cbd9003",
+      "signature": "4659c4f8e2653a308285c101dccf5f10284f25b7413ccc0d262a40320b194cfd3be279da55414c9a087dbb557d9c9129e7fd787cfb44ed4ac5c39b3e1736f00e"
+    },
+    {
+      "name": "leave",
+      "action": {
+        "tag": "leave"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"leave\",[]]",
+      "id": "035cac5cae892682a42b0f2595651f7e2930de3b2485343828ecfdf16933f4c7",
+      "signature": "aa1c1ddeb62efc3b3782fa424f9143970b657015f0011c5e89ffa080eb1ae02582fc00f675568a4b19666384ede11afaaf6cd88a1f64ce556dbcab83eabb1008"
+    },
+    {
+      "name": "offer",
+      "action": {
+        "tag": "offer",
+        "give": "wood",
+        "n": 2,
+        "want": "stone",
+        "count": 1,
+        "title": "Bring a stone"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"offer\",[\"wood\",2,\"stone\",1,\"Bring a stone\"]]",
+      "id": "29715c79db0c814bfb00069eb0b28f93881a5408ff553db15260330fb7d96186",
+      "signature": "4a7a5e4f6d8675fba5c83ef852a4437ad0901bfc1db2c6fe1891a8334b0785d8fa5a8e899e4fa6fb350ad84e18fcb8d4bb5972779a19645593c707c8fc016801"
+    },
+    {
+      "name": "buy",
+      "action": {
+        "tag": "buy",
+        "order": "402f4d56087001d163f36f4b721877a22ce16f731f38cd9662f1b745bf7d0612"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"buy\",[\"402f4d56087001d163f36f4b721877a22ce16f731f38cd9662f1b745bf7d0612\"]]",
+      "id": "c346439ac797692d32b614620fc7c5f5301a0e1c8a956524b75df39f961816de",
+      "signature": "d92606a32a9bcf6ecbeebd22706a5a073bad4ca5fba75e2bfa4d127e1015fd4a45b8925e804b6ed63707ec8237ccc545bb57a28b445568c177b506a681aab70a"
+    },
+    {
+      "name": "cancel",
+      "action": {
+        "tag": "cancel",
+        "order": "402f4d56087001d163f36f4b721877a22ce16f731f38cd9662f1b745bf7d0612"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"cancel\",[\"402f4d56087001d163f36f4b721877a22ce16f731f38cd9662f1b745bf7d0612\"]]",
+      "id": "0a12366ed2cfb6a0fc62d766c94d28e0c331270f7dcbb92496c5206e5611a87f",
+      "signature": "15c432833cd0e3cdfba1dfd5c7bea7f67cf046f9c277d013cba64365b62f3f3ee05e85fb5e7a7a923c3ea3929228cee1fa26ae36c7f747085687f29c7bcf7005"
+    },
+    {
+      "name": "realm",
+      "action": {
+        "tag": "realm",
+        "name": "Azure",
+        "seed": 23876,
+        "yield_rate": 4,
+        "grow": 3,
+        "commons": true
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"realm\",[\"Azure\",23876,4,3,true]]",
+      "id": "9d271bed2fd5b3a5d583e51e8933d24b2b41743ff37c943efba8d72f5ca6e7e4",
+      "signature": "5845cbc3ec080000137795e0b183e5ed6f93f064fd6bd464e847719ad8912037a9c924277dfaf2e478b0437dafa5a68812147eba8a6917766a94de9820945d00"
+    },
+    {
+      "name": "travel",
+      "action": {
+        "tag": "travel",
+        "x": 1,
+        "z": 8
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"travel\",[1,8]]",
+      "id": "b3f7619a43f840e9b6c477d749eeccf5a67e4ef40537ad158e58aba828cb3836",
+      "signature": "4db1c61e73aab6bfbc1e8f5d799d4cb227ea8f3574c4ee3ee40b433269d174fb7c647565b3d5455fb096dca28854ff81dfdf1f63a9947fbdbaea9cf3fba4a30d"
+    },
+    {
+      "name": "return",
+      "action": {
+        "tag": "return"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"return\",[]]",
+      "id": "e61da41f16ab54573584c26dd139abc225cc231ad4bf9fa1c31633adc05aeb8d",
+      "signature": "c194036ee6bc60c4269db73768ce181033473bd53a7b60cd1ae5276988a1ebef6df84c183787f7681ba9837bb27fac243db27130f93411c4f669af7634e41e0e"
+    },
+    {
+      "name": "design",
+      "action": {
+        "tag": "design",
+        "name": "Sea Rose",
+        "style": 3,
+        "material": "wood",
+        "amount": 2
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"design\",[\"Sea Rose\",3,\"wood\",2]]",
+      "id": "e159d421027b0fff63cae37945f443b3e9de69955f4f45f83f358d635368234d",
+      "signature": "f2c9e72ef32456ac97f04acb5ede0376911197bd07617170b3d8ef1c1d6c80d0f5f773bae29ae2f3b4af6c3781ef486073d000301c5188ebc67b675d7fd1af02"
+    },
+    {
+      "name": "note",
+      "action": {
+        "tag": "note",
+        "x": 0,
+        "z": 8,
+        "text": "Hello from Earth"
+      },
+      "seq": 1,
+      "prev_author": null,
+      "basis": null,
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"note\",[0,8,\"Hello from Earth\"]]",
+      "id": "d963f60060efe253902ab16b675700df31dfb1cf0933bb2bce5a096e37c7bd62",
+      "signature": "07a14f2da380296fa85200df1179a28cf00f279347bb955826db3d5f9a6eb4331a0de1fe20ed263b4193a7f2df74f7cf322b9037c731206141f88a3657f61f08"
+    },
+    {
+      "name": "seq2-note",
+      "action": {
+        "tag": "note",
+        "x": 2,
+        "z": 7,
+        "text": "Second step"
+      },
+      "seq": 2,
+      "prev_author": "f5736079a44fa218951168d361fdb32e4e8cd55b77f28d79b75c4df284be51c1",
+      "basis": "f5736079a44fa218951168d361fdb32e4e8cd55b77f28d79b75c4df284be51c1",
+      "realm": "haven",
+      "author_label": "v2/alice",
+      "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"2\",\"f5736079a44fa218951168d361fdb32e4e8cd55b77f28d79b75c4df284be51c1\",\"f5736079a44fa218951168d361fdb32e4e8cd55b77f28d79b75c4df284be51c1\",\"haven\",\"note\",[2,7,\"Second step\"]]",
+      "id": "e9b7919e1606c37ff758fa39ee3c32e864d9049862b2e5842c31c6c7def17914",
+      "signature": "ed292aa8f0a36784af01fa3f8db52aa7bcccdd7a566725c9a9d5c140e16645e22848046df3223ff8549bc2a901586a03975be215b680071e98b51e4304892004"
+    }
+  ],
+  "normalization": {
+    "input": "Café",
+    "normalized": "Café",
+    "expected_body": "[2,\"freeworld/v2/intent/4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3\",\"55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e\",\"1\",null,null,\"haven\",\"name\",[\"Café\"]]",
+    "id": "f2a32b589e0040b9bcd1d6ee64a2d249438f6b04b2209ae6ee9812fbcd15b8db"
+  }
+}

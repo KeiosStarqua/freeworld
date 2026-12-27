@@ -1,0 +1,302 @@
+{
+  "scenario": "FW-014",
+  "queued_intents": 100,
+  "queued_bytes": 28662,
+  "outage_online": false,
+  "visible_outage_mode": "Syncing 100",
+  "failure_visible_after_first_reconnect": true,
+  "world_packets_before_reconnect": 0,
+  "world_packets_after_reconnect": 100,
+  "world_packets_after_concurrent_write": 101,
+  "history_length_after_reconnect": 100,
+  "duplicate_effects": 0,
+  "stale_tab_history_before_concurrent_write": 100,
+  "concurrent_writes": {
+    "fulfilled": 1,
+    "rejected": 1
+  },
+  "final_history_length": 101,
+  "full_key_preserved_for_all_updates": true,
+  "stale_socket_writes": 0,
+  "trace_tail": [
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "35b8a42e57e86db6587508c1a191fcad",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669699
+    },
+    {
+      "code": "SEND_FAILED",
+      "message": "transient send failure",
+      "kind": "send_failure",
+      "id": "9c1fedc222ec3c47c005e1fb501ff9d5",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669701
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "c6b00b24dd4488ed4d8218dd56d24b27",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669703
+    },
+    {
+      "code": "SEND_FAILED",
+      "message": "transient send failure",
+      "kind": "send_failure",
+      "id": "fd554ed518aec84e124a28f2fffdda10",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669705
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "34ec5a993eb072ac2172c274b7c85cf2",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669708
+    },
+    {
+      "code": "SEND_FAILED",
+      "message": "transient send failure",
+      "kind": "send_failure",
+      "id": "9947a693b0847d17152c35069fd1c695",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669710
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "333b3667c34edb84246bfc6d7b323631",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669712
+    },
+    {
+      "code": "SEND_FAILED",
+      "message": "transient send failure",
+      "kind": "send_failure",
+      "id": "6dde0abf5dc69ac75ad8322b21090206",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669715
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "1d0d85ef8b7466db993c701a33d88af6",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669717
+    },
+    {
+      "code": "SEND_FAILED",
+      "message": "transient send failure",
+      "kind": "send_failure",
+      "id": "6d43b1dbce3a620e78528a6ef587b55d",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669719
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "a45770ed43cb2b99f63061c86155a81f",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669721
+    },
+    {
+      "code": "SEND_FAILED",
+      "message": "transient send failure",
+      "kind": "send_failure",
+      "id": "a686e8a15eaf5f00bfbe445c9eedd998",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669724
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "9c1fedc222ec3c47c005e1fb501ff9d5",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669726
+    },
+    {
+      "code": "SEND_FAILED",
+      "message": "transient send failure",
+      "kind": "send_failure",
+      "id": "a206a7a679fede2e9089a4e8fed5a001",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669728
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "fd554ed518aec84e124a28f2fffdda10",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669730
+    },
+    {
+      "code": "SEND_FAILED",
+      "message": "transient send failure",
+      "kind": "send_failure",
+      "id": "da4d1eafc135951f05871df150f247cd",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669733
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "9947a693b0847d17152c35069fd1c695",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669735
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "6dde0abf5dc69ac75ad8322b21090206",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669737
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "6d43b1dbce3a620e78528a6ef587b55d",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669739
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "a686e8a15eaf5f00bfbe445c9eedd998",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669742
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "a206a7a679fede2e9089a4e8fed5a001",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669744
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "da4d1eafc135951f05871df150f247cd",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669746
+    },
+    {
+      "kind": "saved_local",
+      "id": "9d735197cadb414e7ec40dec45b31cc5",
+      "state": "SavedLocal",
+      "reducerStatus": "Pending",
+      "unknown": false,
+      "at": 1798380669839
+    },
+    {
+      "id": "9d735197cadb414e7ec40dec45b31cc5",
+      "kind": "journal",
+      "from": "Pending",
+      "to": "Applied",
+      "at": 1798380669841,
+      "state": null,
+      "reducerStatus": null,
+      "unknown": false
+    },
+    {
+      "kind": "writer_conflict",
+      "id": "c1746108913b5d74e726a0425159fb57",
+      "code": "HEAD_CONFLICT",
+      "at": 1798380669842
+    },
+    {
+      "from": "Pending",
+      "to": "Applied",
+      "kind": "reducer_status",
+      "id": "9d735197cadb414e7ec40dec45b31cc5",
+      "state": "SavedLocal",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669847
+    },
+    {
+      "from": "SavedLocal",
+      "to": "Sent",
+      "kind": "transition",
+      "id": "9d735197cadb414e7ec40dec45b31cc5",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669849
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "9d735197cadb414e7ec40dec45b31cc5",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669851
+    },
+    {
+      "from": "Sent",
+      "to": "TransportAck",
+      "kind": "transition",
+      "id": "9d735197cadb414e7ec40dec45b31cc5",
+      "state": "TransportAck",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380669851
+    },
+    {
+      "id": "9d735197cadb414e7ec40dec45b31cc5",
+      "kind": "journal",
+      "from": "Pending",
+      "to": "Applied",
+      "at": 1798380669858,
+      "state": null,
+      "reducerStatus": null,
+      "unknown": false
+    }
+  ]
+}

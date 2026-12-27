@@ -1,0 +1,16 @@
+{
+  "fixture": "FW-027",
+  "traces": 10000,
+  "seeds": "0..9999",
+  "seedFile": "evidence/P08/fw-027-seeds.json",
+  "totalOperations": 249213,
+  "expectedRejectionsObserved": 91839,
+  "conservationRowsChecked": 51314,
+  "failures": 0,
+  "shrunkFailures": [],
+  "negativeBalances": 0,
+  "unexplainedMints": 0,
+  "doubleRefunds": 0,
+  "shrinkerSelfTestPassed": true,
+  "prng": "mulberry32(0x50800000 ^ seed)"
+}

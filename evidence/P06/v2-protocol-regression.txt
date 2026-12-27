@@ -1,0 +1,64 @@
+TAP version 13
+# Subtest: profile identity, domains and golden vectors match checked-in fixtures
+ok 1 - profile identity, domains and golden vectors match checked-in fixtures
+  ---
+  duration_ms: 36.098341
+  type: 'test'
+  ...
+# Subtest: codec rejects malformed shapes, wrong context, bad signatures, oversized and decomposed bytes
+ok 2 - codec rejects malformed shapes, wrong context, bad signatures, oversized and decomposed bytes
+  ---
+  duration_ms: 5.175022
+  type: 'test'
+  ...
+# Subtest: FW-004 duplicate and wrong-context packets: one effect, unauthenticated input mutates nothing
+ok 3 - FW-004 duplicate and wrong-context packets: one effect, unauthenticated input mutates nothing
+  ---
+  duration_ms: 10.09458
+  type: 'test'
+  ...
+# Subtest: FW-005 four signed events in all 24 orders give one canonical result and zero drift
+ok 4 - FW-005 four signed events in all 24 orders give one canonical result and zero drift
+  ---
+  duration_ms: 78.975958
+  type: 'test'
+  ...
+# Subtest: FW-006 same-author seq 2 forks: only the canonical winner and its descendants apply
+ok 5 - FW-006 same-author seq 2 forks: only the canonical winner and its descendants apply
+  ---
+  duration_ms: 313.143973
+  type: 'test'
+  ...
+# Subtest: FW-007 child before parent stays pending across restart, then executes at most once
+ok 6 - FW-007 child before parent stays pending across restart, then executes at most once
+  ---
+  duration_ms: 10.444873
+  type: 'test'
+  ...
+# Subtest: equal-depth branches, missing dependency vs malformed, chain codes, failed spend and bad realm
+ok 7 - equal-depth branches, missing dependency vs malformed, chain codes, failed spend and bad realm
+  ---
+  duration_ms: 15.852013
+  type: 'test'
+  ...
+# Subtest: concurrent cross-author buys have one settlement and conserve items
+ok 8 - concurrent cross-author buys have one settlement and conserve items
+  ---
+  duration_ms: 1656.050939
+  type: 'test'
+  ...
+# Subtest: 1,000 seeded random traces produce equal roots, effects and order under shuffled arrival
+ok 9 - 1,000 seeded random traces produce equal roots, effects and order under shuffled arrival
+  ---
+  duration_ms: 5904.021164
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 8132.855555

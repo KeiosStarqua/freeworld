@@ -1,0 +1,9 @@
+{
+  "blockedCorner": "DIAGONAL_CORNER_CUT",
+  "invalidRoute65": "ROUTE_TOO_LONG",
+  "staleAnchor": "STALE_ANCHOR",
+  "wrongRealm": "WRONG_REALM",
+  "stalePathAfterConstruction": "BLOCKED_TILE",
+  "noMovementSpendOrInventoryEffect": true,
+  "stateUnchanged": true
+}

@@ -1,0 +1,20 @@
+# Commands run for P09 (actual; sanitized)
+node --test tests/migrations/migrations.test.mjs
+P09_WRITE_EVIDENCE=1 node --test tests/migrations/migrations.test.mjs > evidence/P09/node-migrations-tests.txt 2>&1
+node tests/migrations/make-fixtures.mjs
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P09/v1-fixture-check.txt 2>&1
+node --test tests/v2/protocol.test.mjs > evidence/P09/protocol-v2-unchanged.txt 2>&1
+node --test tests/rules.test.mjs > evidence/P09/v1-rules-tests.txt 2>&1
+node --test tests/fixtures/reed-landing.test.mjs > evidence/P09/v1-reed-tests.txt 2>&1
+bash tools/local-gate.sh > evidence/P09/local-gate.txt 2>&1
+node tools/migrate/migrate.mjs dry-run --legacy examples/Reed-Landing.json
+node tools/migrate/migrate.mjs cutover --legacy examples/Reed-Landing.json --out /tmp/opencode/p09-cli2/out --confirm-cutover
+node tools/migrate/migrate.mjs verify --dir /tmp/opencode/p09-cli2/out/<profileId> --legacy examples/Reed-Landing.json
+node scripts/restore/restore-v2.mjs verify /tmp/opencode/p09-cli2/test.snapshot --profile /tmp/opencode/p09-cli2/profile.json
+node scripts/restore/restore-v2.mjs restore /tmp/opencode/p09-cli2/test.snapshot --out /tmp/opencode/p09-cli2/store --profile /tmp/opencode/p09-cli2/profile.json
+node scripts/restore/restore-v2.mjs status /tmp/opencode/p09-cli2/store
+git apply --check reports/P09-integration.patch
+# P10/P11 follow-up re-run is covered by test 6 in tests/migrations/migrations.test.mjs and
+# evidence/P09/p10-p11-rerun.json (Open + Stewarded populated extension sections).
+# Not run: cargo, rustc, justrust, npm run compile, npm run test:node, python3 tests/browser.py,
+# v2 contract/fdev, any network/publication command, npm install. No shipped artifact edited.

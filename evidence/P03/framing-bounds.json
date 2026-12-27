@@ -1,0 +1,8 @@
+{
+  "tiny_summary_mode": "fingerprint",
+  "tiny_summary_bytes": 86,
+  "summary_bytes": 134,
+  "malformed_cases_rejected": 4,
+  "missing_bucket_full_catchup": true,
+  "contract_state_bytes": 1737
+}

@@ -1,0 +1,78 @@
+{
+  "cases": 18,
+  "all_rejected": true,
+  "results": [
+    {
+      "expected": "BAD_DOMAIN",
+      "observed": "BAD_DOMAIN"
+    },
+    {
+      "expected": "BAD_DOMAIN",
+      "observed": "BAD_DOMAIN"
+    },
+    {
+      "expected": "BAD_BODY",
+      "observed": "BAD_BODY"
+    },
+    {
+      "expected": "BAD_BODY",
+      "observed": "BAD_BODY"
+    },
+    {
+      "expected": "BAD_ARGS",
+      "observed": "BAD_ARGS"
+    },
+    {
+      "expected": "NON_CANONICAL",
+      "observed": "NON_CANONICAL"
+    },
+    {
+      "expected": "BAD_ACTION",
+      "observed": "BAD_ACTION"
+    },
+    {
+      "expected": "NON_CANONICAL",
+      "observed": "NON_CANONICAL"
+    },
+    {
+      "expected": "BAD_AUTHOR",
+      "observed": "BAD_AUTHOR"
+    },
+    {
+      "expected": "BAD_SIGNATURE",
+      "observed": "BAD_SIGNATURE"
+    },
+    {
+      "expected": "BAD_SIGNATURE",
+      "observed": "BAD_SIGNATURE"
+    },
+    {
+      "expected": "BAD_SIGNATURE",
+      "observed": "BAD_SIGNATURE"
+    },
+    {
+      "expected": "TOO_LARGE",
+      "observed": "TOO_LARGE"
+    },
+    {
+      "expected": "BAD_SEQ",
+      "observed": "BAD_SEQ"
+    },
+    {
+      "expected": "BAD_SEQ",
+      "observed": "BAD_SEQ"
+    },
+    {
+      "expected": "BAD_REALM",
+      "observed": "BAD_REALM"
+    },
+    {
+      "expected": "BAD_PREV_AUTHOR",
+      "observed": "BAD_PREV_AUTHOR"
+    },
+    {
+      "expected": "BAD_BASIS",
+      "observed": "BAD_BASIS"
+    }
+  ]
+}

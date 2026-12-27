@@ -1,0 +1,395 @@
+{
+  "task": "P03",
+  "status": "PASS",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture verified",
+    "P01": "PASS; fixtures/perf/budgets/evidence existing at base commit",
+    "P02": "PASS for protocol/JS bridge/fixtures; Rust/WASM build BLOCKED; protocol-v2 fixture version 1 unchanged",
+    "v1_baseline_sha256sums_digest": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "rust_toolchain": "not used; no local cargo/rustc; justrust unavailable per P00",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+    "domain_sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
+    "protocol_v2_fixture_version": 1,
+    "p02_profile_fixture_sha256": "705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88",
+    "p02_golden_fixture_sha256": "2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c",
+    "p03_sync_vectors_sha256": "9998606ed68017d1a24f16ee98cd95fc035ba00e8f3f8fa8c963cc7b1bcda037",
+    "sync_format_version": 1
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree on base commit 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P03 files; no commit/stage (coordinator owns integration)",
+  "changed_files": [
+    "rules/v2/cache.rs",
+    "rules/v2/index.rs",
+    "rules/v2/sync.rs",
+    "rules/v2/convergence_tests.rs",
+    "rules/v2/mod.rs",
+    "rules/v2/reference.rs (visibility of to_v1_action/map_rule_error/outcome_json only)",
+    "rules/v2/AGENTS.md",
+    "rules/AGENTS.md",
+    "tests/convergence/AGENTS.md",
+    "tests/convergence/index.mjs",
+    "tests/convergence/sync.mjs",
+    "tests/convergence/convergence.test.mjs",
+    "tests/convergence/make-sync-vectors.mjs",
+    "tests/fixtures/v2/p03-sync-vectors.json",
+    "tests/AGENTS.md",
+    "tests/fixtures/AGENTS.md",
+    "evidence/AGENTS.md",
+    "evidence/P03/**",
+    "docs/protocol-v2.md (additive P03 sync format section)",
+    "docs/AGENTS.md",
+    "docs/module-ownership.md",
+    "docs/dependency-ledger.md",
+    "docs/build-manifest.md",
+    "README.md",
+    "ARCHITECTURE.md",
+    "VERIFICATION.md",
+    "reports/P03.md",
+    "reports/P03.json"
+  ],
+  "interface_diff": [
+    "rules/v2/mod.rs: adds pub mod cache/index/sync, test module convergence_tests and re-exports Checkpoint/CheckpointCache/SignatureCache/SignatureLookup, ReplayIndex/IndexConfig/ReplayCounters/UpdateReport/DependencyIndex, sync summary/delta/merge/contract seam types and constants",
+    "rules/v2/cache.rs: Checkpoint fields (profile_id/domain/reducer_version/length/prefix_digest/order/ordered/game/heads/records/checksum), prefix_digest, checkpoint_checksum, make_checkpoint, validate_checkpoint, CheckpointCache, SignatureCache keyed by exact (domain,m,s) bytes",
+    "rules/v2/index.rs: ReplayIndex::{new,from_packets,ingest,state,into_state,roots,counters,checkpoint_lengths,ids_by_author,ids_by_tile}; IndexConfig defaults checkpoint_interval=128, max_checkpoints=8, signature_cache_entries=4096; UpdateReport/ReplayCounters stable-ID changes",
+    "rules/v2/sync.rs: fixed binary sync format version 1: packet_digest, normalize_packets (smallest signature tie), durable_root, bucket_of_id, encode_summary/decode_summary (<=3072 B; fingerprint or 64-bucket mode), encode_delta/decode_delta/compute_delta/delta_packets (zero-byte equal delta; empty/unknown full catch-up), merge_packet_sets, SyncUpdate/apply_sync_update, encode/decode_contract_state, contract_summarize_state/contract_get_state_delta/contract_apply_update",
+    "rules/v2/reference.rs: widened only to_v1_action, map_rule_error, outcome_json to pub(crate); no P02 type/algorithm/root change",
+    "docs/protocol-v2.md: additive P03 sync format version 1 section; P02 packet schema/P02 fixture version 1 unchanged",
+    "tests/fixtures/v2/p03-sync-vectors.json: pinned summary/delta/contract-state/prefix-digest framing vectors",
+    "No rules/contract.rs or rules/browser.rs ABI change; v1 contract preserved; no dependency/lockfile change"
+  ],
+  "commands": [
+    {
+      "command": "node --test tests/convergence/convergence.test.mjs",
+      "exit_code": 0,
+      "result": "10 pass, 0 fail before final evidence rerun; includes fixture vector test after addition",
+      "evidence": "reports/P03.md"
+    },
+    {
+      "command": "node tests/convergence/make-sync-vectors.mjs",
+      "exit_code": 0,
+      "result": "wrote tests/fixtures/v2/p03-sync-vectors.json (sha256 9998606e...)",
+      "evidence": "tests/fixtures/v2/p03-sync-vectors.json"
+    },
+    {
+      "command": "pueue add --group default --working-directory \"$PWD\" -- env P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.mjs",
+      "exit_code": 0,
+      "result": "10 pass, 0 fail, duration_ms 23406.631168; wrote sanitized evidence under evidence/P03/",
+      "evidence": "evidence/P03/node-convergence-tests.txt"
+    },
+    {
+      "command": "pueue add --group default --working-directory \"$PWD\" -- bash scripts/bench/node-integration.sh evidence/P03/fdev-merge-v1.txt",
+      "exit_code": 0,
+      "result": "preserved v1 local node integration PASS; fdev verify-merge 4 states, 58 cases, 58 held, 0 violations/inconclusive",
+      "evidence": "evidence/P03/fdev-merge-v1.txt"
+    },
+    {
+      "command": "node --test tests/v2/protocol.test.mjs",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail (P02 regression)",
+      "evidence": "evidence/P03/v1-v2-protocol-tests.txt"
+    },
+    {
+      "command": "node --test tests/rules.test.mjs",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail (preserved v1 WASM rules)",
+      "evidence": "evidence/P03/v1-rules-tests.txt"
+    },
+    {
+      "command": "node --test tests/fixtures/reed-landing.test.mjs",
+      "exit_code": 0,
+      "result": "5 pass, 0 fail (preserved v1 Reed Landing fixture)",
+      "evidence": "evidence/P03/v1-reed-tests.txt"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)",
+      "exit_code": 0,
+      "result": "56 listed entries OK; v1 fixture unchanged",
+      "evidence": "evidence/P03/v1-fixture-check.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)",
+      "evidence": "evidence/P03/local-gate-output.txt"
+    },
+    {
+      "command": "not run: cargo/rustc/justrust/npm run compile/npm run test:node/python3 tests/browser.py/v2 contract fdev",
+      "exit_code": null,
+      "result": "BLOCKED/UNTESTED by environment; no local Rust build attempted",
+      "evidence": "evidence/P03/environment.txt"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "node": "v22.23.4",
+    "expected_node": "24 (project baseline); deviation recorded",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": false,
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "rust_build_constraint": "no cargo/rustc/local Rust build executed; justrust unavailable per P00; rules/v2 P03 Rust uncompiled/unrun; no WASM rebuild",
+    "v2_contract_wasm": "not built; rules/contract.rs v1 untouched; v2 fdev BLOCKED; v1 fdev local merge check PASS",
+    "dependency_changes": "none; no npm ci or network",
+    "run_scope": "local Node tests, local disposable v1 Freenet node; no live network/publication",
+    "evidence_full": "evidence/P03/environment.txt"
+  },
+  "fixtures": [
+    {
+      "path": "tests/fixtures/v2/profile.json",
+      "sha256": "705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88",
+      "description": "P02 profile fixture version 1, unchanged"
+    },
+    {
+      "path": "tests/fixtures/v2/golden-intents.json",
+      "sha256": "2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c",
+      "description": "P02 21 golden vectors + NFC normalization, unchanged"
+    },
+    {
+      "path": "tests/fixtures/v2/p03-sync-vectors.json",
+      "sha256": "9998606ed68017d1a24f16ee98cd95fc035ba00e8f3f8fa8c963cc7b1bcda037",
+      "description": "P03 pinned framing vectors: durable root, fingerprint summary 118 B, full/sparse deltas, contract state, prefix digest; synthetic packet bytes only"
+    },
+    {
+      "path": "evidence/P03/fw-008.json",
+      "description": "FW-008 late earlier branch cache invalidation/full replay roots and counters (Open + Stewarded)"
+    },
+    {
+      "path": "evidence/P03/fw-009.json",
+      "description": "FW-009 reconcile full/delta/combined, empty/equal peer, merge laws, sparse/bucket delta bytes"
+    },
+    {
+      "path": "evidence/P03/fw-010-benchmark.json",
+      "description": "FW-010 2,000-record summary 2435 B, sparse/full delta bytes and timings for both profiles"
+    },
+    {
+      "path": "evidence/P03/tail-extension.json",
+      "description": "Tail extension checkpoint reuse, 1 replayed record, zero full reducer delta"
+    },
+    {
+      "path": "evidence/P03/fault-schedules-summary.json",
+      "description": "1,000 fixed fault schedules summary plus 1000-line sanitized NDJSON sibling"
+    }
+  ],
+  "results": [
+    {
+      "claim": "FW-008: late earlier branch invalidates cache and root matches full replay on both profiles",
+      "status": "PASS",
+      "detail": "JS mirror: common prefix 0, 4 invalidations, full_reducer_calls 1->2, 0 hits, roots/order/outcomes equal referenceReplay; Open + Stewarded",
+      "evidence": "evidence/P03/fw-008.json"
+    },
+    {
+      "claim": "Tail extension does not invoke full reducer",
+      "status": "PASS",
+      "detail": "JS mirror both profiles: checkpoint len 6 reused, 1 suffix record replayed, cache_hits +1, full_reducer_calls +0",
+      "evidence": "evidence/P03/tail-extension.json"
+    },
+    {
+      "claim": "Prefix replay and restore equal full reference replay after every prefix",
+      "status": "PASS",
+      "detail": "26 comparisons across Open/Stewarded prefix and restore runs",
+      "evidence": "evidence/P03/prefix-restore.json"
+    },
+    {
+      "claim": "Corrupted/stale checkpoint and corrupt signature cache fall back to verified replay",
+      "status": "PASS",
+      "detail": "JS mirror both profiles: invalidations 2, signature corruption 1, roots match full replay",
+      "evidence": "evidence/P03/corrupt-cache-fallback.json"
+    },
+    {
+      "claim": "FW-009: reconcile full/delta/combined with empty/equal peer; equal emits zero bytes; four merge laws hold",
+      "status": "PASS",
+      "detail": "Full/delta/State+Delta converge from empty; equal delta 0 B; identity/commutative/associative/idempotent true; summary/sanity/missing-bucket/orphan/signature-tie checks pass on both profiles",
+      "evidence": "evidence/P03/fw-009.json, evidence/P03/framing-bounds.json"
+    },
+    {
+      "claim": "Pending/rejected/tombstones remain durable; bounded summaries/deltas; no blind prefix pruning",
+      "status": "PASS",
+      "detail": "3 durable packets retained after checkpoint eviction; orphan/rejected included in summary/delta; bounds and malformed frames rejected; stateless contract seam roundtrip/update grouping pass",
+      "evidence": "evidence/P03/durability-pruning.json, evidence/P03/framing-bounds.json"
+    },
+    {
+      "claim": "FW-010: 2,000 records summary <=3072 bytes and complete worst-case delta report",
+      "status": "PASS",
+      "detail": "Open+Stewarded summary 2435 B bucket mode; sparse 1-record delta Open 17025 B/37 pkts, Stewarded 14731 B/32 pkts; full empty-peer delta 916326 B/2000 pkts; equal delta 0 B; roots match full replay",
+      "evidence": "evidence/P03/fw-010-benchmark.json"
+    },
+    {
+      "claim": "1,000 fixed fault schedules match reference replay after every chunk and restore",
+      "status": "PASS",
+      "detail": "JS mirror: 1000 schedules (500 each profile), 3041 comparisons, 77 restores, 105 corruptions; all equal",
+      "evidence": "evidence/P03/fault-schedules-summary.json, evidence/P03/fault-schedules.ndjson"
+    },
+    {
+      "claim": "P03 sync framing vectors match JS mirror",
+      "status": "PASS",
+      "detail": "Checked-in fixture bytes match JS encodeSummary/encodeContractState/encodeDelta/computeDelta/prefixDigest",
+      "evidence": "tests/fixtures/v2/p03-sync-vectors.json, evidence/P03/node-convergence-tests.txt"
+    },
+    {
+      "claim": "Preserved v1/P02 regressions and local v1 fdev verify-merge",
+      "status": "PASS",
+      "detail": "v1 fixture 56/56 OK; v1 rules 11/11; Reed Landing 5/5; P02 protocol 9/9; local gate PASS; v1 node integration + fdev verify-merge 4 states/58 held/0 violations (v1 contract only, not v2)",
+      "evidence": "evidence/P03/v1-fixture-check.txt, evidence/P03/v1-rules-tests.txt, evidence/P03/v1-reed-tests.txt, evidence/P03/v1-v2-protocol-tests.txt, evidence/P03/fdev-merge-v1.txt, evidence/P03/local-gate-output.txt"
+    },
+    {
+      "claim": "Rust native/contract tests and both feature builds for P03 Rust modules",
+      "status": "BLOCKED",
+      "detail": "No cargo/rustc/justrust execution allowed/available; cache/index/sync/convergence_tests.rs uncompiled/unrun",
+      "evidence": "evidence/P03/environment.txt, reports/P03.md"
+    },
+    {
+      "claim": "v2 contract ABI/WASM build and v2 fdev verify-merge",
+      "status": "BLOCKED",
+      "detail": "No v2 contract build permitted; rules/contract.rs v1 unchanged; stateless contract seam checked in rules/v2/sync.rs",
+      "evidence": "evidence/P03/environment.txt, reports/P03.md"
+    },
+    {
+      "claim": "Browser/UI test suite",
+      "status": "UNTESTED",
+      "detail": "Playwright Python absent per P01/P02; no browser launched",
+      "evidence": "evidence/P03/environment.txt"
+    },
+    {
+      "claim": "Live node/network/publication and v2 release manifest",
+      "status": "N/A",
+      "detail": "Prohibited for P03; release remains NO-GO; P16 owns manifest/clean-build gates",
+      "evidence": "reports/P03.md"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P03 JS convergence suite",
+      "value": {"pass": 10, "fail": 0, "duration_ms": 23406.631168},
+      "unit": "tests/ms",
+      "scope": "Node v22.23.4 JS mirror only",
+      "evidence": "evidence/P03/node-convergence-tests.txt"
+    },
+    {
+      "metric": "FW-010 2,000-record summary size",
+      "value": {"bytes": 2435, "limit_bytes": 3072, "mode": "bucket", "within_limit": true},
+      "unit": "bytes",
+      "scope": "Open + Stewarded JS mirror; 2000 durable packets",
+      "evidence": "evidence/P03/fw-010-benchmark.json"
+    },
+    {
+      "metric": "FW-010 sparse divergence delta (1 missing record)",
+      "value": {
+        "open": {"bytes": 17025, "packets": 37, "mode": "bucket"},
+        "stewarded": {"bytes": 14731, "packets": 32, "mode": "bucket"}
+      },
+      "unit": "bytes/packets",
+      "scope": "JS mirror; bucket difference sends differing bucket members",
+      "evidence": "evidence/P03/fw-010-benchmark.json"
+    },
+    {
+      "metric": "FW-010 full/worst-case delta (empty peer)",
+      "value": {"bytes": 916326, "packets": 2000, "mode": "full", "profiles": ["open", "stewarded"]},
+      "unit": "bytes/packets",
+      "scope": "JS mirror; complete 2000-record catch-up",
+      "evidence": "evidence/P03/fw-010-benchmark.json"
+    },
+    {
+      "metric": "FW-010 equal rewrite delta",
+      "value": {"bytes": 0},
+      "unit": "bytes",
+      "scope": "JS mirror both profiles; root match short-circuit",
+      "evidence": "evidence/P03/fw-010-benchmark.json"
+    },
+    {
+      "metric": "FW-010 2,000-record incremental ingest timing",
+      "value": {"open_ms": 3521.218, "stewarded_ms": 3428.874},
+      "unit": "ms",
+      "scope": "Node JS mirror, max-8 checkpoints at 1024..1920; not browser/WASM timing",
+      "evidence": "evidence/P03/fw-010-benchmark.json"
+    },
+    {
+      "metric": "FW-008 cache counters",
+      "value": {"common_prefix": 0, "cache_invalidations": 4, "full_reducer_calls": 2, "cache_hits": 0, "profiles": ["open", "stewarded"]},
+      "unit": "counts",
+      "scope": "10-root state with interval 2; late smallest-ID root added",
+      "evidence": "evidence/P03/fw-008.json"
+    },
+    {
+      "metric": "Tail extension replay work",
+      "value": {"used_checkpoint_length": 6, "replayed_records": 1, "cache_hits_delta": 1, "full_reducer_calls_delta": 0},
+      "unit": "records/counts",
+      "scope": "Both profiles; 6->7 chain",
+      "evidence": "evidence/P03/tail-extension.json"
+    },
+    {
+      "metric": "FW-009 merged/reconciled delta sizes",
+      "value": {"summary_bytes": 166, "equal_delta_bytes": 0, "full_delta_bytes": 2399, "full_delta_packets": 6, "sparse_delta_bytes": 827, "sparse_delta_packets": 2, "bucket_delta_bytes": 492, "bucket_delta_packets": 1},
+      "unit": "bytes/packets",
+      "scope": "6 durable records both profiles",
+      "evidence": "evidence/P03/fw-009.json"
+    },
+    {
+      "metric": "Fault schedules",
+      "value": {"schedules": 1000, "comparisons": 3041, "restores": 77, "corruptions_injected": 105, "total_cache_hits": 382, "total_cache_invalidations": 542, "total_full_reducer_calls": 2582, "all_match_reference": true},
+      "unit": "schedules/comparisons",
+      "scope": "500 Open / 500 Stewarded, seeds 0..999; JS mirror",
+      "evidence": "evidence/P03/fault-schedules-summary.json, evidence/P03/fault-schedules.ndjson"
+    },
+    {
+      "metric": "v1 local fdev verify-merge",
+      "value": {"states": 4, "cases": 58, "held": 58, "violations": 0, "inconclusive": 0},
+      "unit": "cases",
+      "scope": "Preserved v1 contract/atlas only; not a v2 merge proof",
+      "evidence": "evidence/P03/fdev-merge-v1.txt"
+    },
+    {
+      "metric": "v1/P02 regression counts",
+      "value": {"v1_fixture_checksums_ok": 56, "v1_rules_pass": 11, "reed_landing_pass": 5, "p02_protocol_pass": 9},
+      "unit": "checks/tests",
+      "evidence": "evidence/P03/v1-fixture-check.txt, evidence/P03/v1-rules-tests.txt, evidence/P03/v1-reed-tests.txt, evidence/P03/v1-v2-protocol-tests.txt"
+    }
+  ],
+  "failure_evidence": [
+    {
+      "item": "Rust native/contract builds/tests not run",
+      "evidence": "evidence/P03/environment.txt",
+      "detail": "Environment prohibits local cargo/rustc; justrust unavailable per P00; cache/index/sync/convergence_tests uncompiled/unrun"
+    },
+    {
+      "item": "v2 contract WASM/ABI and v2 fdev verify-merge blocked",
+      "evidence": "reports/P03.md",
+      "detail": "No v2 contract build; rules/contract.rs v1 unchanged; stateless seam added only to rules/v2/sync.rs; v1 fdev run is not v2 evidence"
+    },
+    {
+      "item": "Browser suite not run",
+      "evidence": "evidence/P03/environment.txt",
+      "detail": "Playwright Python absent per P01/P02; no browser launched"
+    },
+    {
+      "item": "Node version deviation",
+      "evidence": "evidence/P03/environment.txt",
+      "detail": "Node v22.23.4 instead of project-expected Node 24"
+    },
+    {
+      "item": "pueue shell quoting stripped two initial invocations",
+      "evidence": "reports/P03.md",
+      "detail": "Task 1425 completed with empty redirect; task 1426 hung in node REPL and was killed/removed; direct-argument pueue tasks 1427-1431 succeeded"
+    }
+  ],
+  "residual_risks": [
+    "Uncompiled Rust may contain compile errors or byte-level drift from the JS mirror until built/tested against tests/fixtures/v2/p03-sync-vectors.json on a permitted toolchain.",
+    "JS mirror is verification scaffolding, not production authority; Rust/WASM roots/outcomes and sync bytes must be re-computed after compilation.",
+    "Signature tie tests use alternate signature strings at framing/normalization layer because standard deterministic Ed25519 signing does not readily yield two valid signatures for one body; admission verification remains mandatory.",
+    "16-byte fingerprint summaries are compact transport hints, not collision-proof validity proofs; bucket commitments use 32-byte digests and unknown/mismatched summaries fall back to full catch-up.",
+    "FW-010 timings are Node JS mirror measurements; browser/WASM memory/time, checkpoint cache tuning and contract I/O costs remain unmeasured and must not be claimed from this evidence.",
+    "Stewarded profile is covered for state/sync behavior only; receipt orderer/escrow semantics belong to P05.",
+    "rules/v2/reference.rs changed only helper visibility; live tree still differs from read-only v1 fixture by P02 Clone derives/visibility and P03 additive modules; clean build/release manifest remain P16."
+  ],
+  "rollback": [
+    "Remove P03-created files: rules/v2/{cache,index,sync,convergence_tests}.rs, tests/convergence/, tests/fixtures/v2/p03-sync-vectors.json, evidence/P03/, reports/P03.md, reports/P03.json.",
+    "Revert P03 edits: rules/v2/mod.rs P03 modules/re-exports; reference.rs visibility back to private; DOX/docs edits in rules/v2/AGENTS.md, rules/AGENTS.md, tests/AGENTS.md, tests/fixtures/AGENTS.md, evidence/AGENTS.md, docs/protocol-v2.md P03 section, docs/AGENTS.md, docs/module-ownership.md, docs/dependency-ledger.md, docs/build-manifest.md, README.md, ARCHITECTURE.md, VERIFICATION.md.",
+    "Preserve rules/contract.rs, rules/browser.rs, rules/lib.rs, rules/game.rs (P02 seam), v1 bin/dist/FreeWorld.html, fixtures/v1-baseline/, P00/P01/P02 files and pre-existing user changes (.gitignore); no publication or external state changed."
+  ],
+  "next_owner": "P00 integration and a permitted Rust/WASM toolchain to compile rules/v2 P03 modules and run rules/v2/tests.rs + convergence_tests.rs and framing vectors; then wire stateless v2 contract seam when a v2 contract build exists, and unblock P04 (browser sync/presence/recovery), P05 (optional steward) and P09 (snapshots/restore using P03 prefix checkpoints). P16 re-verifies clean-build vectors/release gates."
+}

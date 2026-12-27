@@ -1,0 +1,493 @@
+{
+  "case": "FW-005",
+  "permutations": 24,
+  "all_same": true,
+  "max_item_drift": 0,
+  "canonical_order": [
+    "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+    "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+    "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+    "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+  ],
+  "roots": {
+    "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+    "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0"
+  },
+  "inventory": {
+    "crystal": 1,
+    "plank": 2,
+    "seed": 1,
+    "stone": 3,
+    "wood": 1
+  },
+  "event_ids": [
+    "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+    "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+    "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+    "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15"
+  ],
+  "effects": [
+    "2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242",
+    "6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8",
+    "83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a",
+    "954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa"
+  ],
+  "report": [
+    {
+      "order": [
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    },
+    {
+      "order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0"
+      ],
+      "game_root": "f964eb0e03b80f9d62852a4c18ce23dce87d6a35d91fb7507f6a2b86f3130199",
+      "protocol_root": "12e4892d2a6da0d144bfe59cccca8f355409d227036b252551007186a5a909f0",
+      "crate_order": [
+        "72f1d32d270ba0b18cbd11cb9622ac0aa12ccd274eaad00830268f5321b42b15",
+        "c83861f0fd6a9d084b444c33b3ce83adb92c024126dff660df5a877d3d1fc8b8",
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "effects": "[\"2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242\",\"6191ac9825e3eb9944e5e5b34332566c479f72bfe68da4c361a88d5d418b55b8\",\"83fa876439f04736201fb4fb2117267aa6c5904cc46737eb64da84e8b6c2317a\",\"954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa\"]",
+      "inventory": "{\"crystal\":1,\"plank\":2,\"seed\":1,\"stone\":3,\"wood\":1}",
+      "same": true
+    }
+  ]
+}

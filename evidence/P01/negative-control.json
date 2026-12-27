@@ -1,0 +1,11 @@
+{
+  "type": "negative_control",
+  "fixture": "tests/fixtures/reed-landing.v1.json",
+  "fixture_sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+  "expected_digest": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+  "actual_digest": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+  "correct_baseline_passes": true,
+  "deliberately_wrong_digest": "0543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+  "negative_control_fails": true,
+  "comparison_failed_as_expected": true
+}

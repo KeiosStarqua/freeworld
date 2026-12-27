@@ -1,0 +1,343 @@
+{
+  "task": "P14",
+  "status": "PASS",
+  "status_note": "PASS for environment-available real private 3-peer lab (FW-042 PASS, FW-043 PASS, FW-044 PASS) and v2 offline JS-mirror model; BLOCKED for live v2 contract/WASM + Stewarded deployment (no Rust toolchain); UNTESTED/NOT AUTHORIZED FW-045 WAN pilot; UNTESTED browser FPS/Playwright; release status NO-GO",
+  "prerequisite_versions": {
+    "P00": "PASS",
+    "P01": "PASS",
+    "P02": "PASS",
+    "P03": "PASS",
+    "P04": "PASS",
+    "P06": "PASS",
+    "P07": "PASS (Node; Rust/WASM BLOCKED)",
+    "P08": "PASS",
+    "P09": "PASS",
+    "P10": "PASS",
+    "P11": "PASS",
+    "P12": "BLOCKED",
+    "P13": "BLOCKED",
+    "node": "v22.23.4 (project expects 24; deviation recorded)",
+    "freenet": "1.0.0 (7907b3fce619)",
+    "fdev": "0.3.344",
+    "protocol_fixture_version": 1,
+    "v1_fixture_manifest_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open default (live lab: v1 compiled contract; Stewarded/v2 contract live BLOCKED; v2 Open+Stewarded model JS mirror PASS)",
+  "branch_or_patch": "uncommitted P14 files on working tree at 70ce519741548915ca8deeedb816ab230e33e67d; no commit/stage; no shared file edits",
+  "changed_files": [
+    "tests/lab/AGENTS.md",
+    "tests/lab/model.test.mjs",
+    "scripts/lab/AGENTS.md",
+    "scripts/lab/netns.sh",
+    "scripts/lab/cluster.mjs",
+    "scripts/lab/scenarios.mjs",
+    "scripts/lab/load.mjs",
+    "reports/perf/AGENTS.md",
+    "reports/perf/fw-042.json",
+    "reports/perf/fw-042.md",
+    "reports/perf/fw-043.json",
+    "reports/perf/fw-043.md",
+    "reports/perf/fw-044.json",
+    "reports/perf/fw-044.md",
+    "reports/perf/fw-045.md",
+    "reports/perf/hardware.md",
+    "reports/perf/cost-model.md",
+    "reports/perf/fw-044-nopresence.json",
+    "evidence/P14/AGENTS.md",
+    "evidence/P14/model-test.txt",
+    "evidence/P14/model-test-rerun.txt",
+    "evidence/P14/model-summary.json",
+    "evidence/P14/model-fw043.json",
+    "evidence/P14/fw-042.json",
+    "evidence/P14/fw-043.json",
+    "evidence/P14/fw-043-timeline.ndjson",
+    "evidence/P14/fw-043-poll.ndjson",
+    "evidence/P14/fw044.json",
+    "evidence/P14/fw044-rep1.ndjson",
+    "evidence/P14/fw044-rep2.ndjson",
+    "evidence/P14/fw044-rep3.ndjson",
+    "evidence/P14/fw044-nopresence.json",
+    "evidence/P14/fw044-nopresence-rep1.ndjson",
+    "evidence/P14/environment.txt",
+    "evidence/P14/commands.txt",
+    "evidence/P14/local-gate.txt",
+    "evidence/P14/regression-v1-reed.txt",
+    "evidence/P14/regression-v1-rules.txt",
+    "evidence/P14/regression-v2-protocol.txt",
+    "reports/P14.md",
+    "reports/P14.json",
+    "evidence/P14/regression-convergence.txt",
+    "evidence/P14/regression-sync.txt"
+  ],
+  "interface_diff": [
+    "No production wire/schema/source/persisted-format interface changed.",
+    "Lab-only CLI: scripts/lab/netns.sh; scripts/lab/scenarios.mjs (--only fw042|fw043|both --out --evidence); scripts/lab/load.mjs (--out --evidence --tag --actors --reps --warmup --steady --recovery --presence --idle-clients --seed --poll-ms --durable-interval-ms --presence-interval-ms --reconnect-* --max-queue --max-send-failures --max-send-stall-ms).",
+    "Model test: tests/lab/model.test.mjs (node --test; optional P14_WRITE_EVIDENCE=1).",
+    "Child AGENTS.md added only under new dirs tests/lab, scripts/lab, reports/perf, evidence/P14; shared DOX/docs untouched."
+  ],
+  "commands": [
+    "P14_WRITE_EVIDENCE=1 node --test tests/lab/model.test.mjs",
+    "scripts/lab/netns.sh node scripts/lab/scenarios.mjs --out reports/perf --evidence evidence/P14",
+    "scripts/lab/netns.sh node scripts/lab/scenarios.mjs --only fw043 --out reports/perf --evidence evidence/P14",
+    "scripts/lab/netns.sh node scripts/lab/load.mjs --out reports/perf --evidence evidence/P14 --tag fw044 --actors 8 --reps 3 --warmup 60 --steady 300 --recovery 60 --presence on",
+    "scripts/lab/netns.sh node scripts/lab/load.mjs --out reports/perf --evidence evidence/P14 --tag fw044-nopresence --actors 8 --reps 1 --warmup 20 --steady 40 --recovery 20 --presence off --reconnect-start-ms 5000 --reconnect-interval-ms 60000",
+    "node --test tests/fixtures/reed-landing.test.mjs",
+    "node --test tests/rules.test.mjs",
+    "node --test tests/v2/protocol.test.mjs",
+    "bash tools/local-gate.sh > evidence/P14/local-gate.txt 2>&1"
+  ],
+  "environment": {
+    "os": "Ubuntu 26.04.1 LTS Linux 7.0.0-34-generic x86_64",
+    "cpu": "AMD Ryzen 5 5500U 12 logical CPUs",
+    "memory_bytes": 32408576000,
+    "node": "v22.23.4",
+    "freenet": "1.0.0 (7907b3fce619)",
+    "fdev": "0.3.344",
+    "playwright": false,
+    "rust_toolchain": "not used/unavailable; no cargo/rustc/justrust",
+    "network": "isolated user+network namespace, loopback only, iptables UDP partition",
+    "details": "reports/perf/hardware.md; evidence/P14/environment.txt"
+  },
+  "fixtures": [
+    "Synthetic Ed25519 identities from tests/fixtures/identity.mjs (labels p14/fw042/*, p14/fw043/*, p14/load/fw044/*); no secrets recorded.",
+    "bin/contract.wasm, bin/engine.wasm, bin/atlas, bin/key, bin/genesis.json (unchanged v1 compiled artifacts).",
+    "tests/fixtures/v2/profile.json + JS mirrors under tests/v2 and tests/convergence for model tests (fixture version 1 untouched).",
+    "evidence/P14/model-summary.json; model-fw043.json; fw-042.json; fw-043.json; fw-043-timeline.ndjson; fw-043-poll.ndjson; fw044.json; fw044-rep*.ndjson; fw044-nopresence*; reports/perf/*."
+  ],
+  "results": [
+    {
+      "case": "model",
+      "claim": "Shuffled/duplicated/delayed/lost batches converge deterministically (Open+Stewarded)",
+      "status": "PASS",
+      "evidence": "tests/lab/model.test.mjs; evidence/P14/model-summary.json; evidence/P14/model-test.txt",
+      "detail": "6 runs, equal reference roots, pending/rejected retained"
+    },
+    {
+      "case": "model-FW-043",
+      "claim": "V2 model partition race one settlement, dependent craft, supply conservation, order invariance (Open+Stewarded)",
+      "status": "PASS",
+      "evidence": "evidence/P14/model-fw043.json",
+      "detail": "buy loser UNKNOWN_DEP, gather loser RULE_DENIED, supply wood7/stone6/seed3/plank2"
+    },
+    {
+      "case": "FW-042",
+      "claim": "A/B/C distinct real Freenet peers on isolated private network; shared state over actual peer links",
+      "status": "PASS",
+      "evidence": "reports/perf/fw-042.json; reports/perf/fw-042.md; evidence/P14/fw-042.json",
+      "detail": "3 peers mesh, publish at A, B/C fetch 10.7/14.7 ms, root e062130bdf3be5b83802bc46c401ce09e31185a8eadad4de3fb54d87a03290d3; scope v1 compiled contract"
+    },
+    {
+      "case": "FW-042-v2-live",
+      "claim": "FW-042 against v2 contract/WASM and Stewarded deployment",
+      "status": "BLOCKED",
+      "evidence": "evidence/P14/environment.txt",
+      "detail": "no cargo/rustc/justrust; v2 contract WASM unavailable; only v1 compiled contract used on real peers"
+    },
+    {
+      "case": "FW-043",
+      "claim": "Partition A 60 s, race two purchases/contested tree, C dependent action first, restore links -> one settlement, equal roots <=60 s, 3 stable samples",
+      "status": "PASS",
+      "evidence": "reports/perf/fw-043.json; reports/perf/fw-043.md; evidence/P14/fw-043.json; evidence/P14/fw-043-timeline.ndjson; evidence/P14/fw-043-poll.ndjson",
+      "detail": "60.01 s UDP partition, first equal 1314.5 ms, stable samples [1314.7, 6548, 11785.8], one settlement, supply drift 0, restart 2289 ms, fresh join 1291 ms"
+    },
+    {
+      "case": "FW-043-v2-live",
+      "claim": "FW-043 against v2 contract/WASM and Stewarded deployment",
+      "status": "BLOCKED",
+      "evidence": "evidence/P14/environment.txt",
+      "detail": "v2 contract WASM unavailable; both-profile semantics covered by tests/lab/model.test.mjs offline only"
+    },
+    {
+      "case": "FW-044",
+      "claim": "8 actors on 3 real nodes, 3 repetitions of 60 s warmup + 300 s steady + 60 s recovery; p95 warm action <=50 ms, peer observation <=3 s, load <=3 s, no unexplained loss",
+      "status": "PASS",
+      "evidence": "reports/perf/fw-044.json; reports/perf/fw-044.md; evidence/P14/fw044.json; evidence/P14/fw044-rep1.ndjson; evidence/P14/fw044-rep2.ndjson; evidence/P14/fw044-rep3.ndjson",
+      "detail": "PASS \u2014 3/3 full 60/300/60 s repetitions, 8 actors on 3 real peers; warm-action local p95 max 8.88 ms (<=50), peer-observation p95 max 545.9 ms (<=3000), fresh-load p95 max 1142.2 ms (<=3000), quiescent convergence max 628.1 ms (<=60000), zero lost/rejected/divergent."
+    },
+    {
+      "case": "FW-044-v2-live",
+      "claim": "FW-044 against v2 contract/WASM and Stewarded deployment; 1/16/32 actor levels; full no-presence 60/300/60 matrix; browser FPS",
+      "status": "BLOCKED",
+      "evidence": "reports/perf/fw-044.md",
+      "detail": "v2/build blocked; only 8-actor level full matrix and short supplementary no-presence comparison (20/40/20); client FPS null/UNTESTED (no Playwright/Chromium)"
+    },
+    {
+      "case": "FW-045",
+      "claim": "Canary multi-host WAN pilot on separately authorized owned infrastructure",
+      "status": "UNTESTED",
+      "evidence": "reports/perf/fw-045.md",
+      "detail": "NOT AUTHORIZED: no separate authorization supplied; no public/internet/WAN load run"
+    },
+    {
+      "case": "regression",
+      "claim": "Preserved v1/v2 regressions and local gate",
+      "status": "PASS",
+      "evidence": "evidence/P14/local-gate.txt; evidence/P14/regression-v1-rules.txt; evidence/P14/regression-v1-reed.txt; evidence/P14/regression-v2-protocol.txt; evidence/P14/regression-convergence.txt; evidence/P14/model-test-rerun.txt",
+      "detail": "local gate PASS; model 2/2, v1 Reed 5/5, v1 rules 11/11, v2 protocol 9/9, convergence 10/10; optional sync 30/31 under concurrent external pueue load (FW-013 perf threshold; no src change)"
+    },
+    {
+      "case": "cleanup",
+      "claim": "Disposable node workdirs/processes/iptables cleaned; no secrets/node data committed",
+      "status": "PASS",
+      "evidence": "all reports/perf JSON cleanup blocks; evidence/P14/environment.txt",
+      "detail": "leftover_pids=[] workdir_removed=true partition rules 0 across FW-042/043/044; evidence sanitized synthetic IDs/roots/timings only"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "model suite",
+      "value": "2 pass / 0 fail (~0.50 s)",
+      "scope": "Node v22.23.4 JS mirror"
+    },
+    {
+      "metric": "FW-042 peer fetch",
+      "value": "B 10.7 ms, C 14.7 ms; equal root e062130bdf3be5b83802bc46c401ce09e31185a8eadad4de3fb54d87a03290d3",
+      "scope": "real peers, v1 compiled contract"
+    },
+    {
+      "metric": "FW-043 partition/convergence",
+      "value": "partition 60010 ms; first equal 1314.5 ms; stable samples [1314.7, 6548, 11785.8] ms; restart 2289.1 ms; fresh join 1290.5 ms",
+      "scope": "real peers, v1 compiled contract"
+    },
+    {
+      "metric": "FW-043 outcome/supply",
+      "value": "submitted 10, applied 8, rejected 2, settlements 1, supply {'plank': 2, 'seed': 3, 'wood': 7, 'stone': 6}, drift 0",
+      "scope": "real peers, v1 compiled contract"
+    },
+    {
+      "metric": "FW-044 repetitions",
+      "value": "3/3 PASS (60/300/60 s each, 8 actors, presence on)",
+      "scope": "real 3 peers, v1 compiled contract, Node clients"
+    },
+    {
+      "metric": "FW-044 warm action local p95",
+      "value": "per rep [3.836968000046909, 4.956952999928035, 8.88158700009808], max 8.88 ms",
+      "scope": "Ed25519 sign + local WASM apply; gate 50 ms"
+    },
+    {
+      "metric": "FW-044 WS ACK e2e p95",
+      "value": "per rep [64.97307499998715, 62.500635999953374, 80.20427999994718], max 80.20 ms",
+      "scope": "informational; includes local node round trip; not the P01 warm-local gate"
+    },
+    {
+      "metric": "FW-044 peer observation",
+      "value": "p95 per rep [308.56666900002165, 361.2548919999972, 545.8771460000426], max p95 545.9 ms, max observed 892.1 ms",
+      "scope": "same-process monotonic; peer nodes; gate 3000 ms"
+    },
+    {
+      "metric": "FW-044 fresh load",
+      "value": "p95 per rep [553.3175899999915, 544.9838009999366, 1142.166748000076], max 1142.2 ms",
+      "scope": "new client connect + GET final state + WASM reset; gate 3000 ms"
+    },
+    {
+      "metric": "FW-044 quiescent convergence",
+      "value": "per rep [612.6846709999954, 331.69197499996517, 628.1405039997771] ms",
+      "scope": "last durable ACK to all durable observed on every peer; gate 60000 ms"
+    },
+    {
+      "metric": "FW-044 presence vs no-presence",
+      "value": "with presence 3 reps (above); short no-presence 20/40/20 s: local p95 1.56 ms, e2e 13.32 ms, peer obs p95 40.51 ms",
+      "scope": "supplementary short comparison, not acceptance duration"
+    },
+    {
+      "metric": "FW-044 loss/duplicates/rollbacks",
+      "value": "lost 0; rejected 0; rollbacks 0",
+      "scope": "durable v1 actions across 3 reps"
+    },
+    {
+      "metric": "Client FPS / browser",
+      "value": null,
+      "scope": "UNTESTED: no Playwright/Chromium; Node harness only"
+    },
+    {
+      "metric": "FW-045 WAN",
+      "value": null,
+      "scope": "UNTESTED / NOT AUTHORIZED"
+    },
+    {
+      "metric": "Preserved regressions (P14 run)",
+      "value": "v1 rules 11/11; Reed 5/5; v2 protocol 9/9; convergence 10/10; local gate PASS; optional sync 30/31 under external pueue CPU contention (FW-013 p95 2.32/3.91 ms vs 2 ms; no src change)",
+      "scope": "evidence/P14/regression-*.txt, local-gate.txt"
+    }
+  ],
+  "failure_evidence": [
+    "v2 contract/WASM and Stewarded live deployment BLOCKED: no cargo/rustc/justrust permitted/available; real-peer runs use preserved v1 compiled contract/WASM.",
+    "FW-045 UNTESTED/NOT AUTHORIZED: no separate authorization; no WAN/public load performed.",
+    "Client FPS/browser/IndexedDB/BroadcastChannel/physical device UNTESTED: Playwright absent, no Chromium launched.",
+    "1/16/32 actor levels and full no-presence 60/300/60 matrix UNTESTED; only 8 actors full matrix and short 20/40/20 no-presence comparison.",
+    "Presence v1 latest-sample semantics: presence observation pairs fewer than offered\u00d7nodes; durable intents 100% observed/applied.",
+    "WS ACK e2e p95 exceeds 50 ms with presence load (informational; P01 warm-local action gate is sign+local WASM p95 and passes).",
+    "Harness bugs fixed during P14 (not product bugs): diagnostics parser captured contract-table row; restarted-topology check needed allow-extra-peer; scenario variable typos; load aggregator helper typo; hardwareProfile playwright probe corrected and early JSON metadata updated.",
+    "Optional tests/sync/*.test.mjs run under concurrent external pueue load showed 30/31 pass (pre-existing FW-013 presence p95 2.32/3.91 ms vs <=2 ms gate; no P14 source changes); P04/P13 recorded 31/31; evidence/P14/regression-sync.txt."
+  ],
+  "residual_risks": [
+    "Live v2/Stewarded contract behavior (receipt ordering, v2 sync summaries/deltas, v2 presence) unverified until permitted Rust/WASM build; JS mirror is scaffolding only.",
+    "Single-host loopback lab lacks WAN RTT/loss/NAT/firewall behavior; FW-045 requires separate authorization and independent hosts.",
+    "v1 unbounded history; 6-minute/repetition load does not qualify long-soak memory/state growth or 16/32 actors/hostile traffic.",
+    "Browser renderer/compositor FPS and real browser storage contention unmeasured.",
+    "e2e WebSocket ACK latency >50 ms under presence load is a UX/local-node latency risk distinct from the P01 warm-local action budget.",
+    "Cost model is symbolic/extrapolated from short single-host runs; no provider prices or WAN egress measured.",
+    "No product source bug found; lab depends on Linux user namespaces + iptables + installed Freenet/fdev 1.0.0/0.3.344."
+  ],
+  "rollback": [
+    "Delete P14-created paths: tests/lab/, scripts/lab/, reports/perf/, evidence/P14/, reports/P14.md, reports/P14.json.",
+    "No shared file edits to revert; rules/**, src/**, bin/**, dist/**, FreeWorld.html, package.json/locks, fixtures/**, docs/**, root/existing AGENTS.md, P15/P16 files untouched.",
+    "Disposable /tmp/opencode/fw-p14-* workdirs removed by each run cleanup (leftover_pids=[], workdir_removed=true); no node data/secrets/logs committed.",
+    "Pueue tasks used: 1440 (failed scenario harness), 1441 (FW-042 PASS / FW-043 blocked harness), 1442 (FW-043 PASS), 1443/1444 (smoke; 1443 aggregator typo after PASS, 1444 PASS), 1446 (no-presence short PASS), 1447 (FW-044 full). None running after completion; no browser launched."
+  ],
+  "next_owner": "P00/P16 for shared doc/DOX updates and release manifest; permitted Rust/WASM build owner to build v2 contract and re-run FW-042/043/044 for Open+Stewarded, plus 1/16/32 levels and full no-presence matrix; pilot owner for explicit FW-045 authorization; browser/Playwright owner for client FPS/renderer/device checks; P15 security reviewer to consume residual risks.",
+  "docs_intentionally_left_unchanged": [
+    "Root AGENTS.md",
+    "tests/AGENTS.md",
+    "scripts/AGENTS.md",
+    "reports/AGENTS.md",
+    "evidence/AGENTS.md",
+    "docs/AGENTS.md",
+    "docs/**",
+    "README.md",
+    "ARCHITECTURE.md",
+    "VERIFICATION.md"
+  ],
+  "evidence_paths": {
+    "fw-042": [
+      "reports/perf/fw-042.json",
+      "reports/perf/fw-042.md",
+      "evidence/P14/fw-042.json"
+    ],
+    "fw-043": [
+      "reports/perf/fw-043.json",
+      "reports/perf/fw-043.md",
+      "evidence/P14/fw-043.json",
+      "evidence/P14/fw-043-timeline.ndjson",
+      "evidence/P14/fw-043-poll.ndjson"
+    ],
+    "fw-044": [
+      "reports/perf/fw-044.json",
+      "reports/perf/fw-044.md",
+      "evidence/P14/fw044.json",
+      "evidence/P14/fw044-rep1.ndjson",
+      "evidence/P14/fw044-rep2.ndjson",
+      "evidence/P14/fw044-rep3.ndjson",
+      "reports/perf/fw-044-nopresence.json",
+      "evidence/P14/fw044-nopresence-rep1.ndjson"
+    ],
+    "fw-045": [
+      "reports/perf/fw-045.md"
+    ],
+    "model": [
+      "tests/lab/model.test.mjs",
+      "evidence/P14/model-test.txt",
+      "evidence/P14/model-summary.json",
+      "evidence/P14/model-fw043.json"
+    ],
+    "other": [
+      "reports/perf/hardware.md",
+      "reports/perf/cost-model.md",
+      "evidence/P14/environment.txt",
+      "evidence/P14/commands.txt",
+      "evidence/P14/local-gate.txt"
+    ]
+  }
+}

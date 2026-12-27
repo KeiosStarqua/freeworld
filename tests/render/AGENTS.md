@@ -1,0 +1,32 @@
+# tests/render/
+
+## Purpose
+
+P12 Node-only tests and harnesses for chunk invalidation, world diff revisions, LOD/quality/scheduler helpers, resource disposal and renderer statistics. No browser automation is required.
+
+## Ownership
+
+- `render.test.mjs` — `node:test` coverage for `src/render/**`, art `Batch` compatibility and scene source guardrails.
+- `baseline-profile.mjs` — reproducible pre-change source/fixture renderer profile (`evidence/P12/baseline-profile.json`).
+- `benchmark.mjs` — FW-037 presence/edit invalidation counters, FW-038 20-realm resource-lifecycle simulation, FW-039 UNTESTED record.
+
+## Local Contracts
+
+- Never fabricate browser/WebGL/GPU frame metrics; label Node render-prep timings separately and keep hardware metrics `null`/`UNTESTED`/`BLOCKED`.
+- Do not launch headless browsers from these tests; browser profiling stays with the existing Playwright harness when available.
+- Fixtures are deterministic synthetic data; no live network, real identities or user saves.
+
+## Work Guidance
+
+- Run pure tests directly; run benchmark via `pueue` and write outputs under `evidence/P12/`.
+- Keep assertions on production pure modules so regressions in invalidation/diff/disposal fail tests.
+
+## Verification
+
+- `node --test tests/render/render.test.mjs`
+- `node tests/render/baseline-profile.mjs --out evidence/P12`
+- `node tests/render/benchmark.mjs --out evidence/P12` (via pueue)
+
+## Child DOX Index
+
+No child documents.

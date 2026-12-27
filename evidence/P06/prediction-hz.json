@@ -1,0 +1,35 @@
+{
+  "route": {
+    "runs": [
+      {
+        "dir": "E",
+        "count": 3
+      }
+    ],
+    "end": {
+      "x": 3,
+      "z": 8
+    }
+  },
+  "hz30": {
+    "done": true,
+    "position": {
+      "x": 300,
+      "z": 800
+    }
+  },
+  "hz120": {
+    "done": true,
+    "position": {
+      "x": 300,
+      "z": 800
+    }
+  },
+  "equalEndpoints": true,
+  "hereAuthoritativeMove": false,
+  "rejectedSnappedToCommitted": {
+    "x": 0,
+    "z": 800
+  },
+  "retryOnlyExplicitNewAction": true
+}

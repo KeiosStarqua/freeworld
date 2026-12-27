@@ -1,0 +1,10 @@
+{
+  "hideKeptTradeRoot": true,
+  "hiddenPlaceholderTitleFree": true,
+  "routesChecked": 6,
+  "personalBlockChangedRoot": false,
+  "personalBlockPersistedAfterReload": true,
+  "cancelRefunds": 1,
+  "doubleCancelRejected": true,
+  "sameDisplayNameDistinct": true
+}

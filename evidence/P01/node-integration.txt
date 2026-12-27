@@ -1,0 +1,64 @@
+Publishing contract 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+  2026-12-27T12:36:25.606912Z  INFO fdev::commands: Request submitted, waiting for network response (timeout: 45s)..., key: 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+    at crates/fdev/src/commands.rs:311
+
+  2026-12-27T12:36:26.036817Z  INFO fdev::commands: Contract published successfully, response_key: 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+    at crates/fdev/src/commands.rs:321
+
+OK: two Freenet connections, signed writes, notification, replay and idempotence
+OK: invalid signature rejected by node
+OK: concurrent buyers, one settlement, one rejection, presence and community creations
+Following atlas 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3 through local port 17510
+2026-12-27T12:36:26.549Z 8 signed actions, 7 applied. Saved /tmp/tmp.bPkcsnVoDQ/verified.json
+  2026-12-27T12:36:26.610559Z  INFO freenet::contract::storages::redb: Loading contract store, db_path: "/tmp/.tmpardJHz/db", page_cache_bytes: 335544320, phase: "store_init"
+    at crates/core/src/contract/storages/redb.rs:866
+
+  2026-12-27T12:36:26.615302Z  INFO freenet::contract::storages::redb: Contract database below the compaction floor; skipping, db_path: "/tmp/.tmpardJHz/db", file_bytes: 1056768, phase: "compaction_skipped"
+    at crates/core/src/contract/storages/redb.rs:1002
+
+  2026-12-27T12:36:26.622725Z  INFO freenet::config::secret: Generated and saved new transport keypair, path: /tmp/.tmpardJHz/secrets/transport_keypair
+    at crates/core/src/config/secret.rs:179
+
+  2026-12-27T12:36:26.622775Z  INFO freenet::config::secret: Generated and saved new delegate cipher, path: /tmp/.tmpardJHz/secrets/delegate_cipher
+    at crates/core/src/config/secret.rs:227
+
+  2026-12-27T12:36:26.623379Z  WARN freenet::wasm_runtime::secrets_store::sweep: secrets directory was not 0o700; tightening to owner-only, path: /tmp/.tmpardJHz/secrets, existing_mode: 775
+    at crates/core/src/wasm_runtime/secrets_store/sweep.rs:106
+
+  2026-12-27T12:36:26.623428Z  WARN freenet::config::kek: Provisioned KEK to the FILE backend (/tmp/.tmpardJHz/secrets/node_kek). This is the weakest option — anyone with read access to the secrets directory can decrypt all delegate secrets. Configure a stronger backend (OS keyring or systemd credential) and migrate with `freenet secrets kek-migrate`.
+    at crates/core/src/config/kek.rs:476
+
+  2026-12-27T12:36:26.623736Z  INFO freenet::config::kek: Recorded chosen KEK backend in kek_backend, backend: file
+    at crates/core/src/config/kek.rs:627
+
+  2026-12-27T12:36:26.624400Z  INFO freenet::wasm_runtime::secrets_store::store: Recorded the node KEK check value, census: BlobCensus { kek: 0, legacy: 0, undecryptable: 0, io_errors: 0 }
+    at crates/core/src/wasm_runtime/secrets_store/store.rs:4810
+
+  2026-12-27T12:36:26.627417Z  INFO freenet::wasm_runtime::engine::wasmtime_engine: Wasmtime compilation cache enabled
+    at crates/core/src/wasm_runtime/engine/wasmtime_engine.rs:3565
+
+  2026-12-27T12:36:26.650523Z  INFO freenet::wasm_runtime::runtime: Module cache miss — compiling, contract: 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3, code_hash: FdYo2AvXtD1gyAEet1zkNqDbFnVPaw78uuo9LxsXPG7f
+    at crates/core/src/wasm_runtime/runtime.rs:1776
+
+merge check: 4 state(s), 0 delta(s), 0 summary/summaries in the corpus
+merge check: 58 case(s) run — 58 held, 0 violation(s) (0 merge-law break(s), 0 of them report-only; 0 diagnostic-only), 0 inconclusive
+
+by property:
+  state_idempotence: held — 4 cases run (4 held, 0 violated, 0 inconclusive)
+  state_commutativity: held — 6 cases run (6 held, 0 violated, 0 inconclusive)
+  state_associativity: held — 6 cases run (6 held, 0 violated, 0 inconclusive)
+  emitted_state_validity: held — 6 cases run (6 held, 0 violated, 0 inconclusive)
+  update_determinism: held — 6 cases run (6 held, 0 violated, 0 inconclusive)
+  summary_determinism: held — 4 cases run (4 held, 0 violated, 0 inconclusive)
+  delta_determinism: held — 4 cases run (4 held, 0 violated, 0 inconclusive)
+  delta_idempotence: not checked — the corpus offered no case for it
+  delta_permutation_invariance: not checked — the corpus offered no case for it
+  self_delta_empty: held — 4 cases run (4 held, 0 violated, 0 inconclusive)
+  whole_state_self_delta: held — 4 cases run (4 held, 0 violated, 0 inconclusive)
+  reconciliation_cycle: held — 6 cases run (6 held, 0 violated, 0 inconclusive)
+  path_agreement: held — 6 cases run (6 held, 0 violated, 0 inconclusive)
+  transition_path_agreement: held — 2 cases run (2 held, 0 violated, 0 inconclusive)
+
+no merge-law violations found.
+Test log: /tmp/tmp.bPkcsnVoDQ
+node_integration_exit: 0

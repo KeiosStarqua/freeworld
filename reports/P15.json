@@ -1,0 +1,250 @@
+{
+  "task": "P15",
+  "status": "FAIL",
+  "status_note": "Review completed. FW-046 FAIL (5 high, 5 medium, 5 low, 1 info open findings); FW-047 written risk assessment delivered with NO-GO for public write access (capacity envelope BLOCKED); FW-048 UNTESTED/NOT DONE (no independent external review/signoff). Release NO-GO for local/pilot/canary/broad on this candidate. No source modules modified by P15; retests NOT_RUN.",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture intact (56 checksums OK)",
+    "P01": "PASS (Node v22.23.4 deviation; Playwright missing; no Rust toolchain)",
+    "P02": "PASS JS mirror/protocol 9/9; Rust/WASM BLOCKED",
+    "P03": "PASS JS mirror/convergence 10/10; Rust/WASM BLOCKED",
+    "P04": "PASS Node/mock sync 31/31; browser/live node UNTESTED",
+    "P05": "ABSENT/DISABLED; Stewarded explicit unsupported",
+    "P06": "PASS JS mirror motion 13/13; Rust BLOCKED",
+    "P07": "PASS JS/Node governance+passport 9/9; Rust BLOCKED",
+    "P08": "PASS JS mirror economy 14/14; Rust BLOCKED",
+    "P09": "PASS Node migrations 7/7 incl. P10/P11 rerun; Rust BLOCKED",
+    "P10": "PASS JS mirror encounters 11/11; Rust BLOCKED",
+    "P11": "PASS JS mirror progression 13/13; Rust BLOCKED",
+    "P12": "PASS Node render 16/16; browser/GPU/mobile BLOCKED/UNTESTED",
+    "P13": "PASS Node UI 21/21, FW-040 4/4, FW-041 1/1; browser/live node UNTESTED; generated dist/FreeWorld.html stale",
+    "P14": "ABSENT/CONCURRENT at P15 time; no reports/P14 or reports/perf found in workspace",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": "missing (no browser launched)",
+    "rust_toolchain": "not invoked; no cargo/rustc/justrust (prohibited in P15 environment)",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2 (v1 baseline)",
+    "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2 (v1 baseline)"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open (default; Stewarded explicit unsupported, P05 absent/off)",
+  "branch_or_patch": "uncommitted P15 review artifacts on main at base 70ce519741548915ca8deeedb816ab230e33e67d; no source/shared files edited by P15; no commit/stage",
+  "changed_files": [
+    "reports/security/AGENTS.md",
+    "reports/security/REVIEW.md",
+    "reports/security/DATA-INVENTORY.md",
+    "reports/security/DEPENDENCY-INVENTORY.md",
+    "reports/security/issues.json",
+    "tests/regression/AGENTS.md",
+    "tests/regression/fw046-review-regressions.test.mjs",
+    "tests/regression/review-controls.test.mjs",
+    "evidence/P15/AGENTS.md",
+    "evidence/P15/baseline-all-node-tests.txt",
+    "evidence/P15/regression-tests.txt",
+    "evidence/P15/isolated-build-check.txt",
+    "evidence/P15/dependency-inventory.json",
+    "evidence/P15/secret-scan.txt",
+    "evidence/P15/artifact-staleness.txt",
+    "evidence/P15/protocol-and-build-state.txt",
+    "evidence/P15/environment.txt",
+    "evidence/P15/commands.txt",
+    "evidence/P15/local-gate.txt",
+    "evidence/P15/v1-fixture-check.txt",
+    "reports/P15.md",
+    "reports/P15.json"
+  ],
+  "interface_diff": [
+    "None to production source/config/lockfiles/artifacts. Added review-only machine ledger reports/security/issues.json (schema freeworld.security.issue-ledger.v1), review documents, 7 todo finding-reproduction tests and 4 passing security control tests under tests/regression/, and evidence under evidence/P15/.",
+    "No source fixes applied; recommended fixes are in reports/security/issues.json and reports/P15.md for owner integration."
+  ],
+  "commands": [
+    "pueue add --group default --working-directory \"$PWD\" -- bash /tmp/opencode/p15-baseline.sh  # task 1438: 175 pass / 0 fail, 44,977 ms",
+    "pueue add --group default --working-directory \"$PWD\" -- bash /tmp/opencode/p15-isolated-build.sh  # task 1439: isolated build /tmp/opencode/p15-build, exit 0; repo artifacts untouched",
+    "node --test tests/regression/*.test.mjs > evidence/P15/regression-tests.txt  # 4 pass controls, 7 todo findings, 0 fail, exit 0",
+    "node /tmp/opencode/p15-inventory.mjs > evidence/P15/dependency-inventory.json",
+    "bash tools/local-gate.sh > evidence/P15/local-gate.txt  # PASS (FW-001; release NO-GO)",
+    "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P15/v1-fixture-check.txt  # 56/56 OK",
+    "sha256sum -c SHA256SUMS  # root: 36 OK / 20 FAILED",
+    "python3 -c 'import playwright'  # ModuleNotFoundError",
+    "bash /tmp/opencode/p15-evidence.sh  # generated evidence/P15 scans/logs",
+    "NOT RUN: cargo/rustc/justrust, npm ci/install, npm audit, npm run compile, npm run test:node, python3 tests/browser.py, any live node/network/publication/real identity, commit/stage"
+  ],
+  "environment": {
+    "os": "Linux 7.0.0-34-generic x86_64",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "branch": "main",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "git": "2.56.0",
+    "justrust": "MISSING",
+    "cargo_rustc": "not invoked (prohibited)",
+    "playwright_python": "missing",
+    "browser": "none launched; no headless strays",
+    "pueue_tasks": "1438 baseline tests, 1439 isolated build"
+  },
+  "fixtures": [
+    "tests/regression/fw046-review-regressions.test.mjs (synthetic testIdentity labels, mock contract, fake IndexedDB)",
+    "tests/regression/review-controls.test.mjs (synthetic testIdentity, temp backup dir)",
+    "tests/fixtures/v2/profile.json, golden-intents.json, p03-sync-vectors.json (unchanged; hashes in evidence/P15/protocol-and-build-state.txt)",
+    "examples/Reed-Landing.json (unchanged)",
+    "fixtures/v1-baseline/ (56/56 checksums OK, read-only)"
+  ],
+  "results": [
+    {
+      "claim": "FW-046 credentials, permissions, replay, export separation; zero unresolved critical/high on release candidate",
+      "status": "FAIL",
+      "evidence": "reports/security/REVIEW.md, reports/security/issues.json, reports/security/DATA-INVENTORY.md, tests/regression/fw046-review-regressions.test.mjs, evidence/P15/regression-tests.txt",
+      "detail": "Review complete; 16 open findings: 0 critical, 5 high (P15-01, P15-06, P15-08, P15-09, P15-10), 5 medium, 5 low, 1 info. Positive controls pass; 7 todo reproductions fail as expected."
+    },
+    {
+      "claim": "FW-047 admission, history limits and availability; capacity envelope or NO-GO for public write access",
+      "status": "PASS",
+      "evidence": "reports/security/REVIEW.md section 6, reports/security/issues.json P15-10, evidence/P15/artifact-staleness.txt",
+      "detail": "Written risk assessment delivered with explicit NO-GO for public write access (canary/broad). Proven admission/capacity envelope remains BLOCKED/absent (no P14 lab, unbounded history/state, 64MiB/1M delta bounds)."
+    },
+    {
+      "claim": "FW-048 external independent security review for public release (signoff + residual risk acceptance)",
+      "status": "UNTESTED",
+      "evidence": "reports/security/REVIEW.md; no external signoff artifact",
+      "detail": "Agent review only; external reviewer was not contacted/does not exist; critical/high findings unresolved; broad release blocked."
+    },
+    {
+      "claim": "Credentials/traveler encryption, validation, no logging, staged restore failure preservation",
+      "status": "PASS",
+      "evidence": "tests/governance/passport.test.mjs (3 pass in baseline), tests/regression/review-controls.test.mjs test 1, evidence/P15/regression-tests.txt",
+      "detail": "PBKDF2-SHA-256 600000, AES-256-GCM, 16B salt/12B IV/AAD, <=4096B strict schema/base64, Ed25519 probe, no console logging, stage metadata no key material; browser WebCrypto runtime UNTESTED. Persistence error swallowing (P15-12) and restore outbox pause (P15-02) are open findings."
+    },
+    {
+      "claim": "Permissions, moderation scope, identity/sybil honesty",
+      "status": "FAIL",
+      "evidence": "tests/governance/governance.test.mjs 6 pass; reports/P07.md; tests/regression P15-05 todo; reports/security/issues.json",
+      "detail": "JS governance mirror and permission matrix pass; Rust governance uncompiled/unwired; client visibility index flattens nation-scoped hides globally (P15-05 low). No moderation service/human uniqueness/sybil proof is honestly disclosed."
+    },
+    {
+      "claim": "Replay, canonicalization, domain separation and presence context",
+      "status": "FAIL",
+      "evidence": "tests/v2/protocol.test.mjs 9 pass, tests/convergence/convergence.test.mjs 10 pass, tests/sync/presence.test.mjs 4 pass, review-controls test 3; P15-01/06/07 todo",
+      "detail": "JS mirrors verify v2 canonical/NFC/bounds/domain separation and presence separate context; Rust v2 uncompiled/unwired (P15-08 high); production store/transport accept unverified packets and legacy Here presence without signature (P15-01/06/07)."
+    },
+    {
+      "claim": "Export/import separation (no private key/presence/personal fields in map export; whitelist/bounds)",
+      "status": "FAIL",
+      "evidence": "review-controls test 2 pass; P15-03 and P15-04 todo; reports/security/DATA-INVENTORY.md",
+      "detail": "store.export/sanitizeMapExport whitelist and import bounds pass controls; shared store.import defaults confirmed=true (P15-03 medium) and v2 sessions auto-write v1 DB / auto-merge legacy events (P15-04 medium, decisions 0007/0008)."
+    },
+    {
+      "claim": "Host-map/backup atomicity and safe defaults",
+      "status": "FAIL",
+      "evidence": "review-controls test 4 pass, tests/sync/map.test.mjs 3 pass; P15-11 static; scripts/publish.sh guards reviewed",
+      "detail": "0600 temp+fsync+rename+predecessor controls pass; edge cases predecessor/corrupt-primary/temp cleanup unresolved (P15-11 low); v1-only host domain; live host-map UNTESTED. Open default, Stewarded off, explicit --network, local port guards and loopback servers verified statically."
+    },
+    {
+      "claim": "Supply chain/dependency inventory and notices",
+      "status": "FAIL",
+      "evidence": "evidence/P15/dependency-inventory.json, reports/security/DEPENDENCY-INVENTORY.md",
+      "detail": "npm lock 35 entries all integrity/https, installed match; Cargo.lock 146 packages all checksums; NOTICES 128 entries but 18 Cargo.lock crates missing (mostly platform/optional) + build-time dev deps (P15-13 low); no offline advisory audit/SBOM, Node 22 vs 24 deviation. Inventory complete."
+    },
+    {
+      "claim": "CSP/standalone build (no eval/new Function/external assets)",
+      "status": "FAIL",
+      "evidence": "evidence/P15/isolated-build-check.txt, evidence/P15/artifact-staleness.txt",
+      "detail": "Isolated build succeeds with 0 eval/new Function and no external assets; no CSP shipped (P15-14 low); shipped dist/FreeWorld.html stale vs source (P15-09 high)."
+    },
+    {
+      "claim": "Generated artifacts match reviewed source and release provenance",
+      "status": "FAIL",
+      "evidence": "evidence/P15/artifact-staleness.txt, evidence/P15/isolated-build-check.txt",
+      "detail": "Shipped FreeWorld.html 1,593,600 B sha d587d1eb... vs isolated build 1,840,523 B sha 327c008f...; P13 marker 0 vs 2; root SHA256SUMS 36 OK/20 FAILED; no release-manifest.json; publish.sh checks only key string (P15-09 high)."
+    },
+    {
+      "claim": "File size/DoS bounds and admission/capacity envelope",
+      "status": "FAIL",
+      "evidence": "reports/security/REVIEW.md section 6, reports/security/issues.json P15-10, reports/P03.md, reports/P04.md, ARCHITECTURE.md",
+      "detail": "Per-file bounds exist; unbounded v1 history/replay, unbounded v2 pending/open history, 64MiB/1M packet deltas, unbounded seen/packet maps and full-state JSON parse; no admission/rate/quota/actor cap; P14 capacity absent; public write NO-GO (P15-10 high)."
+    },
+    {
+      "claim": "Secret scanning repo/evidence (no real keys/traveler/node data/traces)",
+      "status": "PASS",
+      "evidence": "evidence/P15/secret-scan.txt",
+      "detail": "No private key blocks, private JWK, traveler files, node data or real traces; matches only detector regex files src/safety/report.js/tools/local-gate.sh and self-named secret-scan.txt; synthetic test passphrase literal in tests/browser.py; machine paths in 4 prior evidence files (P15-16 info hygiene)."
+    },
+    {
+      "claim": "Existing Node regression suite",
+      "status": "PASS",
+      "evidence": "evidence/P15/baseline-all-node-tests.txt",
+      "detail": "175 pass / 0 fail / 44,977 ms across rules, fixtures, v2, convergence, governance+passport, render, encounters, motion, sync, economy, progression, migrations, ui, browser-v2 Node tests."
+    },
+    {
+      "claim": "New regression reproductions and positive controls",
+      "status": "PASS",
+      "evidence": "evidence/P15/regression-tests.txt, tests/regression/",
+      "detail": "4 positive controls pass; 7 finding reproductions marked todo fail as expected (P15-01..P15-07), exit 0; open findings not fixed/retested."
+    },
+    {
+      "claim": "v1 fixture checksums and local gate",
+      "status": "PASS",
+      "evidence": "evidence/P15/v1-fixture-check.txt, evidence/P15/local-gate.txt",
+      "detail": "fixtures/v1-baseline SHA256SUMS 56/56 OK; tools/local-gate.sh PASS (FW-001; release NO-GO)."
+    },
+    {
+      "claim": "Rust native/contract/WASM tests, v2 contract, npm run compile/test:node, browser Playwright, live node, P14 lab, external review",
+      "status": "BLOCKED",
+      "evidence": "evidence/P15/environment.txt, evidence/P15/protocol-and-build-state.txt; VERIFICATION.md",
+      "detail": "Rust 35,308 LOC uncompiled/unwired (no cargo/rustc/justrust; prohibited); Playwright missing/browser not launched; live node/network not run; P14 report absent; FW-048 external review UNTESTED."
+    },
+    {
+      "claim": "Live publication, real identities, external contact, commits/staging",
+      "status": "N/A",
+      "evidence": "evidence/P15/commands.txt, environment.txt",
+      "detail": "Prohibited by P15; none performed."
+    }
+  ],
+  "measurements": [
+    {"metric": "Existing Node test suite", "value": "175 pass / 0 fail / 44977.465918 ms", "scope": "Node v22.23.4, evidence/P15/baseline-all-node-tests.txt"},
+    {"metric": "New regression tests", "value": "4 pass controls / 7 todo finding reproductions / 0 fail / exit 0", "scope": "evidence/P15/regression-tests.txt"},
+    {"metric": "Open issue ledger", "value": "0 critical / 5 high / 5 medium / 5 low / 1 info = 16", "scope": "reports/security/issues.json"},
+    {"metric": "Isolated FreeWorld.html build", "value": "1840523 bytes sha256 327c008fef3209295c8ac1b2111c610a7b661ac8624997250d6cff3b82f7dfca; eval/new Function 0; P13 marker 2", "scope": "/tmp/opencode/p15-build, repo outputs untouched"},
+    {"metric": "Shipped FreeWorld.html", "value": "1593600 bytes sha256 d587d1ebc2a4a4bd7c85a7eafd841c26f2fa5da0576093ac63b1c3c56dc9ce53; P13 marker 0", "scope": "repo FreeWorld.html (stale, 19:23)"},
+    {"metric": "Isolated dist/world.js", "value": "1822318 bytes sha256 2f40a53d405ccf4a3551e486b3d65a67f21e35118037e8b7c03858fb045829a4", "scope": "/tmp/opencode/p15-build"},
+    {"metric": "Shipped dist/world.js", "value": "1580079 bytes sha256 2b79f9458c3b993623067fc2d56742e336ada4f6cdf7dc2a80bd6aab5a3a91db", "scope": "repo dist/world.js (stale, 19:23)"},
+    {"metric": "Root SHA256SUMS", "value": "36 OK / 20 FAILED", "scope": "evidence/P15/artifact-staleness.txt"},
+    {"metric": "v1 fixture checksums", "value": "56/56 OK", "scope": "evidence/P15/v1-fixture-check.txt"},
+    {"metric": "Uncompiled v2/presence Rust", "value": "35308 lines across 18 files; 6 v2 modules + presence unwired", "scope": "evidence/P15/protocol-and-build-state.txt"},
+    {"metric": "npm lock inventory", "value": "35 lock entries; 0 missing integrity; 0 non-https registry; installed versions match lock; npm ls problems 0", "scope": "evidence/P15/dependency-inventory.json"},
+    {"metric": "Cargo lock/notices inventory", "value": "146 non-freeworld Cargo.lock packages, 0 missing checksum; 128 notice crate entries; 18 missing from notices", "scope": "evidence/P15/dependency-inventory.json"},
+    {"metric": "Third-party crate tarballs", "value": "freenet-stdlib-0.12.4.crate sha256 c22b0c2942bb0263ef559e1c0fa8378e04d727db24b3e3fc975a37aa4bd392dc; freenet-macros-0.3.2.crate sha256 033a1d7ad74d3429a7e404ef0a478d5189087dd3fd99d813951776c2923b183e; GPL-3/LGPL-3 present", "scope": "evidence/P15/dependency-inventory.json"},
+    {"metric": "Secret scan", "value": "0 real keys/JWK/traveler/node data; 2 detector regex files; 4 prior evidence files with /home/keios paths", "scope": "evidence/P15/secret-scan.txt"}
+  ],
+  "failure_evidence": [
+    "P15-01 high: unauthenticated/invalid-signature packet persisted before engine verification; reload throws Invalid signature; valid packet shadowed (tests/regression P15-01 todo failure; evidence/P15/regression-tests.txt).",
+    "P15-06 high: transport dedup by body hash drops valid signature twin after invalid twin (tests/regression P15-06 todo failure).",
+    "P15-08 high: Rust v2/presence 35,308 LOC uncompiled/unwired; shipped WASM equals v1 baseline; new protocol actions not in frozen fixture version 1 (evidence/P15/protocol-and-build-state.txt, artifact-staleness.txt; VERIFICATION.md).",
+    "P15-09 high: shipped dist/FreeWorld.html stale vs source build; root SHA256SUMS 36 OK/20 FAILED; no release-manifest.json; publish.sh checks only key string (evidence/P15/artifact-staleness.txt, isolated-build-check.txt).",
+    "P15-10 high: no admission/capacity envelope; unbounded v1 history/replay, v2 open history/pending, 64MiB/1M delta bounds, unbounded session maps/full state parse; public write NO-GO (reports/security/REVIEW.md section 6, P15-10).",
+    "P15-02 medium: staged restore success leaves outboxPaused true; new shared action not sent until reload (P15-02 todo failure).",
+    "P15-03 medium: store.import(map) in shared session commits/sends with confirmed default true (P15-03 todo failure).",
+    "P15-04 medium: fresh v2 session creates freeworld-<key>-solo DB writes identity; legacy events auto-merged without opt-in (P15-04 todo failure).",
+    "P15-07 medium: unsigned legacy Here packet shown as traveler in presence view (P15-07 todo failure).",
+    "P15-05 low: nation-scoped moderation hide appears globally in hiddenSubjects/isHidden (P15-05 todo failure).",
+    "P15-11/12/13/14/15/16 low/info: static review/hygiene evidence in reports/security/issues.json, evidence/P15/dependency-inventory.json, secret-scan.txt, artifact-staleness.txt."
+  ],
+  "residual_risks": [
+    "Fairness/censorship/finality: Open is hostless/provisional under late branches; any peer/relay can withhold data; Stewarded (if built) trusts operator, never consensus.",
+    "Sybil/identity: no human uniqueness, device fingerprint, account recovery, CAPTCHA or reputation; multiple keys/atlases allowed; sybil exposure recorded not removed; display names non-unique.",
+    "Privacy/retention: public append-only signed history retains public keys, names, notes, trades, homes/actions forever; deletion not promised; hide is visibility-only. Browser localStorage retains last position fw-pos-<pk>-<realm> even with presence opt-out. Current presence fallback is local-only in-memory (docs stale); any network presence retains last sample until overwrite/expiry. Traveler backup encrypted; lost passphrase unrecoverable; compromised browser profile with key access can sign.",
+    "Key management: only user-held encrypted traveler file for recovery; no server escrow; website signing key local outside repo; P05/operator keys absent and must never enter browser/repo/backup/CI.",
+    "Availability: Freenet state depends on peer retention; host-map is local backup subscriber only; browser storage denial produces temporary mode (shared writes fail closed); mobile/GPU/browser/live-node/network partition untested; no P14 capacity evidence.",
+    "Release integrity: unbuilt Rust v2, stale shipped browser bundle, missing manifest/provenance, root checksums stale; v1 historical evidence and JS mirrors do not prove v2 readiness.",
+    "Supply chain: offline environment prevented npm ci/audit/advisory scan/SBOM and Rust rebuild; lockfiles pinned/integrity present; 18 Cargo.lock crates missing notices; Node 22 vs expected 24 deviation.",
+    "Host-map/backup: predecessor/corrupt-primary edge cases; v1-only domain validation; local backup only; no network storage guarantee.",
+    "External review: FW-048 independent external audit not performed; agent review cannot substitute; broad release blocked until external review and residual-risk acceptance."
+  ],
+  "rollback": [
+    "Remove P15-created paths: reports/security/, tests/regression/, evidence/P15/, reports/P15.md, reports/P15.json.",
+    "No source/shared/bin/dist/FreeWorld.html/fixture/key/node/network state was modified by P15; no commit/stage; preserve pre-existing user changes and all P00-P14 work.",
+    "Release rollback (P16): keep release_authorized false; retain v1 baseline fixture/client and both histories; stop promotion; preserve exports/backups; never promise deletion/revocation of replicated data."
+  ],
+  "next_owner": "P00 integration/coordinator plus P04/P07/P13/P02/P16 for source fixes/integration and clean rebuild, P14 for admission/capacity lab, P16 for manifest/artifacts/docs/DOX/tier gates, and an independent external security reviewer for FW-048 before any public/broad release."
+}

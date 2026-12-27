@@ -1,0 +1,267 @@
+--- a/src/world.css	2026-12-27 21:03:33.232216719 +0700
++++ b/src/world.css	2026-12-27 21:03:33.262761301 +0700
+@@ -29,7 +29,11 @@
+ button:active {
+   transform: translateY(1px);
+ }
+-button:focus-visible {
++button:focus-visible,
++input:focus-visible,
++select:focus-visible,
++#big:focus-visible,
++#game:focus-visible {
+   outline: 3px solid #ffce6a;
+   outline-offset: 2px;
+ }
+@@ -244,8 +248,8 @@
+   gap: 7px;
+ }
+ #utilities button {
+-  width: 38px;
+-  height: 38px;
++  width: 44px;
++  height: 44px;
+   display: grid;
+   place-items: center;
+   border-radius: 50%;
+@@ -274,6 +278,8 @@
+ }
+ #bar button {
+   width: 75px;
++  min-width: 44px;
++  min-height: 44px;
+   position: relative;
+   border-radius: 12px;
+   background: #ffffff0b;
+@@ -312,6 +318,7 @@
+   max-width: 90vw;
+ }
+ #act {
++  min-height: 44px;
+   padding: 9px 18px 9px 10px;
+   display: flex;
+   gap: 10px;
+@@ -405,6 +412,9 @@
+   display: flex;
+   gap: 10px;
+ }
++#welcome button {
++  min-height: 44px;
++}
+ #panel {
+   position: absolute;
+   right: 18px;
+@@ -434,6 +444,8 @@
+ }
+ #close {
+   font-size: 26px;
++  min-width: 44px;
++  min-height: 44px;
+   padding: 0 6px;
+   line-height: 1.2;
+ }
+@@ -460,6 +472,7 @@
+   overflow-wrap: anywhere;
+ }
+ #page button {
++  min-height: 44px;
+   border-radius: 9px;
+   background: #256250;
+   color: #fff9e6;
+@@ -507,6 +520,7 @@
+ select {
+   display: block;
+   width: 100%;
++  min-height: 44px;
+   padding: 8px;
+   background: #fffcf1;
+   border: 1px solid #c5bb9f;
+@@ -703,3 +717,60 @@
+     top: 80px;
+   }
+ }
++
++/* P12 proposed accessibility/mobile patch (unapplied: UI files owned by P13). */
++@media (prefers-reduced-motion: reduce) {
++  *,
++  *::before,
++  *::after {
++    animation-duration: 0.01ms !important;
++    animation-iteration-count: 1 !important;
++    transition-duration: 0.01ms !important;
++    scroll-behavior: auto !important;
++  }
++}
++@media (max-width: 420px) {
++  #bar {
++    left: 8px;
++    right: 8px;
++    translate: none;
++    width: auto;
++    max-width: none;
++    display: grid;
++    grid-template-columns: repeat(4, minmax(0, 1fr));
++    gap: 2px;
++    bottom: 8px;
++    padding: 4px;
++  }
++  #bar button {
++    width: 100%;
++    min-width: 0;
++    min-height: 44px;
++    padding: 4px 0;
++  }
++  #actionbox {
++    bottom: 112px;
++  }
++  #stick {
++    bottom: 112px;
++  }
++  #utilities {
++    top: 132px;
++  }
++  #panel {
++    max-height: calc(100% - 122px);
++  }
++}
++@media (max-height: 490px) {
++  #stick {
++    bottom: 64px;
++    width: 56px;
++    height: 56px;
++  }
++  #panel {
++    max-height: calc(100% - 84px);
++  }
++  #page {
++    padding-bottom: 24px;
++  }
++}
+--- a/src/index.html	2026-12-27 21:03:33.232266312 +0700
++++ b/src/index.html	2026-12-27 21:03:33.262847064 +0700
+@@ -1,10 +1,10 @@
+ <!doctype html>
+ <html lang="en"><head>
+-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1,user-scalable=no,viewport-fit=cover">
++<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+ <title>FreeWorld • The Archipelago</title>
+ <link rel="stylesheet" href="./world.css"></head>
+ <body>
+-<canvas id="game" aria-label="FreeWorld island. Walk with WASD or tap a tile. Drag to orbit."></canvas>
++<canvas id="game" tabindex="0" aria-label="FreeWorld island. Walk with WASD or arrow keys or tap a tile. Drag to orbit. Menus have keyboard shortcuts 1 to 8."></canvas>
+ <main id="hud" hidden>
+ <button id="brand" data-tab="Worlds" aria-label="Worlds and sharing"><svg viewBox="0 0 48 48" class="crest"><path d="m24 2 20 11v22L24 46 4 35V13Z" fill="#234c43" stroke="#f3d399" stroke-width="2"/><path d="M24 7 13 23h6L9 34h30L29 23h6Z" fill="#f4cd79"/><path d="M24 18v20M16 29l8 6 8-6" stroke="#21483e" fill="none" stroke-width="2"/></svg><span><strong>FreeWorld</strong><small><i id="dot"></i><span id="realm"></span> <span id="mode"></span></small></span></button>
+ <div id="north"><div id="strip"></div><b>◆</b><span id="bearing"></span></div>
+--- a/src/main.js	2026-12-27 21:03:33.232322559 +0700
++++ b/src/main.js	2026-12-27 21:03:33.263087148 +0700
+@@ -2,6 +2,7 @@
+ import { createScene } from './scene.js'
+ import { tabs, icon } from './icons.js'
+ import { styles } from './art.js'
++import { loadKeymap, saveKeymap } from './render/accessibility.js'
+ 
+ const $ = (id) => document.getElementById(id)
+ const esc = (v) =>
+@@ -55,7 +56,9 @@
+   ctx,
+   lastPrompt,
+   lastPeers = '',
+-  taskDismissed = false
++  taskDismissed = false,
++  keymap,
++  rebinding = ''
+ function notice(msg, hold = false) {
+   $('toast').textContent = msg
+   clearTimeout(toastTimer)
+@@ -382,7 +385,40 @@
+           }),
+           jump('Traveler', 'Save or restore traveler'),
+           jump('Guide', 'Field guide'),
+-        )
++        ) +
++        h('Controls') +
++        row(
++          'Movement',
++          'WASD / arrow keys, Shift to run, Space to jump, remappable keys.',
++          '',
++        ) +
++        Object.keys(keymap.bindings)
++          .map((action) =>
++            row(
++              action.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase()),
++              keymap.codesFor(action).join(' / '),
++              button('Rebind', () => {
++                rebinding = action
++                notice('Press a key for ' + action + ' (Esc cancels)')
++              }, 'alt'),
++            ),
++          )
++          .join('') +
++        h('Graphics') +
++        row(
++          'Rendering quality',
++          scene.getQuality().manual
++            ? 'Manual · ' + scene.getQuality().name
++            : 'Auto · ' + scene.getQuality().name,
++          button('Change quality', () => {
++            const q = scene.getQuality()
++            const names = ['high', 'shadow-512', 'shadow-256', 'dpr-1.25', 'dpr-1.0', 'foliage-low']
++            const next = q.manual ? null : names[Math.min(names.length - 1, (q.level + 1) % names.length)]
++            scene.setQuality(next)
++            render()
++          }, 'alt'),
++        ) +
++        row('Reduced motion', 'Also follows the system reduced-motion preference.', '')
+       break
+     case 'Pack':
+       out =
+@@ -612,7 +648,7 @@
+       break
+     case 'Map':
+       out =
+-        '<canvas id="big" width="580" height="580"></canvas><small>Tap to walk. Orange marks your home, purple marks portals and cyan marks other travelers. Gold outlines show village land.</small>' +
++        '<canvas id="big" width="580" height="580" tabindex="0" aria-label="World map. Click or press Enter near a tile to walk."></canvas><small>Tap to walk. Orange marks your home, purple marks portals and cyan marks other travelers. Gold outlines show village land.</small>' +
+         h('Travelers here') +
+         '<div id="travelers">' +
+         travelerHtml() +
+@@ -895,6 +931,10 @@
+   store = await session(update, notice)
+   book = store.engine('book')
+   scene = createScene($('game'), store.engine, hud)
++  keymap = loadKeymap(localStorage)
++  scene.setKeymap(keymap)
++  if (new URLSearchParams(location.search).has('fwtest'))
++    globalThis.__fwScene = scene
+   $('passport').hidden = !store.temporary
+   $('bar').innerHTML = tabs
+     .map(
+@@ -940,6 +980,17 @@
+     if (tab) close()
+   })
+   window.addEventListener('keydown', (e) => {
++    if (rebinding) {
++      e.preventDefault()
++      if (e.key !== 'Escape') {
++        keymap.bind(rebinding, e.code)
++        saveKeymap(localStorage, keymap)
++        scene.setKeymap(keymap)
++      }
++      rebinding = ''
++      render()
++      return
++    }
+     if (e.key === 'Escape') {
+       close()
+       return
+@@ -961,8 +1012,9 @@
+       return
+     }
+     if (tab) return
+-    if (e.code === 'KeyE') return prompt()[1]()
+-    if (e.code === 'Space') e.preventDefault()
++    const action = keymap.actionForCode(e.code)
++    if (action === 'interact') return prompt()[1]()
++    if (action === 'jump' || e.code === 'Space') e.preventDefault()
+     scene.moveKey(e)
+   })
+   const stick = $('stick'),

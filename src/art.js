@@ -19,10 +19,13 @@ const mats = {
     depthWrite: false,
   }),
 }
+export const geometries = shapes
+export const materials = mats
 const dummy = new T.Object3D()
 export class Batch {
   constructor() {
     this.batches = new Map()
+    this.tile = null
   }
   put(
     shape,
@@ -44,18 +47,26 @@ export class Batch {
     dummy.scale.set(w, h, d)
     dummy.rotation.set(rx, ry, rz)
     dummy.updateMatrix()
-    this.batches.get(k).push([dummy.matrix.clone(), new T.Color(color)])
+    this.batches.get(k).push({
+      matrix: dummy.matrix.clone(),
+      color: new T.Color(color),
+      tile: this.tile,
+    })
   }
   add(group, shadows = true) {
     for (const [k, a] of this.batches) {
+      if (!a.length) continue
       const [shape, type] = k.split(' '),
         mesh = new T.InstancedMesh(shapes[shape], mats[type], a.length)
-      a.forEach(([m, c], i) => {
-        mesh.setMatrixAt(i, m)
-        mesh.setColorAt(i, c)
+      a.forEach((e, i) => {
+        mesh.setMatrixAt(i, e.matrix)
+        mesh.setColorAt(i, e.color)
       })
+      mesh.instanceMatrix.needsUpdate = true
+      if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
       mesh.castShadow = shadows && type === 'normal'
       mesh.receiveShadow = type === 'normal'
+      mesh.computeBoundingSphere?.()
       group.add(mesh)
     }
     this.batches.clear()

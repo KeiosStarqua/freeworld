@@ -1,0 +1,16 @@
+{
+  "permutationCount": 6,
+  "uniqueOutcomes": 1,
+  "uniqueSnapshots": 1,
+  "frameRatesCompared": [
+    30,
+    120,
+    900
+  ],
+  "frameViewsEqual": true,
+  "stateUnchangedByFrames": true,
+  "duplicateChoiceIdempotent": true,
+  "conflictCode": "CHOICE_CONFLICT",
+  "staleTurnCode": "STALE_TURN",
+  "snapshotRoundtripEqual": true
+}

@@ -1,0 +1,13 @@
+date: 2026-12-27
+git_head: 70ce519741548915ca8deeedb816ab230e33e67d
+node: v22.23.4
+npm: 10.9.9
+python: Python 3.14.8
+platform: Linux 7.0.0-34-generic x86_64 GNU/Linux
+profile_fixture: tests/fixtures/v2/profile.json fixture_version 1 unchanged
+rust_toolchain: not invoked (local cargo/rustc prohibited; justrust unavailable)
+playwright: not invoked for P08
+bin_engine_wasm_sha256: a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2
+bin_contract_wasm_sha256: afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2
+balance_trade_json_sha256: c4203866f19058b42ede8e586b7458207134928c9fc57befdfbeed1387e6dc96
+rules_v2_economy_rs_sha256: 0175292d77f9715b11c6f93a439e8d91bcf9779e8c33a692d7d7f03fc722fca2

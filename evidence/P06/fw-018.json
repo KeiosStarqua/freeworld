@@ -1,0 +1,29 @@
+{
+  "reach": 222,
+  "reachSq": 49284,
+  "vector222": {
+    "from": {
+      "x": 78,
+      "z": 0
+    },
+    "target": {
+      "x": 3,
+      "z": 0
+    },
+    "result": "allowed"
+  },
+  "vector223": {
+    "from": {
+      "x": 77,
+      "z": 0
+    },
+    "target": {
+      "x": 3,
+      "z": 0
+    },
+    "result": "DENIED",
+    "code": "OUT_OF_REACH"
+  },
+  "lineOfSight": "empty world allowed; solid intermediate LINE_BLOCKED",
+  "bagUnchangedOnFailure": true
+}

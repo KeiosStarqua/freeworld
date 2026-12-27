@@ -1,0 +1,24 @@
+# Commands actually run by P13 (sanitized)
+node --test tests/ui/*.test.mjs > evidence/P13/node-ui-tests.txt 2>&1
+P13_WRITE_EVIDENCE=1 node --test tests/browser-v2/fw040.test.mjs > evidence/P13/fw-040-node.txt 2>&1
+P13_WRITE_EVIDENCE=1 node --test tests/browser-v2/fw041.test.mjs > evidence/P13/fw-041-node.txt 2>&1
+node --test tests/rules.test.mjs > evidence/P13/regression-v1-rules.txt 2>&1
+node --test tests/fixtures/reed-landing.test.mjs > evidence/P13/regression-v1-reed.txt 2>&1
+node --test tests/v2/protocol.test.mjs > evidence/P13/regression-v2-protocol.txt 2>&1
+node --test tests/convergence/convergence.test.mjs > evidence/P13/regression-convergence.txt 2>&1
+node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs > evidence/P13/regression-governance.txt 2>&1
+node --test tests/render/render.test.mjs > evidence/P13/regression-render.txt 2>&1
+node --test tests/encounters/encounter.test.mjs > evidence/P13/regression-encounters.txt 2>&1
+node --test tests/motion/motion.test.mjs > evidence/P13/regression-motion.txt 2>&1
+node --test tests/sync/*.test.mjs > evidence/P13/regression-sync.txt 2>&1
+node --test tests/economy/economy.test.mjs > evidence/P13/regression-economy.txt 2>&1
+node --test tests/progression/progression.test.mjs > evidence/P13/regression-progression.txt 2>&1
+node --test tests/migrations/migrations.test.mjs > evidence/P13/regression-migrations.txt 2>&1
+for f in src/main.js src/store.js src/ui/*.js; do node --check "$f"; done  # logged in build-check.txt
+rm -rf /tmp/opencode/p13-build && mkdir -p /tmp/opencode/p13-build && cp -r bin /tmp/opencode/p13-build/
+FW_RELEASE=/tmp/opencode/p13-build node scripts/build.mjs  # isolated output only; repo dist/FreeWorld.html untouched
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)  # 56 OK (environment.txt)
+python3 -c 'import playwright'  # ModuleNotFoundError (browser-blocked.txt)
+# Not run: cargo/rustc/justrust, npm run compile, npm test:node, python3 tests/browser.py, any live node/network/publication,
+# npm install, any browser/headless Chromium. No commit/stage. One pueue convergence attempt (task 1437) hung due
+# shell quoting (bash -c node... instead of running the script) and was killed by P13; convergence was rerun directly.

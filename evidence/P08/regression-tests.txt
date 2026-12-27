@@ -1,0 +1,214 @@
+$ node --test tests/v2/protocol.test.mjs
+TAP version 13
+# Subtest: profile identity, domains and golden vectors match checked-in fixtures
+ok 1 - profile identity, domains and golden vectors match checked-in fixtures
+  ---
+  duration_ms: 28.370915
+  type: 'test'
+  ...
+# Subtest: codec rejects malformed shapes, wrong context, bad signatures, oversized and decomposed bytes
+ok 2 - codec rejects malformed shapes, wrong context, bad signatures, oversized and decomposed bytes
+  ---
+  duration_ms: 5.03138
+  type: 'test'
+  ...
+# Subtest: FW-004 duplicate and wrong-context packets: one effect, unauthenticated input mutates nothing
+ok 3 - FW-004 duplicate and wrong-context packets: one effect, unauthenticated input mutates nothing
+  ---
+  duration_ms: 7.731941
+  type: 'test'
+  ...
+# Subtest: FW-005 four signed events in all 24 orders give one canonical result and zero drift
+ok 4 - FW-005 four signed events in all 24 orders give one canonical result and zero drift
+  ---
+  duration_ms: 55.706571
+  type: 'test'
+  ...
+# Subtest: FW-006 same-author seq 2 forks: only the canonical winner and its descendants apply
+ok 5 - FW-006 same-author seq 2 forks: only the canonical winner and its descendants apply
+  ---
+  duration_ms: 230.793869
+  type: 'test'
+  ...
+# Subtest: FW-007 child before parent stays pending across restart, then executes at most once
+ok 6 - FW-007 child before parent stays pending across restart, then executes at most once
+  ---
+  duration_ms: 7.350529
+  type: 'test'
+  ...
+# Subtest: equal-depth branches, missing dependency vs malformed, chain codes, failed spend and bad realm
+ok 7 - equal-depth branches, missing dependency vs malformed, chain codes, failed spend and bad realm
+  ---
+  duration_ms: 10.106093
+  type: 'test'
+  ...
+# Subtest: concurrent cross-author buys have one settlement and conserve items
+ok 8 - concurrent cross-author buys have one settlement and conserve items
+  ---
+  duration_ms: 1623.956605
+  type: 'test'
+  ...
+# Subtest: 1,000 seeded random traces produce equal roots, effects and order under shuffled arrival
+ok 9 - 1,000 seeded random traces produce equal roots, effects and order under shuffled arrival
+  ---
+  duration_ms: 5824.062639
+  type: 'test'
+  ...
+1..9
+# tests 9
+# suites 0
+# pass 9
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 7880.718407
+
+$ node --test tests/rules.test.mjs
+TAP version 13
+# Subtest: terrain is stable per seed, differs across seeds and contains all resources
+ok 1 - terrain is stable per seed, differs across seeds and contains all resources
+  ---
+  duration_ms: 63.225809
+  type: 'test'
+  ...
+# Subtest: resource, crafting, hut and owner-only removal
+ok 2 - resource, crafting, hut and owner-only removal
+  ---
+  duration_ms: 14.003979
+  type: 'test'
+  ...
+# Subtest: water, harvest and reuse a field without a wall clock
+ok 3 - water, harvest and reuse a field without a wall clock
+  ---
+  duration_ms: 6.572657
+  type: 'test'
+  ...
+# Subtest: territory, membership, field notes and changes to the law
+ok 4 - territory, membership, field notes and changes to the law
+  ---
+  duration_ms: 13.625643
+  type: 'test'
+  ...
+# Subtest: escrow, refunds, two offline buyers and reordered duplicates
+ok 5 - escrow, refunds, two offline buyers and reordered duplicates
+  ---
+  duration_ms: 10.366486
+  type: 'test'
+  ...
+# Subtest: world creation, portal, shared inventory, custom yield and return
+ok 6 - world creation, portal, shared inventory, custom yield and return
+  ---
+  duration_ms: 6.615197
+  type: 'test'
+  ...
+# Subtest: community items require a bounded recipe and can be crafted, traded and placed
+ok 7 - community items require a bounded recipe and can be crafted, traded and placed
+  ---
+  duration_ms: 7.344027
+  type: 'test'
+  ...
+# Subtest: reject wrong atlas, altered signatures, spoofed authors and invalid commands
+ok 8 - reject wrong atlas, altered signatures, spoofed authors and invalid commands
+  ---
+  duration_ms: 4.963923
+  type: 'test'
+  ...
+# Subtest: a missing ancestor can arrive later and presence remains independent
+ok 9 - a missing ancestor can arrive later and presence remains independent
+  ---
+  duration_ms: 4.623589
+  type: 'test'
+  ...
+# Subtest: traveler file round trip and incorrect password
+ok 10 - traveler file round trip and incorrect password
+  ---
+  duration_ms: 310.890421
+  type: 'test'
+  ...
+# Subtest: atlas parameters change the contract rules and reject an invalid profile
+ok 11 - atlas parameters change the contract rules and reject an invalid profile
+  ---
+  duration_ms: 2.981802
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 521.525615
+
+$ node --test tests/fixtures/reed-landing.test.mjs
+TAP version 13
+# Subtest: Reed Landing v1 fixture is the exact 41-packet example export
+ok 1 - Reed Landing v1 fixture is the exact 41-packet example export
+  ---
+  duration_ms: 1.379981
+  type: 'test'
+  ...
+# Subtest: FW-002: Reed Landing fresh projection matches recorded state, outcome and inventory digests
+ok 2 - FW-002: Reed Landing fresh projection matches recorded state, outcome and inventory digests
+  ---
+  duration_ms: 24.620097
+  type: 'test'
+  ...
+# Subtest: FW-003: negative control with a deliberately mismatched state digest fails
+ok 3 - FW-003: negative control with a deliberately mismatched state digest fails
+  ---
+  duration_ms: 12.200186
+  type: 'test'
+  ...
+# Subtest: deterministic test-only identity provider is reproducible and engine-valid
+ok 4 - deterministic test-only identity provider is reproducible and engine-valid
+  ---
+  duration_ms: 8.466821
+  type: 'test'
+  ...
+# Subtest: deterministic workloads regenerate identically and report counts separately
+ok 5 - deterministic workloads regenerate identically and report counts separately
+  ---
+  duration_ms: 154.096068
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 285.323823
+
+$ bash tools/local-gate.sh
+PASS  fixture directory exists: fixtures/v1-baseline
+PASS  fixture has 57 entries
+PASS  SHA256SUMS digest matches e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2
+PASS  fixture sorted file list digest matches
+PASS  sha256sum -c SHA256SUMS: 56 listed files OK
+PASS  bin/atlas literal bytes (24 bytes, no trailing newline)
+PASS  bin/key matches v1 atlas ID
+PASS  fixture files are read-only
+PASS  no live secrets, private keys, traveler files or node data in fixture
+PASS  decision record 0001-default-open.md
+PASS  decision record 0002-conditional-stewarded.md
+PASS  decision record 0003-v1-compatibility.md
+PASS  decision record 0004-one-economy-contract-per-atlas.md
+PASS  decision record 0005-independent-presence.md
+PASS  decision record 0006-immutable-game-rule-version.md
+PASS  decision record 0007-v2-saves-new-namespace.md
+PASS  decision record 0008-opt-in-import.md
+PASS  decision record 0009-zero-automatic-public-deployment.md
+PASS  decision record 0010-open-rollback-vs-trusted-settlement.md
+PASS  decision index present
+PASS  release doc present: docs/module-ownership.md
+PASS  release doc present: docs/dependency-ledger.md
+PASS  release doc present: docs/build-manifest.md
+PASS  reports/P00.md present
+PASS  reports/P00.json valid and matches report template keys
+PASS  evidence/P00/v1-verification.txt records checksum pass
+P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)

@@ -1,0 +1,21 @@
+{
+  "matrixRoles": [
+    "visitor",
+    "resident",
+    "founder",
+    "appointed_moderator"
+  ],
+  "landAccessJoinPolicySeparate": true,
+  "inviteExpired": true,
+  "inviteReused": true,
+  "oneOutstandingInvitePerTarget": true,
+  "revokedModeratorRejected": true,
+  "stalePolicyRevisionRejected": true,
+  "formerMemberRecoveryAssets": [
+    "crop",
+    "structure",
+    "reservation",
+    "open_offer",
+    "existing_deal"
+  ]
+}

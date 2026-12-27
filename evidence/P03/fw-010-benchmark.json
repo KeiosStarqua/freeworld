@@ -1,0 +1,82 @@
+{
+  "case": "FW-010",
+  "proposed_summary_limit_bytes": 3072,
+  "measurements": [
+    {
+      "profile": "open",
+      "records": 2000,
+      "summary_bytes": 2435,
+      "summary_mode": "bucket",
+      "summary_limit_bytes": 3072,
+      "summary_within_limit": true,
+      "sparse_divergence": {
+        "missing_records": 1,
+        "delta_bytes": 17025,
+        "delta_packets": 37,
+        "delta_mode": 3
+      },
+      "full_divergence_worst_case": {
+        "peer": "empty summary",
+        "delta_bytes": 916326,
+        "delta_packets": 2000,
+        "delta_mode": 1
+      },
+      "equal_delta_bytes": 0,
+      "timings_ms": {
+        "encode_summary": 48.592,
+        "compute_sparse_delta": 24.55,
+        "compute_full_delta": 21.289,
+        "incremental_ingest_2000": 3521.218
+      },
+      "checkpoints": [
+        1024,
+        1152,
+        1280,
+        1408,
+        1536,
+        1664,
+        1792,
+        1920
+      ],
+      "root_matches_full_replay": true
+    },
+    {
+      "profile": "stewarded",
+      "records": 2000,
+      "summary_bytes": 2435,
+      "summary_mode": "bucket",
+      "summary_limit_bytes": 3072,
+      "summary_within_limit": true,
+      "sparse_divergence": {
+        "missing_records": 1,
+        "delta_bytes": 14731,
+        "delta_packets": 32,
+        "delta_mode": 3
+      },
+      "full_divergence_worst_case": {
+        "peer": "empty summary",
+        "delta_bytes": 916326,
+        "delta_packets": 2000,
+        "delta_mode": 1
+      },
+      "equal_delta_bytes": 0,
+      "timings_ms": {
+        "encode_summary": 44.645,
+        "compute_sparse_delta": 20.941,
+        "compute_full_delta": 24.692,
+        "incremental_ingest_2000": 3428.874
+      },
+      "checkpoints": [
+        1024,
+        1152,
+        1280,
+        1408,
+        1536,
+        1664,
+        1792,
+        1920
+      ],
+      "root_matches_full_replay": true
+    }
+  ]
+}

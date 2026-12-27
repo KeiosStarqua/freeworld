@@ -1,0 +1,56 @@
+{
+  "schema": "freeworld.encounters.golden.v1",
+  "contentVersion": "encounters-2026-12-27.1",
+  "encounterId": "c3db3e40a75bfb269486b98a72c27626f70f5fa0ef60978234ce5aa62e9c2fc5",
+  "participants": [
+    "1eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "2eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "rewardIdA": "b144a4516a88f0d5219b5fe455d22dc9184ffbddef29d96534ee1c1db9db55ed",
+  "guard5": 3,
+  "strike": 3,
+  "strikeAssist": 5,
+  "duplicateStrike": {
+    "action": "strike",
+    "duplicate": false
+  },
+  "turn1": {
+    "target": "1eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "rawDamage": 5,
+    "damage": 3,
+    "guarded": true,
+    "hp": {
+      "1eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 9,
+      "2eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 12
+    }
+  },
+  "turn2": {
+    "damageDealt": 6,
+    "enemyAction": {
+      "target": "1eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "telegraphCode": "THORN_LASH",
+      "rawDamage": 5,
+      "damage": 5,
+      "guarded": false,
+      "targetHp": 4
+    },
+    "hp": {
+      "1eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 4,
+      "2eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 12
+    }
+  },
+  "winningTurn": {
+    "turn": 3,
+    "won": true,
+    "phase": "reward",
+    "damageDealt": 3,
+    "enemyDefeated": true,
+    "storyGranted": true,
+    "hp": {
+      "1eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 4,
+      "2eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 12
+    }
+  },
+  "duplicateResolveEqual": true,
+  "selection": 2
+}

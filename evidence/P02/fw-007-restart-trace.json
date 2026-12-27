@@ -1,0 +1,62 @@
+{
+  "case": "FW-007",
+  "steps": [
+    {
+      "step": "child_before_parent",
+      "game_root": "194c2118ecc4e1b769a8113c79bd6803074c69b8f8d0762b8039dcfab8755eb6",
+      "protocol_root": "e3b4e25c71f8caddaad47d4387988bb43e5e264e761c5c3c2a9a6d562f4b991f",
+      "child_outcome": [
+        "pending",
+        [
+          "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0"
+        ]
+      ],
+      "game_history": 0
+    },
+    {
+      "step": "restart_from_persisted_packet",
+      "roots_equal_pending": true,
+      "child_outcome": [
+        "pending",
+        [
+          "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0"
+        ]
+      ],
+      "game_history": 0
+    },
+    {
+      "step": "parent_arrives_plan_commit",
+      "parent_outcome": [
+        "applied",
+        [
+          "2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242"
+        ]
+      ],
+      "child_outcome": [
+        "applied",
+        [
+          "954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa"
+        ]
+      ],
+      "game_history": 2,
+      "order": [
+        "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+        "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c"
+      ],
+      "child_effect_count": 1,
+      "roots": {
+        "game_root": "34b314edb9547591e8102d1c6805055c07908491be8f54042a835240a1ed567a",
+        "protocol_root": "506777f34b4c02811c62d319e2b58d4532a00a4c0b332a52d86b3ff1daa76b3a"
+      }
+    },
+    {
+      "step": "duplicate_parent_and_child_after_commit",
+      "changes": [],
+      "roots_unchanged": true,
+      "child_effect_count": 1,
+      "game_history": 2
+    }
+  ],
+  "pending_roots_equal_genesis": true,
+  "persisted_bytes": 482
+}

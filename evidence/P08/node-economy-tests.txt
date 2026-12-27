@@ -1,0 +1,94 @@
+TAP version 13
+# Subtest: balance/trade.json aligns with JS mirror constants
+ok 1 - balance/trade.json aligns with JS mirror constants
+  ---
+  duration_ms: 2.044128
+  type: 'test'
+  ...
+# Subtest: FW-025 two buys and one cancel race: exactly one close, totals 5 wood / 4 stone
+ok 2 - FW-025 two buys and one cancel race: exactly one close, totals 5 wood / 4 stone
+  ---
+  duration_ms: 9.392843
+  type: 'test'
+  ...
+# Subtest: FW-026 fourfold-yield custom realm then restricted return: no restricted inflation
+ok 3 - FW-026 fourfold-yield custom realm then restricted return: no restricted inflation
+  ---
+  duration_ms: 3.291819
+  type: 'test'
+  ...
+# Subtest: FW-027 10,000 seeded economy traces: no negative balances, unexplained mints or double refunds
+ok 4 - FW-027 10,000 seeded economy traces: no negative balances, unexplained mints or double refunds
+  ---
+  duration_ms: 3152.448728
+  type: 'test'
+  ...
+# Subtest: double-entry ledger: conservation drift of 1 unit rejected, project stores, migration/disconnect
+ok 5 - double-entry ledger: conservation drift of 1 unit rejected, project stores, migration/disconnect
+  ---
+  duration_ms: 2.20375
+  type: 'test'
+  ...
+# Subtest: atomic validated debits/credits: aggregate duplicates, overflow and insufficient reject before commit
+ok 6 - atomic validated debits/credits: aggregate duplicates, overflow and insufficient reject before commit
+  ---
+  duration_ms: 2.807202
+  type: 'test'
+  ...
+# Subtest: equipment bonuses apply only to a tool in the active group bag
+ok 7 - equipment bonuses apply only to a tool in the active group bag
+  ---
+  duration_ms: 0.947824
+  type: 'test'
+  ...
+# Subtest: farming: care steps, cycle receipts, mill bonus once, owner access, destroyed/stale/concurrent reap
+ok 8 - farming: care steps, cycle receipts, mill bonus once, owner access, destroyed/stale/concurrent reap
+  ---
+  duration_ms: 2.40438
+  type: 'test'
+  ...
+# Subtest: Stewarded farming cooldown uses signed operator ticks only; Open ignores signed tick cooldown
+ok 9 - Stewarded farming cooldown uses signed operator ticks only; Open ignores signed tick cooldown
+  ---
+  duration_ms: 14.282116
+  type: 'test'
+  ...
+# Subtest: orders: duplicate/terminal replay, full-bag/insufficient payment, expiry one refund, quest settlement
+ok 10 - orders: duplicate/terminal replay, full-bag/insufficient payment, expiry one refund, quest settlement
+  ---
+  duration_ms: 3.894609
+  type: 'test'
+  ...
+# Subtest: P07 governance: hidden/title-independent cancel preserves one refund
+ok 11 - P07 governance: hidden/title-independent cancel preserves one refund
+  ---
+  duration_ms: 1.018667
+  type: 'test'
+  ...
+# Subtest: typed signed source reward receipts for P10/P11, no duplicate mints
+ok 12 - typed signed source reward receipts for P10/P11, no duplicate mints
+  ---
+  duration_ms: 4.99918
+  type: 'test'
+  ...
+# Subtest: P06 motion interaction: reach and action cost checked before farm/economy commit
+ok 13 - P06 motion interaction: reach and action cost checked before farm/economy commit
+  ---
+  duration_ms: 2.889889
+  type: 'test'
+  ...
+# Subtest: realm creation yields own group; authored realm sharing requires manifest permission
+ok 14 - realm creation yields own group; authored realm sharing requires manifest permission
+  ---
+  duration_ms: 0.366083
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 14
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3298.340151

@@ -1,0 +1,106 @@
+TAP version 13
+# Subtest: chunk math uses floor((tile + 72) / 16)
+ok 1 - chunk math uses floor((tile + 72) / 16)
+  ---
+  duration_ms: 1.776417
+  type: 'test'
+  ...
+# Subtest: chunk distance is distance to the chunk tile bounds
+ok 2 - chunk distance is distance to the chunk tile bounds
+  ---
+  duration_ms: 0.268108
+  type: 'test'
+  ...
+# Subtest: chunk invalidation is one chunk interior and only seam neighbors at edges
+ok 3 - chunk invalidation is one chunk interior and only seam neighbors at edges
+  ---
+  duration_ms: 0.456886
+  type: 'test'
+  ...
+# Subtest: world diff reports changed tile IDs and stable revisions, not JSON collections
+ok 4 - world diff reports changed tile IDs and stable revisions, not JSON collections
+  ---
+  duration_ms: 0.938659
+  type: 'test'
+  ...
+# Subtest: instance index swap-delete updates the moved entry lookup
+ok 5 - instance index swap-delete updates the moved entry lookup
+  ---
+  duration_ms: 0.384939
+  type: 'test'
+  ...
+# Subtest: LOD thresholds and 2-tile hysteresis
+ok 6 - LOD thresholds and 2-tile hysteresis
+  ---
+  duration_ms: 0.256977
+  type: 'test'
+  ...
+# Subtest: quality governor drops after two over-budget windows and waits 5 s
+ok 7 - quality governor drops after two over-budget windows and waits 5 s
+  ---
+  duration_ms: 0.563799
+  type: 'test'
+  ...
+# Subtest: quality governor raises once after 5 sub-75% windows and respects manual override
+ok 8 - quality governor raises once after 5 sub-75% windows and respects manual override
+  ---
+  duration_ms: 0.698063
+  type: 'test'
+  ...
+# Subtest: quality levels decrease shadow resolution, then DPR, then foliage
+ok 9 - quality levels decrease shadow resolution, then DPR, then foliage
+  ---
+  duration_ms: 0.466674
+  type: 'test'
+  ...
+# Subtest: slice scheduler yields at 4 ms and respects priority and budget stop
+ok 10 - slice scheduler yields at 4 ms and respects priority and budget stop
+  ---
+  duration_ms: 0.99197
+  type: 'test'
+  ...
+# Subtest: resource tracker releases and disposes each resource once
+ok 11 - resource tracker releases and disposes each resource once
+  ---
+  duration_ms: 0.314205
+  type: 'test'
+  ...
+# Subtest: frame stats use nearest-rank percentiles and a ring buffer
+ok 12 - frame stats use nearest-rank percentiles and a ring buffer
+  ---
+  duration_ms: 0.272827
+  type: 'test'
+  ...
+# Subtest: accessibility keymap remaps keys, persists, and checks motion/touch targets
+ok 13 - accessibility keymap remaps keys, persists, and checks motion/touch targets
+  ---
+  duration_ms: 1.998518
+  type: 'test'
+  ...
+# Subtest: art Batch and chunk renderer reuse buffers and dispose on removal
+ok 14 - art Batch and chunk renderer reuse buffers and dispose on removal
+  ---
+  duration_ms: 4.403846
+  type: 'test'
+  ...
+# Subtest: scene integration uses chunk diffing, 4 ms slices and context-loss recovery
+ok 15 - scene integration uses chunk diffing, 4 ms slices and context-loss recovery
+  ---
+  duration_ms: 1.354648
+  type: 'test'
+  ...
+# Subtest: art helpers keep existing public API
+ok 16 - art helpers keep existing public API
+  ---
+  duration_ms: 2.660573
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 139.537431

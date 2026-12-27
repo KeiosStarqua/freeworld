@@ -1,0 +1,25 @@
+# P00 v1 baseline verification
+date_utc: 2026-12-27T12:23:53Z
+expected_v1_archive_sha256_from_pack: 991704a70f64606cdbbec47732e2f4c372ede3fcb35145a0d122b99228d4c52b
+observed_archive_file_with_that_sha256: NOT PRESENT in workspace
+observed_workspace_zip: FreeWorld-Agent-Pack.zip sha256=fe1024c1699afa53636912cb20845b871690ecf36f3ea19afcdd95c7e531ab34
+source_tree: FreeWorld-Agent-Pack/FreeWorld (read-only reference)
+rollback_fixture: fixtures/v1-baseline (read-only copy)
+fixture_file_count: 57
+source_tree_file_count: 57
+sha256sums_manifest_lines: 56
+sha256sums_manifest_digest: e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2
+sha256sums_check_exit: 0 (all 56 listed files OK; see fixture-sha256-verify.txt)
+fixture_sorted_file_list_digest: bc2e65ad9f1f6d324fd86de006311d44c3ee40af4fc1c736ec8d6de3024a9e13
+pack_checksum_verify: PACK-SHA256SUMS 85 entries OK (exit 0)
+bin_atlas_bytes: 24
+bin_atlas_sha256: d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227
+bin_atlas_last_byte_hex: 6f (0x6f = 'o', no trailing newline)
+bin_atlas_literal: freeworld/v1/archipelago
+bin_key: 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+bin_genesis: []
+bin_contract_wasm_sha256: afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2
+bin_engine_wasm_sha256: a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2
+example_reed_landing_sha256: 6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d
+fixture_mode: read-only (chmod -R a-w)
+live_secret_scan: no private key blocks, signing keys, traveler files or node data; only public bin/key and disposable example identity

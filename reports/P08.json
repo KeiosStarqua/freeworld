@@ -1,0 +1,294 @@
+{
+  "task": "P08",
+  "status": "PASS",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture 56/56 checksums OK",
+    "P02": "PASS for protocol/JS bridge; Rust/WASM BLOCKED; docs/protocol-v2.md fixture version 1 unchanged",
+    "P03": "PASS for incremental/sync JS mirror; Rust/WASM BLOCKED; checkpoints acceleration-only; terminal markers proposed in new reducer state",
+    "P06": "PASS for motion JS mirror and src/motion; Rust/WASM BLOCKED; check_reach/action budget interfaces consumed by economy motion adapter",
+    "P07": "PASS for governance JS mirror/safety/passport; Rust/WASM BLOCKED; hidden/title-independent cancel semantics consumed by P08",
+    "v1_baseline_sha256sums_digest": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "rust_toolchain": "not invoked; local cargo/rustc prohibited; justrust unavailable",
+    "playwright": "absent; no browser run"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree at 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P08 files; no commit/stage; proposed shared-file patch reports/P08-integration.patch",
+  "changed_files": [
+    "rules/v2/economy.rs",
+    "balance/trade.json",
+    "balance/AGENTS.md",
+    "tests/economy/economy.mjs",
+    "tests/economy/economy.test.mjs",
+    "tests/economy/AGENTS.md",
+    "evidence/P08/**",
+    "reports/P08.md",
+    "reports/P08.json",
+    "reports/P08-integration.patch"
+  ],
+  "interface_diff": [
+    "rules/v2/economy.rs (created, not wired in mod.rs): explicit double-entry ledger Account::{Player,Escrow,Project,Source,Sink} keyed by economyGroup with stable asset IDs/classes; checked arithmetic/MAX_BALANCE; per-source/sink/category metrics; BalanceReport with terminal escrow assertions and one-unit CONSERVATION_DRIFT rejection; EconomyManifest authored realm sharing validation; player-created realm group realm:<eventId>; travel parks origin-group items and return reveals original bag with no cross-group transfer/exchange; Gather ID=(realm,x,z,generation); Plant ID=building event ID; owner Tend/Reap; distinct care steps, cycle counter, receipt keyed (plantId,cycle), once-only harvest, mill bonus once; Open optional water/effort charging; Stewarded signed operator tick cooldown and expiry; event-ID order IDs with atomic Offer/Buy/Cancel/DeliveryQuest/Expiry, terminal_orders tombstones, hidden display-only orders; bounded recipe bills aggregated first, unique non-executable crafted/design outputs, tool bonuses only active bag; typed signed SourceReceipt reward API (Loot/Quest/Community/Season); P06 motion gate apply_spatial_economy_intent validating reach/route/action budget before economy commit; embedded Rust tests unrun/uncompiled",
+    "balance/trade.json (freeworld.economy.balance.v1): proposed defaults/assets/classes/tool bonuses/recipes/construction costs/farm policy/trade bounds/authored realm groups/reconciliation categories/reward sources; mirrored constants in tests/economy/economy.mjs",
+    "tests/economy/economy.mjs + economy.test.mjs: Node JS mirror and 14-test verification suite (FW-025..FW-027 and invariants); not production authority",
+    "No shared files edited; no changes to rules/v2/mod.rs, rules/lib.rs, rules/game.rs, rules/v2/{codec,reference,profile,index,cache,sync,motion,governance}.rs, src/**, scripts/**, package.json, lock files, docs/**, existing AGENTS.md, fixtures or v1 WASM artifacts; frozen docs/protocol-v2.md fixture version 1 untouched",
+    "Proposed P00 protocol revision: v2 economy action semantics, operator tick canonical body [\"freeworld-operator-tick\",1,operator,index] and source receipt canonical body [\"freeworld-source-receipt\",1,source,receiptId,group,realm,actor,asset,amount] require a new fixture/protocol revision, namespace and profile ID before wire use; P03 checkpoints must include EconomyState terminal_orders/harvest_receipts/gathered/plants/ledger/opening/metrics under the new reducer version"
+  ],
+  "commands": [
+    {
+      "command": "node --test tests/economy/economy.test.mjs",
+      "exit_code": 0,
+      "result": "14 pass, 0 fail, ~3.4 s; Node v22.23.4",
+      "evidence": "evidence/P08/node-economy-tests.txt"
+    },
+    {
+      "command": "P08_WRITE_EVIDENCE=1 node --test tests/economy/economy.test.mjs > evidence/P08/node-economy-tests.txt 2>&1",
+      "exit_code": 0,
+      "result": "14 pass, 0 fail; wrote evidence/P08 JSON artifacts",
+      "evidence": "evidence/P08/node-economy-tests.txt"
+    },
+    {
+      "command": "node --test tests/v2/protocol.test.mjs > evidence/P08/protocol-v2-unchanged.txt 2>&1",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail",
+      "evidence": "evidence/P08/protocol-v2-unchanged.txt"
+    },
+    {
+      "command": "node --test tests/rules.test.mjs",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail",
+      "evidence": "evidence/P08/regression-tests.txt"
+    },
+    {
+      "command": "node --test tests/fixtures/reed-landing.test.mjs",
+      "exit_code": 0,
+      "result": "5 pass, 0 fail",
+      "evidence": "evidence/P08/regression-tests.txt"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P08/v1-fixture-check.txt 2>&1",
+      "exit_code": 0,
+      "result": "56 listed entries OK",
+      "evidence": "evidence/P08/v1-fixture-check.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh > evidence/P08/local-gate.txt 2>&1",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (release NO-GO)",
+      "evidence": "evidence/P08/local-gate.txt"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python": "3.14.8",
+    "platform": "Linux x86-64",
+    "rust": "not invoked (local cargo/rustc prohibited; justrust unavailable)",
+    "playwright": "absent",
+    "evidence": "evidence/P08/environment.txt"
+  },
+  "fixtures": [
+    "balance/trade.json",
+    "tests/economy/economy.mjs",
+    "tests/economy/economy.test.mjs",
+    "evidence/P08/fw-025.json",
+    "evidence/P08/fw-026.json",
+    "evidence/P08/fw-027-summary.json",
+    "evidence/P08/fw-027-seeds.json",
+    "evidence/P08/fw-027-shrunk-failures.json",
+    "evidence/P08/balance-report.json",
+    "evidence/P08/escrow-assertions.json",
+    "evidence/P08/recipe-bounds.json",
+    "evidence/P08/farm-cycles.json",
+    "evidence/P08/stewarded-farm.json",
+    "evidence/P08/reward-receipts.json",
+    "evidence/P08/motion-governance.json"
+  ],
+  "results": [
+    {
+      "claim": "Explicit double-entry ledger with checked arithmetic/atomic prepay validation",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "tests/economy/economy.test.mjs test 6; evidence/P08/recipe-bounds.json"
+    },
+    {
+      "claim": "Conservation invariants, per-source/sink/category reconciliation, terminal escrow assertions and 1-unit drift rejection",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "tests/economy/economy.test.mjs tests 5, 8, 12; evidence/P08/balance-report.json; evidence/P08/escrow-assertions.json"
+    },
+    {
+      "claim": "FW-025 race two buys + cancel yields exactly one close with totals 5 wood / 4 stone across all 6 arrival orders",
+      "status": "PASS",
+      "scope": "JS mirror, Open default; Stewarded uses same ledger/order logic",
+      "evidence": "evidence/P08/fw-025.json"
+    },
+    {
+      "claim": "FW-026 fourfold-yield custom realm harvest then restricted return has no restricted inflation and shows parked bags",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "evidence/P08/fw-026.json"
+    },
+    {
+      "claim": "FW-027 10,000 seeded economy traces with duplicate crops/listings: no negative balances, unexplained mints or double refunds; seed list and shrunk failures",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "evidence/P08/fw-027-summary.json; evidence/P08/fw-027-seeds.json; evidence/P08/fw-027-shrunk-failures.json"
+    },
+    {
+      "claim": "Economy groups, manifest sharing restriction, active-bag tool bonus only, bounded recipes and non-native/non-executable outputs",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "tests/economy/economy.test.mjs tests 6,7,14; evidence/P08/recipe-bounds.json"
+    },
+    {
+      "claim": "Farming care steps/cycle receipts/once-only harvest/mill bonus once/owner access/destroyed/stale/concurrent reap",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "evidence/P08/farm-cycles.json"
+    },
+    {
+      "claim": "Stewarded signed-tick cooldown only, P05-disabled unsupported, Open water/effort per action, no browser timer",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "evidence/P08/stewarded-farm.json; evidence/P08/motion-governance.json"
+    },
+    {
+      "claim": "P06 motion reach/action-cost validation before economy commit",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "evidence/P08/motion-governance.json"
+    },
+    {
+      "claim": "P07 hidden/title-independent cancel refunds once and matches governance TradeBook refund shape",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "tests/economy/economy.test.mjs test 11; evidence/P08/motion-governance.json"
+    },
+    {
+      "claim": "Typed signed source reward receipts for P10/P11 with duplicate/invalid rejection",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "evidence/P08/reward-receipts.json"
+    },
+    {
+      "claim": "Terminal order markers survive checkpoint clone/roundtrip and block duplicate replay",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "evidence/P08/escrow-assertions.json"
+    },
+    {
+      "claim": "Preserved v1/P02 regression: fixture 56/56, v1 rules 11/11, Reed 5/5, v2 protocol 9/9, local gate PASS",
+      "status": "PASS",
+      "scope": "prebuilt v1 WASM and Node tests",
+      "evidence": "evidence/P08/v1-fixture-check.txt; evidence/P08/regression-tests.txt; evidence/P08/protocol-v2-unchanged.txt; evidence/P08/local-gate.txt"
+    },
+    {
+      "claim": "Rust native tests and WASM compile of rules/v2/economy.rs",
+      "status": "BLOCKED",
+      "scope": "rules/v2/economy.rs embedded tests and integration",
+      "evidence": "evidence/P08/rust-blocked.txt; no cargo/rustc/justrust run; module not wired in rules/v2/mod.rs"
+    },
+    {
+      "claim": "Frozen protocol fixture version 1 economy wire/replay integration",
+      "status": "N/A",
+      "scope": "protocol-v2.md fixture version 1 unchanged; proposed new revision required for v2 economy action semantics/ticks/receipts",
+      "evidence": "reports/P08.md Proposed integration steps; docs/protocol-v2.md untouched"
+    },
+    {
+      "claim": "Browser/UI suite, live node/network/publication, release manifest",
+      "status": "UNTESTED",
+      "scope": "Playwright absent; prohibited for P08; P16 release NO-GO",
+      "evidence": "evidence/P08/environment.txt"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P08 JS test suite",
+      "value": "14 pass / 0 fail",
+      "unit": "tests",
+      "duration_ms": 3298.34,
+      "scope": "Node v22.23.4",
+      "evidence": "evidence/P08/node-economy-tests.txt"
+    },
+    {
+      "metric": "FW-025 permutations",
+      "value": "6/6 permutations, 1 close each; 5 wood / 4 stone totals",
+      "unit": "permutations",
+      "scope": "JS mirror",
+      "evidence": "evidence/P08/fw-025.json"
+    },
+    {
+      "metric": "FW-027 seeded traces",
+      "value": 10000,
+      "unit": "traces",
+      "scope": "seeds 0..9999, 249213 operations, 91839 expected rejections, 51314 balance rows, 0 failures",
+      "evidence": "evidence/P08/fw-027-summary.json"
+    },
+    {
+      "metric": "FW-027 seed file size",
+      "value": 98975,
+      "unit": "bytes",
+      "scope": "10000 seeds plus PRNG metadata",
+      "evidence": "evidence/P08/fw-027-seeds.json"
+    },
+    {
+      "metric": "Shrinker self-test",
+      "value": "6 -> 2 operations",
+      "unit": "operations",
+      "scope": "synthetic injected failure minimization",
+      "evidence": "evidence/P08/fw-027-shrunk-failures.json"
+    },
+    {
+      "metric": "FW-026 fourfold harvest base",
+      "value": 12,
+      "unit": "grain units",
+      "scope": "yield 4 x base 3; atlas-core supply diff empty; custom bag parked",
+      "evidence": "evidence/P08/fw-026.json"
+    },
+    {
+      "metric": "Farm mill bonus / seed / care steps",
+      "value": "2 bonus once per cycle, 1 seed, 2 care steps",
+      "unit": "units/steps",
+      "scope": "Open default farm; duplicate cycle harvest rejected",
+      "evidence": "evidence/P08/farm-cycles.json"
+    },
+    {
+      "metric": "P06 motion gate costs",
+      "value": "action 100, movement 100; budget 3200 movement / 3100 action after action",
+      "unit": "action points",
+      "scope": "JS motion mirror adapter",
+      "evidence": "evidence/P08/motion-governance.json"
+    },
+    {
+      "metric": "v1/P02 regression",
+      "value": "fixture 56/56; v1 rules 11/11; Reed 5/5; v2 protocol 9/9; local gate PASS",
+      "unit": "checks/tests",
+      "scope": "prebuilt v1 WASM/Node",
+      "evidence": "evidence/P08/v1-fixture-check.txt; evidence/P08/regression-tests.txt"
+    }
+  ],
+  "failure_evidence": [
+    "No failures in the P08 Node JS suite.",
+    "BLOCKED: Rust native/WASM compile and tests not run (rules/v2/economy.rs unchecked; evidence/P08/rust-blocked.txt).",
+    "N/A: frozen protocol fixture version 1 does not define v2 economy action semantics, operator ticks or source reward receipts; new protocol revision required from P00.",
+    "UNTESTED: browser/UI suite (Playwright absent) and live/network publication (prohibited, release NO-GO)."
+  ],
+  "residual_risks": [
+    "Uncompiled Rust may contain compile/borrow/type errors or diverge from the JS mirror until built on a permitted toolchain; root/checkpoint serialization of EconomyState is not yet pinned by a new protocol fixture.",
+    "Balance defaults in balance/trade.json are proposed and require design review; v2 farm base scales with realm yield (fourfold base 12) while mill bonus is fixed 2; v1 playback unchanged.",
+    "Reward receipts and signed operator ticks require configured trust anchors (reward_authority/operator_key) supplied by P05/P10/P11; Open has no default authority and rejects unconfigured receipts/ticks.",
+    "P09/P03 snapshots/checkpoints must include EconomyState terminal_orders/harvest_receipts/gathered/plants/ledger/opening/metrics under the new reducer version; otherwise terminal anti-replay markers or receipts could be lost across checkpoints.",
+    "Browser/UI rendering of parked inventory and governance visibility is not wired; P13 owns integration."
+  ],
+  "rollback": [
+    "Remove P08-created paths: rules/v2/economy.rs, balance/, tests/economy/, evidence/P08/, reports/P08.md, reports/P08.json, reports/P08-integration.patch.",
+    "No shared files were edited (rules/v2/mod.rs, rules/lib.rs, rules/game.rs, src/**, docs/**, fixtures/**, bin/**, dist/**, FreeWorld.html untouched); if reports/P08-integration.patch is later applied by P00, remove economy/motion module wiring and exports from rules/v2/mod.rs in the coordinated rollback.",
+    "Leave fixtures/v1-baseline/, v1 bin/dist/FreeWorld.html, docs/protocol-v2.md fixture version 1, tests/fixtures/v2/, P00-P07/P12 files and pre-existing user changes untouched."
+  ],
+  "next_owner": "P00 integration (apply reports/P08-integration.patch, approve protocol/fixture revision for v2 economy semantics/ticks/receipts and wire dispatch/roots/checkpoints) + permitted Rust/WASM build/test environment; then P09 snapshot inclusion, P10/P11 typed reward consumers, P13 UI parked/visibility rendering, P16 release gates."
+}

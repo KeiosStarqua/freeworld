@@ -1,0 +1,31 @@
+{
+  "case": "P03 tail extension",
+  "tail_extension_does_not_invoke_full_reducer": [
+    {
+      "profile": "open",
+      "checkpoints": [
+        2,
+        4,
+        6
+      ],
+      "common_prefix": 6,
+      "used_checkpoint_length": 6,
+      "replayed_records": 1,
+      "cache_hits_delta": 1,
+      "full_reducer_calls_delta": 0
+    },
+    {
+      "profile": "stewarded",
+      "checkpoints": [
+        2,
+        4,
+        6
+      ],
+      "common_prefix": 6,
+      "used_checkpoint_length": 6,
+      "replayed_records": 1,
+      "cache_hits_delta": 1,
+      "full_reducer_calls_delta": 0
+    }
+  ]
+}

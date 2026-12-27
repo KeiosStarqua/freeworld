@@ -1,0 +1,50 @@
+{
+  "equal_depth_order": [
+    "a2f2c37ecb526aa1115033bca1ba023c54aa0633402525e09c86f3d6972001b5",
+    "af67bebf4b39bc17ce47eb01c29a0853e95e82126b0d6185f4865a47467fbda6"
+  ],
+  "pending_missing": {
+    "e5eeda7b1538e8c27037e65c738a105f3f077b8094c7dffa7982addfea67cef3": [
+      "pending",
+      [
+        "38b5b9bf006a328450f294410036c58dc22dcc1b3d97b107920402831245879f"
+      ]
+    ]
+  },
+  "malformed_admission": [
+    {
+      "index": 0,
+      "code": "BAD_PREV_AUTHOR"
+    }
+  ],
+  "failed_spend": {
+    "outcome": [
+      "rejected",
+      "RULE_DENIED"
+    ],
+    "history": 1,
+    "head": {
+      "seq": 2,
+      "id": "95c2f737beea312dd09e1e932a14079a9110cc98dce5ba5026c717e1b95533a6"
+    }
+  },
+  "bad_prev": [
+    "rejected",
+    "BAD_PREV"
+  ],
+  "bad_realms": [
+    [
+      "rejected",
+      "BAD_REALM"
+    ],
+    [
+      "rejected",
+      "BAD_REALM"
+    ]
+  ],
+  "unknown_dep": [
+    "rejected",
+    "UNKNOWN_DEP"
+  ],
+  "stale_plan": "STALE_PLAN"
+}

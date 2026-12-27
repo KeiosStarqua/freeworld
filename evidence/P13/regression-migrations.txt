@@ -1,0 +1,52 @@
+TAP version 13
+# Subtest: P09 snapshot format: canonical sections, compression, bounds and forbidden fields
+ok 1 - P09 snapshot format: canonical sections, compression, bounds and forbidden fields
+  ---
+  duration_ms: 350.758843
+  type: 'test'
+  ...
+# Subtest: FW-028 migrate legacy map twice including open offer; identical genesis, claims reconciled, legacy unchanged
+ok 2 - FW-028 migrate legacy map twice including open offer; identical genesis, claims reconciled, legacy unchanged
+  ---
+  duration_ms: 216.651604
+  type: 'test'
+  ...
+# Subtest: FW-029 truncate archive and interrupt atomic replacement: no invalid activation, good predecessor retained
+ok 3 - FW-029 truncate archive and interrupt atomic replacement: no invalid activation, good predecessor retained
+  ---
+  duration_ms: 43.933776
+  type: 'test'
+  ...
+# Subtest: FW-030 receive old branch after acceleration cache: original log recoverable, reference equal, no blind pruning
+ok 4 - FW-030 receive old branch after acceleration cache: original log recoverable, reference equal, no blind pruning
+  ---
+  duration_ms: 37.616373
+  type: 'test'
+  ...
+# Subtest: FW-031 restore certified bundle and deliver covered records again: zero replayed payouts, missing archive blocks deletion
+ok 5 - FW-031 restore certified bundle and deliver covered records again: zero replayed payouts, missing archive blocks deletion
+  ---
+  duration_ms: 37.642683
+  type: 'test'
+  ...
+# Subtest: P09 re-run with P10 encounter and P11 progression/season/project fields populated
+ok 6 - P09 re-run with P10 encounter and P11 progression/season/project fields populated
+  ---
+  duration_ms: 106.546474
+  type: 'test'
+  ...
+# Subtest: P09 pinned snapshot vector matches canonical format
+ok 7 - P09 pinned snapshot vector matches canonical format
+  ---
+  duration_ms: 1.8729
+  type: 'test'
+  ...
+1..7
+# tests 7
+# suites 0
+# pass 7
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 909.463831

@@ -1,0 +1,187 @@
+{
+  "schema": "freeworld.progression.rewards.v1",
+  "xpRules": [
+    {
+      "id": "landmark_discover",
+      "event": "landmark_discover",
+      "amount": 10,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "building_complete",
+      "event": "building_complete",
+      "amount": 15,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "crop_cycle",
+      "event": "crop_cycle",
+      "amount": 5,
+      "cap_scope": "project",
+      "cap": 40
+    },
+    {
+      "id": "project_stage",
+      "event": "project_stage",
+      "amount": 30,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "quest_complete",
+      "event": "quest_complete",
+      "amount": 30,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "expedition_complete",
+      "event": "expedition_complete",
+      "amount": 15,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "story_grant",
+      "event": "story_grant",
+      "amount": 25,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "season_objective",
+      "event": "season_objective",
+      "amount": 25,
+      "cap_scope": "unique",
+      "cap": 0
+    }
+  ],
+  "rewards": [
+    {
+      "id": "reward.first_landing",
+      "source": "quest",
+      "asset": "plank",
+      "amount": 2
+    },
+    {
+      "id": "reward.explorer",
+      "source": "quest",
+      "asset": "lantern",
+      "amount": 1
+    },
+    {
+      "id": "reward.builder",
+      "source": "quest",
+      "asset": "cloth",
+      "amount": 1
+    },
+    {
+      "id": "reward.cultivator",
+      "source": "quest",
+      "asset": "bread",
+      "amount": 1
+    },
+    {
+      "id": "reward.coop_lighthouse",
+      "source": "community",
+      "asset": "lantern",
+      "amount": 2
+    },
+    {
+      "id": "reward.coop_grove",
+      "source": "community",
+      "asset": "bread",
+      "amount": 2
+    },
+    {
+      "id": "reward.coop_archive",
+      "source": "community",
+      "asset": "cloth",
+      "amount": 2
+    },
+    {
+      "id": "reward.peaceful",
+      "source": "quest",
+      "asset": "crystal",
+      "amount": 1
+    },
+    {
+      "id": "reward.restoration_prep",
+      "source": "quest",
+      "asset": "plank",
+      "amount": 2
+    },
+    {
+      "id": "reward.restoration",
+      "source": "season",
+      "asset": "lantern",
+      "amount": 1
+    },
+    {
+      "id": "reward.expedition",
+      "source": "season",
+      "asset": "grain",
+      "amount": 2
+    },
+    {
+      "id": "reward.memorial",
+      "source": "community",
+      "asset": "cloth",
+      "amount": 1
+    }
+  ],
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "exploration",
+      "id": "lookout_trail"
+    },
+    {
+      "level": 2,
+      "kind": "recipe",
+      "id": "plank_recipe"
+    },
+    {
+      "level": 3,
+      "kind": "decoration",
+      "id": "hearth_banner"
+    },
+    {
+      "level": 4,
+      "kind": "exploration",
+      "id": "tidewash_map"
+    },
+    {
+      "level": 5,
+      "kind": "recipe",
+      "id": "lantern_recipe"
+    },
+    {
+      "level": 6,
+      "kind": "decoration",
+      "id": "garden_arch"
+    },
+    {
+      "level": 7,
+      "kind": "exploration",
+      "id": "emberkiln_compass"
+    },
+    {
+      "level": 8,
+      "kind": "recipe",
+      "id": "bread_recipe"
+    },
+    {
+      "level": 9,
+      "kind": "decoration",
+      "id": "memorial_plaque"
+    },
+    {
+      "level": 10,
+      "kind": "exploration",
+      "id": "restoration_beacon"
+    }
+  ]
+}

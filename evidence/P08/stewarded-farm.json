@@ -1,0 +1,13 @@
+{
+  "cooldownTicks": 1,
+  "tickAccepted": [
+    10,
+    11
+  ],
+  "sameTickRejected": "COOLDOWN",
+  "badSignatureRejected": "BAD_TICK_SIGNATURE",
+  "missingTickRejected": "INVALID_TICK",
+  "p05Disabled": "STEWARDED_UNSUPPORTED",
+  "openNoTickCooldown": true,
+  "clientClockInputs": 0
+}

@@ -1,0 +1,26 @@
+{
+  "terminalMarkerSurvivesCheckpoint": true,
+  "duplicateOfferRejected": "ORDER_ID_EXISTS",
+  "insufficientPaymentAtomic": true,
+  "deterministicExpiryRefundedOnce": true,
+  "signedTickExpiryOpenRejected": "STEWARDED_UNSUPPORTED",
+  "signedTickExpiryStewardedAcceptedOnce": true,
+  "questSettlement": {
+    "order": "00000000000000000000000000000000000000000000000000000000000002d0",
+    "status": "filled",
+    "buyer": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "seller": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "paid": {
+      "asset": "stone",
+      "amount": 2
+    },
+    "received": {
+      "asset": "wood",
+      "amount": 3
+    }
+  },
+  "terminalOrders": [
+    "00000000000000000000000000000000000000000000000000000000000002bd"
+  ],
+  "openOrders": []
+}

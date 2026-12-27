@@ -1,0 +1,16 @@
+{
+  "results": [
+    {
+      "profile": "open",
+      "cache_invalidations": 2,
+      "signature_cache_corrupt": 1,
+      "root_matches_full_replay": true
+    },
+    {
+      "profile": "stewarded",
+      "cache_invalidations": 2,
+      "signature_cache_corrupt": 1,
+      "root_matches_full_replay": true
+    }
+  ]
+}

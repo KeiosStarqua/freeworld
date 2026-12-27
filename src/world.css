@@ -29,7 +29,12 @@ button {
 button:active {
   transform: translateY(1px);
 }
-button:focus-visible {
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+#big:focus-visible,
+#game:focus-visible {
   outline: 3px solid #ffce6a;
   outline-offset: 2px;
 }
@@ -244,8 +249,8 @@ h1 {
   gap: 7px;
 }
 #utilities button {
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -274,6 +279,8 @@ h1 {
 }
 #bar button {
   width: 75px;
+  min-width: 44px;
+  min-height: 44px;
   position: relative;
   border-radius: 12px;
   background: #ffffff0b;
@@ -312,6 +319,7 @@ kbd {
   max-width: 90vw;
 }
 #act {
+  min-height: 44px;
   padding: 9px 18px 9px 10px;
   display: flex;
   gap: 10px;
@@ -405,6 +413,9 @@ kbd {
   display: flex;
   gap: 10px;
 }
+#welcome button {
+  min-height: 44px;
+}
 #panel {
   position: absolute;
   right: 18px;
@@ -434,6 +445,8 @@ h1 {
 }
 #close {
   font-size: 26px;
+  min-width: 44px;
+  min-height: 44px;
   padding: 0 6px;
   line-height: 1.2;
 }
@@ -460,6 +473,7 @@ p {
   overflow-wrap: anywhere;
 }
 #page button {
+  min-height: 44px;
   border-radius: 9px;
   background: #256250;
   color: #fff9e6;
@@ -504,9 +518,11 @@ label {
   font-size: 13px;
 }
 input,
-select {
+select,
+textarea {
   display: block;
   width: 100%;
+  min-height: 44px;
   padding: 8px;
   background: #fffcf1;
   border: 1px solid #c5bb9f;
@@ -701,5 +717,237 @@ select {
 @media (max-height: 490px) {
   #passport {
     top: 80px;
+  }
+}
+
+/* P13 accessibility, mobile and journey UI. */
+.sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+#start {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  overflow: auto;
+  padding: max(18px, env(safe-area-inset-top)) 16px 28px;
+  background: #0f2624f2;
+  color: #fff4d3;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 12px;
+}
+#start[hidden] {
+  display: none;
+}
+#start .start-card {
+  width: min(640px, 100%);
+  background: #173b38;
+  border: 1px solid #d8c69a66;
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: 0 10px 40px #06171680;
+}
+#start h1 {
+  font-size: 30px;
+  margin: 0 0 4px;
+}
+#start p {
+  margin: 4px 0 10px;
+  color: #f0e1bc;
+}
+#start .start-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+  margin: 10px 0;
+}
+#start .start-row {
+  background: #0f2b2b;
+  border: 1px solid #fff2bd22;
+  border-radius: 11px;
+  padding: 9px 11px;
+  min-width: 0;
+}
+#start .start-row b {
+  display: block;
+  color: #ffda87;
+  font-size: 11px;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  margin-bottom: 3px;
+}
+#start .start-row span {
+  overflow-wrap: anywhere;
+  font-size: 13px;
+}
+#start .start-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+#start button {
+  min-height: 44px;
+  border-radius: 11px;
+  padding: 9px 14px;
+  font-weight: 700;
+  background: #2f725b;
+  color: #fff9e6;
+}
+#start button.alt {
+  background: #e9dabc;
+  color: #184039;
+}
+#start button.primary {
+  background: #d79a4b;
+  color: #1b2f25;
+}
+#start button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+#correction {
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  top: 84px;
+  z-index: 8;
+  width: min(520px, 92vw);
+  background: #fff2d6f5;
+  color: #1d3a34;
+  border: 2px solid #c9773f;
+  border-radius: 14px;
+  padding: 10px 12px;
+  box-shadow: 0 8px 24px #0a242466;
+  pointer-events: auto;
+  overflow-wrap: anywhere;
+}
+#correction b {
+  display: block;
+  margin-bottom: 4px;
+}
+#correction .correction-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+#correction button {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  background: #256250;
+  color: #fff9e6;
+  font-weight: 700;
+}
+#correction button.alt {
+  background: #e9dabc;
+  color: #184039;
+}
+#passport {
+  min-height: 44px;
+  max-width: min(270px, 82vw);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+#panel textarea {
+  font: inherit;
+  color: inherit;
+}
+#page .hint {
+  color: #526953;
+  font-size: 12px;
+}
+#page .badge {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #e9dabc;
+  color: #184039;
+  font-size: 11px;
+  font-weight: 700;
+  margin-left: 4px;
+}
+#page .badge.warn {
+  background: #f3c58a;
+  color: #5a3314;
+}
+#page .muted {
+  opacity: 0.8;
+}
+#page .bar {
+  height: 7px;
+  background: #d9cfb2;
+  border-radius: 6px;
+  overflow: hidden;
+  margin: 5px 0;
+}
+#page .bar > i {
+  display: block;
+  height: 100%;
+  background: #2f725b;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+@media (max-width: 420px) {
+  #bar {
+    left: 8px;
+    right: 8px;
+    translate: none;
+    width: auto;
+    max-width: none;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px;
+    bottom: 8px;
+    padding: 4px;
+  }
+  #bar button {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 4px 0;
+  }
+  #actionbox {
+    bottom: 112px;
+  }
+  #stick {
+    bottom: 112px;
+  }
+  #utilities {
+    top: 132px;
+  }
+  #panel {
+    max-height: calc(100% - 122px);
+  }
+}
+@media (max-height: 490px) {
+  #stick {
+    bottom: 64px;
+    width: 56px;
+    height: 56px;
+  }
+  #panel {
+    max-height: calc(100% - 84px);
+  }
+  #page {
+    padding-bottom: 24px;
   }
 }

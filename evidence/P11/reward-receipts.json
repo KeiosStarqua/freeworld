@@ -1,0 +1,32 @@
+{
+  "rewardId": "reward.first_landing",
+  "fields": {
+    "source": "quest",
+    "receiptId": "150eb01f659f67e3c9527ad38ecb2729a2006a7a4f66cfdfb8badf1c266d1e61",
+    "group": "atlas-core",
+    "realm": "haven",
+    "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "asset": "plank",
+    "amount": 2
+  },
+  "claim": {
+    "duplicate": false,
+    "grant": {
+      "receiptId": "150eb01f659f67e3c9527ad38ecb2729a2006a7a4f66cfdfb8badf1c266d1e61",
+      "source": "quest",
+      "group": "atlas-core",
+      "realm": "haven",
+      "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "asset": "plank",
+      "amount": 2
+    }
+  },
+  "duplicateCode": "REWARD_ALREADY_CLAIMED",
+  "forgedAmountCode": "REWARD_MISMATCH",
+  "badSignatureCode": "BAD_RECEIPT_SIGNATURE",
+  "plankBalance": 2,
+  "usedReceipts": [
+    "150eb01f659f67e3c9527ad38ecb2729a2006a7a4f66cfdfb8badf1c266d1e61"
+  ],
+  "conserved": true
+}

@@ -80,7 +80,7 @@ impl Player {
         }
     }
 }
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Building {
     pub kind: String,
     pub by: String,
@@ -89,12 +89,12 @@ pub struct Building {
     pub x: i32,
     pub z: i32,
 }
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Nation {
     pub name: String,
     pub closed: bool,
 }
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Trade {
     pub by: String,
     pub give: String,
@@ -103,7 +103,7 @@ pub struct Trade {
     pub count: u32,
     pub title: String,
 }
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct Design {
     pub by: String,
     pub name: String,
@@ -111,7 +111,7 @@ pub struct Design {
     pub material: String,
     pub amount: u8,
 }
-#[derive(Serialize, Default)]
+#[derive(Serialize, Clone, Default)]
 pub struct Realm {
     pub name: String,
     pub seed: u32,
@@ -125,7 +125,7 @@ pub struct Realm {
     pub trades: Map<String, Trade>,
     pub notes: Map<String, (String, String)>,
 }
-#[derive(Serialize, Default)]
+#[derive(Serialize, Clone, Default)]
 pub struct Game {
     pub players: Map<String, Player>,
     pub realms: Map<String, Realm>,

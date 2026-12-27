@@ -1,0 +1,798 @@
+{
+  "case": "FW-043",
+  "status": "PASS",
+  "scope": "real Freenet 1.0.0 three-peer closed loopback network with UDP iptables partition; compiled v1 atlas contract/WASM (v2 contract WASM BLOCKED)",
+  "profile": "open (v1 compiled contract; Stewarded not available in v1 contract)",
+  "tier": "pilot",
+  "seed": 20261227,
+  "started_at": "2026-12-27T16:01:04.603Z",
+  "environment": {
+    "os": "Linux 7.0.0-34-generic x64",
+    "distro": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-34-generic",
+    "cpu_model": "AMD Ryzen 5 5500U with Radeon Graphics",
+    "cpu_count": 12,
+    "total_memory_bytes": 32408576000,
+    "assigned_memory_bytes": 32408576000,
+    "mem_total_kb": 31649000,
+    "loadavg": "1.14 1.30 1.24 2/2867 596953",
+    "node": "v22.23.4",
+    "freenet": "Freenet version: 1.0.0 (7907b3fce619)",
+    "fdev": "Freenet Development Tool 0.3.344",
+    "playwright": false,
+    "lab_netns": true,
+    "tool_note": "P14 lab uses Linux user+network namespace, loopback only, synthetic keys; no browser/Chromium and no Rust/cargo.",
+    "metadata_correction": "hardwareProfile probe fixed in scripts/lab/cluster.mjs; playwright=false and lab_netns=true verified from actual environment"
+  },
+  "completed_at": "2026-12-27T16:02:35.008Z",
+  "checks": {
+    "real_three_peer_topology_before_partition": true,
+    "initial_equal_roots": true,
+    "partition_applied_udp_drop": true,
+    "partition_isolated_A_from_BC": true,
+    "partition_duration_60s": true,
+    "C_dependent_action_delivered_first": true,
+    "race_actions_delivered_on_both_sides": true,
+    "heal_removed_rules": true,
+    "converged_equal_roots": true,
+    "equal_roots_within_60s": true,
+    "three_stable_samples_5s_apart": true,
+    "one_settlement": true,
+    "one_contested_gather_applied": true,
+    "listing_closed": true,
+    "zero_unresolved_ids": true,
+    "zero_silently_lost_durable_submissions": true,
+    "zero_supply_drift": true,
+    "zero_duplicate_rewards": true,
+    "restart_B_from_disk_equal_root": true,
+    "fresh_replacement_D_equal_root_without_file_transfer": true,
+    "cleanup_no_leftovers": true
+  },
+  "topology_before_partition": {
+    "captured_at": "2026-12-27T16:01:07.226Z",
+    "distinct_peer_ids": true,
+    "peer_id_count": 3,
+    "nodes": {
+      "A": {
+        "peerId": "2MJuwxqWz4BTTRz2K",
+        "type": "gateway",
+        "listeningAddress": "127.0.0.1:34100",
+        "location": "0.348467",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "3uURmCGdp4UnkAuNz",
+            "address": "127.0.0.1:34102"
+          },
+          {
+            "peerId": "fpu2SbYU23ezV8D6",
+            "address": "127.0.0.1:34101"
+          }
+        ]
+      },
+      "B": {
+        "peerId": "fpu2SbYU23ezV8D6",
+        "type": "regular",
+        "listeningAddress": "127.0.0.1:34101",
+        "location": "0.839218",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "2MJuwxqWz4BTTRz2K",
+            "address": "127.0.0.1:34100"
+          },
+          {
+            "peerId": "3uURmCGdp4UnkAuNz",
+            "address": "127.0.0.1:34102"
+          }
+        ]
+      },
+      "C": {
+        "peerId": "3uURmCGdp4UnkAuNz",
+        "type": "regular",
+        "listeningAddress": "127.0.0.1:34102",
+        "location": "0.952791",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "2MJuwxqWz4BTTRz2K",
+            "address": "127.0.0.1:34100"
+          },
+          {
+            "peerId": "fpu2SbYU23ezV8D6",
+            "address": "127.0.0.1:34101"
+          }
+        ]
+      }
+    }
+  },
+  "topology_after_recovery": {
+    "captured_at": "2026-12-27T16:02:28.967Z",
+    "distinct_peer_ids": true,
+    "peer_id_count": 3,
+    "nodes": {
+      "A": {
+        "peerId": "2MJuwxqWz4BTTRz2K",
+        "type": "gateway",
+        "listeningAddress": "127.0.0.1:34100",
+        "location": "0.348467",
+        "activeConnections": 3,
+        "connectedPeers": [
+          {
+            "peerId": "3uURmCGdp4UnkAuNz",
+            "address": "127.0.0.1:34102"
+          },
+          {
+            "peerId": "4rpbq3Ny7dtUHom3z",
+            "address": "127.0.0.1:34103"
+          },
+          {
+            "peerId": "fpu2SbYU23ezV8D6",
+            "address": "127.0.0.1:34101"
+          }
+        ]
+      },
+      "C": {
+        "peerId": "3uURmCGdp4UnkAuNz",
+        "type": "regular",
+        "listeningAddress": "127.0.0.1:34102",
+        "location": "0.952791",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "2MJuwxqWz4BTTRz2K",
+            "address": "127.0.0.1:34100"
+          },
+          {
+            "peerId": "4rpbq3Ny7dtUHom3z",
+            "address": "127.0.0.1:34103"
+          }
+        ]
+      },
+      "D": {
+        "peerId": "4rpbq3Ny7dtUHom3z",
+        "type": "regular",
+        "listeningAddress": "127.0.0.1:34103",
+        "location": "0.580745",
+        "activeConnections": 2,
+        "connectedPeers": [
+          {
+            "peerId": "2MJuwxqWz4BTTRz2K",
+            "address": "127.0.0.1:34100"
+          },
+          {
+            "peerId": "3uURmCGdp4UnkAuNz",
+            "address": "127.0.0.1:34102"
+          }
+        ]
+      }
+    }
+  },
+  "actions": {
+    "setup": {
+      "sellerGather": "1f69656459446f23ed51fb6cb4f72340",
+      "offer": "ed51d512867bfa7cb9380c8aae46d855",
+      "buyerAGather": "206236687761dfc892eb6aaa7632b5a3",
+      "buyerBGather": "645cc7a7ebdfb05dabca76dce0edf645",
+      "caraGather": "8d1fae84c61dbe5a3235cd27f0941a50"
+    },
+    "race": {
+      "contested_tile": [
+        3,
+        4
+      ],
+      "listing_id": "ed51d512867bfa7cb9380c8aae46d855",
+      "A": {
+        "gather": "ee07498edc1ca749d5b64dbfd73b3b70",
+        "buy": "0a79e63263e27d059b1a6e1d3658bb2c"
+      },
+      "B": {
+        "gather": "4dbbe0e92ee94aa2ddb22c4ba702659e",
+        "buy": "7fb8da7a066ef778d88a4333a259d0f7"
+      },
+      "C": {
+        "dependent_craft": "5a9e452b69d4692926c2ad1821a08c5a",
+        "parent": "8d1fae84c61dbe5a3235cd27f0941a50"
+      }
+    },
+    "submitted_ids": [
+      "0a79e63263e27d059b1a6e1d3658bb2c",
+      "1f69656459446f23ed51fb6cb4f72340",
+      "206236687761dfc892eb6aaa7632b5a3",
+      "4dbbe0e92ee94aa2ddb22c4ba702659e",
+      "5a9e452b69d4692926c2ad1821a08c5a",
+      "645cc7a7ebdfb05dabca76dce0edf645",
+      "7fb8da7a066ef778d88a4333a259d0f7",
+      "8d1fae84c61dbe5a3235cd27f0941a50",
+      "ed51d512867bfa7cb9380c8aae46d855",
+      "ee07498edc1ca749d5b64dbfd73b3b70"
+    ]
+  },
+  "initial": {
+    "roots": {
+      "A": "8aeeb7fdc1d2097f1adb00947ddb33d0d2554af8fb1ac879d05b36edc6a2a5ef",
+      "B": "8aeeb7fdc1d2097f1adb00947ddb33d0d2554af8fb1ac879d05b36edc6a2a5ef",
+      "C": "8aeeb7fdc1d2097f1adb00947ddb33d0d2554af8fb1ac879d05b36edc6a2a5ef"
+    },
+    "setup_ack_ms": 45.6657610000002,
+    "listing_open": true
+  },
+  "partition": {
+    "rules": [
+      "INPUT udp 34100->34101 DROP",
+      "OUTPUT udp 34100->34101 DROP",
+      "INPUT udp 34101->34100 DROP",
+      "OUTPUT udp 34101->34100 DROP",
+      "INPUT udp 34100->34102 DROP",
+      "OUTPUT udp 34100->34102 DROP",
+      "INPUT udp 34102->34100 DROP",
+      "OUTPUT udp 34102->34100 DROP"
+    ],
+    "rules_count": 8,
+    "duration_ms": 60010.404825000005,
+    "isolated": true,
+    "a_leaked_ids": [],
+    "bc_leaked_ids": [],
+    "snapshot": {
+      "A": {
+        "eventCount": 7,
+        "durableCount": 7,
+        "durableRoot": "939bf9d07958c78d11c4a4257366142488d068033765520704a63b0ffafc7199",
+        "stateDigest": "1b0ae0e73a872ed0a21243cce0c755dd62efde10d624fb6ad697a0e0368013aa",
+        "outcomeDigest": "3a77d2e52cd2edcc38359fd17efa037815c6ded60ff07106dc644449b174e1f2",
+        "inventoryDigest": "36ec891d98f68658bd78169c14474395979685cac591cc27373c48b420b05b5a",
+        "appliedCount": 7,
+        "rejectedCount": 0,
+        "unresolvedIds": [],
+        "openTradeIds": [],
+        "supply": {
+          "seed": 3,
+          "wood": 9,
+          "stone": 6
+        },
+        "rejected": {}
+      },
+      "B": {
+        "eventCount": 8,
+        "durableCount": 8,
+        "durableRoot": "1045e36063993598671bbe429c1394bd8cf0f1d66340ce457440e1e659598530",
+        "stateDigest": "ec9e71f49d8050104f1f25ef07a3388648c5e4b132e422f20e7a6d347a9d0416",
+        "outcomeDigest": "740758b6f8bf204b03e3cc5b87a806beb85c6848cb025332bf3b9dc790818884",
+        "inventoryDigest": "4bbb93debd7490be7de81e346c557167a07c81b155eb3599a66fd0558946701f",
+        "appliedCount": 8,
+        "rejectedCount": 0,
+        "unresolvedIds": [],
+        "openTradeIds": [],
+        "supply": {
+          "plank": 2,
+          "seed": 3,
+          "wood": 7,
+          "stone": 6
+        },
+        "rejected": {}
+      },
+      "C": {
+        "eventCount": 7,
+        "durableCount": 7,
+        "durableRoot": "28f9e1bd1b26e7be58f1c03dfb5e36f8a952c274e54ef5a092f32376be983fa7",
+        "stateDigest": "4951b599193cc9cef6da0f0a927e8891eba2d3ac553c6f5f2d5e847c1a5f6bd1",
+        "outcomeDigest": "39bad367c84a2ec0568097095c478579a709a1da9f0cf258d35c17b10e84acd9",
+        "inventoryDigest": "530f3dafaa755b8c3fa7a7abdf0a487ffcdde9b34095c76aeeda5ca395677b4e",
+        "appliedCount": 7,
+        "rejectedCount": 0,
+        "unresolvedIds": [],
+        "openTradeIds": [
+          "ed51d512867bfa7cb9380c8aae46d855"
+        ],
+        "supply": {
+          "plank": 2,
+          "seed": 3,
+          "wood": 7,
+          "stone": 6
+        },
+        "rejected": {}
+      }
+    },
+    "end_roots": {
+      "A": "939bf9d07958c78d11c4a4257366142488d068033765520704a63b0ffafc7199",
+      "B": "1045e36063993598671bbe429c1394bd8cf0f1d66340ce457440e1e659598530",
+      "C": "1045e36063993598671bbe429c1394bd8cf0f1d66340ce457440e1e659598530"
+    }
+  },
+  "healing": {
+    "deleted_count": 8,
+    "expected_count": 8,
+    "leftover_drop_rules": [],
+    "first_equal_ms": 1314.5467389999976,
+    "stable_samples": [
+      {
+        "sample": 1,
+        "elapsed_ms": 1314.7,
+        "offsets_from_first_ms": 0.1,
+        "equal": true,
+        "roots": {
+          "A": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "B": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "C": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab"
+        }
+      },
+      {
+        "sample": 2,
+        "elapsed_ms": 6548,
+        "offsets_from_first_ms": 5233.5,
+        "equal": true,
+        "roots": {
+          "A": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "B": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "C": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab"
+        }
+      },
+      {
+        "sample": 3,
+        "elapsed_ms": 11785.8,
+        "offsets_from_first_ms": 10471.2,
+        "equal": true,
+        "roots": {
+          "A": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "B": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "C": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab"
+        }
+      }
+    ],
+    "stable_samples_full": [
+      {
+        "sample": 1,
+        "elapsed_ms": 1314.7,
+        "offsets_from_first_ms": 0.1,
+        "equal": true,
+        "roots": {
+          "A": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "B": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "C": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab"
+        },
+        "peers": {
+          "A": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          },
+          "B": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          },
+          "C": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          }
+        }
+      },
+      {
+        "sample": 2,
+        "elapsed_ms": 6548,
+        "offsets_from_first_ms": 5233.5,
+        "equal": true,
+        "roots": {
+          "A": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "B": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "C": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab"
+        },
+        "peers": {
+          "A": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          },
+          "B": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          },
+          "C": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          }
+        }
+      },
+      {
+        "sample": 3,
+        "elapsed_ms": 11785.8,
+        "offsets_from_first_ms": 10471.2,
+        "equal": true,
+        "roots": {
+          "A": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "B": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+          "C": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab"
+        },
+        "peers": {
+          "A": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          },
+          "B": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          },
+          "C": {
+            "eventCount": 10,
+            "durableCount": 10,
+            "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+            "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+            "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+            "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+            "appliedCount": 8,
+            "rejectedCount": 2,
+            "unresolvedIds": [],
+            "openTradeIds": [],
+            "supply": {
+              "plank": 2,
+              "seed": 3,
+              "wood": 7,
+              "stone": 6
+            },
+            "rejected": {
+              "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+              "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+            }
+          }
+        }
+      }
+    ],
+    "continuous_equality": true,
+    "final_elapsed_ms": 11785.8,
+    "poll_count": 46,
+    "poll_errors": 0,
+    "hard_timeout_ms": 120000,
+    "equal_root_target_ms": 60000
+  },
+  "final_analysis": {
+    "submitted_count": 10,
+    "final_event_count": 10,
+    "final_applied_count": 8,
+    "final_rejected_count": 2,
+    "missing_submitted": [],
+    "unresolved_ids": [],
+    "rejected_reasons": {
+      "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+      "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+    },
+    "applied_ids": [
+      "1f69656459446f23ed51fb6cb4f72340",
+      "206236687761dfc892eb6aaa7632b5a3",
+      "645cc7a7ebdfb05dabca76dce0edf645",
+      "8d1fae84c61dbe5a3235cd27f0941a50",
+      "4dbbe0e92ee94aa2ddb22c4ba702659e",
+      "5a9e452b69d4692926c2ad1821a08c5a",
+      "ed51d512867bfa7cb9380c8aae46d855",
+      "0a79e63263e27d059b1a6e1d3658bb2c"
+    ],
+    "buy_ids": [
+      "0a79e63263e27d059b1a6e1d3658bb2c",
+      "7fb8da7a066ef778d88a4333a259d0f7"
+    ],
+    "buy_applied": [
+      "0a79e63263e27d059b1a6e1d3658bb2c"
+    ],
+    "buy_rejected": [
+      "7fb8da7a066ef778d88a4333a259d0f7"
+    ],
+    "settlement_count": 1,
+    "contested_tile": [
+      3,
+      4
+    ],
+    "contested_gather_ids": [
+      "ee07498edc1ca749d5b64dbfd73b3b70",
+      "4dbbe0e92ee94aa2ddb22c4ba702659e"
+    ],
+    "contested_applied": [
+      "4dbbe0e92ee94aa2ddb22c4ba702659e"
+    ],
+    "contested_rejected": [
+      "ee07498edc1ca749d5b64dbfd73b3b70"
+    ],
+    "dependent_craft_id": "5a9e452b69d4692926c2ad1821a08c5a",
+    "dependent_craft_parent_id": "8d1fae84c61dbe5a3235cd27f0941a50",
+    "dependent_craft_applied": true,
+    "listing_id": "ed51d512867bfa7cb9380c8aae46d855",
+    "order_status": "closed",
+    "open_trade_ids": [],
+    "supply": {
+      "plank": 2,
+      "seed": 3,
+      "wood": 7,
+      "stone": 6
+    },
+    "expected_supply": {
+      "plank": 2,
+      "seed": 3,
+      "stone": 6,
+      "wood": 7
+    },
+    "supply_matches_expected": true,
+    "supply_equal_across_peers": true,
+    "supply_drift": 0,
+    "duplicate_rewards": 0,
+    "silently_lost_durable_submissions": 0,
+    "root_divergence_after_recovery": false,
+    "peers_at_final": {
+      "A": {
+        "eventCount": 10,
+        "durableCount": 10,
+        "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+        "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+        "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+        "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+        "appliedCount": 8,
+        "rejectedCount": 2,
+        "unresolvedIds": [],
+        "openTradeIds": [],
+        "supply": {
+          "plank": 2,
+          "seed": 3,
+          "wood": 7,
+          "stone": 6
+        },
+        "rejected": {
+          "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+          "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+        }
+      },
+      "B": {
+        "eventCount": 10,
+        "durableCount": 10,
+        "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+        "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+        "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+        "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+        "appliedCount": 8,
+        "rejectedCount": 2,
+        "unresolvedIds": [],
+        "openTradeIds": [],
+        "supply": {
+          "plank": 2,
+          "seed": 3,
+          "wood": 7,
+          "stone": 6
+        },
+        "rejected": {
+          "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+          "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+        }
+      },
+      "C": {
+        "eventCount": 10,
+        "durableCount": 10,
+        "durableRoot": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+        "stateDigest": "949f115896b35c1d6ad3793fb824a5d10f31c4c0d53d31dfff2a79ef16b82068",
+        "outcomeDigest": "b38a0ce992e2910deb1399a7f17129269818b4e380e5f98ecc314f1808c1163e",
+        "inventoryDigest": "4ae634fd8c35aff51f7edbf119a406ac862810e81dfc72d548ced1cfc017524c",
+        "appliedCount": 8,
+        "rejectedCount": 2,
+        "unresolvedIds": [],
+        "openTradeIds": [],
+        "supply": {
+          "plank": 2,
+          "seed": 3,
+          "wood": 7,
+          "stone": 6
+        },
+        "rejected": {
+          "7fb8da7a066ef778d88a4333a259d0f7": "Listing already closed",
+          "ee07498edc1ca749d5b64dbfd73b3b70": "Already gathered"
+        }
+      }
+    }
+  },
+  "restart_from_disk": {
+    "stopped": {
+      "name": "B",
+      "pid": 596984,
+      "exitCode": 0,
+      "forcedKill": false
+    },
+    "restart_start_elapsed_ms": 2289.0743099999963,
+    "equal_root_after_restart": true,
+    "event_count_after_restart": 10,
+    "peer_id_before": "fpu2SbYU23ezV8D6",
+    "peer_id_after": "fpu2SbYU23ezV8D6",
+    "same_persisted_peer_identity": true,
+    "durable_root": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab"
+  },
+  "fresh_replacement": {
+    "replaced_node": "B",
+    "fresh_node_alias": "D",
+    "fresh_node_peer_id": "4rpbq3Ny7dtUHom3z",
+    "distinct_from_original_peers": true,
+    "fresh_data_dir_aliases_only": true,
+    "preexisting_files_before_start": 0,
+    "join_elapsed_ms": 1290.5339269999968,
+    "fetched_equal_root_without_file_transfer": true,
+    "event_count": 10,
+    "durable_root": "f152f6ef0c1b792dcef413a4dc3913670fda7c3262eac56f8556f0637f788fab",
+    "stopped_previous_B": {
+      "name": "B",
+      "pid": 599073,
+      "exitCode": 0,
+      "forcedKill": false
+    }
+  },
+  "cleanup": {
+    "stopped": [
+      {
+        "name": "A",
+        "pid": 596964,
+        "exitCode": 0,
+        "forcedKill": false
+      },
+      {
+        "name": "C",
+        "pid": 597004,
+        "exitCode": 0,
+        "forcedKill": false
+      },
+      {
+        "name": "D",
+        "pid": 599165,
+        "exitCode": 0,
+        "forcedKill": false
+      }
+    ],
+    "partition_rules_remaining": 0,
+    "leftover_pids": [],
+    "workdir_removed": true,
+    "log": [
+      "stop B pid=596984",
+      "stop B pid=599073",
+      "stop A pid=596964",
+      "stop C pid=597004",
+      "stop D pid=599165"
+    ]
+  },
+  "timeline_events": 19,
+  "poll_events": 46,
+  "evidence_files": {
+    "timeline": "evidence/P14/fw-043-timeline.ndjson",
+    "poll": "evidence/P14/fw-043-poll.ndjson"
+  }
+}

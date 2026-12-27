@@ -1,0 +1,12 @@
+date: 2026-12-27
+commands:
+  node --test tests/economy/economy.test.mjs  # exit 0; 14 pass, 0 fail, ~3.4s
+  P08_WRITE_EVIDENCE=1 node --test tests/economy/economy.test.mjs > evidence/P08/node-economy-tests.txt 2>&1  # exit 0; 14 pass, 0 fail; wrote JSON evidence
+  node --test tests/v2/protocol.test.mjs > evidence/P08/protocol-v2-unchanged.txt 2>&1  # exit 0; 9 pass
+  node --test tests/rules.test.mjs  # exit 0; 11 pass
+  node --test tests/fixtures/reed-landing.test.mjs  # exit 0; 5 pass
+  (cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P08/v1-fixture-check.txt 2>&1  # exit 0; 56 OK
+  bash tools/local-gate.sh > evidence/P08/local-gate.txt 2>&1  # exit 0; PASS
+not_run:
+  cargo/rustc/justrust/npm run compile/npm run test:node/python3 tests/browser.py/fdev/network/publish (prohibited or unavailable)
+pueue: 10,000-trace JS suite completed in ~3.3 s direct; not heavy enough to require queueing (no pueue task left behind).

@@ -1,0 +1,351 @@
+{
+  "task": "P09",
+  "status": "PASS",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture 56/56 checksums OK",
+    "P02": "PASS for protocol/JS bridge; Rust/WASM BLOCKED; docs/protocol-v2.md fixture version 1 unchanged",
+    "P03": "PASS for incremental/sync JS mirror; Rust/WASM BLOCKED; checkpoints acceleration-only; prefix digest/restore helpers consumed by P09 mirror",
+    "P08": "PASS for economy JS mirror; Rust/WASM BLOCKED; economy semantics need P00-approved protocol revision; P09 preserves terminal orders/used receipts/harvest receipts/inventory/escrow as snapshot sections under additive P09 schema",
+    "P05": "optional/absent in this wave; Stewarded tested with synthetic operator/P05-enabled fixtures and P05-disabled STEWARDED_UNSUPPORTED fallback",
+    "v1_baseline_sha256sums_digest": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "legacy_engine_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "protocol_v2_md_sha256": "c84fdf60446ad886584e18c8371762d3d6ec16540ea2e3430ca98de723b7a0f5",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "rust_toolchain": "not invoked; local cargo/rustc prohibited; justrust unavailable",
+    "P10": "completed after P09 initial run; JS/Node encounters PASS (11/11), Rust/WASM BLOCKED; content/encounters/registry.json sha256 1a70614ce1a8d1f980754aec828d80bb3da32fe01a01d225fbbbbdc396aaf0f1",
+    "P11": "completed after P09 initial run; JS/Node progression PASS (13/13), Rust/WASM BLOCKED; content/seasons/registry.json sha256 ea4ac3d8a6694a51f2bf27f1c685d4875b986f388e785619344a8270604bc3fe"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree at 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P09 files; no commit/stage; proposed shared-file patch reports/P09-integration.patch (git apply --check passes)",
+  "changed_files": [
+    "rules/v2/snapshot.rs",
+    "tools/migrate/AGENTS.md",
+    "tools/migrate/canonical.mjs",
+    "tools/migrate/snapshot-format.mjs",
+    "tools/migrate/archive-store.mjs",
+    "tools/migrate/legacy-migration.mjs",
+    "tools/migrate/migrate.mjs",
+    "scripts/restore/AGENTS.md",
+    "scripts/restore/restore-v2.mjs",
+    "tests/migrations/AGENTS.md",
+    "tests/migrations/migrations.test.mjs",
+    "tests/migrations/make-fixtures.mjs",
+    "tests/migrations/fixtures/p09-snapshot-vector.json",
+    "evidence/P09/**",
+    "reports/P09.md",
+    "reports/P09.json",
+    "reports/P09-integration.patch"
+  ],
+  "interface_diff": [
+    "rules/v2/snapshot.rs (created, not wired in mod.rs): additive SnapshotV2 format freeworld.snapshot.v2 / revision freeworld.snapshot.p09.v1; header metadata, ordered game root/protocol root, sorted section directory with lengths/digests, coverage descriptor, previous snapshot digest, anchor and explicit ext.<owner>.<name> registry; 17 core sections cover anchor revisions, inventory groups, open escrow, closed orders, actors/sequence heads, land, buildings, crops/cleared generations, custom definitions, progression, combat turns, project receipts, moderation policy, unresolved dependencies, economy tombstones, ordered records and game projection; private/presence/personal fields rejected",
+    "rules/v2/snapshot.rs archive container: FWSNAP2 magic/version/codec/lengths/uncompressed SHA-256; canonical bytes separate from optional gzip; header/section bounds/hashes verified before JSON deserialization; bounded stream reads; Node zlib gzip with maxOutputLength; Rust gzip requires P00-approved codec through encode_archive_with/decode_archive_with seam (COMPRESSION_UNSUPPORTED default); hash canonical data not compressed output",
+    "rules/v2/snapshot.rs Open rules: acceleration-only checkpoint decision invalidates on prefix mismatch/earlier branch and retains original signed log; successor atlas requires explicit or signed genesis acceptance, provenance and preserved archive digest, no automatic merge, unlimited open history documented unsupported release blocker",
+    "rules/v2/snapshot.rs Stewarded rules: profile-pinned Ed25519 operator anchor over epoch/coverage/base root/end index/previous anchor/end root/rules version; signed bundle with exact index-order suffix verification; max verified total order (epoch,endIndex,bundleId); stale-epoch rejection; covered-record replay dedupe zero payout; sequence fences/closed claims; rotation keeping two prior bundles; 256-receipt/size snapshot threshold; deletion guard requiring fresh restore + signed base + two independently stored archive copies; P05/no operator STEWARDED_UNSUPPORTED fallback to Open, no fake network consensus",
+    "tools/migrate/*.mjs + scripts/restore/restore-v2.mjs: runnable Node JS mirror/CLI for dry-run/verify/cutover/restore/status/recover/rollback/verify-bundle/restore-bundle; migration report/genesis revision freeworld.migration.p09.v2 (adds initialized P10/P11 extension sections + report.extensionHooks) and rollback reconciliation schema; tagged legacy IDs legacy:v1:<kind>:<id>, single legacy economy group, claims reconciliation, re-import guard, opt-in local cutover only",
+    "tests/migrations/fixtures/p09-snapshot-vector.json (sha256 5b4f953b93dafe7b3d34073b7dfc48548fd1762e5a83aaf992e4063b7c191474): pinned JS/Rust canonical snapshot vector; canonical 4464 bytes, digest 32713ec2d06793af2049470fdfd67ac965de0294e9b72e243c5820d719c510b4, raw archive 4516 bytes, archive sha256 ea324b50a93ef0a4c34c796250e1157a6eb4407e0612a443a8496d5fb376dd48",
+    "No shared files edited; frozen docs/protocol-v2.md fixture version 1, tests/fixtures/v2/*, examples/Reed-Landing.json, fixtures/v1-baseline and v1 artifacts unchanged; P08 economy semantics still require P00-approved new protocol/fixture revision before wire use",
+    "P10/P11 follow-up (roadmap re-run): pinned extension payload schemas under snapshot revision freeworld.snapshot.p09.v1 — ext.p10.encounters / freeworld.snapshot.p10.encounters.v1 (26 snake_case ENCOUNTER_STATE_FIELDS incl manifest + active_by_actor) and ext.p11.progression / freeworld.snapshot.p11.progression.v1 (16 snake_case PROGRESSION_STATE_FIELDS incl season objectives/archived seasons/projects/contributions/reward claims/used receipts/crop cycles/epoch); JS camelCase snapshots converted with toCanonicalSnake; missing/unknown fields rejected BAD_EXTENSION_PAYLOAD; migration report/genesis revision bumped to freeworld.migration.p09.v2 with required initialized extension sections and report.extensionHooks; Rust snapshot.rs validates the same payload schemas (uncompiled) and integration patch re-exports validators/constants",
+    "No P10/P11 module/content/shared or P13 files edited; P09 tools read content registries and import P10/P11 JS mirrors in tests only; frozen docs/protocol-v2.md fixture version 1 unchanged"
+  ],
+  "commands": [
+    {
+      "command": "node --test tests/migrations/migrations.test.mjs",
+      "exit_code": 0,
+      "result": "7 pass, 0 fail, ~0.90 s (includes populated P10/P11 extension re-run); Node v22.23.4",
+      "evidence": "evidence/P09/node-migrations-tests.txt"
+    },
+    {
+      "command": "P09_WRITE_EVIDENCE=1 node --test tests/migrations/migrations.test.mjs > evidence/P09/node-migrations-tests.txt 2>&1",
+      "exit_code": 0,
+      "result": "7 pass, 0 fail; wrote evidence/P09 JSON artifacts including p10-p11-rerun.json",
+      "evidence": "evidence/P09/node-migrations-tests.txt"
+    },
+    {
+      "command": "node tests/migrations/make-fixtures.mjs",
+      "exit_code": 0,
+      "result": "wrote tests/migrations/fixtures/p09-snapshot-vector.json (canonical 4464 B, archive 4516 B)",
+      "evidence": "tests/migrations/fixtures/p09-snapshot-vector.json"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P09/v1-fixture-check.txt 2>&1",
+      "exit_code": 0,
+      "result": "56 listed entries OK",
+      "evidence": "evidence/P09/v1-fixture-check.txt"
+    },
+    {
+      "command": "node --test tests/v2/protocol.test.mjs > evidence/P09/protocol-v2-unchanged.txt 2>&1",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail",
+      "evidence": "evidence/P09/protocol-v2-unchanged.txt"
+    },
+    {
+      "command": "node --test tests/rules.test.mjs > evidence/P09/v1-rules-tests.txt 2>&1",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail",
+      "evidence": "evidence/P09/v1-rules-tests.txt"
+    },
+    {
+      "command": "node --test tests/fixtures/reed-landing.test.mjs > evidence/P09/v1-reed-tests.txt 2>&1",
+      "exit_code": 0,
+      "result": "5 pass, 0 fail",
+      "evidence": "evidence/P09/v1-reed-tests.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh > evidence/P09/local-gate.txt 2>&1",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)",
+      "evidence": "evidence/P09/local-gate.txt"
+    },
+    {
+      "command": "node tools/migrate/migrate.mjs dry-run --legacy examples/Reed-Landing.json; cutover ... --confirm-cutover; verify --dir ... --legacy examples/Reed-Landing.json",
+      "exit_code": 0,
+      "result": "dry-run revision freeworld.migration.p09.v2, 41 applied + open offer + extension sections; cutover writes 3 files; verify true with extensionHooks; legacy unchanged",
+      "evidence": "evidence/P09/cli-smoke.json"
+    },
+    {
+      "command": "node scripts/restore/restore-v2.mjs verify/restore/status ...",
+      "exit_code": 0,
+      "result": "gzip archive with ext.p10.encounters + ext.p11.progression verify true; restore activated true; status activeValid true",
+      "evidence": "evidence/P09/cli-smoke.json"
+    },
+    {
+      "command": "git apply --check reports/P09-integration.patch",
+      "exit_code": 0,
+      "result": "patch applies cleanly; not applied",
+      "evidence": "reports/P09-integration.patch"
+    },
+    {
+      "command": "P09_WRITE_EVIDENCE=1 node --test tests/migrations/migrations.test.mjs (test 6 P09 re-run with P10/P11 fields populated)",
+      "exit_code": 0,
+      "result": "Open+Stewarded migrated targets populated with real P10 encounter turn-3 reward state and P11 season rollover/project/receipt state; snapshot/archive/store roundtrip preserved; evidence/P09/p10-p11-rerun.json",
+      "evidence": "evidence/P09/p10-p11-rerun.json"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python": "3.14.8",
+    "platform": "Linux x86-64",
+    "rust": "not invoked (local cargo/rustc prohibited; justrust unavailable)",
+    "playwright": "absent",
+    "evidence": "evidence/P09/environment.txt"
+  },
+  "fixtures": [
+    "tests/migrations/fixtures/p09-snapshot-vector.json",
+    "evidence/P09/fw-028.json",
+    "evidence/P09/fw-029.json",
+    "evidence/P09/fw-030.json",
+    "evidence/P09/fw-031.json",
+    "evidence/P09/snapshot-format-checks.json",
+    "evidence/P09/cli-smoke.json",
+    "evidence/P09/p10-p11-rerun.json"
+  ],
+  "results": [
+    {
+      "claim": "SnapshotV2 header/sections/coverage/previous digest/extensions, deterministic canonical bytes, forbidden private/presence/personal fields rejected",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "tests/migrations/migrations.test.mjs test 1; evidence/P09/snapshot-format-checks.json (incl. BAD_EXTENSION_PAYLOAD/missing/unknown P10/P11 field rejection); Rust snapshot.rs tests BLOCKED/unrun"
+    },
+    {
+      "claim": "Canonical uncompressed bytes separate from optional gzip; header/size bounds and per-section hashes before deserialization; bounded stream reads; decompression limit rejection",
+      "status": "PASS",
+      "scope": "Node zlib gzip mirror; Rust gzip/WASM memory BLOCKED",
+      "evidence": "evidence/P09/snapshot-format-checks.json; errors TRUNCATED/TRAILING_BYTES/BAD_MAGIC/BAD_CANONICAL_DIGEST/BAD_SECTION_DIGEST/DECODE_LIMIT/TOO_LARGE; Rust codec seam COMPRESSION_UNSUPPORTED"
+    },
+    {
+      "claim": "FW-028 migrate legacy map twice including open offer: identical genesis or clean refusal, claims reconciled, legacy file unchanged, both profiles, idempotent cutover",
+      "status": "PASS",
+      "scope": "JS/Node + pinned v1 WASM engine; both Open and Stewarded target profiles",
+      "evidence": "evidence/P09/fw-028.json (migration revision freeworld.migration.p09.v2): 41 applied/0 rejected/0 pending; open offer legacy:v1:order:71e27d845dc34a3088acc9c7d27b53b6 crystal 1 <-> wood 1 title preserved; legacy sha 6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d unchanged; open genesis 4123e633ddf4d4bed4004f801f87f179dd27e4aa529f9d4fd4c8a912589a4717 / report e6e984f2be88ae9f1022ad038e00dc58bea146c03a105e5c497351de846118ce; stewarded genesis a48b850a582960d2f94c786756775346b0a4d8f162a38f9cb46b59c24c73eee6 / report c098f241eb88e9bab4198336969d94a552d9c8634c636eea81305450ad969f6c; initialized ext.p10.encounters + ext.p11.progression validated; refusals UNRESOLVED_INPUTS/BAD_LEGACY_SIGNATURE/BAD_LEGACY_EXPORT/CONFIRM_REQUIRED; conflict MIGRATION_CONFLICT"
+    },
+    {
+      "claim": "Legacy migration mapping preserves tagged IDs, single legacy economy group, no per-realm bag duplication, no re-signing old intents, no automatic public deployment, re-import guard",
+      "status": "PASS",
+      "scope": "JS mirror",
+      "evidence": "evidence/P09/fw-028.json mapping/claims; markers reSignsLegacyIntents false, silentMintPerRealm false, publicDeployment false; assertNoLegacyReimport throws LEGACY_REIMPORT_REFUSED"
+    },
+    {
+      "claim": "FW-029 truncate archive and interrupt atomic replacement: no invalid activation, previous good copy available, recovery/rollback",
+      "status": "PASS",
+      "scope": "Node mirror",
+      "evidence": "evidence/P09/fw-029.json: truncation TRUNCATED; interrupted beforePointerRename/duringPointerReplace leaves or promotes predecessor 5ea619fc67bc4b5187577d32334338faeb9d27d6ecb63c3beedce3cd58522ff5; stale backup STALE_SNAPSHOT not promoted; missing archive active invalid; rollback after writes requires reconciliation report (RECONCILIATION_REQUIRED) and retains both branches"
+    },
+    {
+      "claim": "FW-030 receive old branch after acceleration cache: original log recoverable, projection equals reference, no blind pruning; late parent; restore-plus-suffix roots/owner counts/total supply/escrow",
+      "status": "PASS",
+      "scope": "JS mirror P02/P03/P08",
+      "evidence": "evidence/P09/fw-030.json: late branch common prefix 0, invalidations 1, packets 3/3 retained, order 3, game/protocol roots equal reference; lateParent pending->resolved; tail cache hit length 2 + 1 suffix record replayed equal reference; economy supply wood 10/stone 6, escrow {}, terminal orders 2, balance report equal; successor atlas explicit only, NO_AUTOMATIC_MERGE, unlimited open history unsupported"
+    },
+    {
+      "claim": "FW-031 restore certified Stewarded bundle and deliver covered records again: zero replayed payouts, missing archive prevents local deletion",
+      "status": "PASS",
+      "scope": "JS mirror + P08 economy state; synthetic operator/reward keys; Stewarded P05-enabled and P05-disabled fixtures",
+      "evidence": "evidence/P09/fw-031.json: bundle epoch 1/endIndex 3, suffix [1,2], anchor signature verified, snapshot digest match; covered replay 3 skipped (payout 0), 1 fresh applied (payout 1), economy balances/report unchanged, duplicate reward RECEIPT_REUSED, closed order ORDER_CLOSED; max verified order selects epoch 2; stale epoch rejected; tampered suffix/signature/operator rejected; rotation prior 2; deletion guard MISSING_ARCHIVE for 0/1/duplicate-store/wrong copies and DELETE_ALLOWED only with 2 independent valid copies + fresh restore + signed base; P05-disabled STEWARDED_UNSUPPORTED fallback Open without network consensus"
+    },
+    {
+      "claim": "CLI dry-run/verify/cutover and restore verify/restore/status work end-to-end on local files",
+      "status": "PASS",
+      "scope": "Node CLI smoke; local /tmp freeworld-v2 profile/store only",
+      "evidence": "evidence/P09/cli-smoke.json"
+    },
+    {
+      "claim": "Preserved v1/P02/P03/P08 regression: fixture 56/56, v1 rules 11/11, Reed 5/5, v2 protocol 9/9, local gate PASS",
+      "status": "PASS",
+      "scope": "prebuilt v1 WASM/Node tests",
+      "evidence": "evidence/P09/v1-fixture-check.txt; v1-rules-tests.txt; v1-reed-tests.txt; protocol-v2-unchanged.txt; local-gate.txt"
+    },
+    {
+      "claim": "Rust native tests and WASM compile of rules/v2/snapshot.rs (incl. P10/P11 extension validators/tests)",
+      "status": "BLOCKED",
+      "scope": "rules/v2/snapshot.rs embedded tests and integration",
+      "evidence": "evidence/P09/rust-blocked.txt; no cargo/rustc/justrust run; module not wired in rules/v2/mod.rs"
+    },
+    {
+      "claim": "Rust/WASM standard gzip codec and measured WASM memory budget",
+      "status": "BLOCKED",
+      "scope": "Node uses bounded zlib; Rust provides encode_archive_with/decode_archive_with codec seam returning COMPRESSION_UNSUPPORTED by default",
+      "evidence": "rules/v2/snapshot.rs; reports/P09.md"
+    },
+    {
+      "claim": "P08 economy wire/root integration and protocol revision",
+      "status": "N/A",
+      "scope": "frozen protocol fixture version 1 unchanged; P00-approved new revision required for P08 economy action semantics; P09 preserves tombstones/state in snapshot sections under additive P09 schema",
+      "evidence": "reports/P09.md Schema/ownership notes; reports/P08.md"
+    },
+    {
+      "claim": "P10/P11 follow-up re-run: populated ext.p10.encounters + ext.p11.progression fields survive migration genesis initialization, snapshot build/verify, gzip archive restore and store activation; missing/unknown extension fields rejected",
+      "status": "PASS",
+      "scope": "Node JS mirror P09/P10/P11; Open and Stewarded targets; Rust extension validators BLOCKED/unrun",
+      "evidence": "evidence/P09/p10-p11-rerun.json: Open encounter fffa1651... phase reward/turn 3/won/story_granted; P11 seasonIndex 1/archivedSeasons 1/objectives 2/projects 3 (stage s1 complete)/contributions 2/usedReceipts 40/cropCycles 1/rewardClaims 1/level 5; Stewarded same plus epoch 1 and mode stewarded p05_enabled true; populated snapshot digests f9085e7c.../6bb32d23..., gzip archives 7863/7917 B; previous-digest chain from initial migrated-extension snapshot; legacy unchanged"
+    },
+    {
+      "claim": "Browser/UI suite, live node/network/publication, release manifest",
+      "status": "UNTESTED",
+      "scope": "Playwright absent; prohibited for P09; P16 release NO-GO",
+      "evidence": "evidence/P09/environment.txt"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P09 Node test suite",
+      "value": "7 pass / 0 fail",
+      "unit": "tests",
+      "duration_ms": 896.16,
+      "scope": "Node v22.23.4; includes populated P10/P11 extension re-run",
+      "evidence": "evidence/P09/node-migrations-tests.txt"
+    },
+    {
+      "metric": "Pinned snapshot vector",
+      "value": "canonical 4464 B; digest 32713ec2d06793af2049470fdfd67ac965de0294e9b72e243c5820d719c510b4; raw archive 4516 B; archive sha256 ea324b50a93ef0a4c34c796250e1157a6eb4407e0612a443a8496d5fb376dd48",
+      "unit": "bytes / SHA-256",
+      "scope": "open synthetic vector",
+      "evidence": "tests/migrations/fixtures/p09-snapshot-vector.json"
+    },
+    {
+      "metric": "Format check archive sizes",
+      "value": "canonical 3975 B; raw 4027 B; gzip 1484 B; 17 core sections",
+      "unit": "bytes",
+      "scope": "minimal open snapshot",
+      "evidence": "evidence/P09/snapshot-format-checks.json"
+    },
+    {
+      "metric": "Reed Landing migration",
+      "value": "41 applied, 0 rejected, 0 pending; 1 open offer escrow crystal 1; bag totals plank 1/seed 9/stone 8/wood 10; legacy sha unchanged",
+      "unit": "events/items",
+      "scope": "pinned v1 engine + JS migration mirror",
+      "evidence": "evidence/P09/fw-028.json"
+    },
+    {
+      "metric": "Migration deterministic roots",
+      "value": "open genesis 4123e633ddf4d4bed4004f801f87f179dd27e4aa529f9d4fd4c8a912589a4717 (report e6e984f2...); stewarded genesis a48b850a582960d2f94c786756775346b0a4d8f162a38f9cb46b59c24c73eee6 (report c098f241...); second cutover writes 0",
+      "unit": "SHA-256 / files",
+      "scope": "dry-run twice + cutover twice; migration revision freeworld.migration.p09.v2",
+      "evidence": "evidence/P09/fw-028.json"
+    },
+    {
+      "metric": "FW-030 late branch",
+      "value": "common prefix 0; cache invalidations 1; packets retained 3/3; order length 3; roots equal reference",
+      "unit": "records/roots",
+      "scope": "Open JS mirror",
+      "evidence": "evidence/P09/fw-030.json"
+    },
+    {
+      "metric": "FW-030 tail restore+suffix",
+      "value": "cache hit at checkpoint length 2; 1 suffix record replayed; roots equal reference",
+      "unit": "records",
+      "scope": "Open JS mirror",
+      "evidence": "evidence/P09/fw-030.json"
+    },
+    {
+      "metric": "FW-030 economy restore+suffix",
+      "value": "players 2; total supply wood 10/stone 6; escrow {} after suffix; terminal orders 2; balance report equal",
+      "unit": "items/accounts",
+      "scope": "Open JS economy mirror",
+      "evidence": "evidence/P09/fw-030.json"
+    },
+    {
+      "metric": "FW-031 covered replay",
+      "value": "3 replayed (0 payout), 1 fresh applied (payout 1); balance/conservation unchanged; bundle epoch 1 endIndex 3 suffix indices [1,2]",
+      "unit": "records/index",
+      "scope": "Stewarded JS mirror + synthetic keys",
+      "evidence": "evidence/P09/fw-031.json"
+    },
+    {
+      "metric": "FW-031 deletion guard / rotation",
+      "value": "MISSING_ARCHIVE for 0/1/duplicate-store/wrong copies; DELETE_ALLOWED for 2 independent copies + fresh restore + signed base; keep 2 prior bundles",
+      "unit": "copies/bundles",
+      "scope": "Stewarded JS mirror",
+      "evidence": "evidence/P09/fw-031.json"
+    },
+    {
+      "metric": "v1/P02 regression",
+      "value": "fixture 56/56; v1 rules 11/11; Reed 5/5; v2 protocol 9/9; local gate PASS",
+      "unit": "checks/tests",
+      "scope": "prebuilt v1 WASM/Node",
+      "evidence": "evidence/P09/v1-*.txt; protocol-v2-unchanged.txt; local-gate.txt"
+    },
+    {
+      "metric": "P10/P11 populated extension re-run (Open)",
+      "value": "encounter phase reward/turn 3/won; seasonIndex 1; archivedSeasons 1; seasonObjectives 2; projects 3; stage s1 complete; contributions 2; usedReceipts 40; cropCycles 1; rewardClaims 1; level 5; snapshot f9085e7c84d0b342f7b180e31f8c8bb8be38a30f3977709812a7a971970294ca; gzip 7863 B",
+      "unit": "fields/bytes/SHA-256",
+      "scope": "Reed Landing migrated Open target profile",
+      "evidence": "evidence/P09/p10-p11-rerun.json"
+    },
+    {
+      "metric": "P10/P11 populated extension re-run (Stewarded)",
+      "value": "encounter phase reward/turn 3/won; mode stewarded p05_enabled true; epoch 1; seasonIndex 1; archivedSeasons 1; objectives 2; projects 3; stage s1 complete; contributions 2; usedReceipts 40; cropCycles 1; rewardClaims 1; level 5; snapshot 6bb32d2368557d892455211676ff10aa734ae0e6552beab539469b15e52e2cf2; gzip 7917 B",
+      "unit": "fields/bytes/SHA-256",
+      "scope": "Reed Landing migrated Stewarded target profile",
+      "evidence": "evidence/P09/p10-p11-rerun.json"
+    }
+  ],
+  "failure_evidence": [
+    "No failures in the P09 Node JS suite or regression checks.",
+    "BLOCKED: Rust native/WASM compile and tests not run (rules/v2/snapshot.rs incl. P10/P11 extension validators/tests unchecked; evidence/P09/rust-blocked.txt).",
+    "BLOCKED: Rust/WASM gzip codec and measured WASM memory budget not implemented/measured; Node zlib only (bounded maxOutputLength); Rust codec seam returns COMPRESSION_UNSUPPORTED by default.",
+    "BLOCKED: P08 economy semantics/root integration requires P00-approved new protocol/fixture revision; P09 snapshots preserve P08 state in generic sections under additive P09 schema.",
+    "UNTESTED: browser/UI suite (Playwright absent) and live/network publication (prohibited, release NO-GO)."
+  ],
+  "residual_risks": [
+    "Uncompiled Rust may contain compile/borrow/type errors or diverge from JS mirror; pinned vector covers one minimal open snapshot and P10/P11 populated re-run covers Open+Stewarded in JS only. Canonical extension field names are pinned snake_case (JS converted via toCanonicalSnake); Rust validators/tests must compile and compare before release.",
+    "Snapshot archive size limits (4 MiB compressed / 8 MiB decoded / 2 MiB section) are proposed, not measured WASM budgets; unlimited open history remains a release blocker requiring deliberate successor atlases with preserved archives.",
+    "Stewarded certified bundles assume P05-pinned operator key/receipt index; tests use synthetic keys and mock suffix/root inputs; P05 service semantics, real fdev/contract integration and loss/partition behavior remain unverified.",
+    "Migration maps current v1 projection to a new v2 genesis without creating v2 signed intents or proving future v2 economy equivalence until P00 protocol revision integrates P08; reviewed resolutions support is minimal (drop/exclude only).",
+    "Filesystem fsync/atomic-rename guarantees depend on local filesystem; content-addressed archive retention has no garbage-collection policy yet.",
+    "Durable legacy migration/cutover and archive store persistence are implemented in runnable Node tooling; production durable authority must move to a Rust/WASM or contract path after P00 integration (snapshot.rs covers snapshot/archive/Stewarded rules and re-import guard, not the full v1 migration mapper).",
+    "P10/P11 content registries and field sets are now pinned in P09 extension schemas; any change to encounter fields, progression snapshot fields, content versions or recipe/quest structures requires re-running P09 acceptance and possibly bumping snapshot/migration schema revision.",
+    "Migration revision freeworld.migration.p09.v2 invalidates earlier P09 v1 migration artifacts by design (required extension sections added); migration/cutover/archive persistence remain Node-tooling authority until wired to Rust/WASM/contract paths."
+  ],
+  "rollback": [
+    "Remove P09-created paths: rules/v2/snapshot.rs, tools/migrate/, scripts/restore/, tests/migrations/, evidence/P09/, reports/P09.md, reports/P09.json, reports/P09-integration.patch.",
+    "No shared files were edited (rules/v2/mod.rs, rules/lib.rs, rules/game.rs, rules/v2/{codec,reference,profile,index,cache,sync,motion,governance,economy,encounter,progression}.rs, src/**, scripts/host-map.mjs, package.json/locks, docs/root docs, existing AGENTS.md, fixtures/v1-baseline, examples/Reed-Landing.json, bin/, dist/, FreeWorld.html untouched); if reports/P09-integration.patch is later applied, remove the snapshot module line/re-exports from rules/v2/mod.rs in the coordinated rollback.",
+    "Leave frozen docs/protocol-v2.md fixture version 1, tests/fixtures/v2/**, v1 artifacts and pre-existing user changes untouched."
+  ],
+  "next_owner": "P00 integration: apply reports/P09-integration.patch (updated with P10/P11 extension validators/constants), build/test on a permitted Rust/WASM toolchain, approve additive P09 snapshot/migration v2 schema + extension payloads and standard codec/WASM memory budget, and approve new protocol revision for P08/P10/P11 semantics before wire use. Then P13 UI wiring, P16 release gates (re-run P09 if P10/P11 fields/content change again)."
+}

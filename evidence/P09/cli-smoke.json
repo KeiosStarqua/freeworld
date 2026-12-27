@@ -1,0 +1,29 @@
+{
+  "migration": {
+    "dryRun": true,
+    "revision": "freeworld.migration.p09.v2",
+    "applied": 41,
+    "openOffer": "legacy:v1:order:71e27d845dc34a3088acc9c7d27b53b6",
+    "extensionSections": [
+      "ext.p10.encounters",
+      "ext.p11.progression"
+    ],
+    "cutWrites": 3,
+    "verified": true,
+    "extensionHooks": [
+      "ext.p10.encounters",
+      "ext.p11.progression"
+    ]
+  },
+  "restore": {
+    "verified": true,
+    "compression": "gzip",
+    "extensions": [
+      "ext.p10.encounters",
+      "ext.p11.progression"
+    ],
+    "activated": true,
+    "snapshotDigest": "9b6b1ebf9f653fb15f2b1e0e2a7be83139ac7f07104af7e44c90303f13197c28",
+    "activeValid": true
+  }
+}

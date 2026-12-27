@@ -1,0 +1,77 @@
+TAP version 13
+# Subtest: terrain is stable per seed, differs across seeds and contains all resources
+ok 1 - terrain is stable per seed, differs across seeds and contains all resources
+  ---
+  duration_ms: 63.798692
+  type: 'test'
+  ...
+# Subtest: resource, crafting, hut and owner-only removal
+ok 2 - resource, crafting, hut and owner-only removal
+  ---
+  duration_ms: 16.550931
+  type: 'test'
+  ...
+# Subtest: water, harvest and reuse a field without a wall clock
+ok 3 - water, harvest and reuse a field without a wall clock
+  ---
+  duration_ms: 8.17761
+  type: 'test'
+  ...
+# Subtest: territory, membership, field notes and changes to the law
+ok 4 - territory, membership, field notes and changes to the law
+  ---
+  duration_ms: 13.842988
+  type: 'test'
+  ...
+# Subtest: escrow, refunds, two offline buyers and reordered duplicates
+ok 5 - escrow, refunds, two offline buyers and reordered duplicates
+  ---
+  duration_ms: 11.574035
+  type: 'test'
+  ...
+# Subtest: world creation, portal, shared inventory, custom yield and return
+ok 6 - world creation, portal, shared inventory, custom yield and return
+  ---
+  duration_ms: 7.182618
+  type: 'test'
+  ...
+# Subtest: community items require a bounded recipe and can be crafted, traded and placed
+ok 7 - community items require a bounded recipe and can be crafted, traded and placed
+  ---
+  duration_ms: 7.367448
+  type: 'test'
+  ...
+# Subtest: reject wrong atlas, altered signatures, spoofed authors and invalid commands
+ok 8 - reject wrong atlas, altered signatures, spoofed authors and invalid commands
+  ---
+  duration_ms: 5.441384
+  type: 'test'
+  ...
+# Subtest: a missing ancestor can arrive later and presence remains independent
+ok 9 - a missing ancestor can arrive later and presence remains independent
+  ---
+  duration_ms: 4.823385
+  type: 'test'
+  ...
+# Subtest: traveler file round trip and incorrect password
+ok 10 - traveler file round trip and incorrect password
+  ---
+  duration_ms: 311.042078
+  type: 'test'
+  ...
+# Subtest: atlas parameters change the contract rules and reject an invalid profile
+ok 11 - atlas parameters change the contract rules and reject an invalid profile
+  ---
+  duration_ms: 3.355959
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 529.559911
+baseline_node_rules_test_exit: 0

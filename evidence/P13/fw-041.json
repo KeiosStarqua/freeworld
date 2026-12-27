@@ -1,0 +1,66 @@
+{
+  "acceptance": "FW-041",
+  "tier": "pilot",
+  "profile": "open (solo v1 engine, scripted playtest, not human browser play)",
+  "seed": 7351,
+  "spawn": {
+    "x": 0,
+    "z": 8
+  },
+  "depletedWoodTiles": 119,
+  "plan": {
+    "kind": "nearest_resource",
+    "resource": "wood",
+    "tile": {
+      "x": 15,
+      "z": 6,
+      "resource": 5,
+      "distance": 15.13
+    },
+    "distance": 15.13,
+    "routeSteps": 15,
+    "routeFallback": null
+  },
+  "renewable": {
+    "steps": [
+      "gather_fiber",
+      "plant_grove",
+      "water_grove",
+      "reap_grove"
+    ],
+    "grow": 2,
+    "finalBag": {
+      "fiber": 2,
+      "seed": 2,
+      "wood": 6
+    },
+    "resets": 0
+  },
+  "trace": [
+    {
+      "action": "Gather flax",
+      "ok": true,
+      "code": null
+    },
+    {
+      "action": "Build grove",
+      "ok": true,
+      "code": null
+    },
+    {
+      "action": "Tend 1",
+      "ok": true,
+      "code": null
+    },
+    {
+      "action": "Tend 2",
+      "ok": true,
+      "code": null
+    },
+    {
+      "action": "Reap grove",
+      "ok": true,
+      "code": null
+    }
+  ]
+}

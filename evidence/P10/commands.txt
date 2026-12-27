@@ -1,0 +1,15 @@
+2026-12-27 P10 commands actually run (exit codes):
+0  P10_WRITE_EVIDENCE=1 node --test tests/encounters/encounter.test.mjs > evidence/P10/node-encounters-tests.txt 2>&1   # 11 pass, 0 fail, 172.6 ms
+0  node --test tests/encounters/encounter.test.mjs                                                                      # 11 pass, 0 fail
+0  node --test tests/v2/protocol.test.mjs > evidence/P10/protocol-v2-unchanged.txt 2>&1                                 # 9 pass, 0 fail
+0  node --test tests/rules.test.mjs                                                                                     # 11 pass, 0 fail
+0  node --test tests/fixtures/reed-landing.test.mjs                                                                     # 5 pass, 0 fail
+0  node --test tests/motion/motion.test.mjs                                                                             # 13 pass, 0 fail
+0  node --test tests/economy/economy.test.mjs                                                                           # 14 pass, 0 fail
+0  node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs                                   # 9 pass, 0 fail
+0  (cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P10/v1-fixture-check.txt 2>&1                         # 56 listed OK
+0  bash tools/local-gate.sh > evidence/P10/local-gate.txt 2>&1                                                          # P00 LOCAL GATE: PASS (release remains NO-GO)
+0  sha256sum docs/protocol-v2.md tests/fixtures/v2/profile.json tests/fixtures/v2/golden-intents.json tests/fixtures/v2/p03-sync-vectors.json
+0  node (inline deterministic golden vector generator) -> tests/encounters/golden-vectors.json
+Not run: cargo, rustc, justrust, npm run compile, npm run test:node, python3 tests/browser.py, v2 contract/fdev, npm install, network/publication, browser/headless launch.
+No pueue task was queued or left behind (all tests are sub-second to ~10s Node).

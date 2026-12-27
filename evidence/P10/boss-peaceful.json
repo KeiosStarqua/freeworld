@@ -1,0 +1,13 @@
+{
+  "guardianEncounterId": "4fc4bf91cfad70a5fa9c1ad6cf5405f490d060eda739d21dff40c7478079859c",
+  "stageAdvancedWithoutBossReward": true,
+  "retreatPhase": "retreat",
+  "partialBossReward": "NO_REWARD",
+  "peacefulEncounters": [
+    "thornmere_bramble",
+    "tidewash_skitter",
+    "emberkiln_echo",
+    "emberkiln_guardian"
+  ],
+  "storyAccessEquivalent": true
+}

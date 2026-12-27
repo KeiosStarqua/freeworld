@@ -1,0 +1,24 @@
+date: 2026-12-27T12:48:21.151Z
+os: Linux 7.0.0-34-generic x64
+distro: Ubuntu 26.04.1 LTS
+node: v22.23.4
+expected_node: 24 (project baseline); environment deviation recorded
+v8: 12.4.254.21-node.57
+npm: 10.9.9
+python: Python 3.14.8
+playwright_python: false
+cpu_model: AMD Ryzen 5 5500U with Radeon Graphics
+cpu_count: 12
+total_memory_bytes: 32408576000
+assigned_memory_bytes: 32408576000
+loadavg: 1.89 2.06 2.25 1/2643 272570
+machine_load: [1.89,2.06,2.25]
+git_head: 70ce519741548915ca8deeedb816ab230e33e67d
+domain_sha256: d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227
+engine_wasm_sha256: a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2
+contract_wasm_sha256: afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2
+reed_landing_sha256: 6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d
+budgets_file: tests/perf/budgets.json
+budgets_status: PROPOSED_FOR_P00_APPROVAL
+memory_measurement_scope: Node harness process only; excludes browser compositor/WebGL/GPU and Freenet node
+rust_toolchain_note: No cargo/rustc/local Rust build was run; prebuilt bin/engine.wasm used. justrust unavailable per P00.

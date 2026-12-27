@@ -1,0 +1,12 @@
+{
+  "wrongPassphrasePreservedIdentity": true,
+  "wrongPassphrasePreservedSignedQueue": true,
+  "truncatedFilePreservedIdentity": true,
+  "truncatedFilePreservedQueue": true,
+  "confirmationRequired": true,
+  "pausedBeforeCommit": true,
+  "resumedOnCommitFailure": true,
+  "keyMaterialInStageJson": false,
+  "consoleCallsDuringRestore": 0,
+  "backupReminderShownForVolatileStorage": true
+}

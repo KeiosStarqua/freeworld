@@ -1,0 +1,6 @@
+Rust compile/native/WASM tests are BLOCKED in this environment.
+- rules/v2/encounter.rs is uncompiled and its embedded #[cfg(test)] tests are unrun.
+- No cargo, rustc, cargo test, justrust, npm run compile or WASM build was invoked.
+- rules/v2/mod.rs not edited per wave ownership; reports/P10-integration.patch adds `pub mod encounter;` and re-exports after P08/P07 wiring.
+- Native Rust vs browser WASM replay comparison, both-feature builds and v2 contract/fdev remain BLOCKED.
+- JS/Node mirror evidence (src/encounters + tests/encounters) is verification scaffolding, not a Rust/WASM pass.

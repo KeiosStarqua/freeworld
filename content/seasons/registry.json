@@ -1,0 +1,1110 @@
+{
+  "schema": "freeworld.progression.content.v1",
+  "content_version": "seasons-2026-12-27.1",
+  "limits": {
+    "max_level": 10,
+    "max_text_chars": 120,
+    "max_quests": 12,
+    "max_steps": 5,
+    "max_content_bytes": 65536
+  },
+  "xp_rules": [
+    {
+      "id": "landmark_discover",
+      "event": "landmark_discover",
+      "amount": 10,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "building_complete",
+      "event": "building_complete",
+      "amount": 15,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "crop_cycle",
+      "event": "crop_cycle",
+      "amount": 5,
+      "cap_scope": "project",
+      "cap": 40
+    },
+    {
+      "id": "project_stage",
+      "event": "project_stage",
+      "amount": 30,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "quest_complete",
+      "event": "quest_complete",
+      "amount": 30,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "expedition_complete",
+      "event": "expedition_complete",
+      "amount": 15,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "story_grant",
+      "event": "story_grant",
+      "amount": 25,
+      "cap_scope": "unique",
+      "cap": 0
+    },
+    {
+      "id": "season_objective",
+      "event": "season_objective",
+      "amount": 25,
+      "cap_scope": "unique",
+      "cap": 0
+    }
+  ],
+  "unlocks": [
+    {
+      "level": 1,
+      "kind": "exploration",
+      "id": "lookout_trail"
+    },
+    {
+      "level": 2,
+      "kind": "recipe",
+      "id": "plank_recipe"
+    },
+    {
+      "level": 3,
+      "kind": "decoration",
+      "id": "hearth_banner"
+    },
+    {
+      "level": 4,
+      "kind": "exploration",
+      "id": "tidewash_map"
+    },
+    {
+      "level": 5,
+      "kind": "recipe",
+      "id": "lantern_recipe"
+    },
+    {
+      "level": 6,
+      "kind": "decoration",
+      "id": "garden_arch"
+    },
+    {
+      "level": 7,
+      "kind": "exploration",
+      "id": "emberkiln_compass"
+    },
+    {
+      "level": 8,
+      "kind": "recipe",
+      "id": "bread_recipe"
+    },
+    {
+      "level": 9,
+      "kind": "decoration",
+      "id": "memorial_plaque"
+    },
+    {
+      "level": 10,
+      "kind": "exploration",
+      "id": "restoration_beacon"
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "harbor_light",
+      "realm": "haven",
+      "name_key": "landmark.harbor_light.name",
+      "name": "Harbor Light"
+    },
+    {
+      "id": "tidewash_lantern",
+      "realm": "haven",
+      "name_key": "landmark.tidewash_lantern.name",
+      "name": "Tidewash Lantern"
+    },
+    {
+      "id": "thornmere_arch",
+      "realm": "haven",
+      "name_key": "landmark.thornmere_arch.name",
+      "name": "Thornmere Arch"
+    },
+    {
+      "id": "reed_landing",
+      "realm": "haven",
+      "name_key": "landmark.reed_landing.name",
+      "name": "Reed Landing"
+    },
+    {
+      "id": "old_pier",
+      "realm": "haven",
+      "name_key": "landmark.old_pier.name",
+      "name": "Old Pier"
+    },
+    {
+      "id": "garden_terrace",
+      "realm": "haven",
+      "name_key": "landmark.garden_terrace.name",
+      "name": "Garden Terrace"
+    },
+    {
+      "id": "millstone_run",
+      "realm": "haven",
+      "name_key": "landmark.millstone_run.name",
+      "name": "Millstone Run"
+    },
+    {
+      "id": "willow_bend",
+      "realm": "haven",
+      "name_key": "landmark.willow_bend.name",
+      "name": "Willow Bend"
+    },
+    {
+      "id": "saltwind_post",
+      "realm": "haven",
+      "name_key": "landmark.saltwind_post.name",
+      "name": "Saltwind Post"
+    },
+    {
+      "id": "fisher_hollow",
+      "realm": "haven",
+      "name_key": "landmark.fisher_hollow.name",
+      "name": "Fisher Hollow"
+    },
+    {
+      "id": "emberkiln_gate",
+      "realm": "ember",
+      "name_key": "landmark.emberkiln_gate.name",
+      "name": "Emberkiln Gate"
+    },
+    {
+      "id": "cinder_bridge",
+      "realm": "ember",
+      "name_key": "landmark.cinder_bridge.name",
+      "name": "Cinder Bridge"
+    },
+    {
+      "id": "verdigris_court",
+      "realm": "ember",
+      "name_key": "landmark.verdigris_court.name",
+      "name": "Verdigris Court"
+    },
+    {
+      "id": "kiln_heart",
+      "realm": "ember",
+      "name_key": "landmark.kiln_heart.name",
+      "name": "Kiln Heart"
+    },
+    {
+      "id": "ash_terrace",
+      "realm": "ember",
+      "name_key": "landmark.ash_terrace.name",
+      "name": "Ash Terrace"
+    },
+    {
+      "id": "ember_arch",
+      "realm": "ember",
+      "name_key": "landmark.ember_arch.name",
+      "name": "Ember Arch"
+    },
+    {
+      "id": "glass_shoal",
+      "realm": "ember",
+      "name_key": "landmark.glass_shoal.name",
+      "name": "Glass Shoal"
+    },
+    {
+      "id": "smoky_ridge",
+      "realm": "ember",
+      "name_key": "landmark.smoky_ridge.name",
+      "name": "Smoky Ridge"
+    },
+    {
+      "id": "ruin_garden",
+      "realm": "ember",
+      "name_key": "landmark.ruin_garden.name",
+      "name": "Ruin Garden"
+    },
+    {
+      "id": "last_hearth",
+      "realm": "ember",
+      "name_key": "landmark.last_hearth.name",
+      "name": "Last Hearth"
+    }
+  ],
+  "expeditions": [
+    {
+      "id": "tidewash_loop",
+      "realm": "haven",
+      "site": "tidewash_shoals",
+      "story_id": "story.tidewash",
+      "repeatable": true
+    },
+    {
+      "id": "thornmere_trail",
+      "realm": "haven",
+      "site": "thornmere_grove",
+      "story_id": "story.thornmere",
+      "repeatable": true
+    },
+    {
+      "id": "emberkiln_circuit",
+      "realm": "ember",
+      "site": "emberkiln_ruin",
+      "story_id": "story.emberkiln",
+      "repeatable": true
+    }
+  ],
+  "caps": {
+    "landmarks": 20,
+    "building_types": 11,
+    "crop_projects": 4,
+    "crop_cycles_per_project": 40,
+    "coop_stages": 6,
+    "quests": 12,
+    "expedition_runs": 30,
+    "story_grants": 4
+  },
+  "season": {
+    "id": "season_2026_12",
+    "objectives_required": 8,
+    "objectives": [
+      {
+        "id": "obj_landmark",
+        "event": "landmark_discover",
+        "detail": "*"
+      },
+      {
+        "id": "obj_build",
+        "event": "building_complete",
+        "detail": "*"
+      },
+      {
+        "id": "obj_gather",
+        "event": "gather",
+        "detail": "*"
+      },
+      {
+        "id": "obj_craft",
+        "event": "craft",
+        "detail": "*"
+      },
+      {
+        "id": "obj_crop",
+        "event": "crop_cycle",
+        "detail": "*"
+      },
+      {
+        "id": "obj_story",
+        "event": "story_grant",
+        "detail": "*"
+      },
+      {
+        "id": "obj_expedition",
+        "event": "expedition_complete",
+        "detail": "*"
+      },
+      {
+        "id": "obj_project",
+        "event": "project_stage",
+        "detail": "*"
+      },
+      {
+        "id": "obj_community",
+        "event": "community_contribute",
+        "detail": "*"
+      },
+      {
+        "id": "obj_quest",
+        "event": "quest_complete",
+        "detail": "*"
+      }
+    ],
+    "open_transition": "explicit_objective_count",
+    "stewarded_transition": "explicit_certified_epoch"
+  },
+  "projects": [
+    {
+      "id": "p_harbor_beacon",
+      "quest_id": "q_coop_lighthouse",
+      "title_key": "project.p_harbor_beacon.title",
+      "title": "Harbor Beacon",
+      "summary_key": "project.p_harbor_beacon.summary",
+      "summary": "Raise a shared beacon for returning travelers.",
+      "stages": [
+        {
+          "id": "s1",
+          "targets": [
+            {
+              "asset": "wood",
+              "amount": 30
+            },
+            {
+              "asset": "stone",
+              "amount": 15
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "targets": [
+            {
+              "asset": "plank",
+              "amount": 6
+            },
+            {
+              "asset": "crystal",
+              "amount": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p_grove_sanctuary",
+      "quest_id": "q_coop_grove",
+      "title_key": "project.p_grove_sanctuary.title",
+      "title": "Grove Sanctuary",
+      "summary_key": "project.p_grove_sanctuary.summary",
+      "summary": "Plant and weave a quiet sanctuary beside Thornmere.",
+      "stages": [
+        {
+          "id": "s1",
+          "targets": [
+            {
+              "asset": "seed",
+              "amount": 20
+            },
+            {
+              "asset": "grain",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "targets": [
+            {
+              "asset": "cloth",
+              "amount": 8
+            },
+            {
+              "asset": "bread",
+              "amount": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "p_archive_garden",
+      "quest_id": "q_coop_archive",
+      "title_key": "project.p_archive_garden.title",
+      "title": "Archive Garden",
+      "summary_key": "project.p_archive_garden.summary",
+      "summary": "Keep a shared memory garden of fiber and glass.",
+      "stages": [
+        {
+          "id": "s1",
+          "targets": [
+            {
+              "asset": "fiber",
+              "amount": 20
+            },
+            {
+              "asset": "crystal",
+              "amount": 10
+            }
+          ]
+        },
+        {
+          "id": "s2",
+          "targets": [
+            {
+              "asset": "lantern",
+              "amount": 4
+            },
+            {
+              "asset": "cloth",
+              "amount": 4
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "rewards": [
+    {
+      "id": "reward.first_landing",
+      "source": "quest",
+      "asset": "plank",
+      "amount": 2
+    },
+    {
+      "id": "reward.explorer",
+      "source": "quest",
+      "asset": "lantern",
+      "amount": 1
+    },
+    {
+      "id": "reward.builder",
+      "source": "quest",
+      "asset": "cloth",
+      "amount": 1
+    },
+    {
+      "id": "reward.cultivator",
+      "source": "quest",
+      "asset": "bread",
+      "amount": 1
+    },
+    {
+      "id": "reward.coop_lighthouse",
+      "source": "community",
+      "asset": "lantern",
+      "amount": 2
+    },
+    {
+      "id": "reward.coop_grove",
+      "source": "community",
+      "asset": "bread",
+      "amount": 2
+    },
+    {
+      "id": "reward.coop_archive",
+      "source": "community",
+      "asset": "cloth",
+      "amount": 2
+    },
+    {
+      "id": "reward.peaceful",
+      "source": "quest",
+      "asset": "crystal",
+      "amount": 1
+    },
+    {
+      "id": "reward.restoration_prep",
+      "source": "quest",
+      "asset": "plank",
+      "amount": 2
+    },
+    {
+      "id": "reward.restoration",
+      "source": "season",
+      "asset": "lantern",
+      "amount": 1
+    },
+    {
+      "id": "reward.expedition",
+      "source": "season",
+      "asset": "grain",
+      "amount": 2
+    },
+    {
+      "id": "reward.memorial",
+      "source": "community",
+      "asset": "cloth",
+      "amount": 1
+    }
+  ],
+  "quests": [
+    {
+      "id": "q_first_landing",
+      "kind": "first_session",
+      "optional": false,
+      "ending": false,
+      "prerequisites": [],
+      "start": {
+        "kind": "always"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "landmark_discover:harbor_light",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_first_landing.title",
+        "summary_key": "quest.q_first_landing.summary",
+        "title": "First Landing",
+        "summary": "Gather, craft, build a hut and find the harbor light."
+      },
+      "recovery": "resume",
+      "reward_id": "reward.first_landing",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "gather:wood",
+            "count": 2
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "gather"
+        },
+        {
+          "id": "step_2",
+          "target": {
+            "kind": "event",
+            "ref": "gather:fiber",
+            "count": 2
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "gather"
+        },
+        {
+          "id": "step_3",
+          "target": {
+            "kind": "event",
+            "ref": "craft:plank",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "craft"
+        },
+        {
+          "id": "step_4",
+          "target": {
+            "kind": "event",
+            "ref": "building_complete:hut",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "building_complete"
+        },
+        {
+          "id": "step_5",
+          "target": {
+            "kind": "event",
+            "ref": "landmark_discover:harbor_light",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "landmark_discover"
+        }
+      ]
+    },
+    {
+      "id": "q_explorer_path",
+      "kind": "explorer",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_first_landing"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "expedition_complete:*",
+        "count": 1
+      },
+      "progress_reducer": "distinct",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_explorer_path.title",
+        "summary_key": "quest.q_explorer_path.summary",
+        "title": "Wayfinder's Round",
+        "summary": "Discover three landmarks and walk one expedition."
+      },
+      "recovery": "resume",
+      "reward_id": "reward.explorer",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "landmark_discover:*",
+            "count": 3
+          },
+          "progress_reducer": "distinct",
+          "completion_receipt": "landmark_discover"
+        },
+        {
+          "id": "step_2",
+          "target": {
+            "kind": "event",
+            "ref": "expedition_complete:*",
+            "count": 1
+          },
+          "progress_reducer": "distinct",
+          "completion_receipt": "expedition_complete"
+        }
+      ]
+    },
+    {
+      "id": "q_builder_path",
+      "kind": "builder",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_first_landing"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "building_complete:mill",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_builder_path.title",
+        "summary_key": "quest.q_builder_path.summary",
+        "title": "Hearth and Mill",
+        "summary": "Raise two kinds of building, then a working mill."
+      },
+      "recovery": "retry_safe",
+      "reward_id": "reward.builder",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "building_complete:*",
+            "count": 2
+          },
+          "progress_reducer": "distinct",
+          "completion_receipt": "building_complete"
+        },
+        {
+          "id": "step_2",
+          "target": {
+            "kind": "event",
+            "ref": "building_complete:mill",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "building_complete"
+        }
+      ]
+    },
+    {
+      "id": "q_cultivator_path",
+      "kind": "cultivator",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_first_landing"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "crop_cycle:*",
+        "count": 3
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_cultivator_path.title",
+        "summary_key": "quest.q_cultivator_path.summary",
+        "title": "Patient Harvest",
+        "summary": "Build a farm and bring in three crop cycles."
+      },
+      "recovery": "resume",
+      "reward_id": "reward.cultivator",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "building_complete:farm",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "building_complete"
+        },
+        {
+          "id": "step_2",
+          "target": {
+            "kind": "event",
+            "ref": "crop_cycle:*",
+            "count": 3
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "crop_cycle"
+        }
+      ]
+    },
+    {
+      "id": "q_coop_lighthouse",
+      "kind": "coop",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_first_landing"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "project_stage:p_harbor_beacon/s2",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_coop_lighthouse.title",
+        "summary_key": "quest.q_coop_lighthouse.summary",
+        "title": "Harbor Beacon",
+        "summary": "Complete both shared beacon stages together."
+      },
+      "recovery": "rejoin",
+      "reward_id": "reward.coop_lighthouse",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "project_stage:p_harbor_beacon/s1",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "project_stage"
+        },
+        {
+          "id": "step_2",
+          "target": {
+            "kind": "event",
+            "ref": "project_stage:p_harbor_beacon/s2",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "project_stage"
+        }
+      ]
+    },
+    {
+      "id": "q_coop_grove",
+      "kind": "coop",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_first_landing"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "project_stage:p_grove_sanctuary/s2",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_coop_grove.title",
+        "summary_key": "quest.q_coop_grove.summary",
+        "title": "Grove Sanctuary",
+        "summary": "Complete both shared sanctuary stages together."
+      },
+      "recovery": "rejoin",
+      "reward_id": "reward.coop_grove",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "project_stage:p_grove_sanctuary/s1",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "project_stage"
+        },
+        {
+          "id": "step_2",
+          "target": {
+            "kind": "event",
+            "ref": "project_stage:p_grove_sanctuary/s2",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "project_stage"
+        }
+      ]
+    },
+    {
+      "id": "q_coop_archive",
+      "kind": "coop",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_coop_lighthouse"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_coop_lighthouse"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "project_stage:p_archive_garden/s2",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_coop_archive.title",
+        "summary_key": "quest.q_coop_archive.summary",
+        "title": "Archive Garden",
+        "summary": "Complete both shared archive stages together."
+      },
+      "recovery": "rejoin",
+      "reward_id": "reward.coop_archive",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "project_stage:p_archive_garden/s1",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "project_stage"
+        },
+        {
+          "id": "step_2",
+          "target": {
+            "kind": "event",
+            "ref": "project_stage:p_archive_garden/s2",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "project_stage"
+        }
+      ]
+    },
+    {
+      "id": "q_peaceful_route",
+      "kind": "peaceful",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_first_landing"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "story_grant:story.tidewash",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_peaceful_route.title",
+        "summary_key": "quest.q_peaceful_route.summary",
+        "title": "Quiet Shore",
+        "summary": "Resolve the Tidewash story without fighting."
+      },
+      "recovery": "retry_safe",
+      "reward_id": "reward.peaceful",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "story_grant:story.tidewash",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "story_grant"
+        }
+      ]
+    },
+    {
+      "id": "q_restoration_prep",
+      "kind": "restoration",
+      "optional": false,
+      "ending": false,
+      "prerequisites": [],
+      "start": {
+        "kind": "any_quest",
+        "quests": [
+          "q_explorer_path",
+          "q_builder_path",
+          "q_cultivator_path"
+        ]
+      },
+      "target": {
+        "kind": "event",
+        "ref": "building_complete:beacon",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_restoration_prep.title",
+        "summary_key": "quest.q_restoration_prep.summary",
+        "title": "Survey the Crossing",
+        "summary": "Build a bridge and a beacon after any path."
+      },
+      "recovery": "retry_safe",
+      "reward_id": "reward.restoration_prep",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "building_complete:bridge",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "building_complete"
+        },
+        {
+          "id": "step_2",
+          "target": {
+            "kind": "event",
+            "ref": "building_complete:beacon",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "building_complete"
+        }
+      ]
+    },
+    {
+      "id": "q_restoration_ending",
+      "kind": "restoration",
+      "optional": false,
+      "ending": true,
+      "prerequisites": [
+        "q_restoration_prep"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_restoration_prep"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "building_complete:portal",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_restoration_ending.title",
+        "summary_key": "quest.q_restoration_ending.summary",
+        "title": "Restoration Ending",
+        "summary": "Restore the portal and finish the restoration arc."
+      },
+      "recovery": "resume",
+      "reward_id": "reward.restoration",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "building_complete:portal",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "building_complete"
+        }
+      ]
+    },
+    {
+      "id": "q_expedition_repeatable",
+      "kind": "expedition",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_first_landing"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_first_landing"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "expedition_complete:tidewash_loop",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_expedition_repeatable.title",
+        "summary_key": "quest.q_expedition_repeatable.summary",
+        "title": "Tidewash Loop",
+        "summary": "Walk the repeatable Tidewash expedition."
+      },
+      "recovery": "retry_safe",
+      "reward_id": "reward.expedition",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "expedition_complete:tidewash_loop",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "expedition_complete"
+        }
+      ]
+    },
+    {
+      "id": "q_community_memorial",
+      "kind": "community",
+      "optional": true,
+      "ending": false,
+      "prerequisites": [
+        "q_coop_lighthouse"
+      ],
+      "start": {
+        "kind": "quest_complete",
+        "quest": "q_coop_lighthouse"
+      },
+      "target": {
+        "kind": "event",
+        "ref": "community_contribute:p_harbor_beacon",
+        "count": 1
+      },
+      "progress_reducer": "count",
+      "completion_receipt": "quest_complete",
+      "localized": {
+        "title_key": "quest.q_community_memorial.title",
+        "summary_key": "quest.q_community_memorial.summary",
+        "title": "Contribution Memorial",
+        "summary": "Record a contribution in the shared memorial."
+      },
+      "recovery": "rejoin",
+      "reward_id": "reward.memorial",
+      "steps": [
+        {
+          "id": "step_1",
+          "target": {
+            "kind": "event",
+            "ref": "community_contribute:p_harbor_beacon",
+            "count": 1
+          },
+          "progress_reducer": "count",
+          "completion_receipt": "community_contribute"
+        }
+      ]
+    }
+  ],
+  "migrations": []
+}

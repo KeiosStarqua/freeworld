@@ -1,0 +1,412 @@
+{
+  "task": "P01",
+  "status": "PASS",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture created",
+    "v1_baseline_sha256sums_digest": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "v1_baseline_sorted_file_list_digest": "bc2e65ad9f1f6d324fd86de006311d44c3ee40af4fc1c736ec8d6de3024a9e13",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": "missing",
+    "freenet": "1.0.0 (7907b3fce619)",
+    "fdev": "0.3.344",
+    "rust_toolchain": "not used; no local cargo/rustc; justrust unavailable per P00",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+    "domain_sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227"
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree on base commit 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P01 files; no commit/stage (coordinator owns integration)",
+  "changed_files": [
+    "tests/fixtures/identity.mjs",
+    "tests/fixtures/canonical.mjs",
+    "tests/fixtures/workloads.mjs",
+    "tests/fixtures/generate.mjs",
+    "tests/fixtures/reed-landing.v1.json",
+    "tests/fixtures/reed-landing.expected.json",
+    "tests/fixtures/terrain-7351-resources.json",
+    "tests/fixtures/reed-landing.test.mjs",
+    "tests/fixtures/AGENTS.md",
+    "tests/perf/instrumented-engine.mjs",
+    "tests/perf/stream.mjs",
+    "tests/perf/budgets.json",
+    "tests/perf/AGENTS.md",
+    "scripts/bench/p01.mjs",
+    "scripts/bench/node-integration.sh",
+    "scripts/bench/AGENTS.md",
+    "tests/AGENTS.md (P01 child ownership/verification update)",
+    "scripts/AGENTS.md (P01 bench child update)",
+    "evidence/AGENTS.md (P01 ownership update)",
+    "evidence/P01/**",
+    "reports/P01.md",
+    "reports/P01.json"
+  ],
+  "interface_diff": [],
+  "commands": [
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)",
+      "exit_code": 0,
+      "result": "56 listed entries OK; baseline_sha256_exit 0",
+      "evidence": "evidence/P01/baseline-verification.txt"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && node --test tests/rules.test.mjs)",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail",
+      "evidence": "evidence/P01/node-baseline-tests.txt"
+    },
+    {
+      "command": "node --test tests/rules.test.mjs",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail",
+      "evidence": "evidence/P01/node-tests.txt"
+    },
+    {
+      "command": "node --test tests/fixtures/reed-landing.test.mjs",
+      "exit_code": 0,
+      "result": "5 pass, 0 fail (FW-002 match, FW-003 deliberate mismatch fails)",
+      "evidence": "evidence/P01/fixtures-tests.txt"
+    },
+    {
+      "command": "node tests/fixtures/generate.mjs linear-name 10",
+      "exit_code": 0,
+      "result": "deterministic eventCount 10, eventsDigest 9c1c4f6342f528ac50c4204317c35568bfc3dc18beb5df84e810ea4803811cc4"
+    },
+    {
+      "command": "bash scripts/bench/node-integration.sh evidence/P01/node-integration.txt",
+      "exit_code": 0,
+      "result": "local disposable node: 2 sockets one node OK, invalid signature rejected, concurrent buyers one settlement, fdev verify-merge 58 held / 0 violation / 0 inconclusive",
+      "evidence": "evidence/P01/node-integration.txt, evidence/P01/node-integration-summary.txt, evidence/P01/node-scope.txt"
+    },
+    {
+      "command": "python3 tests/browser.py",
+      "exit_code": 1,
+      "result": "BLOCKED: ModuleNotFoundError: No module named 'playwright'; no browser launched",
+      "evidence": "evidence/P01/browser-test.txt"
+    },
+    {
+      "command": "id=$(pueue add --group default --working-directory \"$PWD\" --print-task-id -- node scripts/bench/p01.mjs --out evidence/P01); pueue wait --quiet --status success \"$id\"; pueue log --full \"$id\"",
+      "exit_code": 0,
+      "result": "15 workload cases (3 x 5 sizes), 3 warmups + 30 timed trials each, signature/warm-action/cold-load samples, 3 partition trials, stream 1/8/32 actors; no stop limit triggered",
+      "evidence": "evidence/P01/bench-pueue-log.txt, bench.ndjson, stream.ndjson, summary.json, analysis.md, workloads.json, reed-landing.json, negative-control.json"
+    }
+  ],
+  "environment": {
+    "date": "2026-12-27",
+    "os": "Linux 7.0.0-34-generic x86_64 GNU/Linux",
+    "distro": "Ubuntu 26.04.1 LTS",
+    "cpu": "AMD Ryzen 5 5500U with Radeon Graphics (12 logical cores)",
+    "total_memory_bytes": 32408576000,
+    "assigned_memory_bytes": 32408576000,
+    "loadavg_at_benchmark": "1.89 2.06 2.25",
+    "node": "v22.23.4",
+    "expected_node": "24 (project baseline); deviation recorded",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright_python": false,
+    "browser": "Chromium/Chrome present; Playwright Python absent, no browser run",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "freenet": "1.0.0 (7907b3fce619)",
+    "fdev": "0.3.344",
+    "memory_measurement_scope": "Node harness process only; excludes browser compositor/WebGL/GPU and Freenet node",
+    "rust_build_constraint": "no cargo/rustc/local Rust build attempted; justrust unavailable per P00; prebuilt bin/engine.wasm used",
+    "evidence_full": "evidence/P01/environment.txt"
+  },
+  "fixtures": [
+    {
+      "path": "tests/fixtures/reed-landing.v1.json",
+      "description": "exact copy of examples/Reed-Landing.json, 41 signed public packets",
+      "sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+      "packets": 41,
+      "domain": "freeworld/v1/archipelago"
+    },
+    {
+      "path": "tests/fixtures/reed-landing.expected.json",
+      "description": "recorded sorted projection digests and expected shape",
+      "counts": {"attempted": 41, "valid": 41, "rejected": 0, "pending": 0},
+      "expected": {
+        "hall": {"x": -3, "z": 4, "label": "Reed Landing"},
+        "portal": {"x": -2, "z": 7, "label": "ember"},
+        "designs": 1,
+        "openListings": 1,
+        "tip": "71e27d845dc34a3088acc9c7d27b53b6"
+      },
+      "digests": {
+        "state": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+        "outcome": "b2848eaf448e33a5ceb0cb2c3de04db794010afabee701f0c25f8703efb84d1e",
+        "inventory": "300cb9375ae8a28ca8d5ebbf95212db605f9c49c6c7278b3202e64f4620957ba"
+      }
+    },
+    {
+      "path": "tests/fixtures/terrain-7351-resources.json",
+      "description": "v1 seed 7351 resource tile coordinates captured from bin/engine.wasm grid (3,651 tiles)",
+      "count": 3651
+    },
+    {
+      "path": "tests/fixtures/workloads.mjs",
+      "description": "deterministic generator: linear-name, branching-8, realistic-mix (40% gather/build, 25% farm/craft, 20% trade, 15% governance/creation); fixed test-only identity labels",
+      "metadata": "evidence/P01/workloads.json"
+    },
+    {
+      "path": "tests/perf/budgets.json",
+      "description": "proposed reference budgets for P00 approval, not an approved gate",
+      "status": "PROPOSED_FOR_P00_APPROVAL",
+      "targets": {
+        "users": 8,
+        "actual_peers": 3,
+        "durable_actions": 2000,
+        "warm_local_action_p95_ms": 50,
+        "presence_only_p95_ms": 2,
+        "cold_interactive_load_ms": 3000,
+        "post_partition_reconciliation_ms": 60000
+      }
+    }
+  ],
+  "results": [
+    {
+      "claim": "FW-002 Reed Landing fresh projection",
+      "status": "PASS",
+      "detail": "41 applied, 0 rejected, 0 pending; hall (-3,4); portal ember (-2,7); 1 recipe; 1 open listing; state/outcome/inventory digests recorded",
+      "evidence": "evidence/P01/reed-landing.json, tests/fixtures/reed-landing.expected.json, evidence/P01/fixtures-tests.txt"
+    },
+    {
+      "claim": "FW-003 negative control",
+      "status": "PASS",
+      "detail": "correct baseline compares equal; deliberate expected state digest mismatch fails",
+      "evidence": "evidence/P01/negative-control.json, evidence/P01/fixtures-tests.txt"
+    },
+    {
+      "claim": "v1 baseline reproduction (checksums and rules tests)",
+      "status": "PASS",
+      "detail": "56/56 SHA256SUMS entries OK; baseline rules 11/11 pass; current rules 11/11 pass",
+      "evidence": "evidence/P01/baseline-verification.txt, evidence/P01/node-baseline-tests.txt, evidence/P01/node-tests.txt"
+    },
+    {
+      "claim": "Deterministic test-only identity/fixture provider and workload generator",
+      "status": "PASS",
+      "detail": "same label reproduces same public key/signature accepted by engine; 3 workloads regenerate identically; fixtures contain no private keys",
+      "evidence": "tests/fixtures/identity.mjs, tests/fixtures/workloads.mjs, evidence/P01/fixtures-tests.txt"
+    },
+    {
+      "claim": "Workloads 10/100/500/2000/10000 across 3 workloads",
+      "status": "PASS",
+      "detail": "15/15 cases completed 3 warmups + 30 timed trials in randomized order; attempted/valid/rejected/pending reported separately; no stop triggered at 10000",
+      "evidence": "evidence/P01/analysis.md, evidence/P01/bench.ndjson, evidence/P01/summary.json, evidence/P01/workloads.json"
+    },
+    {
+      "claim": "Timing stage split",
+      "status": "PASS",
+      "detail": "observable stages measured (signature generation, JS encode, WASM copy/run boundary, WASM run, response decode, JS commit, total); signature check/input decode/ordering/reducer/serialization inside WASM recorded null; draw/network wait Node N/A",
+      "evidence": "evidence/P01/bench.ndjson, evidence/P01/analysis.md"
+    },
+    {
+      "claim": "Stream-only Here packets at 1/8/32 actors",
+      "status": "PASS",
+      "detail": "bytes sent, logical allocations, peak RSS (Node only), WASM pages, events, summary/delta bytes, 0 idle bytes, work/mutation and reconnect replay recorded",
+      "evidence": "evidence/P01/stream.ndjson, evidence/P01/stream-summary.json, evidence/P01/analysis.md"
+    },
+    {
+      "claim": "Stop limits",
+      "status": "PASS",
+      "detail": "implemented trap/timeout/75%-RAM/wall limits; not triggered; last successful scale 10000, first failed scale none",
+      "evidence": "scripts/bench/p01.mjs, evidence/P01/summary.json"
+    },
+    {
+      "claim": "Proposed reference budgets for P00",
+      "status": "PASS",
+      "detail": "targets set and compared with measured local Node values; status PROPOSED_FOR_P00_APPROVAL; targets not loosened",
+      "evidence": "tests/perf/budgets.json, evidence/P01/analysis.md, evidence/P01/summary.json"
+    },
+    {
+      "claim": "v1 local node integration and one-node/two-socket scope",
+      "status": "PASS",
+      "detail": "local disposable node test passes; 2 sockets on one node documented as not two peers; fdev verify-merge 58 held / 0 violations",
+      "evidence": "evidence/P01/node-integration.txt, evidence/P01/node-integration-summary.txt, evidence/P01/node-scope.txt"
+    },
+    {
+      "claim": "Browser/UI test suite and browser cold load/WebGL draw",
+      "status": "BLOCKED",
+      "detail": "Python Playwright missing; browser.py exits 1 immediately; full browser cold interactive load/WebGL draw UNTESTED; local synthetic cold load measured instead",
+      "evidence": "evidence/P01/browser-test.txt, evidence/P01/environment.txt"
+    },
+    {
+      "claim": "Rust native/contract tests and WASM compile",
+      "status": "BLOCKED",
+      "detail": "environment prohibits local cargo/rustc and justrust unavailable; no Rust command run; prebuilt bin/engine.wasm/bin/contract.wasm used",
+      "evidence": "evidence/P01/commands.txt, evidence/P01/environment.txt"
+    },
+    {
+      "claim": "Node 24 environment verification",
+      "status": "BLOCKED",
+      "detail": "environment has Node v22.23.4; deviation recorded; all Node results are on v22.23.4",
+      "evidence": "evidence/P01/environment.txt"
+    },
+    {
+      "claim": "Live multi-peer network, partition and publication",
+      "status": "N/A",
+      "detail": "prohibited for P01; only local disposable node and synthetic 3-engine partition performed",
+      "evidence": "evidence/P01/analysis.md, evidence/P01/commands.txt"
+    },
+    {
+      "claim": "Live 3-peer network partition reconciliation",
+      "status": "UNTESTED",
+      "detail": "synthetic local 3-engine partition reconciled in p95 2678.592 ms; no live peers/socket",
+      "evidence": "evidence/P01/summary.json, evidence/P01/analysis.md"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "Reed Landing applied/rejected/pending",
+      "value": {"applied": 41, "rejected": 0, "pending": 0},
+      "unit": "packets",
+      "evidence": "evidence/P01/reed-landing.json"
+    },
+    {
+      "metric": "Reed Landing sorted state/outcome/inventory digests",
+      "value": {
+        "state": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+        "outcome": "b2848eaf448e33a5ceb0cb2c3de04db794010afabee701f0c25f8703efb84d1e",
+        "inventory": "300cb9375ae8a28ca8d5ebbf95212db605f9c49c6c7278b3202e64f4620957ba"
+      },
+      "unit": "sha256 hex",
+      "evidence": "tests/fixtures/reed-landing.expected.json"
+    },
+    {
+      "metric": "Cold replay p95 by workload/size (n=30 timed, 3 warmups)",
+      "value": [
+        {"workload": "linear-name", "size": 10, "p95_ms": 4.310, "valid": 10, "rejected": 0, "pending": 0},
+        {"workload": "linear-name", "size": 100, "p95_ms": 21.859, "valid": 100, "rejected": 0, "pending": 0},
+        {"workload": "linear-name", "size": 500, "p95_ms": 98.589, "valid": 500, "rejected": 0, "pending": 0},
+        {"workload": "linear-name", "size": 2000, "p95_ms": 393.646, "valid": 2000, "rejected": 0, "pending": 0},
+        {"workload": "linear-name", "size": 10000, "p95_ms": 1976.683, "valid": 10000, "rejected": 0, "pending": 0},
+        {"workload": "branching-8", "size": 10, "p95_ms": 4.402, "valid": 9, "rejected": 0, "pending": 1},
+        {"workload": "branching-8", "size": 100, "p95_ms": 22.231, "valid": 83, "rejected": 16, "pending": 1},
+        {"workload": "branching-8", "size": 500, "p95_ms": 101.382, "valid": 395, "rejected": 104, "pending": 1},
+        {"workload": "branching-8", "size": 2000, "p95_ms": 412.672, "valid": 1514, "rejected": 485, "pending": 1},
+        {"workload": "branching-8", "size": 10000, "p95_ms": 1999.621, "valid": 7557, "rejected": 2442, "pending": 1},
+        {"workload": "realistic-mix", "size": 10, "p95_ms": 4.468, "valid": 3, "rejected": 7, "pending": 0},
+        {"workload": "realistic-mix", "size": 100, "p95_ms": 22.389, "valid": 36, "rejected": 64, "pending": 0},
+        {"workload": "realistic-mix", "size": 500, "p95_ms": 102.940, "valid": 186, "rejected": 314, "pending": 0},
+        {"workload": "realistic-mix", "size": 2000, "p95_ms": 396.224, "valid": 751, "rejected": 1249, "pending": 0},
+        {"workload": "realistic-mix", "size": 10000, "p95_ms": 2023.705, "valid": 3780, "rejected": 6220, "pending": 0}
+      ],
+      "unit": "ms",
+      "scope": "Node harness, prebuilt browser WASM reset, includes request encode + WASM boundary + decode + JS commit",
+      "evidence": "evidence/P01/analysis.md, evidence/P01/summary.json"
+    },
+    {
+      "metric": "Signature generation per packet p95 range (n=30 per case)",
+      "value": {"min_ms": 0.0608, "max_ms": 0.0966, "packets_per_trial": "10 or 100"},
+      "unit": "ms/packet",
+      "scope": "Node WebCrypto Ed25519 synthetic identities",
+      "evidence": "evidence/P01/bench.ndjson, evidence/P01/analysis.md"
+    },
+    {
+      "metric": "Warm local action p95 at 2000 actions (budget workload realistic-mix, 8 actors)",
+      "value": {
+        "linear-name": 18.595,
+        "branching-8": 27.928,
+        "realistic-mix": 20.300
+      },
+      "unit": "ms",
+      "target": 50,
+      "within_target": true,
+      "scope": "sign + try WASM + commit, Node harness n=30",
+      "evidence": "evidence/P01/summary.json, evidence/P01/bench.ndjson"
+    },
+    {
+      "metric": "Presence-only p95 (8-actor Here stream)",
+      "value": 1.584,
+      "unit": "ms",
+      "target": 2,
+      "within_target": true,
+      "scope": "stream-only Here merge per mutation, Node harness, no durable base; margin narrow under load 1.89-2.25",
+      "evidence": "evidence/P01/stream-summary.json"
+    },
+    {
+      "metric": "Cold interactive load p95 (realistic-mix 2000, fresh WASM instantiate+replay+commit)",
+      "value": 435.457,
+      "unit": "ms",
+      "target": 3000,
+      "within_target": true,
+      "scope": "Node only; excludes browser DOM/WebGL draw and full UI; browser cold load UNTESTED",
+      "evidence": "evidence/P01/summary.json"
+    },
+    {
+      "metric": "Synthetic local 3-peer partition reconciliation p95 (2000 durable actions + 41 base)",
+      "value": 2678.592,
+      "unit": "ms",
+      "target": 60000,
+      "within_target": true,
+      "converged": true,
+      "scope": "3 local engines, no live socket/node/network",
+      "evidence": "evidence/P01/summary.json"
+    },
+    {
+      "metric": "Stream-only Here/presence measurements",
+      "value": [
+        {"actors": 1, "mutations": 16, "bytes_sent": 4822, "peak_rss_bytes": 60727296, "wasm_pages_init": 18, "wasm_pages_peak": 18, "event_count": 1, "summary_bytes": 16, "delta_bytes_cold": 300, "delta_bytes_identical_peer": 0, "idle_bytes": 0, "work_per_mutation_p95_ms": 7.644, "reconnect_p95_ms": 10.345},
+        {"actors": 8, "mutations": 32, "bytes_sent": 9645, "peak_rss_bytes": 64659456, "wasm_pages_init": 18, "wasm_pages_peak": 18, "event_count": 8, "summary_bytes": 128, "delta_bytes_cold": 2408, "delta_bytes_identical_peer": 0, "idle_bytes": 0, "work_per_mutation_p95_ms": 1.584, "reconnect_p95_ms": 10.011},
+        {"actors": 32, "mutations": 128, "bytes_sent": 38542, "peak_rss_bytes": 70955008, "wasm_pages_init": 18, "wasm_pages_peak": 20, "event_count": 32, "summary_bytes": 512, "delta_bytes_cold": 9595, "delta_bytes_identical_peer": 0, "idle_bytes": 0, "work_per_mutation_p95_ms": 1.869, "reconnect_p95_ms": 15.110}
+      ],
+      "unit": "mixed",
+      "scope": "isolated Node harness process only; excludes compositor/WebGL/GPU and Freenet node; no live socket",
+      "evidence": "evidence/P01/stream.ndjson, evidence/P01/stream-summary.json"
+    },
+    {
+      "metric": "Stop limits",
+      "value": {
+        "triggered": false,
+        "last_successful_scale": {"workload": "linear-name", "size": 10000},
+        "first_failed_scale": null,
+        "max_trial_ms": 20000,
+        "max_wall_ms": 480000,
+        "rss_limit_bytes": 24306432000
+      },
+      "unit": "limits",
+      "evidence": "evidence/P01/summary.json"
+    }
+  ],
+  "failure_evidence": [
+    {
+      "item": "Browser test blocked by missing Playwright Python",
+      "evidence": "evidence/P01/browser-test.txt",
+      "exit_code": 1,
+      "detail": "ModuleNotFoundError: No module named 'playwright'"
+    },
+    {
+      "item": "Rust native/contract tests and compile not run",
+      "evidence": "evidence/P01/commands.txt, evidence/P01/environment.txt",
+      "detail": "no local cargo/rustc; justrust unavailable per P00; prebuilt WASM used"
+    },
+    {
+      "item": "Node version deviation",
+      "evidence": "evidence/P01/environment.txt",
+      "detail": "Node v22.23.4 instead of project-expected Node 24"
+    },
+    {
+      "item": "One node/two sockets vs two peers",
+      "evidence": "evidence/P01/node-scope.txt",
+      "detail": "tests/node.mjs connects twice to one local node URL; not a two-peer test; synthetic partition uses 3 local engines only"
+    }
+  ],
+  "residual_risks": [
+    "Node 22 measurements may differ from Node 24/browser V8; browser cold load, DOM/WebGL draw and compositor memory remain unmeasured until Playwright/browser tooling exists.",
+    "Stream and partition results are synthetic local Node/engine simulations, not live Freenet multi-peer or network partition measurements.",
+    "Stream-only presence p95 at 8 actors measured 1.584 ms against 2 ms proposal under load 1.89-2.25; little margin.",
+    "WASM-internal signature check/input decode/ordering/reducer/serialization stages and draw/network wait cannot be isolated through the current JS ABI and are recorded null.",
+    "Workloads are synthetic deterministic generators including intentional rejects and one pending orphan; they are baseline fixtures, not production traces.",
+    "Proposed budgets await P00 approval; later packages cannot silently loosen them.",
+    "v1 node integration proves two sockets on one local node only; live 3-peer reconciliation remains UNTESTED.",
+    "P00 archive SHA-256 mismatch remains as recorded in P00; P01 used the verified fixture tree."
+  ],
+  "rollback": [
+    "Remove P01-created untracked paths: tests/fixtures/, tests/perf/, scripts/bench/, evidence/P01/, reports/P01.md, reports/P01.json.",
+    "Revert only P01 edits to tests/AGENTS.md, scripts/AGENTS.md and evidence/AGENTS.md; do not modify fixtures/v1-baseline/ or docs/decisions/.",
+    "No changes were made to rules/, src/, bin/, dist/, FreeWorld.html, keys, saves, node data or network state; pre-existing user changes (including .gitignore) and P00 fixture remain untouched."
+  ],
+  "next_owner": "P00 for proposed budget approval and integration review; then P02 (protocol v2/reference reducer). Re-run browser/live multi-node budgets in P12/P14 when Playwright and multi-node tooling are available."
+}

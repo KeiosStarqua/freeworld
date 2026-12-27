@@ -1,0 +1,5 @@
+P08 Rust native/WASM tests: BLOCKED
+Reason: local cargo/rustc builds are prohibited in this environment and justrust is unavailable (P00 environment constraint).
+Checked in but UNCOMPILED/UNRUN: rules/v2/economy.rs including #[cfg(test)] mod tests (FW-025, FW-026, FW-027 10,000 seeds, conservation drift, recipes, farming, steward ticks, rewards, motion gate, manifest).
+rules/v2/mod.rs was not edited (shared file owned by P00); apply reports/P08-integration.patch and compile in a permitted toolchain environment.
+No shipped WASM/artifact, fixture, key or lockfile was modified.

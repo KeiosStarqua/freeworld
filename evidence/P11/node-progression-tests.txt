@@ -1,0 +1,88 @@
+TAP version 13
+# Subtest: content validation: bounded registry, cycles rejected, CLI and content update migration
+ok 1 - content validation: bounded registry, cycles rejected, CLI and content update migration
+  ---
+  duration_ms: 125.164687
+  type: 'test'
+  ...
+# Subtest: FW-034 level thresholds: totalXP(L)=25*L*(L-1) boundaries and checked math
+ok 2 - FW-034 level thresholds: totalXP(L)=25*L*(L-1) boundaries and checked math
+  ---
+  duration_ms: 1.130555
+  type: 'test'
+  ...
+# Subtest: progression caps, anti-double-claim, unlocks and no yield multipliers
+ok 3 - progression caps, anti-double-claim, unlocks and no yield multipliers
+  ---
+  duration_ms: 1.801649
+  type: 'test'
+  ...
+# Subtest: balance simulation: each non-exclusive path meets every threshold within caps
+ok 4 - balance simulation: each non-exclusive path meets every threshold within caps
+  ---
+  duration_ms: 0.461045
+  type: 'test'
+  ...
+# Subtest: FW-035 exact community contributions: two players offer five wood when two needed
+ok 5 - FW-035 exact community contributions: two players offer five wood when two needed
+  ---
+  duration_ms: 6.845411
+  type: 'test'
+  ...
+# Subtest: project cancellation refunds once per recorded receipt; memorial survives departure
+ok 6 - project cancellation refunds once per recorded receipt; memorial survives departure
+  ---
+  duration_ms: 1.705597
+  type: 'test'
+  ...
+# Subtest: typed P08 reward receipts: signed claim once, conservation, mismatch rejected
+ok 7 - typed P08 reward receipts: signed claim once, conservation, mismatch rejected
+  ---
+  duration_ms: 12.183902
+  type: 'test'
+  ...
+# Subtest: seasons: Open objective count transition, rollover conservation, Stewarded certified epoch
+ok 8 - seasons: Open objective count transition, rollover conservation, Stewarded certified epoch
+  ---
+  duration_ms: 6.875999
+  type: 'test'
+  ...
+# Subtest: first-session 5-step quest completes idempotently and bleed-free
+ok 9 - first-session 5-step quest completes idempotently and bleed-free
+  ---
+  duration_ms: 0.944933
+  type: 'test'
+  ...
+# Subtest: FW-036 builder-only path reaches restoration ending with no mandatory combat
+ok 10 - FW-036 builder-only path reaches restoration ending with no mandatory combat
+  ---
+  duration_ms: 3.200885
+  type: 'test'
+  ...
+# Subtest: FW-036 co-op arc completes shared stages and reaches ending for both players
+ok 11 - FW-036 co-op arc completes shared stages and reaches ending for both players
+  ---
+  duration_ms: 3.688279
+  type: 'test'
+  ...
+# Subtest: peaceful P10 encounter outcome drives progression without combat
+ok 12 - peaceful P10 encounter outcome drives progression without combat
+  ---
+  duration_ms: 2.080037
+  type: 'test'
+  ...
+# Subtest: snapshot field registry for P09: roundtrip, validation and field issues
+ok 13 - snapshot field registry for P09: roundtrip, validation and field issues
+  ---
+  duration_ms: 2.100446
+  type: 'test'
+  ...
+1..13
+# tests 13
+# suites 0
+# pass 13
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 280.952759

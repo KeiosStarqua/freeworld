@@ -1,0 +1,136 @@
+TAP version 13
+# Subtest: adapter buy checks listing existence before calling store and reports localized reason
+ok 1 - adapter buy checks listing existence before calling store and reports localized reason
+  ---
+  duration_ms: 2.91176
+  type: 'test'
+  ...
+# Subtest: adapter blocks spending while identity is unconfirmed
+ok 2 - adapter blocks spending while identity is unconfirmed
+  ---
+  duration_ms: 0.482144
+  type: 'test'
+  ...
+# Subtest: adapter retry requires explicit consent and announces unsent actions
+ok 3 - adapter retry requires explicit consent and announces unsent actions
+  ---
+  duration_ms: 0.735003
+  type: 'test'
+  ...
+# Subtest: adapter map export sanitizes and import preview needs explicit confirmation
+ok 4 - adapter map export sanitizes and import preview needs explicit confirmation
+  ---
+  duration_ms: 2.925616
+  type: 'test'
+  ...
+# Subtest: corrections compare old/new outcomes by ID and never repeat purchases
+ok 5 - corrections compare old/new outcomes by ID and never repeat purchases
+  ---
+  duration_ms: 2.200271
+  type: 'test'
+  ...
+# Subtest: inventory projection separates predicted counts from confirmed availability
+ok 6 - inventory projection separates predicted counts from confirmed availability
+  ---
+  duration_ms: 1.98877
+  type: 'test'
+  ...
+# Subtest: buy button disables as soon as its listing disappears; selection uses stable IDs
+ok 7 - buy button disables as soon as its listing disappears; selection uses stable IDs
+  ---
+  duration_ms: 0.763177
+  type: 'test'
+  ...
+# Subtest: P07 visibility hides listing titles but preserves settlementRef for cancel
+ok 8 - P07 visibility hides listing titles but preserves settlementRef for cancel
+  ---
+  duration_ms: 0.770301
+  type: 'test'
+  ...
+# Subtest: starter goal has three reachable steps that advance with inventory and home
+ok 9 - starter goal has three reachable steps that advance with inventory and home
+  ---
+  duration_ms: 3.046506
+  type: 'test'
+  ...
+# Subtest: next goal choice accepts farming, trading, blueprint and ruin only
+ok 10 - next goal choice accepts farming, trading, blueprint and ruin only
+  ---
+  duration_ms: 0.344744
+  type: 'test'
+  ...
+# Subtest: FW-041: depleted spawn yields nearest reachable alternative or renewable starter activity
+ok 11 - FW-041: depleted spawn yields nearest reachable alternative or renewable starter activity
+  ---
+  duration_ms: 61.093818
+  type: 'test'
+  ...
+# Subtest: journey machine requires profile selection and confirmation before spending
+ok 12 - journey machine requires profile selection and confirmation before spending
+  ---
+  duration_ms: 1.193602
+  type: 'test'
+  ...
+# Subtest: identity gate requires explicit restored identity confirmation and resets on profile change
+ok 13 - identity gate requires explicit restored identity confirmation and resets on profile change
+  ---
+  duration_ms: 0.287786
+  type: 'test'
+  ...
+# Subtest: stale click targets are cancelled after teleport and profile reset clears scoped UI
+ok 14 - stale click targets are cancelled after teleport and profile reset clears scoped UI
+  ---
+  duration_ms: 0.849711
+  type: 'test'
+  ...
+# Subtest: action adapter enforces spend consent and cancels stale selection tokens
+ok 15 - action adapter enforces spend consent and cancels stale selection tokens
+  ---
+  duration_ms: 1.158777
+  type: 'test'
+  ...
+# Subtest: English and Vietnamese string tables stay in lockstep with no raw machine codes in UI copy
+ok 16 - English and Vietnamese string tables stay in lockstep with no raw machine codes in UI copy
+  ---
+  duration_ms: 1.884953
+  type: 'test'
+  ...
+# Subtest: errors translate through stable machine codes independent of locale
+ok 17 - errors translate through stable machine codes independent of locale
+  ---
+  duration_ms: 0.454211
+  type: 'test'
+  ...
+# Subtest: P11 level thresholds and quest projection match registry content
+ok 18 - P11 level thresholds and quest projection match registry content
+  ---
+  duration_ms: 2.088248
+  type: 'test'
+  ...
+# Subtest: P10 encounter preview runs a local turn and a peaceful route without durable effects
+ok 19 - P10 encounter preview runs a local turn and a peaceful route without durable effects
+  ---
+  duration_ms: 5.231778
+  type: 'test'
+  ...
+# Subtest: HTML/CSS surface carries P12/P13 accessibility hooks and preserves v1 selectors
+ok 20 - HTML/CSS surface carries P12/P13 accessibility hooks and preserves v1 selectors
+  ---
+  duration_ms: 1.289855
+  type: 'test'
+  ...
+# Subtest: main wires P04/P07/P12/P13 integrations through the single action adapter
+ok 21 - main wires P04/P07/P12/P13 integrations through the single action adapter
+  ---
+  duration_ms: 1.521064
+  type: 'test'
+  ...
+1..21
+# tests 21
+# suites 0
+# pass 21
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 160.537797

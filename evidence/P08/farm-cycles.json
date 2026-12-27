@@ -1,0 +1,37 @@
+{
+  "careSteps": [],
+  "receipt1": {
+    "plantId": "00000000000000000000000000000000000000000000000000000000000001f5",
+    "cycle": 1,
+    "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "realm": "haven",
+    "group": "atlas-core",
+    "crop": "grain",
+    "base": 3,
+    "seed": 1,
+    "millBonus": 2,
+    "tick": null
+  },
+  "receipt2": {
+    "plantId": "00000000000000000000000000000000000000000000000000000000000001f5",
+    "cycle": 2,
+    "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "realm": "haven",
+    "group": "atlas-core",
+    "crop": "grain",
+    "base": 3,
+    "seed": 1,
+    "millBonus": 2,
+    "tick": null
+  },
+  "secondHarvestRejected": "ALREADY_HARVESTED",
+  "millBonusOncePerCycle": true,
+  "farmYieldMints": 4,
+  "millBonusMints": 2,
+  "ownerAccessRejected": "NOT_OWNER",
+  "destroyedRejected": "PLANT_DESTROYED",
+  "staleGenerationRejected": "STALE_GENERATION",
+  "concurrentReapOneClose": true,
+  "openWaterChargePerAction": 2,
+  "gatherId": "haven|-3|-19|1"
+}

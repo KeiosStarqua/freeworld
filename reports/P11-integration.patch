@@ -1,0 +1,77 @@
+--- a/rules/v2/mod.rs
++++ b/rules/v2/mod.rs
+@@ -7,6 +7,7 @@
+ mod nfc;
+ mod nfc_data;
+ pub mod profile;
++pub mod progression;
+ pub mod reference;
+ pub mod sync;
+ 
+@@ -16,6 +17,20 @@
+     sign_intent, CodecError, EncodedIntent, Intent, Packet, V2Action, VerifiedIntent,
+     ACTION_TAGS, MAX_BODY_BYTES, MAX_PACKET_BYTES, MAX_ROUTE_STEPS, MAX_SEQ,
+ };
++pub use progression::{
++    contribution_receipt_id, level_for_xp, milestone_receipt_id, progression_snapshot_fields,
++    project_account, reward_receipt_id, simulate_balance, stage_completion_receipt_id,
++    total_xp_for_level, validate_content, validate_content_update, AcceptedContribution,
++    ArchivedSeason, CancelResult, Caps, Content, ContributionOffer, ContributionReceipt,
++    ContributionResult, EffectOutcome, Migration, ObjectiveDef, PathSeason, PathSimulation,
++    PlayerProgress, ProjectDef, ProjectState, ProgressionEffect, ProgressionError,
++    ProgressionMode, ProgressionState, QuestDef, QuestProgress, QuestStepProgress, ReceiptRecord,
++    RefundRecord, RewardClaim, RewardDef, SeasonAdvance, SeasonDef, SeasonTrigger, StageDef,
++    StageState, StartCondition, StepDef, Target, Unlock, XpRule,
++    PROGRESSION_FORMAT_VERSION, PROGRESSION_STATE_FIELDS, CONTENT_SCHEMA, EXTERNAL_EFFECT_TYPES,
++    INTERNAL_EFFECT_TYPES, MAX_CONTENT_BYTES, MAX_LEVEL, MAX_QUESTS, MAX_STEPS, MAX_TEXT_CHARS,
++    MAX_XP,
++};
+ pub use index::{
+     DependencyIndex, IndexConfig, ReplayCounters, ReplayIndex, UpdateReport,
+     DEFAULT_CHECKPOINT_INTERVAL, DEFAULT_MAX_CHECKPOINTS, DEFAULT_SIGNATURE_CACHE_ENTRIES,
+--- a/rules/v2/economy.rs
++++ b/rules/v2/economy.rs
+@@ -2721,6 +2721,43 @@
+         )
+     }
+ 
++    /// P11 additive helper: cancellation refund from a project account back to
++    /// a contributor's player account (conservation-neutral, no mint/burn).
++    pub fn refund_community(
++        &mut self,
++        group: &str,
++        project: &str,
++        actor: &str,
++        asset: &str,
++        amount: i64,
++    ) -> Result<(), EconomyError> {
++        checked_positive_amount(amount)?;
++        if !self.groups.contains_key(group) {
++            return Err(EconomyError::UnknownGroup);
++        }
++        if !self.asset_known(group, asset) {
++            return Err(EconomyError::UnknownAsset);
++        }
++        self.post_batch(
++            group,
++            &[Transaction {
++                category: Category::Cancellation,
++                postings: vec![
++                    Posting {
++                        account: Account::Project(project.to_string()),
++                        asset: asset.to_string(),
++                        delta: -amount,
++                    },
++                    Posting {
++                        account: Account::Player(actor.to_string()),
++                        asset: asset.to_string(),
++                        delta: amount,
++                    },
++                ],
++            }],
++        )
++    }
++
+     pub fn begin_audit(&mut self) -> Result<BTreeMap<GroupId, BTreeMap<AssetId, i64>>, EconomyError> {
+         let mut opening = BTreeMap::new();
+         let groups: Vec<GroupId> = self.groups.keys().cloned().collect();

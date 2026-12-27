@@ -1,0 +1,13 @@
+{
+  "fixture": "FW-036",
+  "arc": "peaceful",
+  "encounter": "tidewash_skitter",
+  "storyId": "story.tidewash",
+  "peaceful": true,
+  "won": true,
+  "peacefulChoice": true,
+  "xpGained": 25,
+  "questComplete": true,
+  "combatUsed": false,
+  "idempotentDuplicate": true
+}

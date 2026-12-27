@@ -1,0 +1,14 @@
+{
+  "prefixes_and_restores": [
+    {
+      "profile": "open",
+      "events": 11,
+      "comparisons": 13
+    },
+    {
+      "profile": "stewarded",
+      "events": 11,
+      "comparisons": 13
+    }
+  ]
+}

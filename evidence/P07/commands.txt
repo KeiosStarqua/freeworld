@@ -1,0 +1,9 @@
+# P07 sanitized commands (2026-12-27)
+P07_WRITE_EVIDENCE=1 node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs  # exit 0: 9 pass / 0 fail
+node --test tests/rules.test.mjs  # exit 0: 11 pass / 0 fail (v1 regression)
+node --test tests/fixtures/reed-landing.test.mjs  # exit 0: 5 pass / 0 fail
+node --test tests/v2/protocol.test.mjs  # exit 0: 9 pass / 0 fail
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)  # exit 0: 56 listed entries OK
+bash tools/local-gate.sh  # exit 0: P00 LOCAL GATE PASS (v1 baseline; release NO-GO)
+pueue add --group default --working-directory "$PWD" -- env P07_WRITE_EVIDENCE=1 node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs  # task 1436 completed successfully
+# Not run (BLOCKED/UNTESTED): cargo/rustc/justrust, npm run compile, v2 WASM/fdev, python3 tests/browser.py, npm run test:node, network/publication.

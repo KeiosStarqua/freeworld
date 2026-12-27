@@ -1,0 +1,76 @@
+{
+  "fixture": {
+    "path": "tests/fixtures/reed-landing.v1.json",
+    "source": "examples/Reed-Landing.json",
+    "sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+    "packets": 41,
+    "domain": "freeworld/v1/archipelago"
+  },
+  "expected": {
+    "attempted": 41,
+    "valid": 41,
+    "rejected": 0,
+    "pending": 0,
+    "hall": {
+      "x": -3,
+      "z": 4,
+      "label": "Reed Landing"
+    },
+    "portal": {
+      "x": -2,
+      "z": 7,
+      "label": "ember"
+    },
+    "designs": 1,
+    "openListings": 1,
+    "tip": "71e27d845dc34a3088acc9c7d27b53b6"
+  },
+  "counts": {
+    "attempted": 41,
+    "valid": 41,
+    "rejected": 0,
+    "pending": 0
+  },
+  "digests": {
+    "state": "d543db74cc0b72aa17f63caca0115b8161c8c703f7ef01772cb790339a9b2e7d",
+    "outcome": "b2848eaf448e33a5ceb0cb2c3de04db794010afabee701f0c25f8703efb84d1e",
+    "inventory": "300cb9375ae8a28ca8d5ebbf95212db605f9c49c6c7278b3202e64f4620957ba"
+  },
+  "observed": {
+    "hall": {
+      "by": "28c895309a726296bdb21dea9810643e28a7194e651d818d674b03121e1af878",
+      "growth": 0,
+      "kind": "hall",
+      "label": "Reed Landing",
+      "x": -3,
+      "z": 4
+    },
+    "portal": {
+      "by": "28c895309a726296bdb21dea9810643e28a7194e651d818d674b03121e1af878",
+      "growth": 0,
+      "kind": "portal",
+      "label": "ember",
+      "x": -2,
+      "z": 7
+    },
+    "designs": {
+      "06e5db4312a6c880bb3eb5a9233485e1": {
+        "amount": 1,
+        "by": "28c895309a726296bdb21dea9810643e28a7194e651d818d674b03121e1af878",
+        "material": "crystal",
+        "name": "Sea Glass Totem",
+        "style": 0
+      }
+    },
+    "openListings": {
+      "71e27d845dc34a3088acc9c7d27b53b6": {
+        "by": "28c895309a726296bdb21dea9810643e28a7194e651d818d674b03121e1af878",
+        "count": 1,
+        "give": "crystal",
+        "n": 1,
+        "title": "A log for the ferryman",
+        "want": "wood"
+      }
+    }
+  }
+}

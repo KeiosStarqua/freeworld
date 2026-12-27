@@ -1,0 +1,41 @@
+{
+  "scenario": "FW-032",
+  "guardDamage5to3": true,
+  "duplicateWinningTurnRewards": 1,
+  "profiles": [
+    {
+      "profileType": "open",
+      "encounterId": "c3db3e40a75bfb269486b98a72c27626f70f5fa0ef60978234ce5aa62e9c2fc5",
+      "guardIncoming": 5,
+      "guardTaken": 3,
+      "duplicateStrikeIdempotent": true,
+      "winningTurn": 3,
+      "duplicateWinningResolveEqual": true,
+      "rewardReceiptId": "b144a4516a88f0d5219b5fe455d22dc9184ffbddef29d96534ee1c1db9db55ed",
+      "rewardReceiptsInEconomy": 1,
+      "repeatClaimCode": "ALREADY_REWARDED",
+      "forgedReceiptCode": "BAD_RECEIPT_SIGNATURE",
+      "fiberMinted": 2,
+      "woodUnchanged": 1,
+      "conservationDrift": 0,
+      "balanceReportLootMints": 2
+    },
+    {
+      "profileType": "stewarded",
+      "encounterId": "c3db3e40a75bfb269486b98a72c27626f70f5fa0ef60978234ce5aa62e9c2fc5",
+      "guardIncoming": 5,
+      "guardTaken": 3,
+      "duplicateStrikeIdempotent": true,
+      "winningTurn": 3,
+      "duplicateWinningResolveEqual": true,
+      "rewardReceiptId": "b144a4516a88f0d5219b5fe455d22dc9184ffbddef29d96534ee1c1db9db55ed",
+      "rewardReceiptsInEconomy": 1,
+      "repeatClaimCode": "ALREADY_REWARDED",
+      "forgedReceiptCode": "BAD_RECEIPT_SIGNATURE",
+      "fiberMinted": 2,
+      "woodUnchanged": 1,
+      "conservationDrift": 0,
+      "balanceReportLootMints": 2
+    }
+  ]
+}

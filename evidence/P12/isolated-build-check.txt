@@ -1,0 +1,3 @@
+Built dist and standalone FreeWorld.html for 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+exit_code=0
+{"bundle_bytes":1600661,"eval":false,"newFunction":false,"externalAssets":false,"singleFile":1613333}

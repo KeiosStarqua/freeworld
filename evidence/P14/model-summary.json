@@ -1,0 +1,168 @@
+{
+  "kind": "P14 deterministic network model",
+  "note": "JS mirror offline model only; no sockets/nodes; Rust authority unverified in this environment",
+  "runs": [
+    {
+      "profile": "open",
+      "seed": 20903,
+      "packets": 12,
+      "durable_root": "fbeaf4e2c6c80d2cc9820f11644cf70812e14b077e46856e1928829b8ba1c7fa",
+      "state_roots": {
+        "game_root": "7115b9943fb6b38df7b978c4c6320409e871ed2fa849ab4124847738bec77dec",
+        "protocol_root": "a2fb0a5ccf594a1ae2bc97e921c2928b3f626365f642a80b3c716f4749b63684"
+      },
+      "peers": [
+        "A",
+        "B",
+        "C"
+      ],
+      "final_gossip_ticks": 0,
+      "stats": {
+        "offered": 85,
+        "lost": 23,
+        "duplicated": 10,
+        "delayed": 62,
+        "delivered": 72,
+        "batches": 12
+      },
+      "pending_present": true,
+      "rejected_present": true,
+      "all_peers_equal": true
+    },
+    {
+      "profile": "open",
+      "seed": 8230,
+      "packets": 12,
+      "durable_root": "fbeaf4e2c6c80d2cc9820f11644cf70812e14b077e46856e1928829b8ba1c7fa",
+      "state_roots": {
+        "game_root": "7115b9943fb6b38df7b978c4c6320409e871ed2fa849ab4124847738bec77dec",
+        "protocol_root": "a2fb0a5ccf594a1ae2bc97e921c2928b3f626365f642a80b3c716f4749b63684"
+      },
+      "peers": [
+        "A",
+        "B",
+        "C"
+      ],
+      "final_gossip_ticks": 0,
+      "stats": {
+        "offered": 82,
+        "lost": 16,
+        "duplicated": 10,
+        "delayed": 66,
+        "delivered": 76,
+        "batches": 12
+      },
+      "pending_present": true,
+      "rejected_present": true,
+      "all_peers_equal": true
+    },
+    {
+      "profile": "open",
+      "seed": 912559,
+      "packets": 12,
+      "durable_root": "fbeaf4e2c6c80d2cc9820f11644cf70812e14b077e46856e1928829b8ba1c7fa",
+      "state_roots": {
+        "game_root": "7115b9943fb6b38df7b978c4c6320409e871ed2fa849ab4124847738bec77dec",
+        "protocol_root": "a2fb0a5ccf594a1ae2bc97e921c2928b3f626365f642a80b3c716f4749b63684"
+      },
+      "peers": [
+        "A",
+        "B",
+        "C"
+      ],
+      "final_gossip_ticks": 0,
+      "stats": {
+        "offered": 86,
+        "lost": 19,
+        "duplicated": 5,
+        "delayed": 67,
+        "delivered": 72,
+        "batches": 12
+      },
+      "pending_present": true,
+      "rejected_present": true,
+      "all_peers_equal": true
+    },
+    {
+      "profile": "stewarded",
+      "seed": 20903,
+      "packets": 12,
+      "durable_root": "fbbc78b4ce62d027c01501fb06b4cee5a3d35b358a51dd65ee178b0920d576ea",
+      "state_roots": {
+        "game_root": "11cec76582982ea4ad09de09b0fdd9a101d0449bff1dfd833a45cc02a045b90b",
+        "protocol_root": "5c4aeb33d60f7cef29b3237269ea7dc2f0ae31485543225db32d716bcc417cec"
+      },
+      "peers": [
+        "A",
+        "B",
+        "C"
+      ],
+      "final_gossip_ticks": 0,
+      "stats": {
+        "offered": 83,
+        "lost": 23,
+        "duplicated": 6,
+        "delayed": 60,
+        "delivered": 66,
+        "batches": 12
+      },
+      "pending_present": true,
+      "rejected_present": true,
+      "all_peers_equal": true
+    },
+    {
+      "profile": "stewarded",
+      "seed": 8230,
+      "packets": 12,
+      "durable_root": "fbbc78b4ce62d027c01501fb06b4cee5a3d35b358a51dd65ee178b0920d576ea",
+      "state_roots": {
+        "game_root": "11cec76582982ea4ad09de09b0fdd9a101d0449bff1dfd833a45cc02a045b90b",
+        "protocol_root": "5c4aeb33d60f7cef29b3237269ea7dc2f0ae31485543225db32d716bcc417cec"
+      },
+      "peers": [
+        "A",
+        "B",
+        "C"
+      ],
+      "final_gossip_ticks": 0,
+      "stats": {
+        "offered": 84,
+        "lost": 16,
+        "duplicated": 14,
+        "delayed": 68,
+        "delivered": 82,
+        "batches": 12
+      },
+      "pending_present": true,
+      "rejected_present": true,
+      "all_peers_equal": true
+    },
+    {
+      "profile": "stewarded",
+      "seed": 912559,
+      "packets": 12,
+      "durable_root": "fbbc78b4ce62d027c01501fb06b4cee5a3d35b358a51dd65ee178b0920d576ea",
+      "state_roots": {
+        "game_root": "11cec76582982ea4ad09de09b0fdd9a101d0449bff1dfd833a45cc02a045b90b",
+        "protocol_root": "5c4aeb33d60f7cef29b3237269ea7dc2f0ae31485543225db32d716bcc417cec"
+      },
+      "peers": [
+        "A",
+        "B",
+        "C"
+      ],
+      "final_gossip_ticks": 0,
+      "stats": {
+        "offered": 85,
+        "lost": 11,
+        "duplicated": 10,
+        "delayed": 74,
+        "delivered": 84,
+        "batches": 12
+      },
+      "pending_present": true,
+      "rejected_present": true,
+      "all_peers_equal": true
+    }
+  ]
+}

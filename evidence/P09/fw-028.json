@@ -1,0 +1,207 @@
+{
+  "status": "PASS",
+  "profile": [
+    "open",
+    "stewarded"
+  ],
+  "legacy": {
+    "path": "examples/Reed-Landing.json",
+    "sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+    "events": 41,
+    "applied": 41,
+    "rejected": 0,
+    "pending": 0,
+    "openOffer": {
+      "id": "legacy:v1:order:71e27d845dc34a3088acc9c7d27b53b6",
+      "give": "crystal",
+      "n": 1,
+      "want": "wood",
+      "count": 1,
+      "title": "A log for the ferryman",
+      "escrow": {
+        "group": "legacy:v1:d76e07f5db0f",
+        "asset": "crystal",
+        "amount": 1
+      }
+    }
+  },
+  "openProfileId": "d86a49f4c9af4e20077cfcee5229339b2ceedd64bff0e62d8987aaf279fe4471",
+  "stewardedProfileId": "56b6455293fe815a1bf7dfe84477f521ff0e12a06c309bfe6bca125f8b79c9b6",
+  "openGenesisRoot": "4123e633ddf4d4bed4004f801f87f179dd27e4aa529f9d4fd4c8a912589a4717",
+  "openReportDigest": "e6e984f2be88ae9f1022ad038e00dc58bea146c03a105e5c497351de846118ce",
+  "stewardedGenesisRoot": "a48b850a582960d2f94c786756775346b0a4d8f162a38f9cb46b59c24c73eee6",
+  "claims": {
+    "appliedEvents": 41,
+    "rejectedEvents": 0,
+    "pendingEvents": 0,
+    "pendingExcluded": 0,
+    "presenceExcluded": 0,
+    "legacyBagTotals": {
+      "plank": 1,
+      "seed": 9,
+      "stone": 8,
+      "wood": 10
+    },
+    "mappedBagTotals": {
+      "plank": 1,
+      "seed": 9,
+      "stone": 8,
+      "wood": 10
+    },
+    "escrowTotals": {
+      "crystal": 1
+    },
+    "mappedEscrowTotals": {
+      "crystal": 1
+    },
+    "totalSupplyTotals": {
+      "crystal": 1,
+      "plank": 1,
+      "seed": 9,
+      "stone": 8,
+      "wood": 10
+    },
+    "bagReconciled": true,
+    "escrowReconciled": true,
+    "claimsReconciled": true,
+    "ownerCounts": {
+      "players": 1,
+      "realms": 2,
+      "buildings": 7,
+      "designs": 1,
+      "nations": 1,
+      "openOrders": 1
+    },
+    "openOfferPresent": true
+  },
+  "migrationDiff": {
+    "legacy": {
+      "domain": "freeworld/v1/archipelago",
+      "sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+      "bytes": 14072,
+      "attempted": 41,
+      "applied": 41,
+      "rejected": 0,
+      "pending": 0,
+      "presenceExcluded": 0
+    },
+    "target": {
+      "profileId": "d86a49f4c9af4e20077cfcee5229339b2ceedd64bff0e62d8987aaf279fe4471",
+      "profileType": "open",
+      "domain": "freeworld/v2/intent/d86a49f4c9af4e20077cfcee5229339b2ceedd64bff0e62d8987aaf279fe4471",
+      "atlasNamespace": "v1-open-d76e07f5",
+      "genesis": "2b5ca1f220d9e00ac07c70ba621914cefb084427f819032d17a941039637ab03"
+    },
+    "mapping": {
+      "legacyIdsTag": "legacy:v1:<kind>:<legacyId>",
+      "legacyGroup": "legacy:v1:d76e07f5db0f",
+      "realms": 2,
+      "actors": 1,
+      "buildings": 7,
+      "designs": 1,
+      "nations": 1,
+      "openOrders": 1,
+      "openEscrow": 1,
+      "openOffer": {
+        "id": "legacy:v1:order:71e27d845dc34a3088acc9c7d27b53b6",
+        "legacyId": "71e27d845dc34a3088acc9c7d27b53b6",
+        "realm": "legacy:v1:realm:haven",
+        "group": "legacy:v1:d76e07f5db0f",
+        "seller": "legacy:v1:actor:28c895309a726296bdb21dea9810643e28a7194e651d818d674b03121e1af878",
+        "give": "crystal",
+        "n": 1,
+        "want": "wood",
+        "count": 1,
+        "title": "A log for the ferryman",
+        "kind": "offer",
+        "status": "open"
+      },
+      "extensionSections": [
+        "ext.p10.encounters",
+        "ext.p11.progression"
+      ]
+    },
+    "extensionHooks": {
+      "schemaRevision": "freeworld.snapshot.p09.v1",
+      "sections": [
+        {
+          "id": "ext.p10.encounters",
+          "schema": "freeworld.snapshot.p10.encounters.v1",
+          "provider": "P10",
+          "initialState": "empty-encounter-book"
+        },
+        {
+          "id": "ext.p11.progression",
+          "schema": "freeworld.snapshot.p11.progression.v1",
+          "provider": "P11",
+          "initialState": "fresh-progression",
+          "contentVersion": "seasons-2026-12-27.1"
+        }
+      ],
+      "legacyStatePresent": false,
+      "note": "legacy v1 map has no P10/P11 state; fresh registered sections are initialized and must be populated by P10/P11"
+    },
+    "claims": {
+      "appliedEvents": 41,
+      "rejectedEvents": 0,
+      "pendingEvents": 0,
+      "pendingExcluded": 0,
+      "presenceExcluded": 0,
+      "legacyBagTotals": {
+        "plank": 1,
+        "seed": 9,
+        "stone": 8,
+        "wood": 10
+      },
+      "mappedBagTotals": {
+        "plank": 1,
+        "seed": 9,
+        "stone": 8,
+        "wood": 10
+      },
+      "escrowTotals": {
+        "crystal": 1
+      },
+      "mappedEscrowTotals": {
+        "crystal": 1
+      },
+      "totalSupplyTotals": {
+        "crystal": 1,
+        "plank": 1,
+        "seed": 9,
+        "stone": 8,
+        "wood": 10
+      },
+      "bagReconciled": true,
+      "escrowReconciled": true,
+      "claimsReconciled": true,
+      "ownerCounts": {
+        "players": 1,
+        "realms": 2,
+        "buildings": 7,
+        "designs": 1,
+        "nations": 1,
+        "openOrders": 1
+      },
+      "openOfferPresent": true
+    },
+    "unmappable": [],
+    "reportDigest": "e6e984f2be88ae9f1022ad038e00dc58bea146c03a105e5c497351de846118ce",
+    "genesisRoot": "4123e633ddf4d4bed4004f801f87f179dd27e4aa529f9d4fd4c8a912589a4717"
+  },
+  "identicalRepeat": true,
+  "idempotentCutover": true,
+  "doubleMigrationConflict": "MIGRATION_CONFLICT",
+  "cleanRefusals": [
+    "UNRESOLVED_INPUTS",
+    "BAD_LEGACY_SIGNATURE",
+    "BAD_LEGACY_EXPORT",
+    "CONFIRM_REQUIRED"
+  ],
+  "legacyUnchanged": true,
+  "writes": [
+    "d86a49f4c9af4e20077cfcee5229339b2ceedd64bff0e62d8987aaf279fe4471/report.json",
+    "d86a49f4c9af4e20077cfcee5229339b2ceedd64bff0e62d8987aaf279fe4471/genesis.json",
+    "d86a49f4c9af4e20077cfcee5229339b2ceedd64bff0e62d8987aaf279fe4471/active.json"
+  ]
+}

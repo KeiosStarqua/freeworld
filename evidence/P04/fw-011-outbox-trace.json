@@ -1,0 +1,256 @@
+{
+  "scenario": "FW-011",
+  "identity_pk": "c3e996725718ea81de7f12df50025bb65f5b8c5a2abab235c982f8ce7a1e7379",
+  "initial_full_key_used": true,
+  "unknown_record": {
+    "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+    "state": "Sent",
+    "unknown": true
+  },
+  "reload_outbox_remaining": 0,
+  "history_length": 2,
+  "wood": 1,
+  "plank": 2,
+  "world_packet_count": 2,
+  "duplicate_effects": 0,
+  "outbox_trace": [
+    {
+      "kind": "saved_local",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "SavedLocal",
+      "reducerStatus": "Pending",
+      "unknown": false,
+      "at": 1798380667162
+    },
+    {
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "kind": "journal",
+      "from": "Pending",
+      "to": "Applied",
+      "at": 1798380667166,
+      "state": null,
+      "reducerStatus": null,
+      "unknown": false
+    },
+    {
+      "from": "Pending",
+      "to": "Applied",
+      "kind": "reducer_status",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "SavedLocal",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667172
+    },
+    {
+      "from": "SavedLocal",
+      "to": "Sent",
+      "kind": "transition",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667173
+    },
+    {
+      "from": "Sent",
+      "to": "TransportAck",
+      "kind": "transition",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "TransportAck",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667176
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667177
+    },
+    {
+      "kind": "saved_local",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "SavedLocal",
+      "reducerStatus": "Pending",
+      "unknown": false,
+      "at": 1798380667189
+    },
+    {
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "kind": "journal",
+      "from": "Pending",
+      "to": "Applied",
+      "at": 1798380667190,
+      "state": null,
+      "reducerStatus": null,
+      "unknown": false
+    },
+    {
+      "from": "Pending",
+      "to": "Applied",
+      "kind": "reducer_status",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "SavedLocal",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667195
+    },
+    {
+      "from": "SavedLocal",
+      "to": "Sent",
+      "kind": "transition",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667196
+    },
+    {
+      "reason": "send_timeout",
+      "kind": "unknown",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": true,
+      "at": 1798380667200
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": true,
+      "at": 1798380667215
+    },
+    {
+      "kind": "saved_local",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "SavedLocal",
+      "reducerStatus": "Pending",
+      "unknown": false,
+      "at": 1798380667162,
+      "store": "reloaded"
+    },
+    {
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "kind": "journal",
+      "from": "Pending",
+      "to": "Applied",
+      "at": 1798380667166,
+      "state": null,
+      "reducerStatus": null,
+      "unknown": false,
+      "store": "reloaded"
+    },
+    {
+      "from": "Pending",
+      "to": "Applied",
+      "kind": "reducer_status",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "SavedLocal",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667172,
+      "store": "reloaded"
+    },
+    {
+      "from": "SavedLocal",
+      "to": "Sent",
+      "kind": "transition",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667173,
+      "store": "reloaded"
+    },
+    {
+      "from": "Sent",
+      "to": "TransportAck",
+      "kind": "transition",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "TransportAck",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667176,
+      "store": "reloaded"
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "7d85ff1ca557536f1409ad4e0a45bf19",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667177,
+      "store": "reloaded"
+    },
+    {
+      "kind": "saved_local",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "SavedLocal",
+      "reducerStatus": "Pending",
+      "unknown": false,
+      "at": 1798380667189,
+      "store": "reloaded"
+    },
+    {
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "kind": "journal",
+      "from": "Pending",
+      "to": "Applied",
+      "at": 1798380667190,
+      "state": null,
+      "reducerStatus": null,
+      "unknown": false,
+      "store": "reloaded"
+    },
+    {
+      "from": "Pending",
+      "to": "Applied",
+      "kind": "reducer_status",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "SavedLocal",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667195,
+      "store": "reloaded"
+    },
+    {
+      "from": "SavedLocal",
+      "to": "Sent",
+      "kind": "transition",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": false,
+      "at": 1798380667196,
+      "store": "reloaded"
+    },
+    {
+      "reason": "send_timeout",
+      "kind": "unknown",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "Sent",
+      "reducerStatus": "Applied",
+      "unknown": true,
+      "at": 1798380667200,
+      "store": "reloaded"
+    },
+    {
+      "resolution": "observed_in_state",
+      "kind": "observed_in_state",
+      "id": "6c807e220a9bfb7ff7aae1bffb2b30cd",
+      "state": "ObservedInState",
+      "reducerStatus": "Applied",
+      "unknown": true,
+      "at": 1798380667215,
+      "store": "reloaded"
+    }
+  ]
+}

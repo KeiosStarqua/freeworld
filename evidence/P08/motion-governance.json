@@ -1,0 +1,17 @@
+{
+  "motionAdapter": {
+    "reachCheckBeforeCommit": "OUT_OF_REACH",
+    "actionCostBeforeCommit": "INSUFFICIENT_ACTION",
+    "actionCost": 100,
+    "movementCost": 100,
+    "budgetAfterAction": {
+      "movement": 3200,
+      "action": 3100
+    },
+    "originalUntouched": true
+  },
+  "governance": {
+    "hiddenCancelRefundedOnce": true,
+    "titleIndependentSettlement": true
+  }
+}

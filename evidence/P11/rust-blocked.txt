@@ -1,0 +1,10 @@
+status: BLOCKED
+date: 2026-12-27
+reason: Local cargo/rustc builds are prohibited in this environment and `justrust` is unavailable (P00/P01 environment).
+scope:
+- rules/v2/progression.rs and its embedded #[cfg(test)] tests are uncompiled and unrun.
+- rules/v2/mod.rs integration patch is proposed in reports/P11-integration.patch; module is not wired in shared mod.rs by P11 ownership rule.
+- rules/v2/economy.rs additive refund_community helper is proposed in reports/P11-integration.patch (P08 owner sign-off required).
+- Native Rust vs browser WASM replay comparison for progression/community/season rules not run.
+- P09 snapshot/migration rerun required after P11 fields are integrated.
+No cargo, rustc, justrust, npm run compile, cargo test or npm run test:node command was executed.

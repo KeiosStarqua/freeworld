@@ -1,0 +1,78 @@
+{
+  "case": "FW-006",
+  "arrival_permutations": 120,
+  "all_same": true,
+  "ordered_ids": [
+    "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+    "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+    "c0d374e7576d36a24a1d5b1d9cc1a6ddc0b53f96686166005122d1f9732e210f",
+    "71b499444e0967972741e2c0c7ec95e4059da678ce253010e9399cba90eaf1c4",
+    "ef3d057c92bebd4117ed7b6af095f2ceee4e652407034f76c5f7fd179b5e0dd6"
+  ],
+  "outcomes": {
+    "71b499444e0967972741e2c0c7ec95e4059da678ce253010e9399cba90eaf1c4": [
+      "rejected",
+      "BAD_PREV"
+    ],
+    "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c": [
+      "applied",
+      [
+        "954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa"
+      ]
+    ],
+    "c0d374e7576d36a24a1d5b1d9cc1a6ddc0b53f96686166005122d1f9732e210f": [
+      "rejected",
+      "SEQ_CONFLICT"
+    ],
+    "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0": [
+      "applied",
+      [
+        "2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242"
+      ]
+    ],
+    "ef3d057c92bebd4117ed7b6af095f2ceee4e652407034f76c5f7fd179b5e0dd6": [
+      "applied",
+      [
+        "a661458cd004628c413bdc02f25e28a2055ecc855348c426bff9f47ce6f479e2"
+      ]
+    ]
+  },
+  "winner_fork": "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+  "loser_fork": "c0d374e7576d36a24a1d5b1d9cc1a6ddc0b53f96686166005122d1f9732e210f",
+  "winner_child": "ef3d057c92bebd4117ed7b6af095f2ceee4e652407034f76c5f7fd179b5e0dd6",
+  "loser_child": "71b499444e0967972741e2c0c7ec95e4059da678ce253010e9399cba90eaf1c4",
+  "consumed_head": {
+    "author": "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+    "seq": 3,
+    "id": "ef3d057c92bebd4117ed7b6af095f2ceee4e652407034f76c5f7fd179b5e0dd6"
+  },
+  "applied_effects": [
+    "2d856611f465929241e2a2fc548d95dbe100a8807ab58976d4ab7c0c3f363242",
+    "954ae8d5e6023523ed0e9aad56cc0a60612c9bca31c3070f294ce1f192b123fa",
+    "a661458cd004628c413bdc02f25e28a2055ecc855348c426bff9f47ce6f479e2"
+  ],
+  "roots": {
+    "game_root": "bfe8ba42ca6ed73833142d87ba705f3f8e4a93e30657df05e4c14ecf0359c495",
+    "protocol_root": "f3ae09da7b0228af9c802fa06ae6c6cfd1c59b46dd80bf7d98d5355ff4597eb5"
+  },
+  "history": [
+    [
+      "e48c6c36dc384dacd02047aaa636f4249178d8ceddbc912a9fe47b6fe790f6a0",
+      "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "haven",
+      "gathered 3 wood"
+    ],
+    [
+      "9638cad14bb76e1e1f16b308a122b36cc983d4e87d88a17c29d080ffe396d44c",
+      "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "haven",
+      "crafted plank"
+    ],
+    [
+      "ef3d057c92bebd4117ed7b6af095f2ceee4e652407034f76c5f7fd179b5e0dd6",
+      "55515e063543838c85c616219b48167f3db20e065f71993069b2154a9504ab8e",
+      "haven",
+      "gathered 3 stone"
+    ]
+  ]
+}

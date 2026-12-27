@@ -1,0 +1,29 @@
+┌──────────────────────────────────────┐
+│ Task 1439:    completed successfully │
+└──────────────────────────────────────┘
+Command: bash /tmp/opencode/p15-isolated-build.sh    
+   Path: /home/keios/repos/mein/my-freenet/freeworld 
+  Start: Sun, 27 Dec 2026 22:48:41 +0700             
+    End: Sun, 27 Dec 2026 22:48:41 +0700             
+
+output:
+Built dist and standalone FreeWorld.html for 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+-rw-rw-r-- 1 keios keios 1840523 Dec 27 22:48 /tmp/opencode/p15-build/FreeWorld.html
+
+/tmp/opencode/p15-build/dist:
+total 1800
+-rw-rw-r-- 1 keios keios    2840 Dec 27 22:48 index.html
+-rw-rw-r-- 1 keios keios   15415 Dec 27 22:48 world.css
+-rw-rw-r-- 1 keios keios 1822318 Dec 27 22:48 world.js
+d4c888289e71f2fc5b83662cf2e2361b841d55c7bb5c0ef80f40fc9e728c6ccf  /tmp/opencode/p15-build/dist/index.html
+368aad0bde622b74140823c5c8cea425a72317f8142f0a820b83e6a6f30eff6e  /tmp/opencode/p15-build/dist/world.css
+2f40a53d405ccf4a3551e486b3d65a67f21e35118037e8b7c03858fb045829a4  /tmp/opencode/p15-build/dist/world.js
+327c008fef3209295c8ac1b2111c610a7b661ac8624997250d6cff3b82f7dfca  /tmp/opencode/p15-build/FreeWorld.html
+eval_count_new=0
+p13_marker_new=2
+p13_marker_shipped=0
+ship_compare:
+150b93ea27a84f871b51d34babf42859b3624ef58462c11e62b3ef49a4e0a47d  dist/index.html
+ce7d2625ae3f3caa1d6650985119cc60e532dbdc2b8a4560f24f7d08cde84bcb  dist/world.css
+2b79f9458c3b993623067fc2d56742e336ada4f6cdf7dc2a80bd6aab5a3a91db  dist/world.js
+d587d1ebc2a4a4bd7c85a7eafd841c26f2fa5da0576093ac63b1c3c56dc9ce53  FreeWorld.html

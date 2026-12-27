@@ -1,0 +1,40 @@
+{
+  "open": {
+    "cap": 3200,
+    "restRefill": 1600,
+    "restFrom": {
+      "movement": 100,
+      "action": 50
+    },
+    "restTo": {
+      "movement": 1700,
+      "action": 1650
+    },
+    "capped": {
+      "movement": 3200,
+      "action": 3200
+    },
+    "separateQuotas": true
+  },
+  "stewarded": {
+    "tickMs": 250,
+    "refillPerTick": 100,
+    "burst": 800,
+    "p05Disabled": "STEWARDED_UNSUPPORTED",
+    "clientClockAdvanceFixedTick": {
+      "tick": 10,
+      "clientMs": 100000,
+      "budgetChange": 0
+    },
+    "tick10To11": {
+      "movement": 1100,
+      "action": 1100
+    },
+    "longGapBurstCap": {
+      "movement": 1900,
+      "action": 1900
+    },
+    "rest": "REST_UNSUPPORTED_IN_STEWARDED",
+    "staleTick": "INVALID_TICK"
+  }
+}

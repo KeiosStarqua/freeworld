@@ -1,0 +1,14 @@
+# P04 commands actually run (sanitized)
+P04_WRITE_EVIDENCE=1 node --test tests/sync/*.test.mjs
+node --test tests/rules.test.mjs
+node --test tests/fixtures/reed-landing.test.mjs
+node --test tests/v2/protocol.test.mjs
+node --test tests/convergence/convergence.test.mjs
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)
+bash tools/local-gate.sh
+node --check src/store.js
+node --check src/network.js
+node --check src/sync/*.js
+node --check scripts/host-map.mjs
+node -e "import('esbuild')...build src/main.js write:false..." (dry bundle check to memory, no repo output)
+# Not run: cargo/rustc/justrust, npm ci/npm run compile (would overwrite shared artifacts), python3 tests/browser.py, npm run test:node (no local Freenet node), any publication/network command.

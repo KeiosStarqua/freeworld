@@ -1,0 +1,73 @@
+{
+  "status": "PASS",
+  "profile": "open",
+  "snapshotDigest": "d2fd0094824fab66e738da662397c317b02124a55f8de009cad83f206b971adf",
+  "snapshotPrefixLength": 2,
+  "snapshotPrefixDigest": "8eb0033a5ee01f782297e4cbff96928bab6df2bcf9c129ba8dbf5b061c8cc529",
+  "lateBranch": {
+    "newRoot": "3ec29df4a81cccab71de2376c6974395121d9325e169f47838f62a3b820a8698",
+    "commonPrefix": 0,
+    "cacheInvalidations": 1,
+    "originalPacketCount": 3,
+    "expectedPacketCount": 3,
+    "orderLength": 3,
+    "referenceGameRoot": "0f98e667e946eabddf93ceed9806f20e1d37f34f0c8ef69209934a4e9599426f",
+    "referenceProtocolRoot": "b2eb35abe540f67c042ecb29cfdf4d47e6ea28cfa23a78d2d6b4e1c1217e3a0f",
+    "restoredGameRoot": "0f98e667e946eabddf93ceed9806f20e1d37f34f0c8ef69209934a4e9599426f",
+    "restoredProtocolRoot": "b2eb35abe540f67c042ecb29cfdf4d47e6ea28cfa23a78d2d6b4e1c1217e3a0f",
+    "blindPruning": false,
+    "decision": {
+      "valid": false,
+      "action": "replay_from_earliest_changed_suffix",
+      "invalidated": true,
+      "reason": "PREFIX_MISMATCH",
+      "prefixLength": 2,
+      "orderLength": 3,
+      "originalLogRetained": true
+    }
+  },
+  "tailExtension": {
+    "cacheHit": true,
+    "usedCheckpointLength": 2,
+    "replayedRecords": 1,
+    "gameRoot": "b122c37cfc8c270b32b343b7841b10f93ef144a91cb1fdfd041777b97a13aa57",
+    "protocolRoot": "9b9b274c585fa6d351af6ef548961b48531e1049669fdb4e8db445c042bc2627"
+  },
+  "lateParent": {
+    "pendingOutcome": "pending",
+    "finalOrderLength": 2,
+    "gameRoot": "4dfc244f27fa8e7cc85927a3c7dc93cff0509e90795db1c582b97c2a2bd3d205",
+    "protocolRoot": "df81e3e67d244086a2711e58160d00ac1352329025d580cd69b296832ed44d3f",
+    "equalsReference": true
+  },
+  "economyRestorePlusSuffix": {
+    "ownerCounts": {
+      "players": 2
+    },
+    "totalSupply": {
+      "stone": 0,
+      "wood": 0
+    },
+    "escrow": {},
+    "balances": {
+      "alice": {
+        "stone": 2,
+        "wood": 7
+      },
+      "bob": {
+        "stone": 4,
+        "wood": 3
+      }
+    },
+    "balanceReportEqual": true,
+    "terminalOrders": [
+      "1111111111111111111111111111111111111111111111111111111111111111",
+      "2222222222222222222222222222222222222222222222222222222222222222"
+    ]
+  },
+  "successorAtlas": {
+    "oldAtlasIndependent": true,
+    "automaticMerge": false,
+    "releaseBlocker": "OPEN_UNLIMITED_HISTORY_UNSUPPORTED"
+  }
+}

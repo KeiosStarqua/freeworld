@@ -1,0 +1,197 @@
+{
+  "fixture": "FW-026",
+  "realmEvent": "00000000000000000000000000000000000000000000000000000000000000c8",
+  "customGroup": "realm:00000000000000000000000000000000000000000000000000000000000000c8",
+  "customYieldRate": 4,
+  "havenYieldRate": 1,
+  "gathered": {
+    "gatherId": "00000000000000000000000000000000000000000000000000000000000000c8|-14|-20|0",
+    "asset": "wood",
+    "amount": 12,
+    "seed": 1,
+    "toolBonus": 0
+  },
+  "harvestReceipt": {
+    "plantId": "00000000000000000000000000000000000000000000000000000000000000c9",
+    "cycle": 1,
+    "owner": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "realm": "00000000000000000000000000000000000000000000000000000000000000c8",
+    "group": "realm:00000000000000000000000000000000000000000000000000000000000000c8",
+    "crop": "grain",
+    "base": 12,
+    "seed": 1,
+    "millBonus": 0,
+    "tick": null
+  },
+  "havenBagBefore": {
+    "stone": 3,
+    "wood": 5
+  },
+  "havenBagAfter": {
+    "stone": 3,
+    "wood": 5
+  },
+  "customBag": {
+    "grain": 12,
+    "seed": 1,
+    "wood": 11
+  },
+  "parkedAfterReturn": {
+    "realm:00000000000000000000000000000000000000000000000000000000000000c8": {
+      "wood": 11,
+      "grain": 12,
+      "seed": 1
+    }
+  },
+  "groupSupplyDiff": {
+    "realm:00000000000000000000000000000000000000000000000000000000000000c8": {
+      "grain": 12,
+      "seed": 1,
+      "wood": 11
+    }
+  },
+  "atlasCoreUnchanged": true,
+  "manifestShareRejected": "SHARE_NOT_PERMITTED",
+  "conservationRows": [
+    {
+      "group": "atlas-core",
+      "asset": "stone",
+      "openingInternal": 0,
+      "closingPlayer": 3,
+      "closingEscrow": 0,
+      "closingProject": 0,
+      "closingInternal": 3,
+      "minted": 3,
+      "burned": 0,
+      "expected": 3,
+      "drift": 0,
+      "sources": {
+        "genesis": 3
+      },
+      "sinks": {},
+      "categories": {
+        "genesis": {
+          "mints": 3,
+          "burns": 0,
+          "internal": 3
+        }
+      }
+    },
+    {
+      "group": "atlas-core",
+      "asset": "wood",
+      "openingInternal": 0,
+      "closingPlayer": 5,
+      "closingEscrow": 0,
+      "closingProject": 0,
+      "closingInternal": 5,
+      "minted": 5,
+      "burned": 0,
+      "expected": 5,
+      "drift": 0,
+      "sources": {
+        "genesis": 5
+      },
+      "sinks": {},
+      "categories": {
+        "genesis": {
+          "mints": 5,
+          "burns": 0,
+          "internal": 5
+        }
+      }
+    },
+    {
+      "group": "realm:00000000000000000000000000000000000000000000000000000000000000c8",
+      "asset": "grain",
+      "openingInternal": 0,
+      "closingPlayer": 12,
+      "closingEscrow": 0,
+      "closingProject": 0,
+      "closingInternal": 12,
+      "minted": 12,
+      "burned": 0,
+      "expected": 12,
+      "drift": 0,
+      "sources": {
+        "farm_yield": 12
+      },
+      "sinks": {},
+      "categories": {
+        "farm_yield": {
+          "mints": 12,
+          "burns": 0,
+          "internal": 12
+        }
+      }
+    },
+    {
+      "group": "realm:00000000000000000000000000000000000000000000000000000000000000c8",
+      "asset": "seed",
+      "openingInternal": 0,
+      "closingPlayer": 1,
+      "closingEscrow": 0,
+      "closingProject": 0,
+      "closingInternal": 1,
+      "minted": 2,
+      "burned": 1,
+      "expected": 1,
+      "drift": 0,
+      "sources": {
+        "gather": 1,
+        "farm_yield": 1
+      },
+      "sinks": {
+        "construction": 1
+      },
+      "categories": {
+        "gather": {
+          "mints": 1,
+          "burns": 0,
+          "internal": 1
+        },
+        "farm_yield": {
+          "mints": 1,
+          "burns": 0,
+          "internal": 1
+        },
+        "construction": {
+          "mints": 0,
+          "burns": 1,
+          "internal": 0
+        }
+      }
+    },
+    {
+      "group": "realm:00000000000000000000000000000000000000000000000000000000000000c8",
+      "asset": "wood",
+      "openingInternal": 0,
+      "closingPlayer": 11,
+      "closingEscrow": 0,
+      "closingProject": 0,
+      "closingInternal": 11,
+      "minted": 12,
+      "burned": 1,
+      "expected": 11,
+      "drift": 0,
+      "sources": {
+        "gather": 12
+      },
+      "sinks": {
+        "construction": 1
+      },
+      "categories": {
+        "gather": {
+          "mints": 12,
+          "burns": 0,
+          "internal": 12
+        },
+        "construction": {
+          "mints": 0,
+          "burns": 1,
+          "internal": 0
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "duplicateBillAggregated": [
+    [
+      "wood",
+      4
+    ]
+  ],
+  "insufficientAtomic": true,
+  "overflowRejected": "ARITHMETIC_OVERFLOW",
+  "nativeOutputRejected": "NATIVE_OUTPUT_FORBIDDEN",
+  "duplicateOutputRejected": "DUPLICATE_OUTPUT",
+  "arbitraryOutputClass": "crafted",
+  "noToolBonusOnArbitraryClass": true
+}

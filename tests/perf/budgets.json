@@ -1,0 +1,23 @@
+{
+  "status": "PROPOSED_FOR_P00_APPROVAL",
+  "date": "2026-12-27",
+  "profile": "open",
+  "owner": "P01",
+  "reference_workload": {
+    "users": 8,
+    "actual_peers": 3,
+    "durable_actions": 2000,
+    "recorded_desktop": "Linux x86-64 Ubuntu 26.04.1 LTS, Node v22.23.4 (project expects Node 24; deviation recorded in P01 report), Chromium 158 class desktop"
+  },
+  "targets": {
+    "warm_local_action_p95_ms": 50,
+    "presence_only_p95_ms": 2,
+    "cold_interactive_load_ms": 3000,
+    "post_partition_reconciliation_ms": 60000
+  },
+  "rules": [
+    "These are proposed reference budgets for approval by P00; targets are not silently loosened after measurement.",
+    "p95 is nearest-rank on sorted raw samples: index ceil(0.95 * n) - 1 (zero based); p99 is not reported for small n.",
+    "Browser cold interactive load, WebGL draw and live multi-peer partition are not fully measurable in the Node-only P01 environment; partial measurements are labelled, full claims stay UNTESTED."
+  ]
+}

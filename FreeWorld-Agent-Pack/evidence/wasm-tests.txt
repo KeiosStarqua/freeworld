@@ -1,0 +1,19 @@
+✔ terrain is stable per seed, differs across seeds and contains all resources (69.663523ms)
+✔ resource, crafting, hut and owner-only removal (19.269614ms)
+✔ water, harvest and reuse a field without a wall clock (8.004922ms)
+✔ territory, membership, field notes and changes to the law (19.909237ms)
+✔ escrow, refunds, two offline buyers and reordered duplicates (15.963794ms)
+✔ world creation, portal, shared inventory, custom yield and return (7.326412ms)
+✔ community items require a bounded recipe and can be crafted, traded and placed (7.398348ms)
+✔ reject wrong atlas, altered signatures, spoofed authors and invalid commands (5.165528ms)
+✔ a missing ancestor can arrive later and presence remains independent (4.181569ms)
+✔ traveler file round trip and incorrect password (376.130906ms)
+✔ atlas parameters change the contract rules and reject an invalid profile (3.165042ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 675.102602

@@ -1,0 +1,55 @@
+{
+  "open": {
+    "objectivesRequired": 8,
+    "objectivesCompleted": 9,
+    "archived": {
+      "seasonId": "season_2026_12",
+      "seasonIndex": 0,
+      "objectives": [
+        "obj_build",
+        "obj_community",
+        "obj_craft",
+        "obj_crop",
+        "obj_expedition",
+        "obj_gather",
+        "obj_landmark",
+        "obj_quest",
+        "obj_story"
+      ],
+      "objectiveCount": 9,
+      "players": {
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+          "xp": 385,
+          "level": 4
+        }
+      },
+      "contributionCount": 1,
+      "cropCycleCount": 1
+    },
+    "seasonId": "season_2026_12.s1",
+    "xpPreserved": true,
+    "levelPreserved": true,
+    "inventoryPreserved": true,
+    "permanentPreserved": true,
+    "contributionsPreserved": 1,
+    "seasonScopedReceiptNewSeasonXp": 10
+  },
+  "stewarded": {
+    "p05Disabled": "STEWARDED_UNSUPPORTED",
+    "epochs": [
+      0,
+      1
+    ],
+    "staleEpochRejected": true,
+    "currentEpoch": 11
+  },
+  "openWithStewardUnavailable": {
+    "advanced": true,
+    "seasonId": "season_2026_12.s1"
+  },
+  "repeatableExpeditions": [
+    "tidewash_loop",
+    "thornmere_trail",
+    "emberkiln_circuit"
+  ]
+}

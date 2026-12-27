@@ -1,0 +1,11 @@
+{
+  "openRejected": "STEWARDED_UNSUPPORTED",
+  "p05DisabledRejected": "STEWARDED_UNSUPPORTED",
+  "deadlineTick": 5,
+  "earlyTickRejected": "TICK_BEFORE_DEADLINE",
+  "forgedTickRejected": "BAD_TICK_SIGNATURE",
+  "assignedGuard": [
+    "2eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+  ],
+  "browserTimeoutInputs": 0
+}

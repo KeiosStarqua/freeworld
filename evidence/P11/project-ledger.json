@@ -1,0 +1,137 @@
+{
+  "project": "p_harbor_beacon",
+  "stage": "s1",
+  "account": "project:p_harbor_beacon:s1",
+  "result": {
+    "projectId": "p_harbor_beacon",
+    "stageId": "s1",
+    "accepted": [
+      {
+        "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "asset": "wood",
+        "requested": 5,
+        "accepted": 2,
+        "receiptId": "473aff280eca7f306a6fa5b8371e663757cfc1676cf89389c4f4f14a90260202"
+      }
+    ],
+    "debited": {
+      "wood": 2
+    },
+    "stageCompleted": true,
+    "alreadyComplete": false,
+    "completionReceiptId": "8b46063ecbdefa80592392d352c40bc084bcb9b1aedf860d39a8d6f2b658f6b7",
+    "contributors": [
+      "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+    ]
+  },
+  "contributions": [
+    {
+      "receiptId": "cddda6b9f2e8af325d5784cadee05802fac9ccb84bd47670a91894be578a660a",
+      "projectId": "p_harbor_beacon",
+      "stageId": "s1",
+      "actor": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "asset": "stone",
+      "requested": 15,
+      "accepted": 15,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "active",
+      "refunded": false,
+      "seq": 0
+    },
+    {
+      "receiptId": "a656716cd7a5efcd17c90f146fd22f11775ad642f62c3f6c4271058632e38361",
+      "projectId": "p_harbor_beacon",
+      "stageId": "s1",
+      "actor": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "asset": "wood",
+      "requested": 28,
+      "accepted": 28,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "active",
+      "refunded": false,
+      "seq": 1
+    },
+    {
+      "receiptId": "473aff280eca7f306a6fa5b8371e663757cfc1676cf89389c4f4f14a90260202",
+      "projectId": "p_harbor_beacon",
+      "stageId": "s1",
+      "actor": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "asset": "wood",
+      "requested": 5,
+      "accepted": 2,
+      "seasonId": "season_2026_12",
+      "group": "atlas-core",
+      "status": "active",
+      "refunded": false,
+      "seq": 2
+    }
+  ],
+  "reportRows": [
+    {
+      "group": "atlas-core",
+      "asset": "stone",
+      "openingInternal": 0,
+      "closingPlayer": 0,
+      "closingEscrow": 0,
+      "closingProject": 0,
+      "closingInternal": 0,
+      "minted": 15,
+      "burned": 15,
+      "expected": 0,
+      "drift": 0,
+      "sources": {
+        "genesis": 15
+      },
+      "sinks": {
+        "community": 15
+      },
+      "categories": {
+        "genesis": {
+          "mints": 15,
+          "burns": 0,
+          "internal": 15
+        },
+        "community": {
+          "mints": 0,
+          "burns": 15,
+          "internal": 15
+        }
+      }
+    },
+    {
+      "group": "atlas-core",
+      "asset": "wood",
+      "openingInternal": 0,
+      "closingPlayer": 18,
+      "closingEscrow": 0,
+      "closingProject": 0,
+      "closingInternal": 18,
+      "minted": 48,
+      "burned": 30,
+      "expected": 18,
+      "drift": 0,
+      "sources": {
+        "genesis": 48
+      },
+      "sinks": {
+        "community": 30
+      },
+      "categories": {
+        "genesis": {
+          "mints": 48,
+          "burns": 0,
+          "internal": 48
+        },
+        "community": {
+          "mints": 0,
+          "burns": 30,
+          "internal": 30
+        }
+      }
+    }
+  ],
+  "terminalEscrowOk": true
+}

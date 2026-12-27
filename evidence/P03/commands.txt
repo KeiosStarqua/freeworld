@@ -1,0 +1,12 @@
+# P03 commands actually run (2026-12-27, Node v22.23.4)
+node --test tests/convergence/convergence.test.mjs
+node tests/convergence/make-sync-vectors.mjs
+pueue add --group default --working-directory "$PWD" -- env P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.mjs
+node --test --test-name-pattern "P03 sync framing vectors" tests/convergence/convergence.test.mjs
+node --test tests/v2/protocol.test.mjs > evidence/P03/v1-v2-protocol-tests.txt
+node --test tests/rules.test.mjs > evidence/P03/v1-rules-tests.txt
+node --test tests/fixtures/reed-landing.test.mjs > evidence/P03/v1-reed-tests.txt
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P03/v1-fixture-check.txt
+bash tools/local-gate.sh > evidence/P03/local-gate-output.txt
+pueue add --group default --working-directory "$PWD" -- bash scripts/bench/node-integration.sh evidence/P03/fdev-merge-v1.txt
+# Not run (BLOCKED): cargo/rustc/justrust, cargo test --features contract, npm run compile, npm run test:node, python3 tests/browser.py, v2 contract/fdev

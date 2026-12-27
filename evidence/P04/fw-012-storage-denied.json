@@ -1,0 +1,12 @@
+{
+  "scenario": "FW-012",
+  "temporary": true,
+  "mode": "Reconnecting · temporary",
+  "notices": [
+    "Storage unavailable. This session is temporary — export your map and traveler now."
+  ],
+  "export_bytes": 49,
+  "backup_format": 1,
+  "backup_restored_same_identity": true,
+  "scope": "Node mock browser session (IndexedDB denied); browser Playwright session UNTESTED"
+}

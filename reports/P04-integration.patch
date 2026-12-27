@@ -1,0 +1,44 @@
+Proposed shared-file integration patch for P00/coordinator (NOT applied by P04).
+Apply on top of the current tree; paths are repo-root relative.
+
+--- a/rules/lib.rs
++++ b/rules/lib.rs
+@@ -7,6 +7,7 @@ mod contract;
+ mod game;
++pub mod presence;
+ mod profile;
+ mod terrain;
+ pub mod v2;
+
+--- a/src/main.js
++++ b/src/main.js
+@@ -844,7 +844,7 @@
+                 : ''),
+           )
+         ) {
+-          store.import(await f.text())
++          store.import(await f.text(), { confirmed: true })
+           notice('Map merged')
+         }
+       } catch (err) {
+
+Integration notes (non-diff):
+- `rules/presence.rs` is standalone and uncompiled; adding `pub mod presence;`
+  wires it. No v1/v2 packet/root/contract behavior changes. Build + Rust tests
+  need a permitted toolchain (`justrust test --features contract` / compile).
+- P13 should surface `store.failures`, `store.outbox` states (unknown /
+  quarantined / reducer status), `store.presence.optOut()` and
+  `store.presence.disclosure` in UI, and pass explicit `confirmed: true` only
+  after its shared-publication confirmation dialog. The current legacy call
+  without options remains accepted because `src/main.js` already confirms
+  before calling; `prepareMapImport()` itself enforces the confirmation token.
+- A separate presence contract per profile and v2 contract/WASM sync endpoints
+  are not wired here (no v2 build/permitted toolchain). Store uses the
+  documented local-only presence fallback and v1 durable adapter; P00/P16 must
+  wire a `PresenceTransport` to the separate presence contract and pass a
+  P03-compatible `syncOps` bridge to `createV2SyncAdapter`.
+- Wire `ProjectionBridge` into the browser worker path in P13 when CSP permits;
+  main-thread fallback is already tested.
+- Shared DOX/docs to update by coordinator: root `README.md`, `ARCHITECTURE.md`,
+  `VERIFICATION.md`, `docs/module-ownership.md`, `docs/dependency-ledger.md`,
+  `src/AGENTS.md`, `rules/AGENTS.md`, `tests/AGENTS.md`, `evidence/AGENTS.md`.

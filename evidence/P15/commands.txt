@@ -1,0 +1,9 @@
+# P15 commands actually run (summarized; raw logs in evidence/P15/)
+pueue add --group default --working-directory "$PWD" -- bash /tmp/opencode/p15-baseline.sh  # task 1438: 175 pass / 0 fail
+pueue add --group default --working-directory "$PWD" -- bash /tmp/opencode/p15-isolated-build.sh  # task 1439: isolated build /tmp/opencode/p15-build, repo outputs untouched
+node --test tests/regression/*.test.mjs  # 4 pass controls + 7 todo finding reproductions, exit 0
+node /tmp/opencode/p15-inventory.mjs > evidence/P15/dependency-inventory.json
+bash tools/local-gate.sh
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)
+sha256sum -c SHA256SUMS  # root: 20 mismatches vs v1 baseline (expected after P01-P13 source/doc edits)
+# NOT RUN: cargo/rustc/justrust, npm install/ci, npm audit, npm run test:node, python3 tests/browser.py, live node/network/publication

@@ -1,0 +1,98 @@
+{
+  "schema": "freeworld.progression.balance.v1",
+  "contentVersion": "seasons-2026-12-27.1",
+  "maxXp": 2250,
+  "thresholds": [
+    50,
+    150,
+    300,
+    500,
+    750,
+    1050,
+    1400,
+    1800,
+    2250
+  ],
+  "objectiveXpPerSeason": 200,
+  "oneTimeQuestXp": 360,
+  "paths": [
+    {
+      "path": "explorer",
+      "xpPerSeason": 950,
+      "oneTimeQuestXp": 360,
+      "seasons": [
+        {
+          "season": 1,
+          "xpGained": 1310,
+          "xp": 1310,
+          "level": 7
+        },
+        {
+          "season": 2,
+          "xpGained": 950,
+          "xp": 2250,
+          "level": 10
+        }
+      ],
+      "seasonsToLevel10": 2,
+      "meetsAllThresholds": true,
+      "cappedSeasonXp": 950
+    },
+    {
+      "path": "builder",
+      "xpPerSeason": 545,
+      "oneTimeQuestXp": 360,
+      "seasons": [
+        {
+          "season": 1,
+          "xpGained": 905,
+          "xp": 905,
+          "level": 6
+        },
+        {
+          "season": 2,
+          "xpGained": 545,
+          "xp": 1450,
+          "level": 8
+        },
+        {
+          "season": 3,
+          "xpGained": 545,
+          "xp": 1995,
+          "level": 9
+        },
+        {
+          "season": 4,
+          "xpGained": 545,
+          "xp": 2250,
+          "level": 10
+        }
+      ],
+      "seasonsToLevel10": 4,
+      "meetsAllThresholds": true,
+      "cappedSeasonXp": 545
+    },
+    {
+      "path": "cultivator",
+      "xpPerSeason": 1000,
+      "oneTimeQuestXp": 360,
+      "seasons": [
+        {
+          "season": 1,
+          "xpGained": 1360,
+          "xp": 1360,
+          "level": 7
+        },
+        {
+          "season": 2,
+          "xpGained": 1000,
+          "xp": 2250,
+          "level": 10
+        }
+      ],
+      "seasonsToLevel10": 2,
+      "meetsAllThresholds": true,
+      "cappedSeasonXp": 1000
+    }
+  ]
+}

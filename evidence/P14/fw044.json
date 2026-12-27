@@ -1,0 +1,2614 @@
+{
+  "case": "FW-044",
+  "title": "8 actors on 3 real Freenet peers, steady load repetitions",
+  "status": "PASS",
+  "scope": "real Freenet 1.0.0 three-peer isolated loopback network, compiled v1 atlas contract/WASM; v2 contract WASM BLOCKED; Node clients (no browser/WebGL FPS)",
+  "profile": "open (v1 compiled contract; Stewarded not available in v1 contract)",
+  "tier": "pilot",
+  "started_at": "2026-12-27T16:10:00.455Z",
+  "config": {
+    "actors": 8,
+    "repetitions": 3,
+    "warmup_s": 60,
+    "steady_s": 300,
+    "recovery_s": 60,
+    "presence": "on",
+    "idle_clients": 2,
+    "seed_base": 20261227,
+    "poll_ms": 1000,
+    "max_queue": 4
+  },
+  "environment": {
+    "os": "Linux 7.0.0-34-generic x64",
+    "distro": "Ubuntu 26.04.1 LTS",
+    "kernel": "7.0.0-34-generic",
+    "cpu_model": "AMD Ryzen 5 5500U with Radeon Graphics",
+    "cpu_count": 12,
+    "total_memory_bytes": 32408576000,
+    "assigned_memory_bytes": 32408576000,
+    "mem_total_kb": 31649000,
+    "loadavg": "1.03 1.15 1.16 2/2870 612275",
+    "node": "v22.23.4",
+    "freenet": "Freenet version: 1.0.0 (7907b3fce619)",
+    "fdev": "Freenet Development Tool 0.3.344",
+    "playwright": false,
+    "lab_netns": true,
+    "tool_note": "P14 lab uses Linux user+network namespace, loopback only, synthetic keys; no browser/Chromium and no Rust/cargo.",
+    "metadata_correction": "hardwareProfile probe fixed in scripts/lab/cluster.mjs; playwright=false and lab_netns=true verified from actual environment"
+  },
+  "safety_thresholds": {
+    "rss_ratio_limit": 0.75,
+    "rss_limit_bytes": 24306432000,
+    "max_send_stall_ms": 15000,
+    "max_send_failures": 30,
+    "max_wall_ms": 540000,
+    "source": "P01 proposed budgets/bench safety: 75% assigned RAM, bounded wall/send stalls"
+  },
+  "reps": [
+    {
+      "rep": 1,
+      "seed": 20269146,
+      "status": "PASS",
+      "checks": {
+        "no_abort": true,
+        "no_safety_stop": true,
+        "all_durable_offered_acked": true,
+        "no_lost_durable": true,
+        "no_rejected_durable": true,
+        "all_durable_observed_by_all_peers": true,
+        "final_roots_equal": true,
+        "no_unresolved_ids": true,
+        "warm_action_p95_within_50ms": true,
+        "peer_observation_p95_within_3s": true,
+        "peer_observation_max_within_3s": true,
+        "fresh_load_within_3s": true,
+        "quiescent_convergence_within_60s": true,
+        "no_rollbacks": true
+      },
+      "informational_checks": {
+        "warm_action_e2e_p95_within_50ms": false
+      },
+      "timing": {
+        "t0_ms": 0,
+        "warmup_ms": 60000,
+        "steady_ms": 300000,
+        "recovery_ms": 60000,
+        "actual_elapsed_ms": 420932.4,
+        "recovery_start_rel_ms": 360000,
+        "recovery_end_rel_ms": 420000,
+        "last_offered_ms": 359806.1,
+        "last_durable_acked_ms": 355623.1
+      },
+      "measurements": {
+        "warm_action_ms": {
+          "n": 270,
+          "min": 0.510376999998698,
+          "max": 15.081927999970503,
+          "mean": 1.4973417148134778,
+          "p50": 1.0695790000027046,
+          "p95": 3.836968000046909,
+          "p99": 9.889979999978095
+        },
+        "warm_action_scope": "P01/FW-044 warm local action: Ed25519 sign + local WASM apply (Node, no browser commit)",
+        "warm_local_action_ms": {
+          "n": 270,
+          "min": 0.510376999998698,
+          "max": 15.081927999970503,
+          "mean": 1.4973417148134778,
+          "p50": 1.0695790000027046,
+          "p95": 3.836968000046909,
+          "p99": 9.889979999978095
+        },
+        "warm_action_e2e_ms": {
+          "n": 270,
+          "min": 5.800604000000021,
+          "max": 114.5399670000188,
+          "mean": 31.148900155554905,
+          "p50": 24.575616999994963,
+          "p95": 64.97307499998715,
+          "p99": 101.11071400000947
+        },
+        "warm_action_e2e_scope": "offered -> WebSocket UPDATE ack at local node: sign + local WASM apply + local node round trip; excludes peer replication/browser rendering",
+        "send_ack_ms": {
+          "n": 270,
+          "min": 4.920775999999023,
+          "max": 113.41028400004143,
+          "mean": 29.61120652963033,
+          "p50": 23.507219999999506,
+          "p95": 63.55072699999437,
+          "p99": 97.22499299998162
+        },
+        "peer_observation_ms": {
+          "n": 540,
+          "min": 9.926304000000528,
+          "max": 642.0933150000055,
+          "mean": 115.81909995185043,
+          "p50": 81.53305699999328,
+          "p95": 308.56666900002165,
+          "p99": 471.8175049999845
+        },
+        "peer_observation_by_node_ms": {
+          "A": {
+            "n": 270,
+            "min": 6.644492999999784,
+            "max": 640.7738920000265,
+            "mean": 99.56189540740628,
+            "p50": 58.87643100001151,
+            "p95": 297.612100999977,
+            "p99": 546.4142049999791
+          },
+          "B": {
+            "n": 270,
+            "min": 4.921177000000171,
+            "max": 485.59260499995435,
+            "mean": 111.75639580740659,
+            "p50": 78.48267100000521,
+            "p95": 309.86888999998337,
+            "p99": 461.56637999997474
+          },
+          "C": {
+            "n": 270,
+            "min": 4.544995000000199,
+            "max": 642.0933150000055,
+            "mean": 109.80447803703571,
+            "p50": 77.32137900000089,
+            "p95": 278.24783900001785,
+            "p99": 555.8856609999784
+          }
+        },
+        "presence_observation_ms": {
+          "n": 2880,
+          "min": 6.896291000000019,
+          "max": 642.9570930000045,
+          "mean": 111.03740042326335,
+          "p50": 82.33555000001797,
+          "p95": 296.4904320000205,
+          "p99": 457.07224499998847
+        },
+        "presence_observation_by_node_ms": {
+          "A": {
+            "n": 1440,
+            "min": 4.840735000001587,
+            "max": 642.9570930000045,
+            "mean": 91.18309249722232,
+            "p50": 59.581208000017796,
+            "p95": 279.9294489999884,
+            "p99": 441.877593000012
+          },
+          "B": {
+            "n": 1440,
+            "min": 4.693696000000273,
+            "max": 510.7657649999601,
+            "mean": 101.10949172499903,
+            "p50": 71.20066900001257,
+            "p95": 294.3340020000469,
+            "p99": 440.116251999978
+          },
+          "C": {
+            "n": 1440,
+            "min": 4.686832999999751,
+            "max": 642.8515739999712,
+            "mean": 100.84697646388825,
+            "p50": 75.90860999999859,
+            "p95": 278.7548100000131,
+            "p99": 426.38816199998837
+          }
+        },
+        "fresh_load_ms": {
+          "n": 3,
+          "min": 512.4997030000086,
+          "max": 553.3175899999915,
+          "mean": 527.4719203333176,
+          "p50": 516.5984679999528,
+          "p95": 553.3175899999915,
+          "p99": null
+        },
+        "fresh_load_samples": [
+          {
+            "node": "A",
+            "ms": 553.3175899999915,
+            "state_bytes": 88274,
+            "event_count": 278,
+            "durable_count": 270,
+            "applied_count": 270,
+            "wasm_pages": 31
+          },
+          {
+            "node": "B",
+            "ms": 516.5984679999528,
+            "state_bytes": 88274,
+            "event_count": 278,
+            "durable_count": 270,
+            "applied_count": 270,
+            "wasm_pages": 31
+          },
+          {
+            "node": "C",
+            "ms": 512.4997030000086,
+            "state_bytes": 88274,
+            "event_count": 278,
+            "durable_count": 270,
+            "applied_count": 270,
+            "wasm_pages": 31
+          }
+        ],
+        "quiescent_convergence_ms": 612.6846709999954,
+        "quiescent_convergence_since_recovery_start_ms": 0,
+        "quiescent_reference": "time from last durable ACK to first time all durable intents observed on every peer",
+        "client_fps": {
+          "value": null,
+          "status": "UNTESTED",
+          "reason": "Node harness has no browser compositor/WebGL; no Chromium launched"
+        },
+        "restore_time_ms": null,
+        "restore_time_scope": "Covered by FW-043 restart/fresh-join on real peers; not re-measured in this Node load harness",
+        "bytes": {
+          "ws_update_payload_bytes_durable": 86104,
+          "ws_update_payload_bytes_presence": 432106,
+          "ws_update_payload_bytes_total": 518210,
+          "ws_read_raw_state_bytes_by_node": {
+            "A": 26536634,
+            "B": 26605767,
+            "C": 26709352
+          },
+          "ws_read_raw_state_bytes_total": 79851753,
+          "netns_loopback_rx_bytes_delta": 48471166,
+          "netns_loopback_tx_bytes_delta": 48471166,
+          "netns_loopback_scope": "isolated netns lo counters include peer UDP replication + all WebSocket clients + observer GET reads",
+          "state_bytes_final": {
+            "A": 88274,
+            "B": 88274,
+            "C": 88274
+          },
+          "state_bytes_max": {
+            "A": 88276,
+            "B": 88276,
+            "C": 88276
+          }
+        },
+        "wasm_pages": {
+          "actors_max": 21,
+          "observers_final": {
+            "A": 35,
+            "B": 35,
+            "C": 37
+          },
+          "sample_max": 37
+        },
+        "queue": {
+          "max_actor_queue_depth": 2,
+          "backpressure_events": 18,
+          "retries": 0,
+          "send_attempts": 1710,
+          "send_failures": 0,
+          "terminal_failures": 0,
+          "reconnects": 16,
+          "reconnect_errors": 0,
+          "loss_durable": 0,
+          "rollbacks": 0
+        }
+      },
+      "counts": {
+        "offered_durable": 270,
+        "acked_durable": 270,
+        "offered_presence": 1440,
+        "acked_presence": 1440,
+        "unique_durable_ids": 270,
+        "unique_presence_ids": 1440,
+        "durable_ids_in_final_state": 270,
+        "durable_observed_pairs_all_nodes": 810,
+        "durable_expected_pairs_all_nodes": 810,
+        "durable_observed_peer_pairs": 540,
+        "durable_expected_peer_pairs": 540,
+        "presence_observed_pairs": 4320,
+        "applied_count_final": 270,
+        "rejected_count_final": 0,
+        "rejected_reasons": {},
+        "unresolved_ids": [],
+        "missing_from_applied": [],
+        "lost_durable": [],
+        "unobserved_peer_durable": [],
+        "unobserved_peer_durable_count": 0,
+        "presence_packets_in_final_state_by_node": {
+          "A": 8,
+          "B": 8,
+          "C": 8
+        },
+        "accepted": 8,
+        "max_offered_rate_durable_per_sec": 0.6414331956840479,
+        "max_offered_rate_presence_per_sec": 3.4209770436482554
+      },
+      "actor_summaries": [
+        {
+          "actor": 0,
+          "node": "A",
+          "offered_durable": 18,
+          "acked_durable": 18,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 18,
+          "max_queue_depth": 2,
+          "wasm_pages_max": 19,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 1,
+          "node": "B",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 21,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 2,
+          "node": "C",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 3,
+          "node": "A",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 4,
+          "node": "B",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 5,
+          "node": "C",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 21,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 6,
+          "node": "A",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 7,
+          "node": "B",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 21,
+          "pending_at_end": 0
+        }
+      ],
+      "resources": {
+        "nodes": {
+          "A": {
+            "cpu_seconds_delta": 41.87,
+            "cpu_utilization_percent": 9.946965890107808,
+            "rss_bytes_start": 68673536,
+            "rss_bytes_end": 96161792,
+            "rss_bytes_max": 173379584,
+            "disk_bytes_baseline": 1946291,
+            "disk_bytes_end": 2228499,
+            "data_dir_bytes_delta": 282208,
+            "state_bytes_final": 88274,
+            "state_bytes_max": 88276,
+            "notifications": 1707,
+            "polls": 471,
+            "rollbacks_observed": 0
+          },
+          "B": {
+            "cpu_seconds_delta": 35.73,
+            "cpu_utilization_percent": 8.488299289552232,
+            "rss_bytes_start": 68653056,
+            "rss_bytes_end": 95268864,
+            "rss_bytes_max": 101392384,
+            "disk_bytes_baseline": 1947037,
+            "disk_bytes_end": 2251324,
+            "data_dir_bytes_delta": 304287,
+            "state_bytes_final": 88274,
+            "state_bytes_max": 88276,
+            "notifications": 1650,
+            "polls": 472,
+            "rollbacks_observed": 0
+          },
+          "C": {
+            "cpu_seconds_delta": 34.5,
+            "cpu_utilization_percent": 8.196090833740612,
+            "rss_bytes_start": 80949248,
+            "rss_bytes_end": 96477184,
+            "rss_bytes_max": 106106880,
+            "disk_bytes_baseline": 1941113,
+            "disk_bytes_end": 1904427,
+            "data_dir_bytes_delta": -36686,
+            "state_bytes_final": 88274,
+            "state_bytes_max": 88276,
+            "notifications": 1607,
+            "polls": 473,
+            "rollbacks_observed": 0
+          }
+        },
+        "harness": {
+          "rss_bytes_start": 320212992,
+          "rss_bytes_end": 496058368,
+          "rss_bytes_peak_sampled": 496058368,
+          "heap_used_bytes_end": 22039128
+        },
+        "netns_loopback_delta": {
+          "rx_bytes": 48471166,
+          "tx_bytes": 48471166
+        }
+      },
+      "final_peers": {
+        "A": {
+          "peer_id": "23wCS2qyXrzDLRHbg",
+          "event_count": 278,
+          "durable_count": 270,
+          "durable_root": "8d4dd02162cc179b59e53fcd82b1d88f1b5ded8f4bd69a96deddf10f11f07aa4",
+          "state_digest": "9d03e6fcb6b21fda138890748cd6c0fe1e085021ec794bbc4c70913caf58fa43",
+          "outcome_digest": "9a509b4a8ffe044f364735818f55b12511aaca1bf2d9946a7dcf5246f2d2781c",
+          "applied_count": 270,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 88274,
+          "max_state_bytes": 88276,
+          "bytes_read_total": 26536634,
+          "notifications": 1707,
+          "polls": 471,
+          "poll_errors": 0,
+          "rollbacks": 0
+        },
+        "B": {
+          "peer_id": "4aDrJr4Cf9iUDvYPj",
+          "event_count": 278,
+          "durable_count": 270,
+          "durable_root": "8d4dd02162cc179b59e53fcd82b1d88f1b5ded8f4bd69a96deddf10f11f07aa4",
+          "state_digest": "9d03e6fcb6b21fda138890748cd6c0fe1e085021ec794bbc4c70913caf58fa43",
+          "outcome_digest": "9a509b4a8ffe044f364735818f55b12511aaca1bf2d9946a7dcf5246f2d2781c",
+          "applied_count": 270,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 88274,
+          "max_state_bytes": 88276,
+          "bytes_read_total": 26605767,
+          "notifications": 1650,
+          "polls": 472,
+          "poll_errors": 0,
+          "rollbacks": 0
+        },
+        "C": {
+          "peer_id": "4An9u2teZLxwHgSwj",
+          "event_count": 278,
+          "durable_count": 270,
+          "durable_root": "8d4dd02162cc179b59e53fcd82b1d88f1b5ded8f4bd69a96deddf10f11f07aa4",
+          "state_digest": "9d03e6fcb6b21fda138890748cd6c0fe1e085021ec794bbc4c70913caf58fa43",
+          "outcome_digest": "9a509b4a8ffe044f364735818f55b12511aaca1bf2d9946a7dcf5246f2d2781c",
+          "applied_count": 270,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 88274,
+          "max_state_bytes": 88276,
+          "bytes_read_total": 26709352,
+          "notifications": 1607,
+          "polls": 473,
+          "poll_errors": 0,
+          "rollbacks": 0
+        }
+      },
+      "safety": {
+        "triggered": false,
+        "reason": null,
+        "thresholds": {
+          "rss_ratio_limit": 0.75,
+          "rss_limit_bytes": 24306432000,
+          "max_send_stall_ms": 15000,
+          "max_send_failures": 30,
+          "max_wall_ms": 540000,
+          "source": "P01 proposed budgets/bench safety: 75% assigned RAM, bounded wall/send stalls"
+        },
+        "observer_poll_errors": 0
+      },
+      "cleanup": {
+        "stopped": [
+          {
+            "name": "A",
+            "pid": 612293,
+            "exitCode": 0,
+            "forcedKill": false
+          },
+          {
+            "name": "B",
+            "pid": 612312,
+            "exitCode": 0,
+            "forcedKill": false
+          },
+          {
+            "name": "C",
+            "pid": 612333,
+            "exitCode": 0,
+            "forcedKill": false
+          }
+        ],
+        "partition_rules_remaining": 0,
+        "leftover_pids": [],
+        "workdir_removed": true,
+        "log": [
+          "stop A pid=612293",
+          "stop B pid=612312",
+          "stop C pid=612333"
+        ]
+      },
+      "evidence_file": "evidence/P14/fw044-rep1.ndjson",
+      "idle_clients": [
+        {
+          "label": "idle-0",
+          "nodeName": "B",
+          "notifications": 1645,
+          "closedCount": 0,
+          "polls": 0,
+          "readBytes": 0,
+          "stop": false,
+          "client": {
+            "generation": 1,
+            "key": {
+              "instance": {
+                "data": [
+                  49,
+                  1,
+                  38,
+                  42,
+                  65,
+                  188,
+                  81,
+                  125,
+                  48,
+                  223,
+                  145,
+                  98,
+                  243,
+                  14,
+                  125,
+                  130,
+                  237,
+                  26,
+                  116,
+                  28,
+                  208,
+                  32,
+                  54,
+                  15,
+                  164,
+                  205,
+                  44,
+                  26,
+                  213,
+                  116,
+                  93,
+                  166
+                ]
+              },
+              "code": [
+                217,
+                96,
+                121,
+                157,
+                235,
+                200,
+                27,
+                0,
+                156,
+                20,
+                251,
+                135,
+                17,
+                119,
+                210,
+                73,
+                69,
+                40,
+                167,
+                57,
+                70,
+                113,
+                89,
+                38,
+                244,
+                69,
+                162,
+                180,
+                96,
+                3,
+                122,
+                110
+              ]
+            }
+          }
+        },
+        {
+          "label": "idle-1",
+          "nodeName": "C",
+          "notifications": 1606,
+          "closedCount": 0,
+          "polls": 0,
+          "readBytes": 0,
+          "stop": false,
+          "client": {
+            "generation": 1,
+            "key": {
+              "instance": {
+                "data": [
+                  49,
+                  1,
+                  38,
+                  42,
+                  65,
+                  188,
+                  81,
+                  125,
+                  48,
+                  223,
+                  145,
+                  98,
+                  243,
+                  14,
+                  125,
+                  130,
+                  237,
+                  26,
+                  116,
+                  28,
+                  208,
+                  32,
+                  54,
+                  15,
+                  164,
+                  205,
+                  44,
+                  26,
+                  213,
+                  116,
+                  93,
+                  166
+                ]
+              },
+              "code": [
+                217,
+                96,
+                121,
+                157,
+                235,
+                200,
+                27,
+                0,
+                156,
+                20,
+                251,
+                135,
+                17,
+                119,
+                210,
+                73,
+                69,
+                40,
+                167,
+                57,
+                70,
+                113,
+                89,
+                38,
+                244,
+                69,
+                162,
+                180,
+                96,
+                3,
+                122,
+                110
+              ]
+            }
+          }
+        }
+      ],
+      "topology_start": {
+        "captured_at": "2026-12-27T16:10:03.010Z",
+        "nodes": {
+          "A": {
+            "node": "A",
+            "peerId": "23wCS2qyXrzDLRHbg",
+            "type": "gateway",
+            "listeningAddress": "127.0.0.1:34200",
+            "location": "0.390903",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "4An9u2teZLxwHgSwj",
+                "address": "127.0.0.1:34202"
+              },
+              {
+                "peerId": "4aDrJr4Cf9iUDvYPj",
+                "address": "127.0.0.1:34201"
+              }
+            ],
+            "raw_exit_status": 0
+          },
+          "B": {
+            "node": "B",
+            "peerId": "4aDrJr4Cf9iUDvYPj",
+            "type": "regular",
+            "listeningAddress": "127.0.0.1:34201",
+            "location": "0.146003",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "23wCS2qyXrzDLRHbg",
+                "address": "127.0.0.1:34200"
+              },
+              {
+                "peerId": "4An9u2teZLxwHgSwj",
+                "address": "127.0.0.1:34202"
+              }
+            ],
+            "raw_exit_status": 0
+          },
+          "C": {
+            "node": "C",
+            "peerId": "4An9u2teZLxwHgSwj",
+            "type": "regular",
+            "listeningAddress": "127.0.0.1:34202",
+            "location": "0.587446",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "23wCS2qyXrzDLRHbg",
+                "address": "127.0.0.1:34200"
+              },
+              {
+                "peerId": "4aDrJr4Cf9iUDvYPj",
+                "address": "127.0.0.1:34201"
+              }
+            ],
+            "raw_exit_status": 0
+          }
+        },
+        "distinct_peer_ids": true,
+        "peer_id_count": 3
+      },
+      "sample_count": 406
+    },
+    {
+      "rep": 2,
+      "seed": 20277065,
+      "status": "PASS",
+      "checks": {
+        "no_abort": true,
+        "no_safety_stop": true,
+        "all_durable_offered_acked": true,
+        "no_lost_durable": true,
+        "no_rejected_durable": true,
+        "all_durable_observed_by_all_peers": true,
+        "final_roots_equal": true,
+        "no_unresolved_ids": true,
+        "warm_action_p95_within_50ms": true,
+        "peer_observation_p95_within_3s": true,
+        "peer_observation_max_within_3s": true,
+        "fresh_load_within_3s": true,
+        "quiescent_convergence_within_60s": true,
+        "no_rollbacks": true
+      },
+      "informational_checks": {
+        "warm_action_e2e_p95_within_50ms": false
+      },
+      "timing": {
+        "t0_ms": 0,
+        "warmup_ms": 60000,
+        "steady_ms": 300000,
+        "recovery_ms": 60000,
+        "actual_elapsed_ms": 420181.1,
+        "recovery_start_rel_ms": 360000,
+        "recovery_end_rel_ms": 420000,
+        "last_offered_ms": 359989.7,
+        "last_durable_acked_ms": 358621.7
+      },
+      "measurements": {
+        "warm_action_ms": {
+          "n": 282,
+          "min": 0.5796700000064448,
+          "max": 20.16963899997063,
+          "mean": 1.7875523652455354,
+          "p50": 1.0903189999517053,
+          "p95": 4.956952999928035,
+          "p99": 18.26366399996914
+        },
+        "warm_action_scope": "P01/FW-044 warm local action: Ed25519 sign + local WASM apply (Node, no browser commit)",
+        "warm_local_action_ms": {
+          "n": 282,
+          "min": 0.5796700000064448,
+          "max": 20.16963899997063,
+          "mean": 1.7875523652455354,
+          "p50": 1.0903189999517053,
+          "p95": 4.956952999928035,
+          "p99": 18.26366399996914
+        },
+        "warm_action_e2e_ms": {
+          "n": 282,
+          "min": 4.617858999990858,
+          "max": 99.38478000008035,
+          "mean": 30.275087975178174,
+          "p50": 25.30984899995383,
+          "p95": 62.500635999953374,
+          "p99": 92.93219999992289
+        },
+        "warm_action_e2e_scope": "offered -> WebSocket UPDATE ack at local node: sign + local WASM apply + local node round trip; excludes peer replication/browser rendering",
+        "send_ack_ms": {
+          "n": 282,
+          "min": 3.940173999988474,
+          "max": 91.42700399993919,
+          "mean": 28.426834602836323,
+          "p50": 23.56643299991265,
+          "p95": 60.558301000040956,
+          "p99": 78.60406100004911
+        },
+        "peer_observation_ms": {
+          "n": 564,
+          "min": 8.475346000050195,
+          "max": 647.5100300000049,
+          "mean": 122.54364927127659,
+          "p50": 93.29148199991323,
+          "p95": 361.2548919999972,
+          "p99": 513.049216000014
+        },
+        "peer_observation_by_node_ms": {
+          "A": {
+            "n": 282,
+            "min": 5.020262000034563,
+            "max": 723.731962999911,
+            "mean": 120.18173775531876,
+            "p50": 91.41611400002148,
+            "p95": 361.2548919999972,
+            "p99": 564.312425000011
+          },
+          "B": {
+            "n": 282,
+            "min": 5.4377849999582395,
+            "max": 550.5020490000024,
+            "mean": 97.09956964184568,
+            "p50": 62.49280100001488,
+            "p95": 345.86773399997037,
+            "p99": 509.3667199999327
+          },
+          "C": {
+            "n": 282,
+            "min": 5.029078999999911,
+            "max": 647.5100300000049,
+            "mean": 109.0810552446792,
+            "p50": 80.18506000004709,
+            "p95": 321.76449400000274,
+            "p99": 513.049216000014
+          }
+        },
+        "presence_observation_ms": {
+          "n": 2880,
+          "min": 6.53197100001853,
+          "max": 780.5866679999745,
+          "mean": 100.9215666586807,
+          "p50": 72.85317300003953,
+          "p95": 275.87089000002015,
+          "p99": 457.2706720000133
+        },
+        "presence_observation_by_node_ms": {
+          "A": {
+            "n": 1440,
+            "min": 2.9876769999973476,
+            "max": 780.5866679999745,
+            "mean": 93.35958738263952,
+            "p50": 61.425825999933295,
+            "p95": 265.4867830000585,
+            "p99": 475.76262799999677
+          },
+          "B": {
+            "n": 1440,
+            "min": 3.173380000051111,
+            "max": 601.6825309999986,
+            "mean": 80.42905079930546,
+            "p50": 51.76443099998869,
+            "p95": 242.3304590000771,
+            "p99": 401.1534649999812
+          },
+          "C": {
+            "n": 1440,
+            "min": 3.421749999979511,
+            "max": 726.0774920000695,
+            "mean": 95.08179261180501,
+            "p50": 66.54908500006422,
+            "p95": 285.5549599999795,
+            "p99": 437.9069610000588
+          }
+        },
+        "fresh_load_ms": {
+          "n": 3,
+          "min": 434.26211699994747,
+          "max": 544.9838009999366,
+          "mean": 485.0077846666488,
+          "p50": 475.77743600006215,
+          "p95": 544.9838009999366,
+          "p99": null
+        },
+        "fresh_load_samples": [
+          {
+            "node": "A",
+            "ms": 544.9838009999366,
+            "state_bytes": 92102,
+            "event_count": 290,
+            "durable_count": 282,
+            "applied_count": 282,
+            "wasm_pages": 36
+          },
+          {
+            "node": "B",
+            "ms": 475.77743600006215,
+            "state_bytes": 92102,
+            "event_count": 290,
+            "durable_count": 282,
+            "applied_count": 282,
+            "wasm_pages": 36
+          },
+          {
+            "node": "C",
+            "ms": 434.26211699994747,
+            "state_bytes": 92102,
+            "event_count": 290,
+            "durable_count": 282,
+            "applied_count": 282,
+            "wasm_pages": 36
+          }
+        ],
+        "quiescent_convergence_ms": 331.69197499996517,
+        "quiescent_convergence_since_recovery_start_ms": 0,
+        "quiescent_reference": "time from last durable ACK to first time all durable intents observed on every peer",
+        "client_fps": {
+          "value": null,
+          "status": "UNTESTED",
+          "reason": "Node harness has no browser compositor/WebGL; no Chromium launched"
+        },
+        "restore_time_ms": null,
+        "restore_time_scope": "Covered by FW-043 restart/fresh-join on real peers; not re-measured in this Node load harness",
+        "bytes": {
+          "ws_update_payload_bytes_durable": 89944,
+          "ws_update_payload_bytes_presence": 432106,
+          "ws_update_payload_bytes_total": 522050,
+          "ws_read_raw_state_bytes_by_node": {
+            "A": 23697183,
+            "B": 23772683,
+            "C": 23758648
+          },
+          "ws_read_raw_state_bytes_total": 71228514,
+          "netns_loopback_rx_bytes_delta": 167979219,
+          "netns_loopback_tx_bytes_delta": 167979219,
+          "netns_loopback_scope": "isolated netns lo counters include peer UDP replication + all WebSocket clients + observer GET reads",
+          "state_bytes_final": {
+            "A": 92102,
+            "B": 92102,
+            "C": 92102
+          },
+          "state_bytes_max": {
+            "A": 92103,
+            "B": 92103,
+            "C": 92103
+          }
+        },
+        "wasm_pages": {
+          "actors_max": 21,
+          "observers_final": {
+            "A": 40,
+            "B": 35,
+            "C": 38
+          },
+          "sample_max": 40
+        },
+        "queue": {
+          "max_actor_queue_depth": 2,
+          "backpressure_events": 6,
+          "retries": 0,
+          "send_attempts": 1722,
+          "send_failures": 0,
+          "terminal_failures": 0,
+          "reconnects": 16,
+          "reconnect_errors": 0,
+          "loss_durable": 0,
+          "rollbacks": 0
+        }
+      },
+      "counts": {
+        "offered_durable": 282,
+        "acked_durable": 282,
+        "offered_presence": 1440,
+        "acked_presence": 1440,
+        "unique_durable_ids": 282,
+        "unique_presence_ids": 1440,
+        "durable_ids_in_final_state": 282,
+        "durable_observed_pairs_all_nodes": 846,
+        "durable_expected_pairs_all_nodes": 846,
+        "durable_observed_peer_pairs": 564,
+        "durable_expected_peer_pairs": 564,
+        "presence_observed_pairs": 4320,
+        "applied_count_final": 282,
+        "rejected_count_final": 0,
+        "rejected_reasons": {},
+        "unresolved_ids": [],
+        "missing_from_applied": [],
+        "lost_durable": [],
+        "unobserved_peer_durable": [],
+        "unobserved_peer_durable_count": 0,
+        "presence_packets_in_final_state_by_node": {
+          "A": 8,
+          "B": 8,
+          "C": 8
+        },
+        "accepted": 8,
+        "max_offered_rate_durable_per_sec": 0.6711392234500129,
+        "max_offered_rate_presence_per_sec": 3.427093906978789
+      },
+      "actor_summaries": [
+        {
+          "actor": 0,
+          "node": "A",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 1,
+          "node": "B",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 2,
+          "node": "C",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 21,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 3,
+          "node": "A",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 4,
+          "node": "B",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 21,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 5,
+          "node": "C",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 6,
+          "node": "A",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 7,
+          "node": "B",
+          "offered_durable": 30,
+          "acked_durable": 30,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 6,
+          "max_queue_depth": 2,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        }
+      ],
+      "resources": {
+        "nodes": {
+          "A": {
+            "cpu_seconds_delta": 34.55,
+            "cpu_utilization_percent": 8.222645450424801,
+            "rss_bytes_start": 84078592,
+            "rss_bytes_end": 103100416,
+            "rss_bytes_max": 166346752,
+            "disk_bytes_baseline": 1945902,
+            "disk_bytes_end": 2308370,
+            "data_dir_bytes_delta": 362468,
+            "state_bytes_final": 92102,
+            "state_bytes_max": 92103,
+            "notifications": 1701,
+            "polls": 431,
+            "rollbacks_observed": 0
+          },
+          "B": {
+            "cpu_seconds_delta": 48.4,
+            "cpu_utilization_percent": 11.518843409567596,
+            "rss_bytes_start": 69287936,
+            "rss_bytes_end": 93290496,
+            "rss_bytes_max": 110034944,
+            "disk_bytes_baseline": 1947225,
+            "disk_bytes_end": 2115120,
+            "data_dir_bytes_delta": 167895,
+            "state_bytes_final": 92102,
+            "state_bytes_max": 92103,
+            "notifications": 1720,
+            "polls": 432,
+            "rollbacks_observed": 0
+          },
+          "C": {
+            "cpu_seconds_delta": 38.82,
+            "cpu_utilization_percent": 9.238873990896986,
+            "rss_bytes_start": 83009536,
+            "rss_bytes_end": 99926016,
+            "rss_bytes_max": 107241472,
+            "disk_bytes_baseline": 1942271,
+            "disk_bytes_end": 1902239,
+            "data_dir_bytes_delta": -40032,
+            "state_bytes_final": 92102,
+            "state_bytes_max": 92103,
+            "notifications": 1718,
+            "polls": 432,
+            "rollbacks_observed": 0
+          }
+        },
+        "harness": {
+          "rss_bytes_start": 412577792,
+          "rss_bytes_end": 500350976,
+          "rss_bytes_peak_sampled": 500350976,
+          "heap_used_bytes_end": 51915400
+        },
+        "netns_loopback_delta": {
+          "rx_bytes": 167979219,
+          "tx_bytes": 167979219
+        }
+      },
+      "final_peers": {
+        "A": {
+          "peer_id": "5Vxj5GoKLK2bbzHsn",
+          "event_count": 290,
+          "durable_count": 282,
+          "durable_root": "d1570edb18e00f8e8a634eb5732727accffc5f56daefd4bd1cc38b86a841d4f9",
+          "state_digest": "63864424887efe39d3e72f025de680473f789a1bc5804af6e0afb310216a88f8",
+          "outcome_digest": "7956243aad860e826c25a256c192780f99d11a0f3cc6ab7506307fc4edf115d8",
+          "applied_count": 282,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 92102,
+          "max_state_bytes": 92103,
+          "bytes_read_total": 23697183,
+          "notifications": 1701,
+          "polls": 431,
+          "poll_errors": 0,
+          "rollbacks": 0
+        },
+        "B": {
+          "peer_id": "az1vVMJNPJPAnenT",
+          "event_count": 290,
+          "durable_count": 282,
+          "durable_root": "d1570edb18e00f8e8a634eb5732727accffc5f56daefd4bd1cc38b86a841d4f9",
+          "state_digest": "63864424887efe39d3e72f025de680473f789a1bc5804af6e0afb310216a88f8",
+          "outcome_digest": "7956243aad860e826c25a256c192780f99d11a0f3cc6ab7506307fc4edf115d8",
+          "applied_count": 282,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 92102,
+          "max_state_bytes": 92103,
+          "bytes_read_total": 23772683,
+          "notifications": 1720,
+          "polls": 432,
+          "poll_errors": 0,
+          "rollbacks": 0
+        },
+        "C": {
+          "peer_id": "fmvGMVzUJ9zhNdRW",
+          "event_count": 290,
+          "durable_count": 282,
+          "durable_root": "d1570edb18e00f8e8a634eb5732727accffc5f56daefd4bd1cc38b86a841d4f9",
+          "state_digest": "63864424887efe39d3e72f025de680473f789a1bc5804af6e0afb310216a88f8",
+          "outcome_digest": "7956243aad860e826c25a256c192780f99d11a0f3cc6ab7506307fc4edf115d8",
+          "applied_count": 282,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 92102,
+          "max_state_bytes": 92103,
+          "bytes_read_total": 23758648,
+          "notifications": 1718,
+          "polls": 432,
+          "poll_errors": 0,
+          "rollbacks": 0
+        }
+      },
+      "safety": {
+        "triggered": false,
+        "reason": null,
+        "thresholds": {
+          "rss_ratio_limit": 0.75,
+          "rss_limit_bytes": 24306432000,
+          "max_send_stall_ms": 15000,
+          "max_send_failures": 30,
+          "max_wall_ms": 540000,
+          "source": "P01 proposed budgets/bench safety: 75% assigned RAM, bounded wall/send stalls"
+        },
+        "observer_poll_errors": 1
+      },
+      "cleanup": {
+        "stopped": [
+          {
+            "name": "A",
+            "pid": 625250,
+            "exitCode": 0,
+            "forcedKill": false
+          },
+          {
+            "name": "B",
+            "pid": 625289,
+            "exitCode": 0,
+            "forcedKill": false
+          },
+          {
+            "name": "C",
+            "pid": 625308,
+            "exitCode": 0,
+            "forcedKill": false
+          }
+        ],
+        "partition_rules_remaining": 0,
+        "leftover_pids": [],
+        "workdir_removed": true,
+        "log": [
+          "stop A pid=625250",
+          "stop B pid=625289",
+          "stop C pid=625308"
+        ]
+      },
+      "evidence_file": "evidence/P14/fw044-rep2.ndjson",
+      "idle_clients": [
+        {
+          "label": "idle-0",
+          "nodeName": "B",
+          "notifications": 1721,
+          "closedCount": 0,
+          "polls": 0,
+          "readBytes": 0,
+          "stop": false,
+          "client": {
+            "generation": 1,
+            "key": {
+              "instance": {
+                "data": [
+                  49,
+                  1,
+                  38,
+                  42,
+                  65,
+                  188,
+                  81,
+                  125,
+                  48,
+                  223,
+                  145,
+                  98,
+                  243,
+                  14,
+                  125,
+                  130,
+                  237,
+                  26,
+                  116,
+                  28,
+                  208,
+                  32,
+                  54,
+                  15,
+                  164,
+                  205,
+                  44,
+                  26,
+                  213,
+                  116,
+                  93,
+                  166
+                ]
+              },
+              "code": [
+                217,
+                96,
+                121,
+                157,
+                235,
+                200,
+                27,
+                0,
+                156,
+                20,
+                251,
+                135,
+                17,
+                119,
+                210,
+                73,
+                69,
+                40,
+                167,
+                57,
+                70,
+                113,
+                89,
+                38,
+                244,
+                69,
+                162,
+                180,
+                96,
+                3,
+                122,
+                110
+              ]
+            }
+          }
+        },
+        {
+          "label": "idle-1",
+          "nodeName": "C",
+          "notifications": 1717,
+          "closedCount": 0,
+          "polls": 0,
+          "readBytes": 0,
+          "stop": false,
+          "client": {
+            "generation": 1,
+            "key": {
+              "instance": {
+                "data": [
+                  49,
+                  1,
+                  38,
+                  42,
+                  65,
+                  188,
+                  81,
+                  125,
+                  48,
+                  223,
+                  145,
+                  98,
+                  243,
+                  14,
+                  125,
+                  130,
+                  237,
+                  26,
+                  116,
+                  28,
+                  208,
+                  32,
+                  54,
+                  15,
+                  164,
+                  205,
+                  44,
+                  26,
+                  213,
+                  116,
+                  93,
+                  166
+                ]
+              },
+              "code": [
+                217,
+                96,
+                121,
+                157,
+                235,
+                200,
+                27,
+                0,
+                156,
+                20,
+                251,
+                135,
+                17,
+                119,
+                210,
+                73,
+                69,
+                40,
+                167,
+                57,
+                70,
+                113,
+                89,
+                38,
+                244,
+                69,
+                162,
+                180,
+                96,
+                3,
+                122,
+                110
+              ]
+            }
+          }
+        }
+      ],
+      "topology_start": {
+        "captured_at": "2026-12-27T16:17:17.580Z",
+        "nodes": {
+          "A": {
+            "node": "A",
+            "peerId": "5Vxj5GoKLK2bbzHsn",
+            "type": "gateway",
+            "listeningAddress": "127.0.0.1:34200",
+            "location": "0.390903",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "az1vVMJNPJPAnenT",
+                "address": "127.0.0.1:34201"
+              },
+              {
+                "peerId": "fmvGMVzUJ9zhNdRW",
+                "address": "127.0.0.1:34202"
+              }
+            ],
+            "raw_exit_status": 0
+          },
+          "B": {
+            "node": "B",
+            "peerId": "az1vVMJNPJPAnenT",
+            "type": "regular",
+            "listeningAddress": "127.0.0.1:34201",
+            "location": "0.146003",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "5Vxj5GoKLK2bbzHsn",
+                "address": "127.0.0.1:34200"
+              },
+              {
+                "peerId": "fmvGMVzUJ9zhNdRW",
+                "address": "127.0.0.1:34202"
+              }
+            ],
+            "raw_exit_status": 0
+          },
+          "C": {
+            "node": "C",
+            "peerId": "fmvGMVzUJ9zhNdRW",
+            "type": "regular",
+            "listeningAddress": "127.0.0.1:34202",
+            "location": "0.587446",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "5Vxj5GoKLK2bbzHsn",
+                "address": "127.0.0.1:34200"
+              },
+              {
+                "peerId": "az1vVMJNPJPAnenT",
+                "address": "127.0.0.1:34201"
+              }
+            ],
+            "raw_exit_status": 0
+          }
+        },
+        "distinct_peer_ids": true,
+        "peer_id_count": 3
+      },
+      "sample_count": 405
+    },
+    {
+      "rep": 3,
+      "seed": 20284984,
+      "status": "PASS",
+      "checks": {
+        "no_abort": true,
+        "no_safety_stop": true,
+        "all_durable_offered_acked": true,
+        "no_lost_durable": true,
+        "no_rejected_durable": true,
+        "all_durable_observed_by_all_peers": true,
+        "final_roots_equal": true,
+        "no_unresolved_ids": true,
+        "warm_action_p95_within_50ms": true,
+        "peer_observation_p95_within_3s": true,
+        "peer_observation_max_within_3s": true,
+        "fresh_load_within_3s": true,
+        "quiescent_convergence_within_60s": true,
+        "no_rollbacks": true
+      },
+      "informational_checks": {
+        "warm_action_e2e_p95_within_50ms": false
+      },
+      "timing": {
+        "t0_ms": 0,
+        "warmup_ms": 60000,
+        "steady_ms": 300000,
+        "recovery_ms": 60000,
+        "actual_elapsed_ms": 420702.9,
+        "recovery_start_rel_ms": 360000,
+        "recovery_end_rel_ms": 420000,
+        "last_offered_ms": 359959.9,
+        "last_durable_acked_ms": 357141.8
+      },
+      "measurements": {
+        "warm_action_ms": {
+          "n": 288,
+          "min": 0.4848490000003949,
+          "max": 60.10413000010885,
+          "mean": 2.2868147986118856,
+          "p50": 1.1878030000953004,
+          "p95": 8.88158700009808,
+          "p99": 25.260026999982074
+        },
+        "warm_action_scope": "P01/FW-044 warm local action: Ed25519 sign + local WASM apply (Node, no browser commit)",
+        "warm_local_action_ms": {
+          "n": 288,
+          "min": 0.4848490000003949,
+          "max": 60.10413000010885,
+          "mean": 2.2868147986118856,
+          "p50": 1.1878030000953004,
+          "p95": 8.88158700009808,
+          "p99": 25.260026999982074
+        },
+        "warm_action_e2e_ms": {
+          "n": 288,
+          "min": 5.392969000036828,
+          "max": 247.22989400010556,
+          "mean": 30.79465400694567,
+          "p50": 22.255194999976084,
+          "p95": 80.20427999994718,
+          "p99": 207.84290600009263
+        },
+        "warm_action_e2e_scope": "offered -> WebSocket UPDATE ack at local node: sign + local WASM apply + local node round trip; excludes peer replication/browser rendering",
+        "send_ack_ms": {
+          "n": 288,
+          "min": 4.408872999949381,
+          "max": 231.53688000002876,
+          "mean": 28.464955354168826,
+          "p50": 20.832114999881014,
+          "p95": 74.71151200006716,
+          "p99": 167.18225000007078
+        },
+        "peer_observation_ms": {
+          "n": 576,
+          "min": 8.6699250000529,
+          "max": 892.0644120001234,
+          "mean": 155.12717174132214,
+          "p50": 97.44648200005759,
+          "p95": 545.8771460000426,
+          "p99": 750.9632459999993
+        },
+        "peer_observation_by_node_ms": {
+          "A": {
+            "n": 288,
+            "min": 4.632406999939121,
+            "max": 892.0644120001234,
+            "mean": 132.9365699791702,
+            "p50": 59.82735400006641,
+            "p95": 522.7632019999437,
+            "p99": 804.0724160000682
+          },
+          "B": {
+            "n": 288,
+            "min": 4.865279000019655,
+            "max": 851.4899589999113,
+            "mean": 129.6471031527819,
+            "p50": 62.0227620000951,
+            "p95": 509.6720479999203,
+            "p99": 655.4053369998
+          },
+          "C": {
+            "n": 288,
+            "min": 5.249647999997251,
+            "max": 750.9632459999993,
+            "mean": 147.89806190278048,
+            "p50": 90.10459599993192,
+            "p95": 547.5893749999814,
+            "p99": 650.6243710000999
+          }
+        },
+        "presence_observation_ms": {
+          "n": 2880,
+          "min": 5.6015149999875575,
+          "max": 976.2237400000449,
+          "mean": 152.16067930208217,
+          "p50": 102.9037150000222,
+          "p95": 473.94516899995506,
+          "p99": 646.6367599999066
+        },
+        "presence_observation_by_node_ms": {
+          "A": {
+            "n": 1440,
+            "min": 2.297277999925427,
+            "max": 819.9073389999103,
+            "mean": 138.10707594374801,
+            "p50": 73.82146300002933,
+            "p95": 464.76086300006136,
+            "p99": 612.9386730000842
+          },
+          "B": {
+            "n": 1440,
+            "min": 3.2056810000212863,
+            "max": 976.2237400000449,
+            "mean": 136.50720292360953,
+            "p50": 79.69344799988903,
+            "p95": 457.93581499997526,
+            "p99": 662.3434900001157
+          },
+          "C": {
+            "n": 1440,
+            "min": 3.255133999977261,
+            "max": 851.1743300000671,
+            "mean": 146.1812731888902,
+            "p50": 101.35402499989141,
+            "p95": 452.84519999986514,
+            "p99": 648.2268789999653
+          }
+        },
+        "fresh_load_ms": {
+          "n": 3,
+          "min": 506.90277000004426,
+          "max": 1142.166748000076,
+          "mean": 803.3986900000212,
+          "p50": 761.1265519999433,
+          "p95": 1142.166748000076,
+          "p99": null
+        },
+        "fresh_load_samples": [
+          {
+            "node": "A",
+            "ms": 506.90277000004426,
+            "state_bytes": 94016,
+            "event_count": 296,
+            "durable_count": 288,
+            "applied_count": 288,
+            "wasm_pages": 36
+          },
+          {
+            "node": "B",
+            "ms": 761.1265519999433,
+            "state_bytes": 94016,
+            "event_count": 296,
+            "durable_count": 288,
+            "applied_count": 288,
+            "wasm_pages": 36
+          },
+          {
+            "node": "C",
+            "ms": 1142.166748000076,
+            "state_bytes": 94016,
+            "event_count": 296,
+            "durable_count": 288,
+            "applied_count": 288,
+            "wasm_pages": 36
+          }
+        ],
+        "quiescent_convergence_ms": 628.1405039997771,
+        "quiescent_convergence_since_recovery_start_ms": 0,
+        "quiescent_reference": "time from last durable ACK to first time all durable intents observed on every peer",
+        "client_fps": {
+          "value": null,
+          "status": "UNTESTED",
+          "reason": "Node harness has no browser compositor/WebGL; no Chromium launched"
+        },
+        "restore_time_ms": null,
+        "restore_time_scope": "Covered by FW-043 restart/fresh-join on real peers; not re-measured in this Node load harness",
+        "bytes": {
+          "ws_update_payload_bytes_durable": 91864,
+          "ws_update_payload_bytes_presence": 432106,
+          "ws_update_payload_bytes_total": 523970,
+          "ws_read_raw_state_bytes_by_node": {
+            "A": 26218237,
+            "B": 26422209,
+            "C": 26381087
+          },
+          "ws_read_raw_state_bytes_total": 79021533,
+          "netns_loopback_rx_bytes_delta": 135029800,
+          "netns_loopback_tx_bytes_delta": 135029800,
+          "netns_loopback_scope": "isolated netns lo counters include peer UDP replication + all WebSocket clients + observer GET reads",
+          "state_bytes_final": {
+            "A": 94016,
+            "B": 94016,
+            "C": 94016
+          },
+          "state_bytes_max": {
+            "A": 94018,
+            "B": 94017,
+            "C": 94017
+          }
+        },
+        "wasm_pages": {
+          "actors_max": 21,
+          "observers_final": {
+            "A": 45,
+            "B": 45,
+            "C": 47
+          },
+          "sample_max": 47
+        },
+        "queue": {
+          "max_actor_queue_depth": 1,
+          "backpressure_events": 0,
+          "retries": 0,
+          "send_attempts": 1728,
+          "send_failures": 0,
+          "terminal_failures": 0,
+          "reconnects": 16,
+          "reconnect_errors": 0,
+          "loss_durable": 0,
+          "rollbacks": 0
+        }
+      },
+      "counts": {
+        "offered_durable": 288,
+        "acked_durable": 288,
+        "offered_presence": 1440,
+        "acked_presence": 1440,
+        "unique_durable_ids": 288,
+        "unique_presence_ids": 1440,
+        "durable_ids_in_final_state": 288,
+        "durable_observed_pairs_all_nodes": 864,
+        "durable_expected_pairs_all_nodes": 864,
+        "durable_observed_peer_pairs": 576,
+        "durable_expected_peer_pairs": 576,
+        "presence_observed_pairs": 4320,
+        "applied_count_final": 288,
+        "rejected_count_final": 0,
+        "rejected_reasons": {},
+        "unresolved_ids": [],
+        "missing_from_applied": [],
+        "lost_durable": [],
+        "unobserved_peer_durable": [],
+        "unobserved_peer_durable_count": 0,
+        "presence_packets_in_final_state_by_node": {
+          "A": 8,
+          "B": 8,
+          "C": 8
+        },
+        "accepted": 8,
+        "max_offered_rate_durable_per_sec": 0.6845686661571724,
+        "max_offered_rate_presence_per_sec": 3.422843330785862
+      },
+      "actor_summaries": [
+        {
+          "actor": 0,
+          "node": "A",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 1,
+          "node": "B",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 2,
+          "node": "C",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 3,
+          "node": "A",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 4,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 4,
+          "node": "B",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 21,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 5,
+          "node": "C",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 6,
+          "node": "A",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 20,
+          "pending_at_end": 0
+        },
+        {
+          "actor": 7,
+          "node": "B",
+          "offered_durable": 36,
+          "acked_durable": 36,
+          "offered_presence": 180,
+          "acked_presence": 180,
+          "retries": 0,
+          "send_failures": 0,
+          "reconnects": 0,
+          "reconnect_errors": 0,
+          "backpressure": 0,
+          "max_queue_depth": 1,
+          "wasm_pages_max": 21,
+          "pending_at_end": 0
+        }
+      ],
+      "resources": {
+        "nodes": {
+          "A": {
+            "cpu_seconds_delta": 49.25,
+            "cpu_utilization_percent": 11.706599586194702,
+            "rss_bytes_start": 68743168,
+            "rss_bytes_end": 122699776,
+            "rss_bytes_max": 177856512,
+            "disk_bytes_baseline": 1945933,
+            "disk_bytes_end": 2199014,
+            "data_dir_bytes_delta": 253081,
+            "state_bytes_final": 94016,
+            "state_bytes_max": 94018,
+            "notifications": 1722,
+            "polls": 455,
+            "rollbacks_observed": 0
+          },
+          "B": {
+            "cpu_seconds_delta": 52.81,
+            "cpu_utilization_percent": 12.552802520750095,
+            "rss_bytes_start": 67014656,
+            "rss_bytes_end": 95342592,
+            "rss_bytes_max": 110239744,
+            "disk_bytes_baseline": 1947114,
+            "disk_bytes_end": 2134597,
+            "data_dir_bytes_delta": 187483,
+            "state_bytes_final": 94016,
+            "state_bytes_max": 94017,
+            "notifications": 1724,
+            "polls": 457,
+            "rollbacks_observed": 0
+          },
+          "C": {
+            "cpu_seconds_delta": 37.81,
+            "cpu_utilization_percent": 8.987340717848156,
+            "rss_bytes_start": 83521536,
+            "rss_bytes_end": 88358912,
+            "rss_bytes_max": 99127296,
+            "disk_bytes_baseline": 1941115,
+            "disk_bytes_end": 1911888,
+            "data_dir_bytes_delta": -29227,
+            "state_bytes_final": 94016,
+            "state_bytes_max": 94017,
+            "notifications": 1665,
+            "polls": 457,
+            "rollbacks_observed": 0
+          }
+        },
+        "harness": {
+          "rss_bytes_start": 402198528,
+          "rss_bytes_end": 558764032,
+          "rss_bytes_peak_sampled": 558764032,
+          "heap_used_bytes_end": 40423688
+        },
+        "netns_loopback_delta": {
+          "rx_bytes": 135029800,
+          "tx_bytes": 135029800
+        }
+      },
+      "final_peers": {
+        "A": {
+          "peer_id": "4dPAxpfjAD6umt8Q",
+          "event_count": 296,
+          "durable_count": 288,
+          "durable_root": "9f600da62b4e6fcbe597906874a751859e6dd17017ba24555cb50f58fe9f4422",
+          "state_digest": "ce839030d2991b902ce95ce0200d4ac7932822f77505e283dcde89c647b05cfc",
+          "outcome_digest": "78acf829a0006687d876cf882b18b970cf211603f4e71694c797bcfd209c0c50",
+          "applied_count": 288,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 94016,
+          "max_state_bytes": 94018,
+          "bytes_read_total": 26218237,
+          "notifications": 1722,
+          "polls": 455,
+          "poll_errors": 0,
+          "rollbacks": 0
+        },
+        "B": {
+          "peer_id": "xsR7AXWKDuMr3B5j",
+          "event_count": 296,
+          "durable_count": 288,
+          "durable_root": "9f600da62b4e6fcbe597906874a751859e6dd17017ba24555cb50f58fe9f4422",
+          "state_digest": "ce839030d2991b902ce95ce0200d4ac7932822f77505e283dcde89c647b05cfc",
+          "outcome_digest": "78acf829a0006687d876cf882b18b970cf211603f4e71694c797bcfd209c0c50",
+          "applied_count": 288,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 94016,
+          "max_state_bytes": 94017,
+          "bytes_read_total": 26422209,
+          "notifications": 1724,
+          "polls": 457,
+          "poll_errors": 0,
+          "rollbacks": 0
+        },
+        "C": {
+          "peer_id": "2PQkFNrYqPZPASf3h",
+          "event_count": 296,
+          "durable_count": 288,
+          "durable_root": "9f600da62b4e6fcbe597906874a751859e6dd17017ba24555cb50f58fe9f4422",
+          "state_digest": "ce839030d2991b902ce95ce0200d4ac7932822f77505e283dcde89c647b05cfc",
+          "outcome_digest": "78acf829a0006687d876cf882b18b970cf211603f4e71694c797bcfd209c0c50",
+          "applied_count": 288,
+          "rejected_count": 0,
+          "unresolved_ids": [],
+          "state_bytes": 94016,
+          "max_state_bytes": 94017,
+          "bytes_read_total": 26381087,
+          "notifications": 1665,
+          "polls": 457,
+          "poll_errors": 0,
+          "rollbacks": 0
+        }
+      },
+      "safety": {
+        "triggered": false,
+        "reason": null,
+        "thresholds": {
+          "rss_ratio_limit": 0.75,
+          "rss_limit_bytes": 24306432000,
+          "max_send_stall_ms": 15000,
+          "max_send_failures": 30,
+          "max_wall_ms": 540000,
+          "source": "P01 proposed budgets/bench safety: 75% assigned RAM, bounded wall/send stalls"
+        },
+        "observer_poll_errors": 1
+      },
+      "cleanup": {
+        "stopped": [
+          {
+            "name": "A",
+            "pid": 638862,
+            "exitCode": 0,
+            "forcedKill": false
+          },
+          {
+            "name": "B",
+            "pid": 638881,
+            "exitCode": 0,
+            "forcedKill": false
+          },
+          {
+            "name": "C",
+            "pid": 638901,
+            "exitCode": 0,
+            "forcedKill": false
+          }
+        ],
+        "partition_rules_remaining": 0,
+        "leftover_pids": [],
+        "workdir_removed": true,
+        "log": [
+          "stop A pid=638862",
+          "stop B pid=638881",
+          "stop C pid=638901"
+        ]
+      },
+      "evidence_file": "evidence/P14/fw044-rep3.ndjson",
+      "idle_clients": [
+        {
+          "label": "idle-0",
+          "nodeName": "B",
+          "notifications": 1722,
+          "closedCount": 0,
+          "polls": 0,
+          "readBytes": 0,
+          "stop": false,
+          "client": {
+            "generation": 1,
+            "key": {
+              "instance": {
+                "data": [
+                  49,
+                  1,
+                  38,
+                  42,
+                  65,
+                  188,
+                  81,
+                  125,
+                  48,
+                  223,
+                  145,
+                  98,
+                  243,
+                  14,
+                  125,
+                  130,
+                  237,
+                  26,
+                  116,
+                  28,
+                  208,
+                  32,
+                  54,
+                  15,
+                  164,
+                  205,
+                  44,
+                  26,
+                  213,
+                  116,
+                  93,
+                  166
+                ]
+              },
+              "code": [
+                217,
+                96,
+                121,
+                157,
+                235,
+                200,
+                27,
+                0,
+                156,
+                20,
+                251,
+                135,
+                17,
+                119,
+                210,
+                73,
+                69,
+                40,
+                167,
+                57,
+                70,
+                113,
+                89,
+                38,
+                244,
+                69,
+                162,
+                180,
+                96,
+                3,
+                122,
+                110
+              ]
+            }
+          }
+        },
+        {
+          "label": "idle-1",
+          "nodeName": "C",
+          "notifications": 1665,
+          "closedCount": 0,
+          "polls": 0,
+          "readBytes": 0,
+          "stop": false,
+          "client": {
+            "generation": 1,
+            "key": {
+              "instance": {
+                "data": [
+                  49,
+                  1,
+                  38,
+                  42,
+                  65,
+                  188,
+                  81,
+                  125,
+                  48,
+                  223,
+                  145,
+                  98,
+                  243,
+                  14,
+                  125,
+                  130,
+                  237,
+                  26,
+                  116,
+                  28,
+                  208,
+                  32,
+                  54,
+                  15,
+                  164,
+                  205,
+                  44,
+                  26,
+                  213,
+                  116,
+                  93,
+                  166
+                ]
+              },
+              "code": [
+                217,
+                96,
+                121,
+                157,
+                235,
+                200,
+                27,
+                0,
+                156,
+                20,
+                251,
+                135,
+                17,
+                119,
+                210,
+                73,
+                69,
+                40,
+                167,
+                57,
+                70,
+                113,
+                89,
+                38,
+                244,
+                69,
+                162,
+                180,
+                96,
+                3,
+                122,
+                110
+              ]
+            }
+          }
+        }
+      ],
+      "topology_start": {
+        "captured_at": "2026-12-27T16:24:31.516Z",
+        "nodes": {
+          "A": {
+            "node": "A",
+            "peerId": "4dPAxpfjAD6umt8Q",
+            "type": "gateway",
+            "listeningAddress": "127.0.0.1:34200",
+            "location": "0.390903",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "2PQkFNrYqPZPASf3h",
+                "address": "127.0.0.1:34202"
+              },
+              {
+                "peerId": "xsR7AXWKDuMr3B5j",
+                "address": "127.0.0.1:34201"
+              }
+            ],
+            "raw_exit_status": 0
+          },
+          "B": {
+            "node": "B",
+            "peerId": "xsR7AXWKDuMr3B5j",
+            "type": "regular",
+            "listeningAddress": "127.0.0.1:34201",
+            "location": "0.146003",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "2PQkFNrYqPZPASf3h",
+                "address": "127.0.0.1:34202"
+              },
+              {
+                "peerId": "4dPAxpfjAD6umt8Q",
+                "address": "127.0.0.1:34200"
+              }
+            ],
+            "raw_exit_status": 0
+          },
+          "C": {
+            "node": "C",
+            "peerId": "2PQkFNrYqPZPASf3h",
+            "type": "regular",
+            "listeningAddress": "127.0.0.1:34202",
+            "location": "0.587446",
+            "activeConnections": 2,
+            "connectedPeers": [
+              {
+                "peerId": "4dPAxpfjAD6umt8Q",
+                "address": "127.0.0.1:34200"
+              },
+              {
+                "peerId": "xsR7AXWKDuMr3B5j",
+                "address": "127.0.0.1:34201"
+              }
+            ],
+            "raw_exit_status": 0
+          }
+        },
+        "distinct_peer_ids": true,
+        "peer_id_count": 3
+      },
+      "sample_count": 403
+    }
+  ],
+  "completed_at": "2026-12-27T16:31:44.335Z",
+  "aggregate": {
+    "repetitions": 3,
+    "repetitions_completed": 3,
+    "repetitions_passed": 3,
+    "all_passed": true,
+    "capacity_level_actors": 8,
+    "gate_values_across_reps": {
+      "warm_action_ms_p95": {
+        "per_rep": [
+          3.836968000046909,
+          4.956952999928035,
+          8.88158700009808
+        ],
+        "max": 8.88158700009808,
+        "min": 3.836968000046909,
+        "gate_ms": 50,
+        "all_within": true
+      },
+      "warm_local_action_ms_p95": {
+        "per_rep": [
+          3.836968000046909,
+          4.956952999928035,
+          8.88158700009808
+        ],
+        "max": 8.88158700009808,
+        "gate_ms": 50,
+        "all_within": true
+      },
+      "warm_action_e2e_ms_p95": {
+        "per_rep": [
+          64.97307499998715,
+          62.500635999953374,
+          80.20427999994718
+        ],
+        "max": 80.20427999994718,
+        "gate_ms": 50,
+        "informational_only": true,
+        "all_within": false
+      },
+      "peer_observation_ms_p95": {
+        "per_rep": [
+          308.56666900002165,
+          361.2548919999972,
+          545.8771460000426
+        ],
+        "per_rep_max": [
+          642.0933150000055,
+          647.5100300000049,
+          892.0644120001234
+        ],
+        "max_p95": 545.8771460000426,
+        "max_observed": 892.0644120001234,
+        "gate_ms": 3000,
+        "all_within": true
+      },
+      "fresh_load_ms_p95": {
+        "per_rep": [
+          553.3175899999915,
+          544.9838009999366,
+          1142.166748000076
+        ],
+        "max_p95": 1142.166748000076,
+        "gate_ms": 3000,
+        "all_within": true
+      },
+      "quiescent_convergence_ms": {
+        "per_rep": [
+          612.6846709999954,
+          331.69197499996517,
+          628.1405039997771
+        ],
+        "max": 628.1405039997771,
+        "gate_ms": 60000,
+        "all_within": true
+      },
+      "no_unexplained_loss": true,
+      "no_root_divergence": true,
+      "no_rejected_durable": true
+    },
+    "measurement_scope": {
+      "warm_action_ms": "P01/FW-044 warm local action: Ed25519 sign + local WASM apply; excludes browser IndexedDB commit/rendering",
+      "warm_local_action_ms": "alias of warm_action_ms (Ed25519 sign + local WASM apply only)",
+      "warm_action_e2e_ms": "informational: offered -> real WebSocket UPDATE ack at the local node; includes local node round trip; excludes peer replication and browser rendering",
+      "peer_observation_ms": "sender offer start to first observation on a different peer node via subscription notification or 1 s observer GET; same-process monotonic clock",
+      "fresh_load_ms": "new WebSocket client connect + GET full final state + WASM reset on each node at end of run",
+      "quiescent_convergence_ms": "time from last durable ACK to first time all durable intents are observed on every peer; required equal roots at final read; recovery-start-relative value also recorded per rep",
+      "client_fps": "NOT MEASURED: Node harness has no browser compositor/WebGL and no Chromium was launched"
+    },
+    "quiescent_convergence_ms_stats": {
+      "n": 3,
+      "p50": 612.6846709999954,
+      "p95": 628.1405039997771,
+      "p99": null,
+      "p99_note": "omitted rule: n<100",
+      "max": 628.1405039997771
+    }
+  },
+  "cost_model": {
+    "note": "Symbolic unit costs only; no user-provided prices. Measured extrapolation per supervisor/day.",
+    "per_rep": [
+      {
+        "rep": 1,
+        "run_duration_hours": 0.11692566666666668,
+        "three_node_cpu_seconds_in_run": 112.1,
+        "per_supervisor_day": {
+          "compute_vcpu_hours_symbolic": 6.391525099992302,
+          "computing_node_rss_gb_peak_symbolic": 0.173379584,
+          "storage_gb_per_node_symbolic": 0.002251324,
+          "storage_gb_three_nodes_symbolic": 0.006753972,
+          "netns_loopback_egress_gb_symbolic": 9.949124235625483
+        },
+        "unit_costs_symbolic": {
+          "note": "No user-provided prices; multiply measured quantities by your prices",
+          "vcpu_hour": "PRICE_VCPU_HOUR",
+          "egress_gb": "PRICE_EGRESS_GB",
+          "storage_gb_month": "PRICE_STORAGE_GB_MONTH",
+          "formula_supervisor_day": "cpu_vcpu_hours * PRICE_VCPU_HOUR + egress_gb * PRICE_EGRESS_GB + storage_gb_three_nodes * PRICE_GB_MONTH / 30"
+        },
+        "extrapolation_scope": "extrapolated from measured short load run; 0.1 durable/s and 0.5 presence/s per actor is low duty-cycle; not a full-day soak"
+      },
+      {
+        "rep": 2,
+        "run_duration_hours": 0.11671697222222222,
+        "three_node_cpu_seconds_in_run": 121.76999999999998,
+        "per_supervisor_day": {
+          "compute_vcpu_hours_symbolic": 6.955286660918351,
+          "computing_node_rss_gb_peak_symbolic": 0.166346752,
+          "storage_gb_per_node_symbolic": 0.00230837,
+          "storage_gb_three_nodes_symbolic": 0.00692511,
+          "netns_loopback_egress_gb_symbolic": 34.54083137390045
+        },
+        "unit_costs_symbolic": {
+          "note": "No user-provided prices; multiply measured quantities by your prices",
+          "vcpu_hour": "PRICE_VCPU_HOUR",
+          "egress_gb": "PRICE_EGRESS_GB",
+          "storage_gb_month": "PRICE_STORAGE_GB_MONTH",
+          "formula_supervisor_day": "cpu_vcpu_hours * PRICE_VCPU_HOUR + egress_gb * PRICE_EGRESS_GB + storage_gb_three_nodes * PRICE_GB_MONTH / 30"
+        },
+        "extrapolation_scope": "extrapolated from measured short load run; 0.1 durable/s and 0.5 presence/s per actor is low duty-cycle; not a full-day soak"
+      },
+      {
+        "rep": 3,
+        "run_duration_hours": 0.11686191666666668,
+        "three_node_cpu_seconds_in_run": 139.87,
+        "per_supervisor_day": {
+          "compute_vcpu_hours_symbolic": 7.979217637910268,
+          "computing_node_rss_gb_peak_symbolic": 0.177856512,
+          "storage_gb_per_node_symbolic": 0.002199014,
+          "storage_gb_three_nodes_symbolic": 0.006597042,
+          "netns_loopback_egress_gb_symbolic": 27.731148798831665
+        },
+        "unit_costs_symbolic": {
+          "note": "No user-provided prices; multiply measured quantities by your prices",
+          "vcpu_hour": "PRICE_VCPU_HOUR",
+          "egress_gb": "PRICE_EGRESS_GB",
+          "storage_gb_month": "PRICE_STORAGE_GB_MONTH",
+          "formula_supervisor_day": "cpu_vcpu_hours * PRICE_VCPU_HOUR + egress_gb * PRICE_EGRESS_GB + storage_gb_three_nodes * PRICE_GB_MONTH / 30"
+        },
+        "extrapolation_scope": "extrapolated from measured short load run; 0.1 durable/s and 0.5 presence/s per actor is low duty-cycle; not a full-day soak"
+      }
+    ],
+    "basis": "node CPU/RSS from /proc sampling; disk from node dirs; egress from isolated netns loopback tx delta (includes peer replication and all WebSocket traffic). Per-day scale multiplies the short run by 24/duration_hours."
+  },
+  "known_limitations": [
+    "Node harness measures client logic/WASM but not browser compositor/WebGL FPS (no Playwright/Chromium launched).",
+    "Compiled v2 contract WASM is unavailable (no Rust toolchain); real-peer traffic uses the preserved v1 atlas contract/WASM. V2 Open/Stewarded semantics are covered only by tests/lab/model.test.mjs JS mirror.",
+    "Presence in v1 contract state is latest-sample-per-actor; presence observation counts reflect samples observed before supersession, not all historical presence packets.",
+    "Loopback netns has no WAN latency/loss; canary WAN pilot FW-045 is not authorized/run.",
+    "CPU/RSS/disk sampling each second; disk size includes node config/data/logs and secrets metadata, not copied anywhere."
+  ]
+}

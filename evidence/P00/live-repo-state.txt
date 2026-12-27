@@ -1,0 +1,14 @@
+# live repo baseline state (preserved user work; not part of v1 fixture)
+branch: main
+head: 70ce519741548915ca8deeedb816ab230e33e67d
+root_sha256sums_check: 48 OK, 8 MISMATCH (expected: live repo has user commits after v1 baseline)
+FreeWorld.html: FAILED
+dist/index.html: FAILED
+dist/world.css: FAILED
+dist/world.js: FAILED
+src/icons.js: FAILED
+src/index.html: FAILED
+src/main.js: FAILED
+src/world.css: FAILED
+sha256sum: WARNING: 8 computed checksums did NOT match
+untracked_pre_existing: FreeWorld-Agent-Pack/ FreeWorld-Agent-Pack.zip FreeWorld-Agent-Specs.md

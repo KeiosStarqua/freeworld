@@ -1,0 +1,20 @@
+{
+  "task": "Pxx",
+  "status": "UNTESTED",
+  "prerequisite_versions": {},
+  "base_sha256": "",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "",
+  "changed_files": [],
+  "interface_diff": [],
+  "commands": [],
+  "environment": {},
+  "fixtures": [],
+  "results": [],
+  "measurements": [],
+  "failure_evidence": [],
+  "residual_risks": [],
+  "rollback": [],
+  "next_owner": ""
+}

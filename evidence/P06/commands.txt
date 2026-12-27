@@ -1,0 +1,13 @@
+P06 commands actually run (sanitized)
+1. node --test tests/motion/motion.test.mjs
+   exit_code: 0 (after fixing one test assertion; 13 pass, 0 fail)
+2. mkdir -p evidence/P06 && env P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.mjs > evidence/P06/node-motion-tests.txt 2>&1
+   exit_code: 0 (13 pass, 0 fail, duration_ms 481.081384)
+   outputs: evidence/P06/{fw-018,fw-019,fw-020,fw-021,collision-vectors,route-vectors,prediction-hz,data-volume}.json
+3. node --test tests/v2/protocol.test.mjs > evidence/P06/v2-protocol-regression.txt 2>&1
+   exit_code: 0 (9 pass, 0 fail)
+4. (cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) > evidence/P06/v1-fixture-check.txt 2>&1
+   exit_code: 0 (56 listed entries OK)
+5. bash tools/local-gate.sh > evidence/P06/local-gate-output.txt 2>&1
+   exit_code: 0 (P00 LOCAL GATE: PASS; release remains NO-GO)
+Not run: cargo, rustc, rustup, justrust, npm install/npm ci, npm run compile, npm run test:node, python3 tests/browser.py, any network/publication command.

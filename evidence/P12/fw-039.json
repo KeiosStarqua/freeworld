@@ -1,0 +1,25 @@
+{
+  "scenario": "FW-039 physical Android and iPhone mobile support",
+  "status": "UNTESTED",
+  "scope": "No physical Android or iPhone device is available in this environment.",
+  "required_evidence": [
+    "device-specific recordings and metrics",
+    "p95 frame <=33.3 ms on low quality",
+    "usable touch controls (touch targets >=44 CSS px)",
+    "no clipped menus at 360x740 and 740x360 (and portrait/landscape device viewports)"
+  ],
+  "available_local_evidence": {
+    "touch_target_min_css_px": 44,
+    "accessibility_helpers_test": "tests/render/render.test.mjs (keymap, reduced motion, touch target helper)",
+    "proposed_ui_patch": "reports/P12-ui.patch (not applied: shared UI files owned by P13)",
+    "physical_device_metrics": null,
+    "low_quality_p95_ms": null
+  },
+  "hardware_frame_metrics": {
+    "p50_ms": null,
+    "p95_ms": null,
+    "p99_ms": null,
+    "budget_low_quality_p95_ms": 33.3,
+    "status": "UNTESTED"
+  }
+}

@@ -1,0 +1,23 @@
+--- a/rules/v2/mod.rs
++++ b/rules/v2/mod.rs
+@@ -4,6 +4,7 @@
+ pub mod cache;
+ pub mod codec;
+ pub mod economy;
++pub mod encounter;
+ pub mod governance;
+ pub mod index;
+ pub mod motion;
+@@ -19,6 +20,12 @@
+     sign_intent, CodecError, EncodedIntent, Intent, Packet, V2Action, VerifiedIntent,
+     ACTION_TAGS, MAX_BODY_BYTES, MAX_PACKET_BYTES, MAX_ROUTE_STEPS, MAX_SEQ,
+ };
++pub use encounter::{
++    deterministic_pick, encounter_id, encounter_snapshot_fields, guard_damage, npc_location,
++    reward_id, strike_damage, validate_entry_path, validate_npc_interaction, Encounter,
++    EncounterAction, EncounterBook, EncounterError, EncounterManifest, EncounterPhase, MemberStatus,
++    MendRecord, Registry, StrikeRecord, Telegraph, TurnOutcome, ENCOUNTER_STATE_FIELDS,
++};
+ pub use economy::{
+     apply_spatial_economy_intent, aggregate_bill, construction_bill, operator_tick_body,
+     sign_operator_tick, sign_source_receipt, source_receipt_body, validate_manifest,

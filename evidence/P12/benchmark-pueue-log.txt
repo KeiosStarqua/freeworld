@@ -1,0 +1,47 @@
+task=1435 exit=0
+{
+  "generated_at": "2026-12-27T14:04:34.421Z",
+  "environment": {
+    "node": "v22.23.4",
+    "os": "linux",
+    "browser_runner": "absent (Playwright Python missing; no headless browser launched)",
+    "gpu": "absent/not used",
+    "physical_mobile": "absent"
+  },
+  "fw_037": {
+    "status": "PASS",
+    "counters": {
+      "static_chunks_rebuilt_for_presence": 0,
+      "static_chunk_invalidations_for_presence": 0,
+      "edit_chunk_invalidations": 1,
+      "edit_chunks_rebuilt": 1,
+      "edit_seam_chunks": 0
+    },
+    "edit_tile": "2,6"
+  },
+  "fw_038": {
+    "status": "BLOCKED",
+    "mesh_lifecycle_status": "PASS",
+    "claims": [
+      {
+        "claim": "FW-038 no monotonic live mesh growth after 20 realm switches (mesh/resource lifecycle)",
+        "status": "PASS",
+        "scope": "Node simulation of production ChunkRenderer/ResourceTracker lifecycle"
+      },
+      {
+        "claim": "FW-038 p95 frame <=20 ms at 1080p on supported desktop GPU",
+        "status": "BLOCKED",
+        "scope": "Requires browser + real GPU; no browser/GPU available"
+      }
+    ],
+    "max_live_meshes": 48,
+    "node_prep_p95_ms": 6.3122
+  },
+  "fw_039": {
+    "status": "UNTESTED"
+  },
+  "scope_notes": [
+    "Node-only measurements are render-prep CPU/resource lifecycle; they are not WebGL/GPU frame times.",
+    "No browser, Playwright, GPU, thermal, input-delay, shader-compile, real-memory or physical-device measurements were possible."
+  ]
+}

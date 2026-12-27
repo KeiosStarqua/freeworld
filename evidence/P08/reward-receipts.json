@@ -1,0 +1,33 @@
+{
+  "lootMinted": 3,
+  "questMinted": 2,
+  "seasonMinted": 1,
+  "types": [
+    "loot",
+    "quest",
+    "season"
+  ],
+  "duplicateReceiptRejected": "RECEIPT_REUSED",
+  "badSignatureRejected": "BAD_RECEIPT_SIGNATURE",
+  "untypedRejected": "BAD_RECEIPT_TYPE",
+  "authorityRequiredRejected": "REWARD_AUTHORITY_REQUIRED",
+  "sourceMetrics": {
+    "atlas-core|wood|loot": 3,
+    "atlas-core|stone|reward": 2,
+    "atlas-core|crystal|reward": 1
+  },
+  "categories": {
+    "loot": {
+      "ops": 1,
+      "mints": 3,
+      "burns": 0,
+      "internal": 3
+    },
+    "reward": {
+      "ops": 2,
+      "mints": 3,
+      "burns": 0,
+      "internal": 3
+    }
+  }
+}

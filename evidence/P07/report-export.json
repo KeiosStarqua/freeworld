@@ -1,0 +1,22 @@
+{
+  "defaultRedacted": {
+    "version": 1,
+    "category": "fraud",
+    "reasonCode": "scam_listing",
+    "subjectId": "3529b5c45c51c732050bc97d469120dc043ea4ac802148d5ce3485eeedfb5601",
+    "redacted": true
+  },
+  "mapExportKeys": [
+    "domain",
+    "events"
+  ],
+  "sensitiveDataInMapExport": false,
+  "importErrorCodes": [
+    "BAD_DOMAIN",
+    "BAD_SCHEMA",
+    "CONTROL_CHARS",
+    "BAD_JSON",
+    "TOO_LARGE",
+    "BAD_EVENT"
+  ]
+}

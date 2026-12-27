@@ -1,0 +1,322 @@
+{
+  "task": "P04",
+  "status": "PASS",
+  "status_scope": "PASS for P04 Node/mock verification (FW-011..FW-014); browser Playwright session UNTESTED; Rust rules/presence.rs and v2 contract/WASM/separate presence contract BLOCKED; release NO-GO",
+  "prerequisite_versions": {
+    "P00": "PASS; base commit 70ce519741548915ca8deeedb816ab230e33e67d; v1 baseline fixture verified",
+    "P01": "PASS; fixtures/budgets/evidence existing at base commit",
+    "P02": "PASS for protocol/JS bridge/fixtures; Rust/WASM build BLOCKED; protocol-v2 fixture version 1 unchanged",
+    "P03": "PASS for incremental replay/sync JS mirror; Rust/WASM build BLOCKED; sync format version 1 and p03-sync-vectors unchanged",
+    "node": "v22.23.4 (deviation: project expects Node 24)",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "rust_toolchain": "not used; no cargo/rustc/justrust per environment",
+    "playwright": "absent; browser suite not run",
+    "engine_wasm_sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+    "contract_wasm_sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+    "v1_fixture_sha256sums": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+    "p02_profile_fixture_sha256": "705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88",
+    "p02_golden_fixture_sha256": "2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c",
+    "p03_sync_vectors_sha256": "9998606ed68017d1a24f16ee98cd95fc035ba00e8f3f8fa8c963cc7b1bcda037",
+    "sync_format_version": 1
+  },
+  "base_sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+  "manifest_sha256": "",
+  "profile": "open",
+  "branch_or_patch": "main working tree on base commit 70ce519741548915ca8deeedb816ab230e33e67d; uncommitted P04 files; no commit/stage (coordinator owns integration); proposed shared patch in reports/P04-integration.patch",
+  "changed_files": [
+    "src/sync/packet.js",
+    "src/sync/transport.js",
+    "src/sync/storage.js",
+    "src/sync/coordination.js",
+    "src/sync/outbox.js",
+    "src/sync/batch.js",
+    "src/sync/presence.js",
+    "src/sync/map-import.js",
+    "src/sync/map-file.js",
+    "src/sync/atomic-file.js",
+    "src/sync/v2-adapter.js",
+    "src/sync/projection.js",
+    "src/sync/index.js",
+    "src/sync/AGENTS.md",
+    "src/network.js",
+    "src/store.js",
+    "rules/presence.rs",
+    "scripts/host-map.mjs",
+    "tests/sync/fake-indexeddb.mjs",
+    "tests/sync/mock-world.mjs",
+    "tests/sync/transport.test.mjs",
+    "tests/sync/storage.test.mjs",
+    "tests/sync/outbox.test.mjs",
+    "tests/sync/batch.test.mjs",
+    "tests/sync/map.test.mjs",
+    "tests/sync/presence.test.mjs",
+    "tests/sync/v2-adapter.test.mjs",
+    "tests/sync/store.test.mjs",
+    "tests/sync/AGENTS.md",
+    "evidence/P04/**",
+    "reports/P04.md",
+    "reports/P04.json",
+    "reports/P04-integration.patch"
+  ],
+  "interface_diff": [
+    "src/network.js: adds openTransport(url, keyString, handlers, options) low-level transport {read, readRaw, subscribe, send, close, key, fullKey}; preserves full ContractKey returned by initial GET for GET/SUBSCRIBE/UPDATE; backwards-compatible connect() facade keeps read/pull/send/close and adds generation/reconnect/subscribe; startup GET->subscribe->GET with buffered auth-ID dedup and stale generation fencing",
+    "src/store.js: keeps session(update, notice, options?) API and return surface (engine, pk, temporary, backup, restore, act, heartbeat, shared, key, domain, state, mode, export, import); adds optional options for test injection and close/flush/reconcile/previewImport/failures/outbox/presence/storage/stats getters; v2 durable storage namespace freeworld-v2-*; legacy v1 events read-only; atomic persist before local success; outbox state machine + authoritative observation; presence decoupled from durable engine/outbox; explicit volatile mode and shared fail-closed act",
+    "src/sync/*: DurableTransportClient, openDurableStorage/commitIntent atomic head-CAS + outbox + packet + journal, WriterCoordinator (Web Lock + IDB CAS fail-closed), Outbox, BatchSender/JitterBackoff/InFlightLimiter/Reconciler, PresenceBook/PresenceChannel/LocalPresenceTransport, map-import/preview/commit, host-map validation + atomic-file helper, v1/v2 sync adapters, ProjectionBridge",
+    "rules/presence.rs: standalone presence rules module (not wired; proposed pub mod presence; in rules/lib.rs): version 1 presence body [1, context, author, seq, realm, x, z, facing, visible], canonical max (seq,id), 15s stale / 1Hz sweep, GET never fresh, no durable/economy access, published tests; uncompiled",
+    "scripts/host-map.mjs: validates atlas domain and prior map packets, omits presence, writes temp file + fsync + atomic rename, keeps one .predecessor and recovers if primary missing; still read-only subscriber/no HTTP/no signing key",
+    "No changes to rules/lib.rs, rules/v2/*, rules/contract.rs, rules/browser.rs, src/main.js, src/core.js, src/passport.js, src/scene.js, src/art.js, package.json/locks, root docs, docs/*, existing AGENTS.md, fixtures/v1-baseline, bin, dist, FreeWorld.html"
+  ],
+  "commands": [
+    {
+      "command": "P04_WRITE_EVIDENCE=1 node --test tests/sync/*.test.mjs",
+      "exit_code": 0,
+      "result": "31 pass, 0 fail, 3461.610238 ms; regenerated evidence/P04 sanitized traces",
+      "evidence": "evidence/P04/node-sync-tests.txt"
+    },
+    {
+      "command": "node --test tests/rules.test.mjs",
+      "exit_code": 0,
+      "result": "11 pass, 0 fail (preserved v1 WASM rules)",
+      "evidence": "evidence/P04/v1-rules-tests.txt"
+    },
+    {
+      "command": "node --test tests/fixtures/reed-landing.test.mjs",
+      "exit_code": 0,
+      "result": "5 pass, 0 fail (preserved v1 Reed Landing fixture)",
+      "evidence": "evidence/P04/v1-reed-tests.txt"
+    },
+    {
+      "command": "node --test tests/v2/protocol.test.mjs",
+      "exit_code": 0,
+      "result": "9 pass, 0 fail (P02 regression)",
+      "evidence": "evidence/P04/v1-v2-protocol-tests.txt"
+    },
+    {
+      "command": "node --test tests/convergence/convergence.test.mjs",
+      "exit_code": 0,
+      "result": "10 pass, 0 fail, 24210.797069 ms (P03 JS mirror regression)",
+      "evidence": "evidence/P04/p03-convergence-tests.txt"
+    },
+    {
+      "command": "(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)",
+      "exit_code": 0,
+      "result": "56 listed entries OK; fixture untouched",
+      "evidence": "evidence/P04/v1-fixture-check.txt"
+    },
+    {
+      "command": "bash tools/local-gate.sh",
+      "exit_code": 0,
+      "result": "P00 LOCAL GATE: PASS (FW-001; release remains NO-GO)",
+      "evidence": "evidence/P04/local-gate-output.txt"
+    },
+    {
+      "command": "node --check src/store.js src/network.js src/sync/*.js scripts/host-map.mjs",
+      "exit_code": 0,
+      "result": "syntax ok",
+      "evidence": "reports/P04.md"
+    },
+    {
+      "command": "node -e \"import('esbuild').then(({build})=>...write:false bundle src/main.js...)\"",
+      "exit_code": 0,
+      "result": "bundle ok bytes 1370650 (in-memory dry check; no shared dist/FreeWorld.html written)",
+      "evidence": "reports/P04.md"
+    }
+  ],
+  "environment": {
+    "os": "Linux x86-64 Ubuntu 26.04.1 LTS",
+    "git_head": "70ce519741548915ca8deeedb816ab230e33e67d",
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "playwright": "absent",
+    "rust_toolchain": "unused; no cargo/rustc/justrust; Rust builds/tests BLOCKED",
+    "network": "no live node/publication/external network call",
+    "browser": "no browser launched; Playwright Python absent",
+    "evidence_file": "evidence/P04/environment.txt"
+  },
+  "fixtures": [
+    "tests/fixtures/v2/profile.json (unchanged; sha256 705f7d9c9af6101a9ad3802da5595ddb175805faede53c2733c025d557abdd88)",
+    "tests/fixtures/v2/golden-intents.json (unchanged; sha256 2b08ce5dc5299b94ce97b1140b1f2b378ecdd04390d75f22824df760c9382c6c)",
+    "tests/fixtures/v2/p03-sync-vectors.json (unchanged; sha256 9998606ed68017d1a24f16ee98cd95fc035ba00e8f3f8fa8c963cc7b1bcda037)",
+    "fixtures/v1-baseline/ (unchanged; 56/56 checksums OK)",
+    "evidence/P04/fw-011-outbox-trace.json",
+    "evidence/P04/fw-012-storage-denied.json",
+    "evidence/P04/fw-013-presence-benchmark.json",
+    "evidence/P04/fw-013-timing-series.ndjson",
+    "evidence/P04/fw-014-reconnect-trace.json"
+  ],
+  "results": [
+    {
+      "claim": "Durable transport startup GET->subscribe->GET, full key preservation, buffer/dedup, generation fencing",
+      "status": "PASS",
+      "scope": "Node mock transport; live Freenet node UNTESTED",
+      "evidence": "tests/sync/transport.test.mjs; evidence/P04/node-sync-tests.txt"
+    },
+    {
+      "claim": "Atomic v2 IndexedDB commitIntent (packet/ID/head/outbox/journal) + fail-closed single writer + explicit volatile denial",
+      "status": "PASS",
+      "scope": "Node fake IndexedDB + mock world",
+      "evidence": "tests/sync/storage.test.mjs; tests/sync/store.test.mjs; evidence/P04/fw-012-storage-denied.json"
+    },
+    {
+      "claim": "Outbox state machine, reducer status, unknown send read-and-compare/retry exact bytes, quarantine only terminal input error, rollback journal after inclusion",
+      "status": "PASS",
+      "scope": "Node mock storage",
+      "evidence": "tests/sync/outbox.test.mjs; evidence/P04/fw-011-outbox-trace.json"
+    },
+    {
+      "claim": "Batching bytes/cost, jittered backoff 0.5-30s, in-flight cap 2, invalid batch split, reconciler triggers/rate limit, v1/v2 adapters",
+      "status": "PASS",
+      "scope": "Node mock; v2 adapter uses P03 JS mirror as explicit test mock",
+      "evidence": "tests/sync/batch.test.mjs; tests/sync/v2-adapter.test.mjs"
+    },
+    {
+      "claim": "FW-011 lose ACK then reload durable identity: one spend, pending record resolves by observed inclusion",
+      "status": "PASS",
+      "scope": "Node mock IDB/world; browser session UNTESTED",
+      "evidence": "evidence/P04/fw-011-outbox-trace.json"
+    },
+    {
+      "claim": "FW-012 disable IndexedDB and disconnect: visible temporary status, map export and encrypted backup usable",
+      "status": "PASS",
+      "scope": "Node mock denied IndexedDB/offline world; browser Playwright session UNTESTED",
+      "evidence": "evidence/P04/fw-012-storage-denied.json"
+    },
+    {
+      "claim": "FW-013 add Here at 2000 durable events under 8 actors: zero durable replays, unchanged roots, p95 <=2ms",
+      "status": "PASS",
+      "scope": "Node v22 benchmark; both Open/Stewarded presence contexts; browser/live Freenet UNTESTED",
+      "evidence": "evidence/P04/fw-013-presence-benchmark.json; evidence/P04/fw-013-timing-series.ndjson"
+    },
+    {
+      "claim": "FW-014 reconnect after queueing 100 intents and re-open stale tab: no duplicate effect/stale write, failures visible",
+      "status": "PASS",
+      "scope": "Node mock world/IDB; live node/browser UNTESTED",
+      "evidence": "evidence/P04/fw-014-reconnect-trace.json"
+    },
+    {
+      "claim": "Map import preview/validation/shared confirmation/atomic commit; host-map validate/omit presence/atomic temp+fsync+rename/predecessor",
+      "status": "PASS",
+      "scope": "Node helper tests and node --check; live host-map run UNTESTED",
+      "evidence": "tests/sync/map.test.mjs; scripts/host-map.mjs"
+    },
+    {
+      "claim": "Presence separate context/ordering/stale sweep/reconnect/opt-out/disclosure/public-pilot policy; no durable/economy read",
+      "status": "PASS",
+      "scope": "JS presence mirror; Rust rules/presence.rs compile/tests BLOCKED",
+      "evidence": "tests/sync/presence.test.mjs; rules/presence.rs"
+    },
+    {
+      "claim": "Projection worker when CSP permits + tested main-thread fallback",
+      "status": "PASS",
+      "scope": "Node mocked worker/fallback; browser worker UNTESTED",
+      "evidence": "tests/sync/map.test.mjs"
+    },
+    {
+      "claim": "Identity switch, duplicate notifications, saved orphan + injected parent recovery, presence heartbeat zero durable replay/send/serialization",
+      "status": "PASS",
+      "scope": "Node mock IDB/world",
+      "evidence": "tests/sync/store.test.mjs"
+    },
+    {
+      "claim": "Rust rules/presence.rs compile/native/WASM and rules/lib.rs wiring",
+      "status": "BLOCKED",
+      "scope": "No cargo/rustc/justrust permitted; shared rules/lib.rs not edited; proposed patch in reports/P04-integration.patch",
+      "evidence": "reports/P04.md; reports/P04-integration.patch"
+    },
+    {
+      "claim": "v2 contract/WASM sync entrypoints and separate per-profile presence contract",
+      "status": "BLOCKED",
+      "scope": "No v2 contract build or wiring in P04 ownership; store uses v1 adapter + local presence fallback; seam in src/sync/v2-adapter.js and presence transport interface",
+      "evidence": "reports/P04.md"
+    },
+    {
+      "claim": "Browser Playwright suite and live local Freenet node integration",
+      "status": "UNTESTED",
+      "scope": "Playwright Python absent; no node started; no browser launched; see evidence/P04/environment.txt",
+      "evidence": "reports/P04.md"
+    },
+    {
+      "claim": "Preserved v1/P02/P03 regressions and local gate",
+      "status": "PASS",
+      "scope": "Node/prebuilt v1 WASM/fixture/local gate",
+      "evidence": "evidence/P04/v1-fixture-check.txt; evidence/P04/v1-rules-tests.txt; evidence/P04/v1-reed-tests.txt; evidence/P04/v1-v2-protocol-tests.txt; evidence/P04/p03-convergence-tests.txt; evidence/P04/local-gate-output.txt"
+    }
+  ],
+  "measurements": [
+    {
+      "metric": "P04 sync test suite",
+      "value": "31 pass / 0 fail / 3461.610238 ms",
+      "unit": "tests / ms",
+      "evidence": "evidence/P04/node-sync-tests.txt"
+    },
+    {
+      "metric": "FW-011 unknown outbox resolution",
+      "value": "1 unknown Sent record -> 0 remaining after reload; history 2; wood 1; plank 2; duplicate effects 0",
+      "unit": "events/items",
+      "evidence": "evidence/P04/fw-011-outbox-trace.json"
+    },
+    {
+      "metric": "FW-012 denied storage export/backup",
+      "value": "temporary mode; export 49 bytes; backup format 1 restored same identity",
+      "unit": "bytes/format",
+      "evidence": "evidence/P04/fw-012-storage-denied.json"
+    },
+    {
+      "metric": "FW-013 presence p95 (Open)",
+      "value": 1.1856030000000146,
+      "unit": "ms",
+      "budget": 2,
+      "evidence": "evidence/P04/fw-013-presence-benchmark.json"
+    },
+    {
+      "metric": "FW-013 presence p95 (Stewarded)",
+      "value": 1.1292170000000397,
+      "unit": "ms",
+      "budget": 2,
+      "evidence": "evidence/P04/fw-013-presence-benchmark.json"
+    },
+    {
+      "metric": "FW-013 durable roots/replays/serialization",
+      "value": "unchanged roots Open 4679efdaca1017802b85f6d2adc7a42e9bc2e80b9336e266613fd149f0441c78 Stewarded f8231794179eca2cab63ed551fd08991b3efa52f592795fe61affd6a14ae5981; durable_replays 0; full_world_serializations 0",
+      "unit": "digest/count",
+      "evidence": "evidence/P04/fw-013-presence-benchmark.json"
+    },
+    {
+      "metric": "FW-014 queue/reconnect",
+      "value": "100 queued intents / 28662 bytes; 100 unique history; concurrent 1 fulfilled/1 rejected; final history 101; stale socket writes 0",
+      "unit": "intents/bytes/events",
+      "evidence": "evidence/P04/fw-014-reconnect-trace.json"
+    },
+    {
+      "metric": "Dry esbuild bundle",
+      "value": 1370650,
+      "unit": "bytes",
+      "evidence": "reports/P04.md"
+    }
+  ],
+  "failure_evidence": [
+    "Browser/Playwright session not run (Python Playwright absent); no live Freenet node or publication run.",
+    "Rust rules/presence.rs uncompiled/unrun (no cargo/rustc/justrust); rules/lib.rs not edited by P04.",
+    "v2 contract/WASM sync and separate presence contract not built/wired; v2 adapter verified only against P03 JS mirror test mock.",
+    "Live host-map script not run against a node; atomic file/helper behavior tested in Node with temp files.",
+    "Node v22.23.4 deviates from project-expected Node 24; evidence records this limitation."
+  ],
+  "residual_risks": [
+    "Uncompiled Rust may require compile fixes; JS presence mirror is not proof of Rust/WASM behavior.",
+    "Transport seen-ID dedup set is unbounded in memory; consider bounded retention if long-lived sessions accumulate large history.",
+    "v1 packets have no per-author sequence; local author-head CAS coordinates tabs/local storage but not multi-device same-key races, which still rely on v1/v2 reducer rules.",
+    "Presence local fallback is per-session unless an injected PresenceTransport supplies separate-contract/shared storage; BroadcastChannel bridge and v2 presence contract are future integration.",
+    "Store uses v1 durable adapter in production path until P00/P16 wire v2 sync ops; v2 adapter equal/sparse behavior verified only with test mock.",
+    "P13 must surface outbox unknown/quarantined/reducer failures, temporary/export prompt and presence opt-out/disclosure; current main.js legacy import call relies on existing confirm() and store defaults confirmed true.",
+    "Full-key/notification behavior against a real Freenet node and browser IndexedDB/Playwright scenarios remain unverified until P14/P16."
+  ],
+  "rollback": [
+    "Remove P04-created paths: src/sync/, tests/sync/, rules/presence.rs, evidence/P04/, reports/P04.md, reports/P04.json, reports/P04-integration.patch.",
+    "Revert P04-only edits to src/network.js, src/store.js, scripts/host-map.mjs to base versions; preserve pre-existing/concurrent P02/P03/P06/P07/P12/user changes.",
+    "No shared rules/lib.rs, rules/v2, docs, DOX outside src/sync and tests/sync were edited; no v1 fixture/bin/dist/FreeWorld.html/package files were changed.",
+    "Delete freeworld-v2-* IndexedDB databases to abandon v2 P04 saves without touching old v1 freeworld-<key>-solo|net saves; no publication/external state was changed."
+  ],
+  "next_owner": "P00 integration (apply reports/P04-integration.patch, permitted Rust/WASM build and wiring of rules/presence.rs + v2 sync/presence contract seam); P13 UI integration for failure/outbox/temporary/presence opt-out/disclosure and explicit import confirmation; P14/P16 live Freenet node/browser/release verification"
+}

@@ -1,0 +1,5 @@
+Playwright/browser availability in P13 environment
+playwright python: missing: ModuleNotFoundError No module named 'playwright'
+chromium binary: /home/keios/.nix-profile/bin/chromium
+browser processes with comm containing chrom:
+P13 did not launch any browser or Playwright run; tests/browser.py and tests/browser-v2 browser specs are UNTESTED/BLOCKED.

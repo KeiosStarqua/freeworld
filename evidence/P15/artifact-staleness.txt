@@ -1,0 +1,66 @@
+=== source/dist/artifact hashes ===
+150b93ea27a84f871b51d34babf42859b3624ef58462c11e62b3ef49a4e0a47d  dist/index.html
+ce7d2625ae3f3caa1d6650985119cc60e532dbdc2b8a4560f24f7d08cde84bcb  dist/world.css
+2b79f9458c3b993623067fc2d56742e336ada4f6cdf7dc2a80bd6aab5a3a91db  dist/world.js
+d587d1ebc2a4a4bd7c85a7eafd841c26f2fa5da0576093ac63b1c3c56dc9ce53  FreeWorld.html
+-rw-r--r-- 1 keios keios 1593600 Dec 27 19:23 FreeWorld.html
+-rw-r--r-- 1 keios keios    2541 Dec 27 19:23 dist/index.html
+-rw-r--r-- 1 keios keios   11030 Dec 27 19:23 dist/world.css
+-rw-r--r-- 1 keios keios 1580079 Dec 27 19:23 dist/world.js
+-rw-r--r-- 1 keios keios    2840 Dec 27 22:19 src/index.html
+-rw-r--r-- 1 keios keios   86672 Dec 27 22:39 src/main.js
+-rw-r--r-- 1 keios keios   15415 Dec 27 22:31 src/world.css
+=== shipped vs isolated build ===
+Built dist and standalone FreeWorld.html for 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+-rw-rw-r-- 1 keios keios 1840523 Dec 27 22:48 /tmp/opencode/p15-build/FreeWorld.html
+d4c888289e71f2fc5b83662cf2e2361b841d55c7bb5c0ef80f40fc9e728c6ccf  /tmp/opencode/p15-build/dist/index.html
+368aad0bde622b74140823c5c8cea425a72317f8142f0a820b83e6a6f30eff6e  /tmp/opencode/p15-build/dist/world.css
+2f40a53d405ccf4a3551e486b3d65a67f21e35118037e8b7c03858fb045829a4  /tmp/opencode/p15-build/dist/world.js
+327c008fef3209295c8ac1b2111c610a7b661ac8624997250d6cff3b82f7dfca  /tmp/opencode/p15-build/FreeWorld.html
+eval_count_new=0
+p13_marker_new=2
+p13_marker_shipped=0
+150b93ea27a84f871b51d34babf42859b3624ef58462c11e62b3ef49a4e0a47d  dist/index.html
+ce7d2625ae3f3caa1d6650985119cc60e532dbdc2b8a4560f24f7d08cde84bcb  dist/world.css
+2b79f9458c3b993623067fc2d56742e336ada4f6cdf7dc2a80bd6aab5a3a91db  dist/world.js
+d587d1ebc2a4a4bd7c85a7eafd841c26f2fa5da0576093ac63b1c3c56dc9ce53  FreeWorld.html
+=== shipped p13 marker count ===
+0
+=== bin vs v1 baseline ===
+a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2  bin/engine.wasm
+afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2  bin/contract.wasm
+d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227  bin/atlas
+a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2  fixtures/v1-baseline/bin/engine.wasm
+afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2  fixtures/v1-baseline/bin/contract.wasm
+d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227  fixtures/v1-baseline/bin/atlas
+bin/key: 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+=== root SHA256SUMS mismatches ===
+README.md: FAILED
+ARCHITECTURE.md: FAILED
+VERIFICATION.md: FAILED
+FreeWorld.html: FAILED
+.gitignore: FAILED
+dist/index.html: FAILED
+dist/world.css: FAILED
+dist/world.js: FAILED
+scripts/host-map.mjs: FAILED
+rules/game.rs: FAILED
+rules/lib.rs: FAILED
+src/art.js: FAILED
+src/icons.js: FAILED
+src/index.html: FAILED
+src/main.js: FAILED
+src/network.js: FAILED
+src/passport.js: FAILED
+src/scene.js: FAILED
+src/store.js: FAILED
+src/world.css: FAILED
+sha256sum: WARNING: 20 computed checksums did NOT match
+=== root SHA256SUMS OK/FAILED counts ===
+ok=36 failed=20
+=== no eval/new Function in isolated build ===
+0
+=== CSP present in source/shipped html ===
+src/index.html:0
+dist/index.html:0
+FreeWorld.html:0

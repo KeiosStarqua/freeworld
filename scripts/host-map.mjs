@@ -1,28 +1,38 @@
 // A read-only Freenet subscriber. No HTTP listener and no private signing key.
+// Validates the domain, omits presence, and persists durably via temp file +
+// fsync + atomic rename with one good predecessor.
 import fs from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 import { connect } from '../src/network.js'
 import { createEngine } from '../src/core.js'
+import {
+  atomicWriteFile,
+  recoverPredecessor,
+} from '../src/sync/atomic-file.js'
+import {
+  durableHostEvents,
+  validateHostDomain,
+  validateHostMap,
+} from '../src/sync/map-file.js'
+
 const root = (process.env.FW_RELEASE || '.') + '/bin/'
-const domain = fs.readFileSync(root + 'atlas', 'utf8')
+const domain = validateHostDomain(fs.readFileSync(root + 'atlas', 'utf8'))
 const key = fs.readFileSync(root + 'key', 'utf8').trim()
 const port = Number(process.env.FW_PORT || 7510)
 if (!Number.isInteger(port) || port < 1 || port > 65535)
   throw Error('Expected a local port')
 const output = process.env.FW_BACKUP || 'FreeWorld-' + key + '.json'
+
 const engine = await createEngine(fs.readFileSync(root + 'engine.wasm'), domain)
 let saved = '',
   broken = false,
   socket
 function persist(events) {
   const verified = engine('merge', { events })
-  const durable = verified.events.filter(
-    (p) => !Object.hasOwn(JSON.parse(p.m)[4], 'Here'),
-  )
+  const durable = durableHostEvents(verified.events)
   const next = JSON.stringify({ domain, events: durable })
   if (saved === next) return
-  fs.writeFileSync(output + '.tmp', next, { mode: 0o600 })
-  fs.renameSync(output + '.tmp', output)
+  atomicWriteFile(output, next, { mode: 0o600, keepPredecessor: true })
   saved = next
   console.log(
     new Date().toISOString(),
@@ -33,11 +43,14 @@ function persist(events) {
     output,
   )
 }
+
+recoverPredecessor(output)
 if (fs.existsSync(output)) {
   const prior = JSON.parse(fs.readFileSync(output, 'utf8'))
-  if (prior.domain !== domain || !Array.isArray(prior.events))
-    throw Error('Choose a different FW_BACKUP filename')
-  engine('reset', { events: prior.events })
+  const priorEvents = validateHostMap(prior, domain)
+  engine('reset', { events: durableHostEvents(priorEvents) })
+} else {
+  engine('reset')
 }
 console.log('Following atlas', key, 'through local port', port)
 do {

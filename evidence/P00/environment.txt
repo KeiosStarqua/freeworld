@@ -1,0 +1,18 @@
+# P00 environment (recorded 2026-12-27)
+os: Linux 7.0.0-34-generic x86_64 GNU/Linux
+distro: Ubuntu 26.04.1 LTS
+node: v22.23.4
+npm: 10.9.9
+python3: Python 3.14.8
+git: git version 2.56.0
+rustc: rustc 1.93.1 (01f6ddf75 2026-02-11) (built from a source tarball)
+cargo_version_only: cargo 1.93.1 (083ac5135 2025-12-15) (built from a source tarball)
+rustup: MISSING
+justrust: MISSING
+wasm32-unknown-unknown target: UNKNOWN (rustup absent)
+fdev: Freenet Development Tool 0.3.344
+freenet: Freenet version: 1.0.0 (7907b3fce619)
+chromium: Chromium 157.0.8103.38 
+google-chrome: Google Chrome 156.0.8078.79 
+playwright_python: MISSING
+node_modules present: yes

@@ -1,0 +1,46 @@
+# P12 commands actually run (2026-12-27, sanitized)
+# Environment: Node v22.23.4; no Playwright; no browser launched; no GPU; no cargo/rustc; pueue daemon used for benchmark.
+
+# 1. Pre-change source/fixture baseline profile (captured before src/scene.js and src/art.js edits).
+node tests/render/baseline-profile.mjs --out evidence/P12
+# exit 0 -> evidence/P12/baseline-profile.json
+
+# 2. Pure Node tests for src/render/**, art Batch compatibility, scene source guardrails.
+node --test tests/render/render.test.mjs
+# exit 0 -> 16 pass, 0 fail -> evidence/P12/node-tests.txt
+
+# 3. FW-037/038/039 Node harness via pueue default group (wait + full log; no fire-and-forget).
+id=$(pueue add --group default --working-directory "$PWD" --print-task-id -- node tests/render/benchmark.mjs --out evidence/P12)
+pueue wait --quiet --status success "$id"; rc=$?
+pueue log --full "$id"
+# final task 1435 exit 0 -> evidence/P12/benchmark-pueue-log.txt, fw-037.json, fw-038.json, fw-039.json, summary.json, node-prep-timings.ndjson
+
+# 4. Syntax checks.
+node --check src/scene.js && node --check src/art.js && node --check tests/render/benchmark.mjs
+# exit 0 -> evidence/P12/syntax-check.txt
+git diff --check -- src/scene.js src/art.js
+# exit 0
+
+# 5. Standalone scene esbuild bundle check (no eval / new Function / external assets).
+node --input-type=module -e "import {build} from 'esbuild'; const r=await build({entryPoints:['src/scene.js'],bundle:true,write:false,format:'iife',minify:true,target:'es2022',external:['ws']}); const js=r.outputFiles[0].text; console.log(JSON.stringify({bytes:js.length,eval:/\beval\s*\(/.test(js),newFunction:/new Function\b/.test(js),externalAssets:/https?:\/\/[^\s\"']+\.(js|css|png|jpg|wasm)/.test(js)}))"
+# exit 0 -> evidence/P12/scene-bundle-check.json (602455 bytes, eval false, newFunction false, externalAssets false)
+
+# 6. Attempted full-tree build into /tmp only (not repo dist/ or FreeWorld.html).
+rm -rf /tmp/opencode/p12-build && mkdir -p /tmp/opencode/p12-build
+cp -a bin LICENSE third_party /tmp/opencode/p12-build/
+FW_RELEASE=/tmp/opencode/p12-build node scripts/build.mjs
+# exit 1: concurrent P04 shared file mismatch (src/store.js imports missing presenceContext from src/sync/presence.js); not a P12 file.
+# -> evidence/P12/build-check.txt (failure kept; scene standalone check appended)
+
+# 7. Isolated build of P12 files with preserved v1 baseline shared files into /tmp only.
+# Copied repo src to /tmp/opencode/p12-iso/src, overlaid fixtures/v1-baseline/src (chmod temp copies), re-applied src/scene.js, src/art.js, src/render/**, copied bin/LICENSE/third_party/scripts/build.mjs, symlinked node_modules.
+(cd /tmp/opencode/p12-iso && node scripts/build.mjs)
+# exit 0 -> Built dist and standalone FreeWorld.html for 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+# -> evidence/P12/isolated-build-check.txt (dist/world.js 1600661 B, FreeWorld.html 1613333 B; no eval/new Function/external assets)
+
+# Not run (unavailable/prohibited):
+# - python3 tests/browser.py (Playwright Python missing per P01; no headless browser launched)
+# - any cargo/rustc/local Rust build
+# - any npm install / dependency change
+# - any live network, publication, commit or stage
+# - repo npm run build (would write P00/P16-owned dist/ and FreeWorld.html)
