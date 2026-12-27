@@ -360,6 +360,30 @@ function render() {
         ) +
         '<input type="file" id="restore" hidden><p>To restore, enter the same passphrase and choose your traveler file. Restore the matching map separately if you play solo. A lost passphrase cannot be recovered.</p>'
       break
+    case 'Profile':
+      out =
+        h('Your traveler') +
+        input('Display name', 'nick', 'Scout', 20, me.name || '') +
+        buttons(
+          button('Save name', () => {
+            if (!val('nick')) throw Error('Enter a name first')
+            return doAction({ Name: val('nick') })
+          }),
+        ) +
+        '<p><small>Other travelers see this name on the map. Public player ID · ' +
+        pk +
+        '</small></p>' +
+        h('Settings') +
+        row('Sound', 'Chimes when actions succeed.', '') +
+        buttons(
+          button(sound ? 'Turn sound off' : 'Turn sound on', () => {
+            toggleSound()
+            render()
+          }),
+          jump('Traveler', 'Save or restore traveler'),
+          jump('Guide', 'Field guide'),
+        )
+      break
     case 'Pack':
       out =
         buttons(jump('Traveler', 'Save or restore traveler')) +
@@ -371,11 +395,8 @@ function render() {
           '<p>Your pack is empty. Select a nearby tree or rock and press E.</p>') +
         buttons(jump('Craft'), jump('Market'), jump('Workshop')) +
         h('Your traveler') +
-        input('Display name', 'nick', 'Scout', 20, me.name || '') +
-        button('Rename', () => doAction({ Name: val('nick') })) +
-        '<p><small>Public player ID · ' +
-        pk +
-        '</small></p>' +
+        row(who(pk), 'Public player ID · ' + pk.slice(0, 10)) +
+        buttons(jump('Profile', 'Settings and profile')) +
         h('Nearby travelers') +
         (peers.map((k) => row(who(k), k.slice(0, 10))).join('') ||
           '<p>No other travelers in sight.</p>')
@@ -841,6 +862,11 @@ function saveFile(data, filename) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
+function toggleSound() {
+  sound = !sound
+  $('sound').innerHTML = icon(sound ? 'audio' : 'mute')
+  chime()
+}
 // First entry: let the traveler choose a display name (signed Name action).
 function askName() {
   // Player::new assigns "Scout <pk[..5]>"; that default means no name chosen yet.
@@ -889,11 +915,8 @@ async function main() {
     $('toast').textContent = ''
   }
   $('sound').innerHTML = icon('mute')
-  $('sound').onclick = () => {
-    sound = !sound
-    $('sound').innerHTML = icon(sound ? 'audio' : 'mute')
-    chime()
-  }
+  $('sound').onclick = toggleSound
+  $('profile').innerHTML = icon('Profile')
   $('act').onclick = () => prompt()[1]()
   document.addEventListener('click', (e) => {
     const b = e.target.closest('button')
@@ -932,7 +955,7 @@ async function main() {
     if (e.key === '?') return open('Guide')
     const t =
       tabs[Number(e.key) - 1] ||
-      { KeyB: 'Build', KeyM: 'Map', KeyI: 'Pack', KeyC: 'Craft' }[e.code]
+      { KeyB: 'Build', KeyM: 'Map', KeyI: 'Pack', KeyC: 'Craft', KeyP: 'Profile' }[e.code]
     if (t) {
       tab === t ? close() : open(t)
       return

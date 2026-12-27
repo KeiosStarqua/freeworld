@@ -13,6 +13,8 @@ const drawings = {
     '<ellipse fill="#5676a1" cx="16" cy="16" rx="12" ry="13"/><ellipse fill="#71ccc1" cx="16" cy="16" rx="8" ry="10"/><path fill="#eee2ae" d="m16 10 3 6-3 6-3-6Z"/>',
   Journal:
     '<path fill="#b46240" d="M7 5 24 3v23l-17 3Q4 28 4 25V9Z"/><path fill="#f5dca9" d="m7 25 19-3v5L7 30Z"/><path d="M9 5v19m4-14 7-1m-7 6 6-1"/>',
+  Profile:
+    '<circle fill="#e8b57a" cx="16" cy="11" r="5.5"/><path fill="#5f9a8f" d="M5 28q0-11 11-11t11 11Z"/>',
   mute: '<path d="M3 12h6l8-7v22l-8-7H3ZM22 12l7 8m0-8-7 8"/>',
   audio: '<path d="M3 12h6l8-7v22l-8-7H3ZM22 11q4 5 0 10m4-14q7 9 0 18"/>',
 }
