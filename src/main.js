@@ -841,6 +841,29 @@ function saveFile(data, filename) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 5000)
 }
+// First entry: let the traveler choose a display name (signed Name action).
+function askName() {
+  if (me.name) return
+  const form = $('welcome'),
+    field = $('welcomeName'),
+    done = () => {
+      form.hidden = true
+    }
+  form.hidden = false
+  field.focus()
+  form.onsubmit = async (e) => {
+    e.preventDefault()
+    const name = field.value.trim()
+    if (!name) return
+    try {
+      await store.act({ Name: name })
+      done()
+    } catch (err) {
+      notice(err.message)
+    }
+  }
+  $('welcomeSkip').onclick = done
+}
 async function main() {
   store = await session(update, notice)
   book = store.engine('book')
@@ -948,6 +971,7 @@ async function main() {
       true,
     )
   scene.start()
+  askName()
   setInterval(() => {
     const { pos, dir } = scene.info()
     store.heartbeat(pos, dir).catch((e) => notice(e.message))

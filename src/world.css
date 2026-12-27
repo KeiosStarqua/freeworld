@@ -370,6 +370,41 @@ kbd {
 #boot p {
   max-width: 480px;
 }
+#welcome {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 12px;
+  padding: 28px;
+  text-align: center;
+  background: #193937e6;
+  backdrop-filter: blur(8px);
+}
+#welcome[hidden] {
+  display: none;
+}
+#welcome strong {
+  font:
+    bold 38px Georgia,
+    serif;
+}
+#welcome input {
+  width: min(320px, 80vw);
+  padding: 12px 14px;
+  font-size: 17px;
+  text-align: center;
+  border-radius: 12px;
+  border: 1px solid #fff2bd55;
+  background: #0f2b2b;
+  color: inherit;
+}
+#welcome .buttons {
+  display: flex;
+  gap: 10px;
+}
 #panel {
   position: absolute;
   right: 18px;

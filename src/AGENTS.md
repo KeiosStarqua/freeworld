@@ -20,6 +20,7 @@ Browser client for FreeWorld: UI, rendering, local persistence, identity, and Fr
 - Solo mode must keep working without a socket; shared play must verify and replay incoming packets before rendering.
 - UI text is escaped for display; signed action messages stay within the documented limits.
 - Solo sessions auto-show a persistent, click-dismissable notice to host a local node (`bash play-freenet.sh`) for multiplayer; shared sessions do not show it.
+- Travelers with no saved name get a `#welcome` name prompt on entry (signed `Name` action; Skip allowed); the name can be changed later in Pack.
 - Renderer batches repeated scenery and adds detail near the player; keep it usable on desktop WebGL 2.
 - Same-realm presence renders as remote avatars, mini-map dots, big-map named markers and a live Map traveler list with Walk; age samples by local receipt, not sender clocks.
 
