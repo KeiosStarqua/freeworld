@@ -91,6 +91,10 @@ Default section order:
 - Commit and push first (atomic commits), then deploy, then report the printed website/atlas/world-chat identifiers and what was verified live. Update README/VERIFICATION with the published identifiers.
 - This overrides the "explicit approval" wording in `scripts/AGENTS.md` and `README.md` for Keios's sessions; keep throwaway-identity testing before any first-time publication of a new contract.
 
+### TypeScript codebase
+
+Use TypeScript for all JS/TS code in the codebase — no new plain `.js`/`.mjs` source files.
+
 ### Architecture Principles
 
 Code follows **Clean Architecture**: dependencies point inward (entities → use cases → adapters → frameworks). Business rules never depend on UI, DB, or framework details.
