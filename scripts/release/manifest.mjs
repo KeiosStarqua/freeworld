@@ -207,7 +207,8 @@ const manifest = {
   },
   tests: {
     auditLog: 'evidence/P16/all-node-tests.txt',
-    nodeResult: '190 pass / 0 fail (Node v22.23.4; see report)',
+    nodeResult:
+      '192 pass / 0 fail (Node v22.23.4; includes P14 lab model tests; see evidence/P16/all-node-tests.txt)',
     browser: 'UNTESTED/BLOCKED (Playwright missing)',
     rustNativeWasm: 'BLOCKED (no permitted Rust toolchain)',
   },

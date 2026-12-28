@@ -1,0 +1,21 @@
+# P16 static Rust wiring check (no compiler invoked)
+toolchain: cargo/rustc/justrust NOT run (prohibited/unavailable); result BLOCKED for compile/tests
+rules/lib.rs presence module wired: True
+rules/v2/mod.rs modules (12): cache, codec, economy, encounter, governance, index, motion, profile, progression, reference, snapshot, sync
+  rules/v2/cache.rs exists=True lines=296
+  rules/v2/codec.rs exists=True lines=759
+  rules/v2/economy.rs exists=True lines=3872
+  rules/v2/encounter.rs exists=True lines=2982
+  rules/v2/governance.rs exists=True lines=2419
+  rules/v2/index.rs exists=True lines=620
+  rules/v2/motion.rs exists=True lines=2039
+  rules/v2/profile.rs exists=True lines=204
+  rules/v2/progression.rs exists=True lines=2860
+  rules/v2/reference.rs exists=True lines=593
+  rules/v2/snapshot.rs exists=True lines=2491
+  rules/v2/sync.rs exists=True lines=691
+pub use export names missing/non-pub: none
+note: duplicate CancelResult re-export avoided; progression::CancelResult remains qualified
+note: syntax/type/borrow correctness unverified without rustc
+native/WASM tests: BLOCKED; compiled bin/*.wasm remains v1 baseline (hashes in release-manifest.json)
+total Rust LOC (rules/*.rs + rules/v2/*.rs): 36525

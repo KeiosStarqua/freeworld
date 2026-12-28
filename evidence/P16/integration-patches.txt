@@ -1,0 +1,21 @@
+# P16 integration patch checks and resolution (no commit/stage)
+date: 2026-12-27
+base_head: b515fb9b5eebfd0f2f69a995f15b3dc40880aed5
+
+Original patch checks before P16 manual consolidation:
+CONFLICT reports/P04-integration.patch: error: patch failed: rules/lib.rs:7 error: rules/lib.rs: patch does not apply 
+CONFLICT reports/P07-integration.patch: error: corrupt patch at reports/P07-integration.patch:10 
+CONFLICT reports/P08-integration.patch: error: patch failed: rules/v2/mod.rs:3 error: rules/v2/mod.rs: patch does not apply 
+CONFLICT reports/P09-integration.patch: error: patch failed: rules/v2/mod.rs:8 error: rules/v2/mod.rs: patch does not apply 
+CONFLICT reports/P10-integration.patch: error: patch failed: rules/v2/mod.rs:4 error: rules/v2/mod.rs: patch does not apply 
+CONFLICT reports/P11-integration.patch: error: patch failed: rules/v2/mod.rs:7 error: rules/v2/mod.rs: patch does not apply 
+CONFLICT reports/P12-ui.patch: error: patch failed: src/world.css:29 error: src/world.css: patch does not apply 
+
+Applied by P16:
+- rules/lib.rs: added pub mod presence; (P04 proposal; patch context predated P02 v2 line)
+- rules/v2/mod.rs: added economy, encounter, governance, motion, progression, snapshot modules and re-exports (P08/P09/P10/P11 proposals consolidated; P07 malformed hunk applied manually as pub mod governance;)
+- rules/v2/economy.rs: added P11 additive refund_community helper (Category::Cancellation project -> player)
+- CancelResult name collision between economy/progression avoided by re-exporting only economy::CancelResult
+- P04 src/main.js confirmed import hunk already present via P13 (store.import(text,{confirmed:true}))
+- reports/P12-ui.patch NOT applied: P13 already integrated P12 accessibility/quality/remap UI into shared src files; verified in source (setKeymap/quality/reducedMotion/44px CSS)
+- Rust compile/tests: BLOCKED (no cargo/rustc/justrust permitted)

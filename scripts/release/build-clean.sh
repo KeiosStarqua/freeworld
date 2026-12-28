@@ -9,7 +9,7 @@ mkdir -p "$OUT"
 for n in 1 2; do
   d="$OUT/build$n"
   mkdir -p "$d/scripts"
-  cp -a "$ROOT/src" "$ROOT/content" "$ROOT/examples" "$ROOT/bin" "$ROOT/third_party" "$d/"
+  cp -a "$ROOT/src" "$ROOT/content" "$ROOT/examples" "$ROOT/balance" "$ROOT/bin" "$ROOT/third_party" "$d/"
   cp -a "$ROOT/LICENSE" "$ROOT/package.json" "$ROOT/package-lock.json" "$d/"
   cp -a "$ROOT/scripts/build.mjs" "$d/scripts/build.mjs"
   ln -s "$ROOT/node_modules" "$d/node_modules"

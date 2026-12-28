@@ -1,0 +1,18 @@
+# P16 blocked and untested items (honest status; not PASS)
+date: 2026-12-27
+Rust native/contract/WASM compile + tests (rules/v2 modules, rules/presence.rs): BLOCKED (local cargo/rustc/justrust prohibited/unavailable; bin WASM remains v1 baseline)
+npm run compile / v2 fdev contract key + deployment: BLOCKED (requires Rust/WASM build)
+Browser Playwright/WebGL/IndexedDB/WebCrypto runtime: BLOCKED/UNTESTED (Playwright missing; no browser launched)
+Physical Android/iPhone devices: UNTESTED (no devices)
+Live local Freenet node staging/restart/restore (FW-049 restore trace): UNTESTED (not run in P16; no live publication)
+FW-050 rollback rehearsal after new writes: UNTESTED
+FW-051 canary approval: NOT GRANTED / UNTESTED (approval reference blank)
+FW-052 broad release: UNTESTED / NO-GO
+FW-045 multi-host WAN pilot: UNTESTED / NOT AUTHORIZED
+FW-048 external independent security review/signoff: UNTESTED (agent review only)
+P15-08 high: Rust v2/presence uncompiled/unwired to contract; protocol extensions not frozen: OPEN/BLOCKED
+P15-10 high: no admission/capacity envelope; public write access NO-GO: OPEN
+P15-11 low: host-map corrupt-primary/predecessor edge cases: OPEN
+P15-13 low: 18 Cargo.lock crates missing notices + build/dev deps + offline advisory audit: PARTIAL (SBOM generated; gap remains)
+P15-14 low: CSP not shipped/verified in browser: OPEN/UNTESTED
+P15-16 info: prior evidence files may include machine paths; new P16 evidence relative; .gitignore broadened: prior paths retained as historical evidence

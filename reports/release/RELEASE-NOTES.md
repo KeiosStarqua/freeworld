@@ -39,7 +39,8 @@ candidate only; NO-GO for local/pilot/canary/broad; no publication authorized**
 
 - Two clean-directory JS builds matched and matched repo artifacts; `SHA256SUMS`
   regenerated to current tree; `tools/local-gate.sh` PASS; v1 fixture 56/56 OK;
-  `release-manifest.json` self-check passes; 190 Node tests pass (Node v22.23.4).
+  `release-manifest.json` self-check passes; 192 Node tests pass (Node v22.23.4,
+  includes P14 lab model; `npm test` 11 pass; Reed Landing 5 pass).
 - See `evidence/P16/build-clean.txt`, `evidence/P16/all-node-tests.txt`,
   `evidence/P16/verify-release.txt`, `evidence/P16/release-gate.txt`,
   `reports/P16.md` for exact digests/commands/results. Build identity digest is printed

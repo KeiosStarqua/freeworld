@@ -1,0 +1,1167 @@
+TAP version 13
+# Subtest: FW-040 solo: harvest, craft, home, custom item through the UI adapter
+ok 1 - FW-040 solo: harvest, craft, home, custom item through the UI adapter
+  ---
+  duration_ms: 136.745289
+  type: 'test'
+  ...
+# Subtest: FW-040 shared: two profiles see harvest/home/barter/quest/portal; concurrent purchase closes once
+ok 2 - FW-040 shared: two profiles see harvest/home/barter/quest/portal; concurrent purchase closes once
+  ---
+  duration_ms: 856.207571
+  type: 'test'
+  ...
+# Subtest: FW-040 persisted conflict across reload
+ok 3 - FW-040 persisted conflict across reload
+  ---
+  duration_ms: 56.444458
+  type: 'test'
+  ...
+# Subtest: Try Reed Landing isolation options: shared override + skipLegacy stay solo without opening transport
+ok 4 - Try Reed Landing isolation options: shared override + skipLegacy stay solo without opening transport
+  ---
+  duration_ms: 41.501802
+  type: 'test'
+  ...
+# Subtest: FW-041: drained spawn plans nearest reachable wood alternative and renewable grove path without reset
+ok 5 - FW-041: drained spawn plans nearest reachable wood alternative and renewable grove path without reset
+  ---
+  duration_ms: 179.910474
+  type: 'test'
+  ...
+# Subtest: FW-008 late earlier branch invalidates cache and matches full replay on both profiles
+ok 6 - FW-008 late earlier branch invalidates cache and matches full replay on both profiles
+  ---
+  duration_ms: 82.150587
+  type: 'test'
+  ...
+# Subtest: tail extension uses cached checkpoint and does not invoke full reducer
+ok 7 - tail extension uses cached checkpoint and does not invoke full reducer
+  ---
+  duration_ms: 24.083463
+  type: 'test'
+  ...
+# Subtest: prefix replay and restore match full reference replay after every prefix
+ok 8 - prefix replay and restore match full reference replay after every prefix
+  ---
+  duration_ms: 131.173546
+  type: 'test'
+  ...
+# Subtest: corrupted or stale checkpoints and signature cache fall back to verified replay
+ok 9 - corrupted or stale checkpoints and signature cache fall back to verified replay
+  ---
+  duration_ms: 45.631119
+  type: 'test'
+  ...
+# Subtest: FW-009 reconcile full/delta/combined, empty/equal peer, zero-byte delta and four merge laws
+ok 10 - FW-009 reconcile full/delta/combined, empty/equal peer, zero-byte delta and four merge laws
+  ---
+  duration_ms: 72.511365
+  type: 'test'
+  ...
+# Subtest: summary and delta wire framing, bounds, missing buckets and stateless contract seam
+ok 11 - summary and delta wire framing, bounds, missing buckets and stateless contract seam
+  ---
+  duration_ms: 7.00051
+  type: 'test'
+  ...
+# Subtest: pending and rejected are durable in summary/delta; no blind prefix pruning or tombstone eviction
+ok 12 - pending and rejected are durable in summary/delta; no blind prefix pruning or tombstone eviction
+  ---
+  duration_ms: 9.209077
+  type: 'test'
+  ...
+# Subtest: large bucket summary, signature-tie handling and 2000-record benchmark (FW-010)
+ok 13 - large bucket summary, signature-tie handling and 2000-record benchmark (FW-010)
+  ---
+  duration_ms: 32683.882236
+  type: 'test'
+  ...
+# Subtest: P03 sync framing vectors match checked-in fixture
+ok 14 - P03 sync framing vectors match checked-in fixture
+  ---
+  duration_ms: 1.594964
+  type: 'test'
+  ...
+# Subtest: 1,000 fixed fault schedules match reference replay after every chunk and restore
+ok 15 - 1,000 fixed fault schedules match reference replay after every chunk and restore
+  ---
+  duration_ms: 24293.341433
+  type: 'test'
+  ...
+# Subtest: balance/trade.json aligns with JS mirror constants
+ok 16 - balance/trade.json aligns with JS mirror constants
+  ---
+  duration_ms: 2.160636
+  type: 'test'
+  ...
+# Subtest: FW-025 two buys and one cancel race: exactly one close, totals 5 wood / 4 stone
+ok 17 - FW-025 two buys and one cancel race: exactly one close, totals 5 wood / 4 stone
+  ---
+  duration_ms: 9.28971
+  type: 'test'
+  ...
+# Subtest: FW-026 fourfold-yield custom realm then restricted return: no restricted inflation
+ok 18 - FW-026 fourfold-yield custom realm then restricted return: no restricted inflation
+  ---
+  duration_ms: 2.607553
+  type: 'test'
+  ...
+# Subtest: FW-027 10,000 seeded economy traces: no negative balances, unexplained mints or double refunds
+ok 19 - FW-027 10,000 seeded economy traces: no negative balances, unexplained mints or double refunds
+  ---
+  duration_ms: 10071.69226
+  type: 'test'
+  ...
+# Subtest: double-entry ledger: conservation drift of 1 unit rejected, project stores, migration/disconnect
+ok 20 - double-entry ledger: conservation drift of 1 unit rejected, project stores, migration/disconnect
+  ---
+  duration_ms: 2.66897
+  type: 'test'
+  ...
+# Subtest: atomic validated debits/credits: aggregate duplicates, overflow and insufficient reject before commit
+ok 21 - atomic validated debits/credits: aggregate duplicates, overflow and insufficient reject before commit
+  ---
+  duration_ms: 3.681088
+  type: 'test'
+  ...
+# Subtest: equipment bonuses apply only to a tool in the active group bag
+ok 22 - equipment bonuses apply only to a tool in the active group bag
+  ---
+  duration_ms: 1.128649
+  type: 'test'
+  ...
+# Subtest: farming: care steps, cycle receipts, mill bonus once, owner access, destroyed/stale/concurrent reap
+ok 23 - farming: care steps, cycle receipts, mill bonus once, owner access, destroyed/stale/concurrent reap
+  ---
+  duration_ms: 2.631979
+  type: 'test'
+  ...
+# Subtest: Stewarded farming cooldown uses signed operator ticks only; Open ignores signed tick cooldown
+ok 24 - Stewarded farming cooldown uses signed operator ticks only; Open ignores signed tick cooldown
+  ---
+  duration_ms: 22.80003
+  type: 'test'
+  ...
+# Subtest: orders: duplicate/terminal replay, full-bag/insufficient payment, expiry one refund, quest settlement
+ok 25 - orders: duplicate/terminal replay, full-bag/insufficient payment, expiry one refund, quest settlement
+  ---
+  duration_ms: 4.751958
+  type: 'test'
+  ...
+# Subtest: P07 governance: hidden/title-independent cancel preserves one refund
+ok 26 - P07 governance: hidden/title-independent cancel preserves one refund
+  ---
+  duration_ms: 1.1923
+  type: 'test'
+  ...
+# Subtest: typed signed source reward receipts for P10/P11, no duplicate mints
+ok 27 - typed signed source reward receipts for P10/P11, no duplicate mints
+  ---
+  duration_ms: 13.343384
+  type: 'test'
+  ...
+# Subtest: P06 motion interaction: reach and action cost checked before farm/economy commit
+ok 28 - P06 motion interaction: reach and action cost checked before farm/economy commit
+  ---
+  duration_ms: 3.239441
+  type: 'test'
+  ...
+# Subtest: realm creation yields own group; authored realm sharing requires manifest permission
+ok 29 - realm creation yields own group; authored realm sharing requires manifest permission
+  ---
+  duration_ms: 0.515276
+  type: 'test'
+  ...
+# Subtest: content registry validates bounded definitions and rejects malformed content
+ok 30 - content registry validates bounded definitions and rejects malformed content
+  ---
+  duration_ms: 4.352801
+  type: 'test'
+  ...
+# Subtest: hash/canonical JSON/IDs/formulas match pinned golden vectors
+ok 31 - hash/canonical JSON/IDs/formulas match pinned golden vectors
+  ---
+  duration_ms: 3.037599
+  type: 'test'
+  ...
+# Subtest: NPC placement reproducible from seed/content version with deterministic blocked fallback; P06 reach and P07 visibility
+ok 32 - NPC placement reproducible from seed/content version with deterministic blocked fallback; P06 reach and P07 visibility
+  ---
+  duration_ms: 32.683536
+  type: 'test'
+  ...
+# Subtest: FW-032 both profiles: Guard turns 5 into 3, duplicate winning turn yields exactly one reward receipt
+ok 33 - FW-032 both profiles: Guard turns 5 into 3, duplicate winning turn yields exactly one reward receipt
+  ---
+  duration_ms: 22.735528
+  type: 'test'
+  ...
+# Subtest: FW-033 both profiles: absent member blocks without timeout; rejoin same turn; remaining exit without reward or loss
+ok 34 - FW-033 both profiles: absent member blocks without timeout; rejoin same turn; remaining exit without reward or loss
+  ---
+  duration_ms: 3.300997
+  type: 'test'
+  ...
+# Subtest: guardian multi-stage and retreat give no partial boss reward; peaceful alternative grants equivalent story access
+ok 35 - guardian multi-stage and retreat give no partial boss reward; peaceful alternative grants equivalent story access
+  ---
+  duration_ms: 1.501627
+  type: 'test'
+  ...
+# Subtest: turn determinism: all choice permutations and 30/120 Hz polling match; duplicate/conflict/stale rejection
+ok 36 - turn determinism: all choice permutations and 30/120 Hz polling match; duplicate/conflict/stale rejection
+  ---
+  duration_ms: 8.143767
+  type: 'test'
+  ...
+# Subtest: party rules: Open unanimous continue vote, Stewarded withdrawal, parallel run rejection and travel surrender
+ok 37 - party rules: Open unanimous continue vote, Stewarded withdrawal, parallel run rejection and travel surrender
+  ---
+  duration_ms: 1.379254
+  type: 'test'
+  ...
+# Subtest: Stewarded deadline in signed receipt ticks assigns Guard to missing participant; Open rejects
+ok 38 - Stewarded deadline in signed receipt ticks assigns Guard to missing participant; Open rejects
+  ---
+  duration_ms: 8.363925
+  type: 'test'
+  ...
+# Subtest: end-to-end quest: guide -> encounter -> journal; tutorial/controls/focus/telegraph text alternatives and fail-retry
+ok 39 - end-to-end quest: guide -> encounter -> journal; tutorial/controls/focus/telegraph text alternatives and fail-retry
+  ---
+  duration_ms: 1.809521
+  type: 'test'
+  ...
+# Subtest: engagement invariants across seeded deterministic playthroughs
+ok 40 - engagement invariants across seeded deterministic playthroughs
+  ---
+  duration_ms: 23.18992
+  type: 'test'
+  ...
+# Subtest: Reed Landing v1 fixture is the exact 41-packet example export
+ok 41 - Reed Landing v1 fixture is the exact 41-packet example export
+  ---
+  duration_ms: 1.533106
+  type: 'test'
+  ...
+# Subtest: FW-002: Reed Landing fresh projection matches recorded state, outcome and inventory digests
+ok 42 - FW-002: Reed Landing fresh projection matches recorded state, outcome and inventory digests
+  ---
+  duration_ms: 28.283214
+  type: 'test'
+  ...
+# Subtest: FW-003: negative control with a deliberately mismatched state digest fails
+ok 43 - FW-003: negative control with a deliberately mismatched state digest fails
+  ---
+  duration_ms: 92.248549
+  type: 'test'
+  ...
+# Subtest: deterministic test-only identity provider is reproducible and engine-valid
+ok 44 - deterministic test-only identity provider is reproducible and engine-valid
+  ---
+  duration_ms: 100.126363
+  type: 'test'
+  ...
+# Subtest: deterministic workloads regenerate identically and report counts separately
+ok 45 - deterministic workloads regenerate identically and report counts separately
+  ---
+  duration_ms: 3329.429599
+  type: 'test'
+  ...
+# Subtest: permission matrix separates four scopes and forbids moderator overreach
+ok 46 - permission matrix separates four scopes and forbids moderator overreach
+  ---
+  duration_ms: 2.54815
+  type: 'test'
+  ...
+# Subtest: FW-022 expired invite, reused invite, revoked role and former member access
+ok 47 - FW-022 expired invite, reused invite, revoked role and former member access
+  ---
+  duration_ms: 21.800035
+  type: 'test'
+  ...
+# Subtest: FW-023 hide then cancel refunds once; personal blocks never change world root
+ok 48 - FW-023 hide then cancel refunds once; personal blocks never change world root
+  ---
+  duration_ms: 5.421387
+  type: 'test'
+  ...
+# Subtest: reversal and appeal history are deterministic and chain-aware
+ok 49 - reversal and appeal history are deterministic and chain-aware
+  ---
+  duration_ms: 49.544968
+  type: 'test'
+  ...
+# Subtest: offline merge converges across arrival orders and rejects tampering
+ok 50 - offline merge converges across arrival orders and rejects tampering
+  ---
+  duration_ms: 27.493197
+  type: 'test'
+  ...
+# Subtest: export redaction, map whitelist, import limits and untrusted text escaping
+ok 51 - export redaction, map whitelist, import limits and untrusted text escaping
+  ---
+  duration_ms: 15.111676
+  type: 'test'
+  ...
+# Subtest: v1 traveler format compatibility and strict pre-crypto validation
+ok 52 - v1 traveler format compatibility and strict pre-crypto validation
+  ---
+  duration_ms: 445.624128
+  type: 'test'
+  ...
+# Subtest: FW-024 wrong passphrase or truncated file preserves identity and signed queue
+ok 53 - FW-024 wrong passphrase or truncated file preserves identity and signed queue
+  ---
+  duration_ms: 331.429817
+  type: 'test'
+  ...
+# Subtest: staging cancel, backup reminder and repeated confirmation guards
+ok 54 - staging cancel, backup reminder and repeated confirmation guards
+  ---
+  duration_ms: 333.71564
+  type: 'test'
+  ...
+# Subtest: model: shuffled, duplicated, delayed and lost batches converge deterministically (open + stewarded)
+ok 55 - model: shuffled, duplicated, delayed and lost batches converge deterministically (open + stewarded)
+  ---
+  duration_ms: 466.056179
+  type: 'test'
+  ...
+# Subtest: FW-043 model: partition race settles once, dependent action applies, merge order is invariant
+ok 56 - FW-043 model: partition race settles once, dependent action applies, merge order is invariant
+  ---
+  duration_ms: 37.815615
+  type: 'test'
+  ...
+# Subtest: P09 snapshot format: canonical sections, compression, bounds and forbidden fields
+ok 57 - P09 snapshot format: canonical sections, compression, bounds and forbidden fields
+  ---
+  duration_ms: 437.135005
+  type: 'test'
+  ...
+# Subtest: FW-028 migrate legacy map twice including open offer; identical genesis, claims reconciled, legacy unchanged
+ok 58 - FW-028 migrate legacy map twice including open offer; identical genesis, claims reconciled, legacy unchanged
+  ---
+  duration_ms: 327.676924
+  type: 'test'
+  ...
+# Subtest: FW-029 truncate archive and interrupt atomic replacement: no invalid activation, good predecessor retained
+ok 59 - FW-029 truncate archive and interrupt atomic replacement: no invalid activation, good predecessor retained
+  ---
+  duration_ms: 109.252351
+  type: 'test'
+  ...
+# Subtest: FW-030 receive old branch after acceleration cache: original log recoverable, reference equal, no blind pruning
+ok 60 - FW-030 receive old branch after acceleration cache: original log recoverable, reference equal, no blind pruning
+  ---
+  duration_ms: 46.682463
+  type: 'test'
+  ...
+# Subtest: FW-031 restore certified bundle and deliver covered records again: zero replayed payouts, missing archive blocks deletion
+ok 61 - FW-031 restore certified bundle and deliver covered records again: zero replayed payouts, missing archive blocks deletion
+  ---
+  duration_ms: 68.851787
+  type: 'test'
+  ...
+# Subtest: P09 re-run with P10 encounter and P11 progression/season/project fields populated
+ok 62 - P09 re-run with P10 encounter and P11 progression/season/project fields populated
+  ---
+  duration_ms: 160.662306
+  type: 'test'
+  ...
+# Subtest: P09 pinned snapshot vector matches canonical format
+ok 63 - P09 pinned snapshot vector matches canonical format
+  ---
+  duration_ms: 2.656155
+  type: 'test'
+  ...
+# Subtest: route RLE/order/cap 64/65 and canonical bytes
+ok 64 - route RLE/order/cap 64/65 and canonical bytes
+  ---
+  duration_ms: 5.976559
+  type: 'test'
+  ...
+# Subtest: collision: out-of-bounds, diagonal corner, hill, water, bridge
+ok 65 - collision: out-of-bounds, diagonal corner, hill, water, bridge
+  ---
+  duration_ms: 39.055224
+  type: 'test'
+  ...
+# Subtest: FW-018 exact reach 222 allowed, 223 denied, LOS and bag unchanged
+ok 66 - FW-018 exact reach 222 allowed, 223 denied, LOS and bag unchanged
+  ---
+  duration_ms: 1.436724
+  type: 'test'
+  ...
+# Subtest: FW-019 blocked corner, invalid route, stale anchor/destination and stale path no effect
+ok 67 - FW-019 blocked corner, invalid route, stale anchor/destination and stale path no effect
+  ---
+  duration_ms: 0.916828
+  type: 'test'
+  ...
+# Subtest: octile A* tie-break, diagonal cost and unreachable
+ok 68 - octile A* tie-break, diagonal cost and unreachable
+  ---
+  duration_ms: 2525.981922
+  type: 'test'
+  ...
+# Subtest: Home must target the reached tile
+ok 69 - Home must target the reached tile
+  ---
+  duration_ms: 24.951579
+  type: 'test'
+  ...
+# Subtest: FW-020 occupied home safe landing, no-safe-landing and home removed
+ok 70 - FW-020 occupied home safe landing, no-safe-landing and home removed
+  ---
+  duration_ms: 10.856139
+  type: 'test'
+  ...
+# Subtest: remote portal uses protected destination spawn and spawn exit stays protected
+ok 71 - remote portal uses protected destination spawn and spawn exit stays protected
+  ---
+  duration_ms: 223.547383
+  type: 'test'
+  ...
+# Subtest: FW-021 Open rest/AP quotas and Stewarded signed-tick limits
+ok 72 - FW-021 Open rest/AP quotas and Stewarded signed-tick limits
+  ---
+  duration_ms: 70.640198
+  type: 'test'
+  ...
+# Subtest: unresolved encounter blocks Recall/Return until deterministic surrender
+ok 73 - unresolved encounter blocks Recall/Return until deterministic surrender
+  ---
+  duration_ms: 7.581762
+  type: 'test'
+  ...
+# Subtest: Move commits partial journey as a separate event
+ok 74 - Move commits partial journey as a separate event
+  ---
+  duration_ms: 3.589465
+  type: 'test'
+  ...
+# Subtest: prediction: 30/120 Hz equal endpoints, reconcile, explicit-only retry, Here ignored
+ok 75 - prediction: 30/120 Hz equal endpoints, reconcile, explicit-only retry, Here ignored
+  ---
+  duration_ms: 10.002541
+  type: 'test'
+  ...
+# Subtest: data-volume cost of movement packets (route RLE vs per-frame Here)
+ok 76 - data-volume cost of movement packets (route RLE vs per-frame Here)
+  ---
+  duration_ms: 3.462233
+  type: 'test'
+  ...
+# Subtest: content validation: bounded registry, cycles rejected, CLI and content update migration
+ok 77 - content validation: bounded registry, cycles rejected, CLI and content update migration
+  ---
+  duration_ms: 251.384662
+  type: 'test'
+  ...
+# Subtest: FW-034 level thresholds: totalXP(L)=25*L*(L-1) boundaries and checked math
+ok 78 - FW-034 level thresholds: totalXP(L)=25*L*(L-1) boundaries and checked math
+  ---
+  duration_ms: 1.192
+  type: 'test'
+  ...
+# Subtest: progression caps, anti-double-claim, unlocks and no yield multipliers
+ok 79 - progression caps, anti-double-claim, unlocks and no yield multipliers
+  ---
+  duration_ms: 3.558495
+  type: 'test'
+  ...
+# Subtest: balance simulation: each non-exclusive path meets every threshold within caps
+ok 80 - balance simulation: each non-exclusive path meets every threshold within caps
+  ---
+  duration_ms: 0.708784
+  type: 'test'
+  ...
+# Subtest: FW-035 exact community contributions: two players offer five wood when two needed
+ok 81 - FW-035 exact community contributions: two players offer five wood when two needed
+  ---
+  duration_ms: 8.807005
+  type: 'test'
+  ...
+# Subtest: project cancellation refunds once per recorded receipt; memorial survives departure
+ok 82 - project cancellation refunds once per recorded receipt; memorial survives departure
+  ---
+  duration_ms: 2.47946
+  type: 'test'
+  ...
+# Subtest: typed P08 reward receipts: signed claim once, conservation, mismatch rejected
+ok 83 - typed P08 reward receipts: signed claim once, conservation, mismatch rejected
+  ---
+  duration_ms: 35.097992
+  type: 'test'
+  ...
+# Subtest: seasons: Open objective count transition, rollover conservation, Stewarded certified epoch
+ok 84 - seasons: Open objective count transition, rollover conservation, Stewarded certified epoch
+  ---
+  duration_ms: 7.50112
+  type: 'test'
+  ...
+# Subtest: first-session 5-step quest completes idempotently and bleed-free
+ok 85 - first-session 5-step quest completes idempotently and bleed-free
+  ---
+  duration_ms: 1.15015
+  type: 'test'
+  ...
+# Subtest: FW-036 builder-only path reaches restoration ending with no mandatory combat
+ok 86 - FW-036 builder-only path reaches restoration ending with no mandatory combat
+  ---
+  duration_ms: 2.514156
+  type: 'test'
+  ...
+# Subtest: FW-036 co-op arc completes shared stages and reaches ending for both players
+ok 87 - FW-036 co-op arc completes shared stages and reaches ending for both players
+  ---
+  duration_ms: 3.779545
+  type: 'test'
+  ...
+# Subtest: peaceful P10 encounter outcome drives progression without combat
+ok 88 - peaceful P10 encounter outcome drives progression without combat
+  ---
+  duration_ms: 2.26318
+  type: 'test'
+  ...
+# Subtest: snapshot field registry for P09: roundtrip, validation and field issues
+ok 89 - snapshot field registry for P09: roundtrip, validation and field issues
+  ---
+  duration_ms: 2.496272
+  type: 'test'
+  ...
+# Subtest: P15-01 invalid-signature packet must not persist, brick reload or shadow valid packet
+ok 90 - P15-01 invalid-signature packet must not persist, brick reload or shadow valid packet
+  ---
+  duration_ms: 441.620418
+  type: 'test'
+  ...
+# Subtest: P15-02 successful staged restore must resume outbox dispatch
+ok 91 - P15-02 successful staged restore must resume outbox dispatch
+  ---
+  duration_ms: 275.706197
+  type: 'test'
+  ...
+# Subtest: P15-03 shared map import must require explicit confirmation by store API default
+ok 92 - P15-03 shared map import must require explicit confirmation by store API default
+  ---
+  duration_ms: 29.598608
+  type: 'test'
+  ...
+# Subtest: P15-04 v2 session must not auto-write v1 legacy DB or silently import v1 events
+ok 93 - P15-04 v2 session must not auto-write v1 legacy DB or silently import v1 events
+  ---
+  duration_ms: 36.821059
+  type: 'test'
+  ...
+# Subtest: P15-05 nation-scoped moderation hide must not globally hide same subject ID
+ok 94 - P15-05 nation-scoped moderation hide must not globally hide same subject ID
+  ---
+  duration_ms: 1.330473
+  type: 'test'
+  ...
+# Subtest: P15-06 DurableTransportClient must not drop valid signature twin after first invalid packet
+ok 95 - P15-06 DurableTransportClient must not drop valid signature twin after first invalid packet
+  ---
+  duration_ms: 64.280081
+  type: 'test'
+  ...
+# Subtest: P15-07 legacy Here presence must require a valid signature before showing a traveler
+ok 96 - P15-07 legacy Here presence must require a valid signature before showing a traveler
+  ---
+  duration_ms: 152.934927
+  type: 'test'
+  ...
+# Subtest: P15-01 stored invalid rows are ignored on reload and do not shadow a stored valid twin
+ok 97 - P15-01 stored invalid rows are ignored on reload and do not shadow a stored valid twin
+  ---
+  duration_ms: 18.888315
+  type: 'test'
+  ...
+# Subtest: P15-04 explicit legacy opt-in imports v1 events read-only
+ok 98 - P15-04 explicit legacy opt-in imports v1 events read-only
+  ---
+  duration_ms: 35.487712
+  type: 'test'
+  ...
+# Subtest: P15-12 staged restore surfaces identity persistence errors, keeps previous identity and resumes outbox; legacy restore fails closed
+ok 99 - P15-12 staged restore surfaces identity persistence errors, keeps previous identity and resumes outbox; legacy restore fails closed
+  ---
+  duration_ms: 273.139271
+  type: 'test'
+  ...
+# Subtest: P15-01 verifyPacket authenticates both v1 and v2 envelopes before ingest
+ok 100 - P15-01 verifyPacket authenticates both v1 and v2 envelopes before ingest
+  ---
+  duration_ms: 154.493612
+  type: 'test'
+  ...
+# Subtest: traveler backup/stage renders no key material and logs nothing
+ok 101 - traveler backup/stage renders no key material and logs nothing
+  ---
+  duration_ms: 264.485315
+  type: 'test'
+  ...
+# Subtest: store map export excludes presence and personal fields; sanitizer whitelists
+ok 102 - store map export excludes presence and personal fields; sanitizer whitelists
+  ---
+  duration_ms: 55.343671
+  type: 'test'
+  ...
+# Subtest: presence context and v2 signing domains are separated from intent domains
+ok 103 - presence context and v2 signing domains are separated from intent domains
+  ---
+  duration_ms: 3.981909
+  type: 'test'
+  ...
+# Subtest: host-map atomic write keeps 0600 mode, predecessor and recovery semantics
+ok 104 - host-map atomic write keeps 0600 mode, predecessor and recovery semantics
+  ---
+  duration_ms: 2.187417
+  type: 'test'
+  ...
+# Subtest: chunk math uses floor((tile + 72) / 16)
+ok 105 - chunk math uses floor((tile + 72) / 16)
+  ---
+  duration_ms: 2.698646
+  type: 'test'
+  ...
+# Subtest: chunk distance is distance to the chunk tile bounds
+ok 106 - chunk distance is distance to the chunk tile bounds
+  ---
+  duration_ms: 0.362658
+  type: 'test'
+  ...
+# Subtest: chunk invalidation is one chunk interior and only seam neighbors at edges
+ok 107 - chunk invalidation is one chunk interior and only seam neighbors at edges
+  ---
+  duration_ms: 0.589006
+  type: 'test'
+  ...
+# Subtest: world diff reports changed tile IDs and stable revisions, not JSON collections
+ok 108 - world diff reports changed tile IDs and stable revisions, not JSON collections
+  ---
+  duration_ms: 1.272833
+  type: 'test'
+  ...
+# Subtest: instance index swap-delete updates the moved entry lookup
+ok 109 - instance index swap-delete updates the moved entry lookup
+  ---
+  duration_ms: 0.531096
+  type: 'test'
+  ...
+# Subtest: LOD thresholds and 2-tile hysteresis
+ok 110 - LOD thresholds and 2-tile hysteresis
+  ---
+  duration_ms: 0.350064
+  type: 'test'
+  ...
+# Subtest: quality governor drops after two over-budget windows and waits 5 s
+ok 111 - quality governor drops after two over-budget windows and waits 5 s
+  ---
+  duration_ms: 0.759169
+  type: 'test'
+  ...
+# Subtest: quality governor raises once after 5 sub-75% windows and respects manual override
+ok 112 - quality governor raises once after 5 sub-75% windows and respects manual override
+  ---
+  duration_ms: 0.88089
+  type: 'test'
+  ...
+# Subtest: quality levels decrease shadow resolution, then DPR, then foliage
+ok 113 - quality levels decrease shadow resolution, then DPR, then foliage
+  ---
+  duration_ms: 0.566173
+  type: 'test'
+  ...
+# Subtest: slice scheduler yields at 4 ms and respects priority and budget stop
+ok 114 - slice scheduler yields at 4 ms and respects priority and budget stop
+  ---
+  duration_ms: 1.179105
+  type: 'test'
+  ...
+# Subtest: resource tracker releases and disposes each resource once
+ok 115 - resource tracker releases and disposes each resource once
+  ---
+  duration_ms: 0.480151
+  type: 'test'
+  ...
+# Subtest: frame stats use nearest-rank percentiles and a ring buffer
+ok 116 - frame stats use nearest-rank percentiles and a ring buffer
+  ---
+  duration_ms: 0.366455
+  type: 'test'
+  ...
+# Subtest: accessibility keymap remaps keys, persists, and checks motion/touch targets
+ok 117 - accessibility keymap remaps keys, persists, and checks motion/touch targets
+  ---
+  duration_ms: 2.487225
+  type: 'test'
+  ...
+# Subtest: art Batch and chunk renderer reuse buffers and dispose on removal
+ok 118 - art Batch and chunk renderer reuse buffers and dispose on removal
+  ---
+  duration_ms: 5.395798
+  type: 'test'
+  ...
+# Subtest: scene integration uses chunk diffing, 4 ms slices and context-loss recovery
+ok 119 - scene integration uses chunk diffing, 4 ms slices and context-loss recovery
+  ---
+  duration_ms: 1.684352
+  type: 'test'
+  ...
+# Subtest: art helpers keep existing public API
+ok 120 - art helpers keep existing public API
+  ---
+  duration_ms: 3.044502
+  type: 'test'
+  ...
+# Subtest: terrain is stable per seed, differs across seeds and contains all resources
+ok 121 - terrain is stable per seed, differs across seeds and contains all resources
+  ---
+  duration_ms: 75.113227
+  type: 'test'
+  ...
+# Subtest: resource, crafting, hut and owner-only removal
+ok 122 - resource, crafting, hut and owner-only removal
+  ---
+  duration_ms: 17.192811
+  type: 'test'
+  ...
+# Subtest: water, harvest and reuse a field without a wall clock
+ok 123 - water, harvest and reuse a field without a wall clock
+  ---
+  duration_ms: 8.936901
+  type: 'test'
+  ...
+# Subtest: territory, membership, field notes and changes to the law
+ok 124 - territory, membership, field notes and changes to the law
+  ---
+  duration_ms: 22.154116
+  type: 'test'
+  ...
+# Subtest: escrow, refunds, two offline buyers and reordered duplicates
+ok 125 - escrow, refunds, two offline buyers and reordered duplicates
+  ---
+  duration_ms: 19.596238
+  type: 'test'
+  ...
+# Subtest: world creation, portal, shared inventory, custom yield and return
+ok 126 - world creation, portal, shared inventory, custom yield and return
+  ---
+  duration_ms: 10.26082
+  type: 'test'
+  ...
+# Subtest: community items require a bounded recipe and can be crafted, traded and placed
+ok 127 - community items require a bounded recipe and can be crafted, traded and placed
+  ---
+  duration_ms: 10.393472
+  type: 'test'
+  ...
+# Subtest: reject wrong atlas, altered signatures, spoofed authors and invalid commands
+ok 128 - reject wrong atlas, altered signatures, spoofed authors and invalid commands
+  ---
+  duration_ms: 9.64822
+  type: 'test'
+  ...
+# Subtest: a missing ancestor can arrive later and presence remains independent
+ok 129 - a missing ancestor can arrive later and presence remains independent
+  ---
+  duration_ms: 7.399106
+  type: 'test'
+  ...
+# Subtest: traveler file round trip and incorrect password
+ok 130 - traveler file round trip and incorrect password
+  ---
+  duration_ms: 474.196911
+  type: 'test'
+  ...
+# Subtest: atlas parameters change the contract rules and reject an invalid profile
+ok 131 - atlas parameters change the contract rules and reject an invalid profile
+  ---
+  duration_ms: 5.29627
+  type: 'test'
+  ...
+# Subtest: planBatches respects encoded byte and per-packet cost limits
+ok 132 - planBatches respects encoded byte and per-packet cost limits
+  ---
+  duration_ms: 2.691933
+  type: 'test'
+  ...
+# Subtest: jittered backoff stays between 0.5s and 30s for injected jitter
+ok 133 - jittered backoff stays between 0.5s and 30s for injected jitter
+  ---
+  duration_ms: 1.683421
+  type: 'test'
+  ...
+# Subtest: in-flight batches are capped at two and invalid batches split to isolate bad records
+ok 134 - in-flight batches are capped at two and invalid batches split to isolate bad records
+  ---
+  duration_ms: 29.427413
+  type: 'test'
+  ...
+# Subtest: limiter bounds concurrency and reconciler supports reconnect/focus/health triggers with GET rate limit
+ok 135 - limiter bounds concurrency and reconciler supports reconnect/focus/health triggers with GET rate limit
+  ---
+  duration_ms: 19.043049
+  type: 'test'
+  ...
+# Subtest: map import preview validates bytes/domain/shape and estimates changes
+ok 136 - map import preview validates bytes/domain/shape and estimates changes
+  ---
+  duration_ms: 19.237447
+  type: 'test'
+  ...
+# Subtest: map import requires confirmation for shared publication and commits atomically
+ok 137 - map import requires confirmation for shared publication and commits atomically
+  ---
+  duration_ms: 4.784499
+  type: 'test'
+  ...
+# Subtest: host-map helpers validate domain/prior map and omit presence
+ok 138 - host-map helpers validate domain/prior map and omit presence
+  ---
+  duration_ms: 1.047426
+  type: 'test'
+  ...
+# Subtest: atomic file write flushes via temp rename and keeps one good predecessor
+ok 139 - atomic file write flushes via temp rename and keeps one good predecessor
+  ---
+  duration_ms: 1.41389
+  type: 'test'
+  ...
+# Subtest: projection streams verified changes to worker when CSP permits with main fallback
+ok 140 - projection streams verified changes to worker when CSP permits with main fallback
+  ---
+  duration_ms: 0.556425
+  type: 'test'
+  ...
+# Subtest: outbox state machine enforces Draft -> SavedLocal -> Sent -> TransportAck -> ObservedInState
+ok 141 - outbox state machine enforces Draft -> SavedLocal -> Sent -> TransportAck -> ObservedInState
+  ---
+  duration_ms: 1.843194
+  type: 'test'
+  ...
+# Subtest: unknown send does read-and-compare first, then retries exact same bytes
+ok 142 - unknown send does read-and-compare first, then retries exact same bytes
+  ---
+  duration_ms: 6.30938
+  type: 'test'
+  ...
+# Subtest: quarantine only accepts terminal input errors and journal records rollback after inclusion
+ok 143 - quarantine only accepts terminal input errors and journal records rollback after inclusion
+  ---
+  duration_ms: 0.748869
+  type: 'test'
+  ...
+# Subtest: presence uses a separate signing context and independent per-author sequence ordering
+ok 144 - presence uses a separate signing context and independent per-author sequence ordering
+  ---
+  duration_ms: 19.541223
+  type: 'test'
+  ...
+# Subtest: presence drops stale avatars 15s after last newer live sample at 1Hz and never refreshes on GET
+ok 145 - presence drops stale avatars 15s after last newer live sample at 1Hz and never refreshes on GET
+  ---
+  duration_ms: 7.244843
+  type: 'test'
+  ...
+# Subtest: reconnect reads current sequence before sending; opt-out, disclosure and public-pilot policy
+ok 146 - reconnect reads current sequence before sending; opt-out, disclosure and public-pilot policy
+  ---
+  duration_ms: 8.332686
+  type: 'test'
+  ...
+# Subtest: FW-013 presence at 2000 durable events under 8 actors: zero durable replays, unchanged roots, p95 <=2ms
+ok 147 - FW-013 presence at 2000 durable events under 8 actors: zero durable replays, unchanged roots, p95 <=2ms
+  ---
+  duration_ms: 5893.167191
+  type: 'test'
+  ...
+# Subtest: v2 namespace is distinct from v1 saves; storage denial is explicit volatile mode
+ok 148 - v2 namespace is distinct from v1 saves; storage denial is explicit volatile mode
+  ---
+  duration_ms: 6.563422
+  type: 'test'
+  ...
+# Subtest: commitIntent atomically persists signed bytes, ID, author head and outbox
+ok 149 - commitIntent atomically persists signed bytes, ID, author head and outbox
+  ---
+  duration_ms: 35.984273
+  type: 'test'
+  ...
+# Subtest: writer coordinator uses Web Locks when available and fails closed without lock/CAS
+ok 150 - writer coordinator uses Web Locks when available and fails closed without lock/CAS
+  ---
+  duration_ms: 0.89679
+  type: 'test'
+  ...
+# Subtest: concurrent same-author CAS commits fail closed with one winner
+ok 151 - concurrent same-author CAS commits fail closed with one winner
+  ---
+  duration_ms: 13.531781
+  type: 'test'
+  ...
+# update timeout
+# Subtest: FW-011 lose ACK then reload durable identity: one spend, pending record resolves by observed inclusion
+ok 152 - FW-011 lose ACK then reload durable identity: one spend, pending record resolves by observed inclusion
+  ---
+  duration_ms: 116.708766
+  type: 'test'
+  ...
+# node offline
+# Subtest: FW-012 storage denied: visible temporary status, map export and encrypted backup usable
+ok 153 - FW-012 storage denied: visible temporary status, map export and encrypted backup usable
+  ---
+  duration_ms: 354.949962
+  type: 'test'
+  ...
+# node offline
+# node offline
+# Subtest: FW-014 reconnect after queueing 100 intents and re-open a stale tab: no duplicate effect or stale write, failures visible
+ok 154 - FW-014 reconnect after queueing 100 intents and re-open a stale tab: no duplicate effect or stale write, failures visible
+  ---
+  duration_ms: 2593.59467
+  type: 'test'
+  ...
+# Subtest: switch identities and duplicate notifications: new acts use new author, history/dedup intact
+ok 155 - switch identities and duplicate notifications: new acts use new author, history/dedup intact
+  ---
+  duration_ms: 1722.297465
+  type: 'test'
+  ...
+# Subtest: inject a parent after saving an orphan: signed orphan is recovered and applies once
+ok 156 - inject a parent after saving an orphan: signed orphan is recovered and applies once
+  ---
+  duration_ms: 359.643831
+  type: 'test'
+  ...
+# Subtest: presence heartbeat is separate local fallback: zero durable replays, sends and full serializations
+ok 157 - presence heartbeat is separate local fallback: zero durable replays, sends and full serializations
+  ---
+  duration_ms: 268.520225
+  type: 'test'
+  ...
+# Subtest: startup does GET -> subscribe -> gap GET, preserves full key, buffers and dedups notifications
+ok 158 - startup does GET -> subscribe -> gap GET, preserves full key, buffers and dedups notifications
+  ---
+  duration_ms: 167.999705
+  type: 'test'
+  ...
+# Subtest: callbacks, pending GETs, rejected/failed sends and onClose are fenced by generation
+ok 159 - callbacks, pending GETs, rejected/failed sends and onClose are fenced by generation
+  ---
+  duration_ms: 76.045323
+  type: 'test'
+  ...
+# Subtest: full key from read replaces initial key and is visible to callers
+ok 160 - full key from read replaces initial key and is visible to callers
+  ---
+  duration_ms: 6.035952
+  type: 'test'
+  ...
+# Subtest: v2 sync adapter uses P03 summary/delta seam with zero-byte equal state and sparse delta merge
+ok 161 - v2 sync adapter uses P03 summary/delta seam with zero-byte equal state and sparse delta merge
+  ---
+  duration_ms: 182.505693
+  type: 'test'
+  ...
+# Subtest: v1 adapter preserves old-save JSON GET/delta exchange
+ok 162 - v1 adapter preserves old-save JSON GET/delta exchange
+  ---
+  duration_ms: 13.054687
+  type: 'test'
+  ...
+# Subtest: adapter buy checks listing existence before calling store and reports localized reason
+ok 163 - adapter buy checks listing existence before calling store and reports localized reason
+  ---
+  duration_ms: 3.695285
+  type: 'test'
+  ...
+# Subtest: adapter blocks spending while identity is unconfirmed
+ok 164 - adapter blocks spending while identity is unconfirmed
+  ---
+  duration_ms: 0.431237
+  type: 'test'
+  ...
+# Subtest: adapter retry requires explicit consent and announces unsent actions
+ok 165 - adapter retry requires explicit consent and announces unsent actions
+  ---
+  duration_ms: 0.581262
+  type: 'test'
+  ...
+# Subtest: adapter map export sanitizes and import preview needs explicit confirmation
+ok 166 - adapter map export sanitizes and import preview needs explicit confirmation
+  ---
+  duration_ms: 3.451673
+  type: 'test'
+  ...
+# Subtest: corrections compare old/new outcomes by ID and never repeat purchases
+ok 167 - corrections compare old/new outcomes by ID and never repeat purchases
+  ---
+  duration_ms: 2.595179
+  type: 'test'
+  ...
+# Subtest: inventory projection separates predicted counts from confirmed availability
+ok 168 - inventory projection separates predicted counts from confirmed availability
+  ---
+  duration_ms: 2.466636
+  type: 'test'
+  ...
+# Subtest: buy button disables as soon as its listing disappears; selection uses stable IDs
+ok 169 - buy button disables as soon as its listing disappears; selection uses stable IDs
+  ---
+  duration_ms: 0.966272
+  type: 'test'
+  ...
+# Subtest: P07 visibility hides listing titles but preserves settlementRef for cancel
+ok 170 - P07 visibility hides listing titles but preserves settlementRef for cancel
+  ---
+  duration_ms: 0.921537
+  type: 'test'
+  ...
+# Subtest: starter goal has three reachable steps that advance with inventory and home
+ok 171 - starter goal has three reachable steps that advance with inventory and home
+  ---
+  duration_ms: 2.466827
+  type: 'test'
+  ...
+# Subtest: next goal choice accepts farming, trading, blueprint and ruin only
+ok 172 - next goal choice accepts farming, trading, blueprint and ruin only
+  ---
+  duration_ms: 0.222151
+  type: 'test'
+  ...
+# Subtest: FW-041: depleted spawn yields nearest reachable alternative or renewable starter activity
+ok 173 - FW-041: depleted spawn yields nearest reachable alternative or renewable starter activity
+  ---
+  duration_ms: 82.941306
+  type: 'test'
+  ...
+# Subtest: journey machine requires profile selection and confirmation before spending
+ok 174 - journey machine requires profile selection and confirmation before spending
+  ---
+  duration_ms: 1.238989
+  type: 'test'
+  ...
+# Subtest: identity gate requires explicit restored identity confirmation and resets on profile change
+ok 175 - identity gate requires explicit restored identity confirmation and resets on profile change
+  ---
+  duration_ms: 0.334604
+  type: 'test'
+  ...
+# Subtest: stale click targets are cancelled after teleport and profile reset clears scoped UI
+ok 176 - stale click targets are cancelled after teleport and profile reset clears scoped UI
+  ---
+  duration_ms: 2.738381
+  type: 'test'
+  ...
+# Subtest: action adapter enforces spend consent and cancels stale selection tokens
+ok 177 - action adapter enforces spend consent and cancels stale selection tokens
+  ---
+  duration_ms: 1.423559
+  type: 'test'
+  ...
+# Subtest: English and Vietnamese string tables stay in lockstep with no raw machine codes in UI copy
+ok 178 - English and Vietnamese string tables stay in lockstep with no raw machine codes in UI copy
+  ---
+  duration_ms: 2.08905
+  type: 'test'
+  ...
+# Subtest: errors translate through stable machine codes independent of locale
+ok 179 - errors translate through stable machine codes independent of locale
+  ---
+  duration_ms: 0.447378
+  type: 'test'
+  ...
+# Subtest: P11 level thresholds and quest projection match registry content
+ok 180 - P11 level thresholds and quest projection match registry content
+  ---
+  duration_ms: 2.455565
+  type: 'test'
+  ...
+# Subtest: P10 encounter preview runs a local turn and a peaceful route without durable effects
+ok 181 - P10 encounter preview runs a local turn and a peaceful route without durable effects
+  ---
+  duration_ms: 5.693653
+  type: 'test'
+  ...
+# Subtest: HTML/CSS surface carries P12/P13 accessibility hooks and preserves v1 selectors
+ok 182 - HTML/CSS surface carries P12/P13 accessibility hooks and preserves v1 selectors
+  ---
+  duration_ms: 1.341293
+  type: 'test'
+  ...
+# Subtest: main wires P04/P07/P12/P13 integrations through the single action adapter
+ok 183 - main wires P04/P07/P12/P13 integrations through the single action adapter
+  ---
+  duration_ms: 1.439909
+  type: 'test'
+  ...
+# Subtest: profile identity, domains and golden vectors match checked-in fixtures
+ok 184 - profile identity, domains and golden vectors match checked-in fixtures
+  ---
+  duration_ms: 37.356213
+  type: 'test'
+  ...
+# Subtest: codec rejects malformed shapes, wrong context, bad signatures, oversized and decomposed bytes
+ok 185 - codec rejects malformed shapes, wrong context, bad signatures, oversized and decomposed bytes
+  ---
+  duration_ms: 5.533429
+  type: 'test'
+  ...
+# Subtest: FW-004 duplicate and wrong-context packets: one effect, unauthenticated input mutates nothing
+ok 186 - FW-004 duplicate and wrong-context packets: one effect, unauthenticated input mutates nothing
+  ---
+  duration_ms: 10.032768
+  type: 'test'
+  ...
+# Subtest: FW-005 four signed events in all 24 orders give one canonical result and zero drift
+ok 187 - FW-005 four signed events in all 24 orders give one canonical result and zero drift
+  ---
+  duration_ms: 66.60615
+  type: 'test'
+  ...
+# Subtest: FW-006 same-author seq 2 forks: only the canonical winner and its descendants apply
+ok 188 - FW-006 same-author seq 2 forks: only the canonical winner and its descendants apply
+  ---
+  duration_ms: 303.074948
+  type: 'test'
+  ...
+# Subtest: FW-007 child before parent stays pending across restart, then executes at most once
+ok 189 - FW-007 child before parent stays pending across restart, then executes at most once
+  ---
+  duration_ms: 8.259587
+  type: 'test'
+  ...
+# Subtest: equal-depth branches, missing dependency vs malformed, chain codes, failed spend and bad realm
+ok 190 - equal-depth branches, missing dependency vs malformed, chain codes, failed spend and bad realm
+  ---
+  duration_ms: 11.977896
+  type: 'test'
+  ...
+# Subtest: concurrent cross-author buys have one settlement and conserve items
+ok 191 - concurrent cross-author buys have one settlement and conserve items
+  ---
+  duration_ms: 2297.910813
+  type: 'test'
+  ...
+# Subtest: 1,000 seeded random traces produce equal roots, effects and order under shuffled arrival
+ok 192 - 1,000 seeded random traces produce equal roots, effects and order under shuffled arrival
+  ---
+  duration_ms: 12881.199029
+  type: 'test'
+  ...
+1..192
+# tests 192
+# suites 0
+# pass 192
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 117626.773892
+all_node_tests_rc=0

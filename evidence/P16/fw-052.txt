@@ -1,0 +1,4 @@
+FW-052 (P16, broad, both) — UNTESTED / NO-GO
+Complete the previously authorized canary and obtain broad-release decision: no unexplained divergence, owners approve separate broad release.
+- No canary was authorized or run (evidence/P16/fw-051.txt); external independent review FW-048 is UNTESTED; P15-08/P15-10 remain open high.
+- No broad-release approval exists. Status: UNTESTED; broad is NO-GO.

@@ -1,0 +1,5 @@
+FW-050 (P16, pilot, both) — UNTESTED
+Exercise rollback after new writes: both branches retained, reconciliation report and owner recorded.
+- Procedure documented in docs/runbooks/rollback-recovery.md and reports/release/ROLLBACK.md.
+- No rollback rehearsal was run in P16 (no local-node/browser session; no publication authorized); no reconciliation report/owner record exists.
+Status: UNTESTED.

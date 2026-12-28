@@ -1,0 +1,7 @@
+# P16 public write / admission / capacity risk assessment (FW-047 canary context)
+Decision: NO-GO for public write access (canary/broad).
+Basis: P15 REVIEW section 6 + issues P15-10; P16 KNOWN-LIMITATIONS/DECISION.
+- No admission/rate/quota/token/PoW or actor cap for durable writes; unbounded Open history/full replay; v2 Rust admission/reducer uncompiled.
+- MAX_DELTA_BYTES=64MiB / MAX_DELTA_PACKETS=1,000,000 and in-memory seen/packetById maps exceed a proven browser/WASM envelope.
+- Measured local lab (P14) covers 3 real peers / 8 synthetic actors on one host with preserved v1 contract: warm local p95 max 8.88 ms, peer obs p95 max 545.9 ms, fresh load p95 max 1142.2 ms, quiescent max 628.1 ms, zero lost/rejected/divergent; not WAN/public capacity.
+- Node/JS mirror tests and local lab are not a public capacity envelope; public write remains NO-GO until bounded admission/index/state limits and measured capacity exist.

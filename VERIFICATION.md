@@ -51,10 +51,11 @@ publication was produced.
 
 ## P04–P15 verification summary (recorded in reports/evidence)
 
-- Full Node suite (P15 remediation baseline, unchanged by P16): **190 pass / 0 fail**
-  across rules, P01 fixtures, v2 protocol JS mirror, convergence JS mirror, governance/
-  passport, render, encounters, motion, sync, economy, progression, migrations, UI,
-  browser-v2 and regression suites (Node v22.23.4; `evidence/P15/remediation/all-node-tests.txt`).
+- Full Node suite (P15 remediation baseline; P16 rerun **192 pass / 0 fail** adding P14
+  lab model tests): across rules, P01 fixtures, v2 protocol JS mirror, convergence JS
+  mirror, governance/passport, render, encounters, motion, sync, economy, progression,
+  migrations, UI, browser-v2, lab model and regression suites (Node v22.23.4;
+  `evidence/P15/remediation/all-node-tests.txt`, `evidence/P16/all-node-tests.txt`).
   These are Node/JS-mirror and mock-engine tests, not Rust/WASM or browser passes.
 - P14 private lab: FW-042/043/044 **PASS on preserved v1 compiled contract** in an
   isolated user+network namespace (3 real peers, 60 s partition/race, 8 synthetic actors
@@ -74,7 +75,7 @@ publication was produced.
 | Integration patches | P04/P07/P08/P09/P10/P11 applied manually/consolidated (`rules/lib.rs`, `rules/v2/mod.rs`, economy `refund_community`); P07 patch malformed and applied manually; P12 UI patch already integrated by P13; static export check confirms all mod re-exports resolve to `pub` items; **Rust compile/tests BLOCKED**. |
 | Two clean JS builds | `bash scripts/release/build-clean.sh`: build1/build2 byte-identical and match rebuilt repo `dist/`/`FreeWorld.html`; no Rust/WASM compile; details `evidence/P16/build-clean.txt`. |
 | Checksums/manifest | `scripts/release/update-checksums.sh` regenerated root `SHA256SUMS`; `node scripts/release/manifest.mjs` created `release-manifest.json`; `scripts/release/verify-release.sh` verifies v1 fixture 56/56, root checksums, local gate, manifest, contract exports/atlas bytes/derived key; `evidence/P16/verify-release.txt`. |
-| Node tests | `npm test` and full 190-test Node suite rerun by P16 on candidate: see `evidence/P16/npm-test.txt`, `evidence/P16/all-node-tests.txt` (actual counts in `reports/P16.md`). |
+| Node tests | `npm test` 11 pass / 0 fail; Reed Landing 5 pass / 0 fail; full Node suite **192 pass / 0 fail** (includes P14 lab model tests; 117.6 s under concurrent host load) on candidate: `evidence/P16/npm-test.txt`, `evidence/P16/reed-landing.txt`, `evidence/P16/all-node-tests.txt`. |
 | Gate decisions | `tools/gate.py` (pack tool) + `acceptance.csv` + `results-open.csv`/`results-stewarded.csv`: **NO-GO** for Open/Stewarded local, pilot, canary and broad; `evidence/P16/release-gate.txt`, `reports/release/DECISION.md`. |
 | Blocked/untested | Rust native/contract/WASM tests, `npm run compile`, v2 fdev, browser/Playwright/WebGL/IndexedDB/WebCrypto, physical mobile, live local-node staging/restore, WAN canary, external independent security review — **BLOCKED/UNTESTED**. No publication, real identities or network load run. |
 
@@ -82,3 +83,11 @@ The test deployment was isolated. No test on the live public network, multi-node
 
 To reproduce, follow README.md and `docs/runbooks/operator.md`. The shipped SHA256SUMS file covers the candidate tree other than itself (input pack excluded; it has its own manifest). From the project root, use `sha256sum -c SHA256SUMS` before editing or rebuilding.
 
+## Chat and World channel (local, 29 December 2026)
+
+- `node --test tests/chat/*.test.mjs` — 21 pass: limits/NFC/control characters, sign/verify, bad-packet rejection, throttle, bounded history, replay/flood, mute/block, report redaction, tab transport, store integration, and the World client against a fake Freenet socket (GET->subscribe->GET order, history flag exempt from flood guard, live delivery without duplicate echo, forged/tampered/wrong-context room packets dropped, offline fast-fail with no queue, backoff reconnect and catch-up, rejected update, close).
+- Full Node suite `node --test $(find tests -name '*.test.mjs' | sort)` — 213 tests; 212 pass, `FW-013` presence p95 timing flaked once under full parallel load and passes alone (`node --test tests/sync/presence.test.mjs`: 4 pass).
+- `cargo test --offline` in `worldchat/` (via pueue) — 11 pass (valid/bad signature, bounds/context/canonical form, merge commutative/idempotent/associative, ring truncation, same-slot conflict, unsorted/non-canonical state, future clamp and burst admission, summary/delta, ABI round trip). `cargo build --release --target wasm32-unknown-unknown` via `bash scripts/compile-chat.sh` produced `bin/worldchat.wasm` (204 KB) with the four contract exports; instance id in `bin/worldchat.id`.
+- `fdev verify-merge --wasm bin/worldchat.wasm --params bin/worldchat.params ...` on three growing states: all merge laws held (idempotence, commutativity, associativity, delta/summary determinism, reconciliation, path agreement); a first probe with non-nested transition states reported a `transition_path_agreement` violation that disappears for valid update chains.
+- `bash scripts/test-chat-node.sh` — real isolated local Freenet 1.0.0 node (port 17611): two clients exchange live messages through the contract subscription, a late joiner loads history, the node rejects a forged signature and a burst over the per-author limit, and a dropped connection makes send fail fast. All `OK`.
+- UNTESTED/BLOCKED: browser rendering/keyboard behaviour of the chat panel (Playwright absent); replication between **different machines/nodes** or a public network (only one local node was available); long-run behaviour of the 200-message ring under real traffic; the existing P16 release manifest/checksums (`SHA256SUMS`, `release-manifest.json`) were not regenerated and now describe an older bundle.

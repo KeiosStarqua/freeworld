@@ -1,0 +1,211 @@
+{
+  "schema": "freeworld.release-manifest.v1",
+  "releaseVersion": "0.2.0-proposed",
+  "baseVersion": "0.1.0",
+  "generatedAt": "2026-12-27",
+  "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
+  "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
+  "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
+  "sourceDigest": "3dab5a03095fa71a56d768d4b92ed6695c10a9b28ec4b12bd6def1674cd17ae5",
+  "profiles": {
+    "open": {
+      "default": true,
+      "status": "release-candidate-not-authorized",
+      "packetDomain": "freeworld/v1/archipelago",
+      "rulesVersion": "freeworld-rules/v1-baseline (v2 Rust modules wired but uncompiled)",
+      "v2FixtureVersion": 1,
+      "v2FixtureProfileId": "4059e75516776d6ca90516ae3ec371a9816cc1cfcc0cd2b6d1b892b687a650b3",
+      "v2Status": "uncompiled-unreleased (JS mirror/fixtures only)",
+      "terrainVersion": 1,
+      "policy": "Open hostless; provisional outcomes; no server"
+    },
+    "stewarded": {
+      "default": false,
+      "enabled": false,
+      "status": "unsupported (P05 disabled; no ordering service/contract)",
+      "policy": "never enable silently; separate economy/trust assumption required"
+    }
+  },
+  "contract": {
+    "contractWasm": {
+      "sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+      "bytes": 384279
+    },
+    "browserWasm": {
+      "sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+      "bytes": 360616
+    },
+    "contractExports": [
+      "validate_state",
+      "update_state",
+      "summarize_state",
+      "get_state_delta"
+    ],
+    "contractExportsVerified": true,
+    "contractAllExports": [
+      "memory",
+      "__frnt__update_validates",
+      "get_state_delta",
+      "summarize_state",
+      "update_state",
+      "validate_state",
+      "__frnt__initiate_buffer",
+      "__frnt_set_id"
+    ],
+    "atlasId": "4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3",
+    "atlasDomain": "freeworld/v1/archipelago",
+    "atlasBytes": 24,
+    "fdevVersion": "0.3.344",
+    "keyDerivation": "fdev get-contract-id --code bin/contract.wasm --parameters bin/atlas",
+    "v2ContractBuilt": false,
+    "wasmProvenance": "unchanged v1 baseline artifacts (fixtures/v1-baseline); v2 Rust/WASM build BLOCKED (no permitted toolchain)"
+  },
+  "artifacts": {
+    "FreeWorld.html": {
+      "sha256": "42469b840d702f3fb4007836f6c2310a4b42e6fa70910e335dcceb4b62597065",
+      "bytes": 1875613
+    },
+    "dist/index.html": {
+      "sha256": "00ba4f7f203bb923669ee20dfd684ae72f528ad0a3676086e5ac11f5ce7c6c62",
+      "bytes": 3654
+    },
+    "dist/world.css": {
+      "sha256": "b600daaad227567dab39bfefaf654a816bfd4715d9dc9cdf97fbe5c34ffb125e",
+      "bytes": 18402
+    },
+    "dist/world.js": {
+      "sha256": "299711f5c7257e34eff106abde306863b9c6f20da246790a184f7ca109e32931",
+      "bytes": 1853607
+    },
+    "bin/atlas": {
+      "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
+      "bytes": 24
+    },
+    "bin/key": {
+      "sha256": "b1aa68c83c2552432f681a64843b0a24f84210c3959afc585ab06c82dd983a9e",
+      "bytes": 45
+    },
+    "bin/engine.wasm": {
+      "sha256": "a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2",
+      "bytes": 360616
+    },
+    "bin/contract.wasm": {
+      "sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
+      "bytes": 384279
+    },
+    "bin/genesis.json": {
+      "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "bytes": 2
+    },
+    "examples/Reed-Landing.json": {
+      "sha256": "6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d",
+      "bytes": 14072
+    },
+    "third_party/NOTICES.txt": {
+      "sha256": "889a9078681c31ed09dd8b3d62ab183d6bb4c9231a284d51860d95672dbf745a",
+      "bytes": 274824
+    }
+  },
+  "locks": {
+    "Cargo.lock": {
+      "sha256": "75647d80f8157f64a2571d8ba1eaccd743fb8ce4d763a7f13abfb166d8113738",
+      "bytes": 34610
+    },
+    "package-lock.json": {
+      "sha256": "22c74802b7ac0cd55e9813b11146798ab361eb33312fc902d79b0d872dfd9d3e",
+      "bytes": 16927
+    },
+    "package.json": {
+      "sha256": "9c5f262dfcf8303a2ccdc28ca0006202d380a9b43fe0dd1a70158591e1ebc43e",
+      "bytes": 851
+    },
+    "Cargo.toml": {
+      "sha256": "f16c428b331737b865297f50ac175d91c07ba8be757822b02cb9e34e720866ae",
+      "bytes": 568
+    }
+  },
+  "v1Baseline": {
+    "path": "fixtures/v1-baseline",
+    "fileCount": 57,
+    "sha256sums": {
+      "sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",
+      "bytes": 4646
+    },
+    "atlasId": "4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3",
+    "domain": "freeworld/v1/archipelago"
+  },
+  "dependencies": {
+    "npmLockPackages": 34,
+    "cargoLockPackages": 147,
+    "noticesCratesListed": 128,
+    "cargoPackagesMissingNotice": [
+      "android_system_properties-0.1.7",
+      "core-foundation-sys-0.8.7",
+      "fiat-crypto-0.2.9",
+      "iana-time-zone-haiku-0.1.2",
+      "jiff-static-0.2.46",
+      "jiff-static-1.1.1",
+      "libc-0.2.192",
+      "portable-atomic-1.15.0",
+      "portable-atomic-util-0.2.8",
+      "tokio-1.55.0",
+      "valuable-0.1.1",
+      "windows-core-0.62.2",
+      "windows-implement-0.60.2",
+      "windows-interface-0.59.3",
+      "windows-link-0.2.1",
+      "windows-result-0.4.1",
+      "windows-strings-0.5.1",
+      "windows-sys-0.61.2"
+    ],
+    "sbom": "evidence/P16/sbom.json",
+    "advisoryAudit": "UNTESTED/BLOCKED (offline; npm audit/Cargo advisory unavailable)"
+  },
+  "build": {
+    "node": "v22.23.4",
+    "npm": "10.9.9",
+    "python3": "3.14.8",
+    "esbuild": "0.28.2",
+    "rustToolchain": "rustc 1.93.1 / cargo 1.93.1 version recorded only; not invoked",
+    "wasmTarget": "wasm32-unknown-unknown (unverified; rustup absent)",
+    "freenet": "1.0.0 (7907b3fce619)",
+    "fdev": "0.3.344",
+    "commands": [
+      "npm run build (scripts/build.mjs, offline esbuild)",
+      "scripts/release/build-clean.sh (two clean directories)",
+      "scripts/release/update-checksums.sh",
+      "node scripts/release/manifest.mjs"
+    ],
+    "reproducibility": "two clean JS builds matched byte-for-byte and matched repo dist/FreeWorld.html (evidence/P16/build-clean.txt); contract/browser WASM are preserved v1 baseline and were not rebuilt",
+    "rustCompile": "BLOCKED (cargo/rustc/justrust not permitted in this environment)"
+  },
+  "tests": {
+    "auditLog": "evidence/P16/all-node-tests.txt",
+    "nodeResult": "192 pass / 0 fail (Node v22.23.4; includes P14 lab model tests; see evidence/P16/all-node-tests.txt)",
+    "browser": "UNTESTED/BLOCKED (Playwright missing)",
+    "rustNativeWasm": "BLOCKED (no permitted Rust toolchain)"
+  },
+  "releaseAuthorized": false,
+  "decisionPointer": "reports/release/DECISION.md",
+  "gate": {
+    "acceptance": "acceptance.csv",
+    "resultsOpen": "results-open.csv",
+    "resultsStewarded": "results-stewarded.csv",
+    "tool": "tools/gate.py",
+    "decisions": {
+      "open": {
+        "local": "NO-GO",
+        "pilot": "NO-GO",
+        "canary": "NO-GO",
+        "broad": "NO-GO"
+      },
+      "stewarded": {
+        "local": "NO-GO",
+        "pilot": "NO-GO",
+        "canary": "NO-GO",
+        "broad": "NO-GO"
+      }
+    }
+  },
+  "checksumsFile": "SHA256SUMS"
+}

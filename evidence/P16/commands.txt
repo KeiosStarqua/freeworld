@@ -1,0 +1,41 @@
+# P16 commands actually run (sanitized, relative paths)
+date: 2026-12-27
+base_head: 70ce519741548915ca8deeedb816ab230e33e67d (working tree uncommitted; no commit/stage)
+
+# Patch checks / manual wiring
+git apply --check reports/P04-integration.patch   # failed: context predated P02 v2 line
+git apply --check reports/P07-integration.patch   # failed: corrupt patch (bad hunk count)
+git apply --check reports/P08-integration.patch   # passed
+git apply --check reports/P09-integration.patch   # passed
+git apply --check reports/P10-integration.patch   # failed: P08/P09 earlier hunks not yet applied
+git apply --check reports/P11-integration.patch   # passed
+git apply --check reports/P12-ui.patch            # failed: P13 already integrated P12 UI into shared files
+# Manual edits: rules/lib.rs (pub mod presence;), rules/v2/mod.rs (all modules+re-exports),
+# rules/v2/economy.rs (P11 refund_community), module header comment updates, publish.sh provenance check.
+node scripts/... static checks -> evidence/P16/integration-patches.txt, rust-static-check.txt
+
+# Builds (pueue default group, --immediate due unrelated running task 1448; bounded)
+pueue task 1451: <tmp wrapper> bash scripts/release/build-clean.sh (failed first: clean-copy script missed balance/trade.json; fixed script)
+pueue task 1452: <tmp wrapper> node scripts/build.mjs (rebuilt dist/ and FreeWorld.html)
+pueue task 1453: <tmp wrapper> bash scripts/release/build-clean.sh > evidence/P16/build-clean.txt (PASS)
+
+# Tests (pueue default group --immediate; bounded)
+pueue task 1454: <tmp wrapper> npm test / reed-landing / full node --test suite
+  - npm test -> evidence/P16/npm-test.txt (11 pass / 0 fail)
+  - node --test tests/fixtures/reed-landing.test.mjs -> evidence/P16/reed-landing.txt (5 pass / 0 fail)
+  - node --test $(find tests -name '*.test.mjs' | sort) -> evidence/P16/all-node-tests.txt (192 pass / 0 fail)
+
+# Integrity / manifest / gate
+(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS) -> evidence/P16/v1-fixture-check.txt (56/56 OK)
+bash tools/local-gate.sh -> evidence/P16/local-gate.txt (PASS, release NO-GO)
+node scripts/release/sbom.mjs evidence/P16/sbom.json (npm 34, cargo 147, missing notices 18)
+node scripts/release/manifest.mjs -> release-manifest.json sha256 7f37cf99ef0dc4bafc6c29e582978d2ddfe15ed54a9249d336ddee104ae69e0d
+python3 generator -> results-open.csv, results-stewarded.csv (all 52 IDs each; gate build = manifest sha)
+bash scripts/release/gate-all.sh > evidence/P16/release-gate.txt (all 8 profile/tier NO-GO, exit 1 expected)
+bash scripts/release/update-checksums.sh (final candidate checksums)
+bash scripts/release/verify-release.sh -> evidence/P16/verify-release.txt (final integrity PASS)
+node scripts/release/manifest.mjs --check
+
+# NOT RUN: cargo/rustc/justrust, npm ci/install, npm audit, npm run compile, npm run test:node,
+# python3 tests/browser.py or any browser/Chromium launch, local/network node publication,
+# multi-host/WAN load, real identities, commits/staging.

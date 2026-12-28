@@ -1,0 +1,39 @@
+# P16 hygiene / secret scan (candidate tree; input pack excluded)
+date: 2026-12-27
+private_key_block_files: []
+jwk_private_d_files: []
+bearer_or_api_key_files: []
+real_secret_hits: none (no private keys/JWK/traveler/node data/API tokens found; detector regex definitions in tools/src are not secrets)
+P16_evidence_machine_path_files: []
+prior_evidence_machine_paths: historical P15/P01/P06/P12/P13 files retained (P15-16 info; not rewritten)
+gitignore_key_patterns_present: True
+gitignore_lines:
+  /target/
+  /node_modules/
+  /.tools/
+  /atlases/
+  *.traveler
+  *.traveler.json
+  /FreeWorld-*.json
+  *.tmp
+  *.zip
+  *.log
+  .DS_Store
+  /.opencode/
+  # Local secrets / keys / node and traveler data (never commit)
+  *.key
+  *.pem
+  *.p12
+  *.pfx
+  *.jks
+  .env
+  .env.*
+  /.keys/
+  /keys/
+  /website-keys/
+  /node-data/
+  /node_data/
+  /host-map/
+  *.pass
+  *.passphrase
+bin/key is public atlas contract id (not signing key): 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3

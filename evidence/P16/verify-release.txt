@@ -1,0 +1,8 @@
+PASS  v1 baseline fixture 56/56 checksums
+PASS  root SHA256SUMS verify candidate tree
+PASS  P00 local gate
+release-manifest.json MATCH (sha256 7f37cf99ef0dc4bafc6c29e582978d2ddfe15ed54a9249d336ddee104ae69e0d)
+PASS  release-manifest.json matches tree
+PASS  contract exports and literal v1 atlas bytes
+PASS  bin/key matches fdev-derived contract ID
+RELEASE VERIFY: PASS (candidate integrity only; gate/release authorization is separate)

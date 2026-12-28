@@ -1,0 +1,5 @@
+FW-051 (P16, canary, both) — UNTESTED / NOT APPROVED
+Approve exact canary scope and recovery contact: explicit separate approval with stop rules, current build ID and time window; approval reference, no secrets.
+- Template prepared at docs/runbooks/canary-approval.md and docs/runbooks/wan-test-ticket.md.
+- Approval reference: blank (none granted). Current build ID is the release-manifest SHA-256, but no time window/stop rules/owners have been approved.
+Status: UNTESTED; canary is NO-GO.

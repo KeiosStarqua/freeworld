@@ -1,0 +1,6 @@
+FW-049 (P16, local, both) — PARTIAL/BLOCKED
+Build twice in clean directories and restore after node restart:
+- Matching release identity achieved for offline JS bundle: two clean builds byte-identical and matched repo artifacts (evidence/P16/build-clean.txt); release-manifest.json + SHA256SUMS generated.
+- Contract exports validated on preserved v1 baseline contract; bin/key matches fdev-derived v1 ID; bin/atlas literal bytes verified.
+- NOT ACHIEVED/BLOCKED: Rust v2/WASM compile/export verification for both features (no permitted cargo/rustc/justrust); no v2 contract/key; restore-after-node-restart durable root trace NOT RUN (no live node/browser session authorized in P16).
+Status per gate: BLOCKED. Do not claim PASS.

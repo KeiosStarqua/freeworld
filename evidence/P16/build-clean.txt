@@ -1,0 +1,12 @@
+Built dist and standalone FreeWorld.html for 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+--- build1 hashes ---
+d4c888289e71f2fc5b83662cf2e2361b841d55c7bb5c0ef80f40fc9e728c6ccf  dist/index.html
+368aad0bde622b74140823c5c8cea425a72317f8142f0a820b83e6a6f30eff6e  dist/world.css
+99a24971ce35c7f60a5cbacee94807914cdb5dadd19ed9e4f6c49708f2331c60  dist/world.js
+972c07d807748e7a3090afec05366a5fea2eac5e77de6613e97bf028dcf6c0cd  FreeWorld.html
+--- build2 hashes ---
+d4c888289e71f2fc5b83662cf2e2361b841d55c7bb5c0ef80f40fc9e728c6ccf  dist/index.html
+368aad0bde622b74140823c5c8cea425a72317f8142f0a820b83e6a6f30eff6e  dist/world.css
+99a24971ce35c7f60a5cbacee94807914cdb5dadd19ed9e4f6c49708f2331c60  dist/world.js
+972c07d807748e7a3090afec05366a5fea2eac5e77de6613e97bf028dcf6c0cd  FreeWorld.html
+CLEAN BUILD DETERMINISM: PASS (2 clean builds match; repo artifacts match)
