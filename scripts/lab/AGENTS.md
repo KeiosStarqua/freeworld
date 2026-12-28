@@ -17,8 +17,8 @@ scenarios with sanitized evidence only.
   partition/heal, process RSS/CPU sampling, disk-byte accounting and fdev
   publish.
 - `scenarios.mjs` — FW-042 topology/fetch and FW-043 partition race/restart
-  runner; writes sanitized evidence to `evidence/P14/` and summaries to
-  `reports/perf/`.
+  runner; writes sanitized evidence to `verification/evidence/P14/` and summaries to
+  `verification/reports/perf/`.
 - `load.mjs` — FW-044 real WebSocket load profile (8 actors/3 nodes, presence
   vs no-presence, active/idle clients, staggered reconnects, closed-loop
   backpressure, safety stop) with raw sanitized NDJSON evidence.
@@ -43,14 +43,14 @@ scenarios with sanitized evidence only.
 ## Work Guidance
 
 - Do not edit shared source modules, root docs, existing scripts or fixtures for
-  lab work; report genuine product bugs in `reports/P14.md`.
+  lab work; report genuine product bugs in `verification/reports/P14.md`.
 - If `unshare -Urn`/iptables is unavailable, fail loudly and mark peer cases
   BLOCKED rather than faking a single-node multi-socket run.
 
 ## Verification
 
-- `scripts/lab/netns.sh node scripts/lab/scenarios.mjs --out reports/perf --evidence evidence/P14`
-- `scripts/lab/netns.sh node scripts/lab/load.mjs --out reports/perf --evidence evidence/P14 --actors 8 --reps 3 --warmup 60 --steady 300 --recovery 60 --presence on --tag fw044`
+- `scripts/lab/netns.sh node scripts/lab/scenarios.mjs --out verification/reports/perf --evidence verification/evidence/P14`
+- `scripts/lab/netns.sh node scripts/lab/load.mjs --out verification/reports/perf --evidence verification/evidence/P14 --actors 8 --reps 3 --warmup 60 --steady 300 --recovery 60 --presence on --tag fw044`
 
 ## Child DOX Index
 

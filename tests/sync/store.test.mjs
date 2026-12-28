@@ -3,11 +3,11 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { createFakeIndexedDB } from './fake-indexeddb.mjs'
 import { MockContractWorld, v1PacketId } from './mock-world.mjs'
-import { session } from '../../src/store.js'
-import { restore } from '../../src/passport.js'
+import { session } from '../../packages/world-client/src/store.js'
+import { restore } from '../../packages/identity/src/passport.js'
 
 const domain = 'freeworld/v1/archipelago'
-const engineWasm = fs.readFileSync('bin/engine.wasm')
+const engineWasm = fs.readFileSync('artifacts/wasm/engine.wasm')
 const writeEvidence = process.env.P04_WRITE_EVIDENCE === '1'
 
 function makeWindow() {
@@ -130,8 +130,8 @@ test('FW-011 lose ACK then reload durable identity: one spend, pending record re
       duplicate_effects: 0,
       outbox_trace: traceEvents.slice(-40),
     }
-    fs.mkdirSync('evidence/P04', { recursive: true })
-    fs.writeFileSync('evidence/P04/fw-011-outbox-trace.json', JSON.stringify(evidence, null, 2) + '\n')
+    fs.mkdirSync('verification/evidence/P04', { recursive: true })
+    fs.writeFileSync('verification/evidence/P04/fw-011-outbox-trace.json', JSON.stringify(evidence, null, 2) + '\n')
   }
   reloaded.close()
 })
@@ -174,9 +174,9 @@ test('FW-012 storage denied: visible temporary status, map export and encrypted 
   await store.commitRestore(staged, { confirmed: true })
   assert.equal(store.pk, restored.pk)
   if (writeEvidence) {
-    fs.mkdirSync('evidence/P04', { recursive: true })
+    fs.mkdirSync('verification/evidence/P04', { recursive: true })
     fs.writeFileSync(
-      'evidence/P04/fw-012-storage-denied.json',
+      'verification/evidence/P04/fw-012-storage-denied.json',
       JSON.stringify(
         {
           scenario: 'FW-012',
@@ -294,9 +294,9 @@ test('FW-014 reconnect after queueing 100 intents and re-open a stale tab: no du
   assert.ok(canonicalHistory === 101 || canonicalHistory === 102, `canonicalHistory=${canonicalHistory} fulfilled=${fulfilled.length} rejected=${rejected.length} r=${JSON.stringify(r1.status)}/${JSON.stringify(r2.status)} msg=${rejected.map(x=>x.reason.message)}`)
   assert.equal(world.updateKeys.every((k) => k.code === world.fullKey.code), true)
   if (writeEvidence) {
-    fs.mkdirSync('evidence/P04', { recursive: true })
+    fs.mkdirSync('verification/evidence/P04', { recursive: true })
     fs.writeFileSync(
-      'evidence/P04/fw-014-reconnect-trace.json',
+      'verification/evidence/P04/fw-014-reconnect-trace.json',
       JSON.stringify(
         {
           scenario: 'FW-014',
@@ -333,8 +333,8 @@ test('switch identities and duplicate notifications: new acts use new author, hi
   const world = new MockContractWorld()
   const win = makeWindow()
   const { testIdentity } = await import('../fixtures/identity.mjs')
-  const { backup } = await import('../../src/passport.js')
-  const { sign } = await import('../../src/core.js')
+  const { backup } = await import('../../packages/identity/src/passport.js')
+  const { sign } = await import('../../packages/wasm-bindings/src/core.js')
   const first = await testIdentity('p04/switch/first')
   const second = await testIdentity('p04/switch/second')
   const password = 'switch identity passphrase'
@@ -378,8 +378,8 @@ test('inject a parent after saving an orphan: signed orphan is recovered and app
   const world = new MockContractWorld()
   const win = makeWindow()
   const { testIdentity } = await import('../fixtures/identity.mjs')
-  const { sign } = await import('../../src/core.js')
-  const { authenticatedId } = await import('../../src/sync/packet.js')
+  const { sign } = await import('../../packages/wasm-bindings/src/core.js')
+  const { authenticatedId } = await import('../../packages/freenet-client/src/packet.js')
   const alice = await testIdentity('p04/orphan/parent')
   const bob = await testIdentity('p04/orphan/child')
   const parent = await sign(alice, domain, 'haven', 'root', { Name: 'Parent' })

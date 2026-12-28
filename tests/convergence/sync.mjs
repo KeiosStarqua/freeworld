@@ -1,6 +1,6 @@
-// Test-only JS mirror of rules/v2/sync.rs (P03 summaries, deltas, merges).
+// Test-only JS mirror of contracts/legacy-world/src/v2/sync.rs (P03 summaries, deltas, merges).
 // Production durable authority remains Rust; framing must stay byte-identical
-// to the Rust implementation documented in docs/protocol-v2.md P03 section.
+// to the Rust implementation documented in protocols/world/v2/specification.md P03 section.
 import crypto from 'node:crypto'
 import { profileId, sha256Hex } from '../v2/codec.mjs'
 

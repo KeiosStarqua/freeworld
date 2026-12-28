@@ -1,4 +1,4 @@
-// Same synchronous JSON ABI as src/core.js, with stage timings and WASM
+// Same synchronous JSON ABI as packages/wasm-bindings/src/core.js, with stage timings and WASM
 // memory page visibility for P01 measurements. Test/benchmark only.
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()

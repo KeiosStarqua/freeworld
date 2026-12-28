@@ -24,4 +24,4 @@ Atomic inventory and escrow changes must not span independent Freenet contracts 
 
 ## Evidence
 
-`README.md`, `ARCHITECTURE.md`, `ROADMAP.json` (P08 scope), and `reports/P00.json`.
+`README.md`, `ARCHITECTURE.md`, `ROADMAP.json` (P08 scope), and `verification/reports/P00.json`.

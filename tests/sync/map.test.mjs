@@ -9,18 +9,18 @@ import {
   prepareMapImport,
   previewMapImport,
   validateMapExport,
-} from '../../src/sync/map-import.js'
+} from '../../packages/world-client/src/sync/map-import.js'
 import {
   atomicWriteFile,
   predecessorPath,
   recoverPredecessor,
-} from '../../src/sync/atomic-file.js'
+} from '../../packages/world-client/src/sync/atomic-file.js'
 import {
   durableHostEvents,
   validateHostDomain,
   validateHostMap,
-} from '../../src/sync/map-file.js'
-import { ProjectionBridge, cspAllowsWorker } from '../../src/sync/projection.js'
+} from '../../packages/world-client/src/sync/map-file.js'
+import { ProjectionBridge, cspAllowsWorker } from '../../packages/world-client/src/sync/projection.js'
 
 const domain = 'freeworld/v1/archipelago'
 const durable = {

@@ -12,7 +12,7 @@ procedures only; no deployment authorization.
 - `rollback-recovery.md` — stop/preserve/restore/rollback decisions and FW-050 rehearsal procedure.
 - `wan-test-ticket.md` — FW-045/FW-051 ticket template for a separately approved WAN/pilot or canary.
 - `canary-approval.md` — exact canary scope, stop rules, build ID and approval reference template.
-- `incident-moderation.md` — incident response and references to `reports/P07-moderation-runbook.md`.
+- `incident-moderation.md` — incident response and references to `verification/reports/P07-moderation-runbook.md`.
 - `migration-recovery.md` — v1 preservation, v2 opt-in migration/archive restore and review rules.
 - `player-guide-vi.md` — Vietnamese player guide (solo, shared Open, saves, privacy, limits).
 - `consent-and-support.md` — consent statement, retained data, support process and change log.

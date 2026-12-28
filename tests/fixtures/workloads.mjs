@@ -1,11 +1,11 @@
 // Deterministic synthetic workloads for P01. Packets are regenerated from fixed
 // test-only identities and action recipes; no private key material is stored.
 import fs from 'node:fs'
-import { sign } from '../../src/core.js'
+import { sign } from '../../packages/wasm-bindings/src/core.js'
 import { testIdentities, packetId } from './identity.mjs'
 import { sha256Hex } from './canonical.mjs'
 
-export const DOMAIN = fs.readFileSync('bin/atlas', 'utf8')
+export const DOMAIN = fs.readFileSync('artifacts/genesis/atlas', 'utf8')
 export const WORKLOAD_KINDS = ['linear-name', 'branching-8', 'realistic-mix']
 export const WORKLOAD_SIZES = [10, 100, 500, 2000, 10000]
 export const MIX_PATTERN = [

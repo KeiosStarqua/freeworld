@@ -16,12 +16,12 @@ import {
   recallLanding, restOpen, routeFromDirections, routeStepCount, simulatePrediction,
   spendAction, spendMovement, stewarded, stepCost, validateRoute,
   validateSpatialIntent, validateStep, worldFromRealm,
-} from '../../src/motion/index.js'
+} from '../../packages/motion/src/index.js'
 
 const PK = 'a'.repeat(64)
 const PROFILE = { seed: 7351, yield_rate: 1, grow: 2, commons: false }
 const writeEvidence = process.env.P06_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P06')
+const evidenceDir = path.resolve('verification/evidence/P06')
 if (writeEvidence) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidenceFile(name, data) {
   if (!writeEvidence) return

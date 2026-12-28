@@ -1,9 +1,9 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import { connect } from '../src/network.js'
-import { newIdentity, sign, createEngine } from '../src/core.js'
-const domain = fs.readFileSync('bin/atlas', 'utf8'),
-  key = fs.readFileSync('bin/key', 'utf8').trim()
+import { connect } from '../packages/freenet-client/src/network.js'
+import { newIdentity, sign, createEngine } from '../packages/wasm-bindings/src/core.js'
+const domain = fs.readFileSync('artifacts/genesis/atlas', 'utf8'),
+  key = fs.readFileSync('artifacts/keys/key', 'utf8').trim()
 const url = 'ws://127.0.0.1:' + process.env.FW_PORT + '/v1/contract/command'
 const received = []
 const a = await connect(url, key, () => {}),
@@ -12,7 +12,7 @@ const alice = await newIdentity(),
   bob = await newIdentity()
 const p = await sign(alice, domain, 'haven', 'root', { Gather: [0, 7] })
 const q = await sign(bob, domain, 'haven', 'root', { Gather: [2, 7] })
-const engine = await createEngine(fs.readFileSync('bin/engine.wasm'), domain)
+const engine = await createEngine(fs.readFileSync('artifacts/wasm/engine.wasm'), domain)
 const capture = async (name) =>
   fs.writeFileSync(process.env.FW_NODE_DIR + '/' + name, await b.read())
 await a.send([p])

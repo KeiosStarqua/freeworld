@@ -4,7 +4,7 @@ import {
   DurableTransportClient,
   StaleGenerationError,
   TimeoutError,
-} from '../../src/sync/transport.js'
+} from '../../packages/freenet-client/src/transport.js'
 
 function packet(n) {
   return {

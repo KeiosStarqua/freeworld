@@ -31,13 +31,15 @@ const listDigest = (files) => {
   return sha256(Buffer.from(text + '\n'))
 }
 const sourceFiles = [
-  ...walk('rules'),
-  ...walk('src'),
+  ...walk('apps'),
+  ...walk('packages'),
+  ...walk('contracts/legacy-world'),
+  ...walk('contracts/world-chat'),
   ...walk('content'),
   ...walk('examples'),
-  ...walk('balance'),
-  'scripts/build.mjs',
-  'scripts/compile.sh',
+  'scripts/build/build.mjs',
+  'scripts/build/compile.sh',
+  'scripts/build/compile-chat.sh',
   'package.json',
   'package-lock.json',
   'Cargo.toml',
@@ -46,37 +48,38 @@ const sourceFiles = [
   'third_party/NOTICES.txt',
   'tests/fixtures/reed-landing.v1.json',
   'tests/fixtures/reed-landing.expected.json',
-  'docs/protocol-v2.md',
-  'bin/atlas',
-  'bin/engine.wasm',
-  'bin/contract.wasm',
-  'bin/key',
-  'bin/genesis.json',
+  'protocols/world/v2/specification.md',
+  'protocols/world-storage/v1/specification.md',
+  'artifacts/genesis/atlas',
+  'artifacts/wasm/engine.wasm',
+  'artifacts/wasm/contract.wasm',
+  'artifacts/keys/key',
+  'artifacts/genesis/genesis.json',
   'fixtures/v1-baseline/SHA256SUMS',
 ]
 const artifactPaths = [
-  'FreeWorld.html',
-  'dist/index.html',
-  'dist/world.css',
-  'dist/world.js',
-  'bin/atlas',
-  'bin/key',
-  'bin/engine.wasm',
-  'bin/contract.wasm',
-  'bin/genesis.json',
+  'artifacts/web/FreeWorld.html',
+  'artifacts/web/index.html',
+  'artifacts/web/world.css',
+  'artifacts/web/world.js',
+  'artifacts/genesis/atlas',
+  'artifacts/keys/key',
+  'artifacts/wasm/engine.wasm',
+  'artifacts/wasm/contract.wasm',
+  'artifacts/genesis/genesis.json',
   'examples/Reed-Landing.json',
   'third_party/NOTICES.txt',
 ]
 const artifacts = Object.fromEntries(
   artifactPaths.map((p) => [p, fileDigest(p)]),
 )
-const key = fs.readFileSync(abs('bin/key'), 'utf8').trim()
-const atlasBuffer = fs.readFileSync(abs('bin/atlas'))
+const key = fs.readFileSync(abs('artifacts/keys/key'), 'utf8').trim()
+const atlasBuffer = fs.readFileSync(abs('artifacts/genesis/atlas'))
 const domain = atlasBuffer.toString('utf8')
-if (!/^[1-9A-HJ-NP-Za-km-z]{42,45}$/.test(key)) throw new Error('Invalid bin/key')
+if (!/^[1-9A-HJ-NP-Za-km-z]{42,45}$/.test(key)) throw new Error('Invalid artifacts/keys/key')
 if (atlasBuffer.length !== 24 || domain !== 'freeworld/v1/archipelago')
   throw new Error('Unexpected v1 atlas bytes')
-const wasm = new WebAssembly.Module(fs.readFileSync(abs('bin/contract.wasm')))
+const wasm = new WebAssembly.Module(fs.readFileSync(abs('artifacts/wasm/contract.wasm')))
 const exported = WebAssembly.Module.exports(wasm).map((e) => e.name)
 const requiredExports = [
   'validate_state',
@@ -148,8 +151,8 @@ const manifest = {
     },
   },
   contract: {
-    contractWasm: fileDigest('bin/contract.wasm'),
-    browserWasm: fileDigest('bin/engine.wasm'),
+    contractWasm: fileDigest('artifacts/wasm/contract.wasm'),
+    browserWasm: fileDigest('artifacts/wasm/engine.wasm'),
     contractExports: requiredExports,
     contractExportsVerified: true,
     contractAllExports: exported,
@@ -157,7 +160,7 @@ const manifest = {
     atlasDomain: domain,
     atlasBytes: atlasBuffer.length,
     fdevVersion: '0.3.344',
-    keyDerivation: 'fdev get-contract-id --code bin/contract.wasm --parameters bin/atlas',
+    keyDerivation: 'fdev get-contract-id --code artifacts/wasm/contract.wasm --parameters artifacts/genesis/atlas',
     v2ContractBuilt: false,
     wasmProvenance:
       'unchanged v1 baseline artifacts (fixtures/v1-baseline); v2 Rust/WASM build BLOCKED (no permitted toolchain)',
@@ -183,7 +186,7 @@ const manifest = {
     cargoPackagesMissingNotice: cargoPackages
       .filter((p) => !p.noticeListed)
       .map((p) => `${p.name}-${p.version}`),
-    sbom: 'evidence/P16/sbom.json',
+    sbom: 'verification/evidence/P16/sbom.json',
     advisoryAudit: 'UNTESTED/BLOCKED (offline; npm audit/Cargo advisory unavailable)',
   },
   build: {
@@ -196,29 +199,29 @@ const manifest = {
     freenet: '1.0.0 (7907b3fce619)',
     fdev: '0.3.344',
     commands: [
-      'npm run build (scripts/build.mjs, offline esbuild)',
+      'npm run build (scripts/build/build.mjs, offline esbuild)',
       'scripts/release/build-clean.sh (two clean directories)',
       'scripts/release/update-checksums.sh',
       'node scripts/release/manifest.mjs',
     ],
     reproducibility:
-      'two clean JS builds matched byte-for-byte and matched repo dist/FreeWorld.html (evidence/P16/build-clean.txt); contract/browser WASM are preserved v1 baseline and were not rebuilt',
+      'two clean JS builds matched byte-for-byte and matched repo artifacts/web/FreeWorld.html (verification/evidence/P16/build-clean.txt); contract/browser WASM are preserved v1 baseline and were not rebuilt',
     rustCompile: 'BLOCKED (cargo/rustc/justrust not permitted in this environment)',
   },
   tests: {
-    auditLog: 'evidence/P16/all-node-tests.txt',
+    auditLog: 'verification/evidence/P16/all-node-tests.txt',
     nodeResult:
-      '192 pass / 0 fail (Node v22.23.4; includes P14 lab model tests; see evidence/P16/all-node-tests.txt)',
+      '192 pass / 0 fail (Node v22.23.4; includes P14 lab model tests; see verification/evidence/P16/all-node-tests.txt)',
     browser: 'UNTESTED/BLOCKED (Playwright missing)',
     rustNativeWasm: 'BLOCKED (no permitted Rust toolchain)',
   },
   releaseAuthorized: false,
-  decisionPointer: 'reports/release/DECISION.md',
+  decisionPointer: 'verification/reports/release/DECISION.md',
   gate: {
-    acceptance: 'acceptance.csv',
-    resultsOpen: 'results-open.csv',
-    resultsStewarded: 'results-stewarded.csv',
-    tool: 'tools/gate.py',
+    acceptance: 'verification/acceptance/acceptance.csv',
+    resultsOpen: 'verification/results/open.csv',
+    resultsStewarded: 'verification/results/stewarded.csv',
+    tool: 'tools/verification/gate.py',
     decisions: {
       open: {
         local: 'NO-GO',
@@ -236,26 +239,26 @@ const manifest = {
   },
   checksumsFile: 'SHA256SUMS',
 }
-const outPath = abs('release-manifest.json')
+const outPath = abs('artifacts/manifests/release-manifest.json')
 if (process.argv.includes('--check')) {
   if (!fs.existsSync(outPath)) {
-    console.error('release-manifest.json missing')
+    console.error('artifacts/manifests/release-manifest.json missing')
     process.exit(1)
   }
   const current = JSON.parse(fs.readFileSync(outPath, 'utf8'))
   if (JSON.stringify(current) !== JSON.stringify(manifest)) {
-    console.error('release-manifest.json differs from current candidate tree')
+    console.error('artifacts/manifests/release-manifest.json differs from current candidate tree')
     for (const k of new Set([...Object.keys(current), ...Object.keys(manifest)]))
       if (JSON.stringify(current[k]) !== JSON.stringify(manifest[k]))
         console.error(`mismatch: ${k}`)
     process.exit(1)
   }
   console.log(
-    `release-manifest.json MATCH (sha256 ${sha256(fs.readFileSync(outPath))})`,
+    `artifacts/manifests/release-manifest.json MATCH (sha256 ${sha256(fs.readFileSync(outPath))})`,
   )
   process.exit(0)
 }
 fs.writeFileSync(outPath, JSON.stringify(manifest, null, 2) + '\n')
 console.log(
-  `Wrote release-manifest.json (sha256 ${sha256(fs.readFileSync(outPath))})`,
+  `Wrote artifacts/manifests/release-manifest.json (sha256 ${sha256(fs.readFileSync(outPath))})`,
 )

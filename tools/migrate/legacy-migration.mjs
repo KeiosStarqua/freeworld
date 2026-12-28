@@ -5,7 +5,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createEngine } from '../../src/core.js'
+import { createEngine } from '../../packages/wasm-bindings/src/core.js'
 import {
   P09Error, fail, canonicalJson, sha256Hex, isHex64, verifyEd25519,
   RULES_VERSION, TERRAIN_VERSION, validateProfile, profileIdOf, intentDomain, genesisDigest,

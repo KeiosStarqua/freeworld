@@ -12,9 +12,9 @@ P09 Node tests and JS mirror checks for FW-028..FW-031: legacy v1 migration, arc
 
 ## Local Contracts
 
-- JS mirror is verification scaffolding; durable authority remains Rust (`rules/v2/snapshot.rs` uncompiled/unrun here).
+- JS mirror is verification scaffolding; durable authority remains Rust (`contracts/legacy-world/src/v2/snapshot.rs` uncompiled/unrun here).
 - Synthetic label-derived identities only; no network, publication, private keys or shipped artifact edits.
-- Evidence is written under `evidence/P09/` only when `P09_WRITE_EVIDENCE=1`.
+- Evidence is written under `verification/evidence/P09/` only when `P09_WRITE_EVIDENCE=1`.
 - Keep the pinned vector byte-aligned with Rust snapshot tests; regenerate only with a reviewed snapshot revision.
 
 ## Work Guidance
@@ -24,7 +24,7 @@ P09 Node tests and JS mirror checks for FW-028..FW-031: legacy v1 migration, arc
 
 ## Verification
 
-- `node --test tests/migrations/migrations.test.mjs` — 7 tests expected pass (includes P10/P11 populated re-run writing `evidence/P09/p10-p11-rerun.json`).
+- `node --test tests/migrations/migrations.test.mjs` — 7 tests expected pass (includes P10/P11 populated re-run writing `verification/evidence/P09/p10-p11-rerun.json`).
 - `P09_WRITE_EVIDENCE=1 node --test tests/migrations/migrations.test.mjs` — writes evidence JSON.
 - `node tests/migrations/make-fixtures.mjs` — reproduces pinned snapshot vector.
 

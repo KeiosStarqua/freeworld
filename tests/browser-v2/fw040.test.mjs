@@ -2,30 +2,30 @@
 // independent profiles, harvest, home, barter, concurrent purchase, quest,
 // portal, custom item, traveler recovery, consent flows and persisted conflict
 // across reload. No browser/Playwright is available in this environment; DOM
-// rendering and Playwright remain UNTESTED (see reports/P13.md).
+// rendering and Playwright remain UNTESTED (see verification/reports/P13.md).
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { session } from '../../src/store.js'
-import { createActionAdapter } from '../../src/ui/adapter.js'
+import { session } from '../../packages/world-client/src/store.js'
+import { createActionAdapter } from '../../packages/ui/src/adapter.js'
 import {
   SelectionGuard,
   confirmIdentity,
   createDraftStore,
   createIdentityGate,
-} from '../../src/ui/machine.js'
+} from '../../packages/ui/src/machine.js'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { MockContractWorld } from '../sync/mock-world.mjs'
 import { testIdentity } from '../fixtures/identity.mjs'
-import { sign } from '../../src/core.js'
+import { sign } from '../../packages/wasm-bindings/src/core.js'
 
 const domain = 'freeworld/v1/archipelago'
-const wasmBytes = fs.readFileSync('bin/engine.wasm')
+const wasmBytes = fs.readFileSync('artifacts/wasm/engine.wasm')
 const WRITE = process.env.P13_WRITE_EVIDENCE === '1'
 function writeEvidence(name, data) {
   if (!WRITE) return
-  fs.mkdirSync('evidence/P13', { recursive: true })
-  fs.writeFileSync('evidence/P13/' + name, JSON.stringify(data, null, 2) + '\n')
+  fs.mkdirSync('verification/evidence/P13', { recursive: true })
+  fs.writeFileSync('verification/evidence/P13/' + name, JSON.stringify(data, null, 2) + '\n')
 }
 
 function makeWindow() {

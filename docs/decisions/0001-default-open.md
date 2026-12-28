@@ -22,4 +22,4 @@ FreeWorld v0.2 has two possible release profiles. Open needs no gameplay server 
 
 ## Evidence
 
-`docs/decisions/0010-open-rollback-vs-trusted-settlement.md`, `ROADMAP.json` (`default: "open"`), and `reports/P00.json`.
+`docs/decisions/0010-open-rollback-vs-trusted-settlement.md`, `ROADMAP.json` (`default: "open"`), and `verification/reports/P00.json`.

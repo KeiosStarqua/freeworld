@@ -23,4 +23,4 @@ Gameplay and trade UX must not quietly depend on a trusted operator to decide ou
 
 ## Evidence
 
-`docs/decisions/0001-default-open.md`, `docs/decisions/0002-conditional-stewarded.md`, `ROADMAP.json`, and `reports/P00.json`.
+`docs/decisions/0001-default-open.md`, `docs/decisions/0002-conditional-stewarded.md`, `ROADMAP.json`, and `verification/reports/P00.json`.

@@ -35,7 +35,7 @@ const bob = await testIdentity('v2/bob')
 const cara = await testIdentity('v2/cara')
 const dave = await testIdentity('v2/dave')
 const writeEvidence = process.env.P02_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P02')
+const evidenceDir = path.resolve('verification/evidence/P02')
 if (writeEvidence) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidenceFile(name, data) {
   if (!writeEvidence) return

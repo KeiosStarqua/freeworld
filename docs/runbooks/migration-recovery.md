@@ -37,7 +37,7 @@ node scripts/restore/restore-v2.mjs --help   # archive verify / restore / status
 - Verify archive integrity before activation; a truncated/corrupt archive must be refused
   and the previous good copy retained.
 - Re-run snapshot coverage after P10/P11 fields/content changes (P09 follow-up).
-- Rust snapshot/replay authority in `rules/v2/snapshot.rs` is wired but uncompiled/
+- Rust snapshot/replay authority in `contracts/legacy-world/src/v2/snapshot.rs` is wired but uncompiled/
   unverified in this environment; Node tooling is a mirror, not a production authority.
 - Local node migration/restore rehearsal is **UNTESTED**; no real node/save was touched.
 

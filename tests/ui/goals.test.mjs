@@ -1,15 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { createEngine } from '../../src/core.js'
+import { createEngine } from '../../packages/wasm-bindings/src/core.js'
 import {
   chooseNextGoal,
   createGoalState,
   findStarterAlternative,
   gridLookup,
   starterGoalModel,
-} from '../../src/ui/goals.js'
-import { MotionWorld, findRoute } from '../../src/motion/index.js'
+} from '../../packages/ui/src/goals.js'
+import { MotionWorld, findRoute } from '../../packages/motion/src/index.js'
 
 const pk = 'a'.repeat(64)
 
@@ -60,7 +60,7 @@ test('next goal choice accepts farming, trading, blueprint and ruin only', () =>
 })
 
 test('FW-041: depleted spawn yields nearest reachable alternative or renewable starter activity', async () => {
-  const engine = await createEngine(fs.readFileSync('bin/engine.wasm'), 'freeworld/v1/archipelago')
+  const engine = await createEngine(fs.readFileSync('artifacts/wasm/engine.wasm'), 'freeworld/v1/archipelago')
   const seed = 7351
   const grid = engine('grid', { seed })
   const R = 72

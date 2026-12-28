@@ -2,7 +2,7 @@
 // peer-link state transfer) and FW-043 (60 s partition race, one settlement,
 // equal roots within 60 s, three stable samples, restart from disk, fresh
 // replacement without file transfer).
-// Run via: scripts/lab/netns.sh node scripts/lab/scenarios.mjs --out reports/perf --evidence evidence/P14
+// Run via: scripts/lab/netns.sh node scripts/lab/scenarios.mjs --out verification/reports/perf --evidence verification/evidence/P14
 import fs from 'node:fs'
 import path from 'node:path'
 import {
@@ -10,8 +10,8 @@ import {
   durablePackets, durableRootV1, isPresencePacket, packetIdV1, parsePacketBody,
   sha256Hex, writeEvidenceJson, ENGINE_WASM, DOMAIN, CONTRACT_KEY,
 } from './cluster.mjs'
-import { connect } from '../../src/network.js'
-import { sign, createEngine } from '../../src/core.js'
+import { connect } from '../../packages/freenet-client/src/network.js'
+import { sign, createEngine } from '../../packages/wasm-bindings/src/core.js'
 import { testIdentity } from '../../tests/fixtures/identity.mjs'
 import { projectionDigests } from '../../tests/fixtures/canonical.mjs'
 
@@ -20,8 +20,8 @@ function arg(name, fallback) {
   const i = args.indexOf(`--${name}`)
   return i >= 0 ? args[i + 1] : fallback
 }
-const OUT = arg('out', 'reports/perf')
-const EVIDENCE = arg('evidence', 'evidence/P14')
+const OUT = arg('out', 'verification/reports/perf')
+const EVIDENCE = arg('evidence', 'verification/evidence/P14')
 const ONLY = arg('only', 'both')
 fs.mkdirSync(OUT, { recursive: true })
 fs.mkdirSync(EVIDENCE, { recursive: true })
@@ -965,8 +965,8 @@ async function runFw043() {
   result.timeline_events = timeline.length
   result.poll_events = polls.length
   result.evidence_files = {
-    timeline: 'evidence/P14/fw-043-timeline.ndjson',
-    poll: 'evidence/P14/fw-043-poll.ndjson',
+    timeline: 'verification/evidence/P14/fw-043-timeline.ndjson',
+    poll: 'verification/evidence/P14/fw-043-poll.ndjson',
   }
   writeEvidenceJson(path.join(EVIDENCE, 'fw-043.json'), result)
   writeEvidenceJson(path.join(OUT, 'fw-043.json'), result)

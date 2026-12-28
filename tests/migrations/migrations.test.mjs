@@ -9,7 +9,7 @@ import path from 'node:path'
 import test from 'node:test'
 import zlib from 'node:zlib'
 import { testIdentity } from '../fixtures/identity.mjs'
-import { sign as signV1 } from '../../src/core.js'
+import { sign as signV1 } from '../../packages/wasm-bindings/src/core.js'
 import {
   canonicalJson, sha256Hex, intentDomain, profileIdOf,
   validateProfile, P09Error,
@@ -55,7 +55,7 @@ import {
 import {
   EncounterBook, validateRegistry as validateEncounterRegistry, snapshotEncounter,
   restoreEncounter, journalEntry as encounterJournalEntry, snapshotFields as encounterSnapshotFields,
-} from '../../src/encounters/index.js'
+} from '../../packages/encounters/src/index.js'
 import {
   PROGRESSION_STATE_FIELDS, createProgression, validateContent as validateProgressionContent,
   snapshotProgression, restoreProgression, applyEffect, applyEncounterOutcome,
@@ -64,7 +64,7 @@ import {
 } from '../progression/progression.mjs'
 
 const WRITE = process.env.P09_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P09')
+const evidenceDir = path.resolve('verification/evidence/P09')
 if (WRITE) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidence(name, data) {
   if (!WRITE) return

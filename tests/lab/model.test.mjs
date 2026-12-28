@@ -41,7 +41,7 @@ const profiles = [
   ['stewarded', stewardedProfile],
 ]
 const writeEvidence = process.env.P14_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P14')
+const evidenceDir = path.resolve('verification/evidence/P14')
 if (writeEvidence) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidenceFile(name, data) {
   if (!writeEvidence) return

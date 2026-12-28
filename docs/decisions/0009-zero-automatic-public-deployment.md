@@ -11,7 +11,7 @@ Publication makes the website and atlas publicly discoverable by key. The initia
 - **Zero automatic public deployment.** No build, test, CI job, startup script or agent run publishes the site, atlas, release container or data to the public Freenet network, a public canary or any external host without separate explicit human authorization.
 - `release_authorized` stays `false`; the default release decision is **NO-GO** for public tiers until P16 evidence and separate approvals exist.
 - Local development/testing uses loopback and disposable local nodes with fixed non-public ports. Do not start public load tests, contact people or use real identities.
-- `scripts/publish.sh --network` is a deliberate manual action only; never run it during P00–P15 work.
+- `scripts/freenet/publish.sh --network` is a deliberate manual action only; never run it during P00–P15 work.
 - Each release tier (local alpha, restricted cooperative pilot, public candidate, broad) gets its own pass report and decision. An internal pass never authorizes publication.
 - P16 requires explicit separate approval for any canary/broad step and records it without secrets.
 
@@ -23,4 +23,4 @@ Publication makes the website and atlas publicly discoverable by key. The initia
 
 ## Evidence
 
-`ROADMAP.json` (`release_authorized: false`), `START-HERE.md` gate table, and `reports/P00.json`.
+`ROADMAP.json` (`release_authorized: false`), `START-HERE.md` gate table, and `verification/reports/P00.json`.

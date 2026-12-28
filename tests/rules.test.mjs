@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
-import { createEngine, newIdentity, sign } from '../src/core.js'
-import { backup, restore } from '../src/passport.js'
-const domain = fs.readFileSync('bin/atlas', 'utf8')
-const wasm = fs.readFileSync('bin/engine.wasm')
+import { createEngine, newIdentity, sign } from '../packages/wasm-bindings/src/core.js'
+import { backup, restore } from '../packages/identity/src/passport.js'
+const domain = fs.readFileSync('artifacts/genesis/atlas', 'utf8')
+const wasm = fs.readFileSync('artifacts/wasm/engine.wasm')
 const alice = await newIdentity(),
   bob = await newIdentity(),
   cara = await newIdentity()

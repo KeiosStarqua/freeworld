@@ -1,5 +1,5 @@
 // P10 NPCs and cooperative encounters tests (FW-032, FW-033).
-// Exercises src/encounters (client/test mirror of rules/v2/encounter.rs),
+// Exercises src/encounters (client/test mirror of contracts/legacy-world/src/v2/encounter.rs),
 // P06 motion helpers, P07 visibility helpers and the P08 economy mirror while
 // Rust/WASM compilation is prohibited in this environment.
 import assert from 'node:assert/strict'
@@ -10,13 +10,13 @@ import test from 'node:test'
 import { testIdentity } from '../fixtures/identity.mjs'
 import {
   ACTION_COST, MotionError, MotionWorld, checkInteraction, findRoute,
-} from '../../src/motion/index.js'
+} from '../../packages/motion/src/index.js'
 import {
   ACCOUNT, accountBalance, assertConservation, ensurePlayer, grantSourceReward,
   mintGenesis, newEconomy, sourceReceiptBody, verifyOperatorTick,
 } from '../economy/economy.mjs'
 import { canonicalJson as codecCanonicalJson } from '../v2/codec.mjs'
-import { projectItem } from '../../src/safety/index.js'
+import { projectItem } from '../../packages/safety/src/index.js'
 import {
   ASSIST_BONUS, CONTENT_SCHEMA, ENCOUNTER_FORMAT_VERSION, ENCOUNTER_STATE_FIELDS,
   EncounterBook, EncounterError, MAX_PARTY, MEND_HEAL, NATIVE_ASSETS, PLAYER_ATTACK,
@@ -26,10 +26,10 @@ import {
   resolveTurn, rewardId, sha256Hex, simulateFramePolling, snapshotEncounter,
   restoreEncounter, strikeDamage, validateEntryPath, validateNpcInteraction,
   validateRegistry,
-} from '../../src/encounters/index.js'
+} from '../../packages/encounters/src/index.js'
 
 const WRITE = process.env.P10_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P10')
+const evidenceDir = path.resolve('verification/evidence/P10')
 if (WRITE) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidence(name, data) {
   if (!WRITE) return

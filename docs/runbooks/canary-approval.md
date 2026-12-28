@@ -6,9 +6,9 @@ A canary requires an explicit, separate human approval in addition to technical
 eligibility. This file records the checklist and blank approval fields; do not fill
 them unless the authorized owner actually approves.
 
-- [ ] Gate `tools/gate.py --profile open --tier canary --build <manifest-sha> --results results-open.csv`
+- [ ] Gate `tools/verification/gate.py --profile open --tier canary --build <manifest-sha> --results verification/results/open.csv`
   returns `EVIDENCE COMPLETE — HUMAN REVIEW REQUIRED` (not currently reachable; NO-GO).
-- [ ] Current build ID (`sha256sum release-manifest.json`): `________________`
+- [ ] Current build ID (`sha256sum artifacts/manifests/release-manifest.json`): `________________`
 - [ ] Unique, empty synthetic atlas; disposable synthetic identity only.
 - [ ] Exact scope: allowed hosts, ports, website name and atlas contract ID recorded
   separately (website identifier differs from data contract ID).

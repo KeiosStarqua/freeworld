@@ -1,6 +1,6 @@
 // P03 acceptance tests for FW-008..FW-010 on the JS reference mirror.
 // Rust remains production authority; Rust native/WASM build is BLOCKED in this
-// environment (see reports/P03.md). Evidence writes are gated by
+// environment (see verification/reports/P03.md). Evidence writes are gated by
 // P03_WRITE_EVIDENCE=1.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -50,7 +50,7 @@ const profiles = [
   ['stewarded', stewarded],
 ]
 const writeEvidence = process.env.P03_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P03')
+const evidenceDir = path.resolve('verification/evidence/P03')
 if (writeEvidence) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidenceFile(name, data) {
   if (!writeEvidence) return

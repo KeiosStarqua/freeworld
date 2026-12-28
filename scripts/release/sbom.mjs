@@ -70,7 +70,7 @@ const out = {
 }
 const outPath = process.argv[2]
   ? path.resolve(process.argv[2])
-  : abs('evidence/P16/sbom.json')
+  : abs('verification/evidence/P16/sbom.json')
 fs.mkdirSync(path.dirname(outPath), { recursive: true })
 fs.writeFileSync(outPath, JSON.stringify(out, null, 2) + '\n')
 console.log(

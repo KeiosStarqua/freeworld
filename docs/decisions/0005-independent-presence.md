@@ -24,4 +24,4 @@ Frequent position updates must not drive economic replay, contract state growth 
 
 ## Evidence
 
-`ARCHITECTURE.md`, `ROADMAP.json` (P04 scope), and `reports/P00.json`.
+`ARCHITECTURE.md`, `ROADMAP.json` (P04 scope), and `verification/reports/P00.json`.

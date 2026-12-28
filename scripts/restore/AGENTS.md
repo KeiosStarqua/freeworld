@@ -18,7 +18,7 @@ P09 restore/archive CLI for SnapshotV2 archives and Stewarded certified bundles.
 ## Work Guidance
 
 - Commands print machine-readable JSON; errors use literal codes on stderr and exit code 2.
-- Archive layout: `snapshots/<snapshotDigest>.snapshot`, `active.json`, `predecessor.json`, `rollback-reports/`.
+- Archive layout: `snapshots/<snapshotDigest>.snapshot`, `active.json`, `predecessor.json`, `rollback-verification/reports/`.
 
 ## Verification
 

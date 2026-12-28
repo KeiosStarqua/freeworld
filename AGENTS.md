@@ -80,14 +80,14 @@ Default section order:
 
 - The agent's main job on this repo is to actively develop the FreeWorld game — build new gameplay, fix bugs, polish the browser experience, and keep the Rust rules, WASM builds, and Freenet integration working together.
 - Every task should move the playable game forward; do not stop at documentation, analysis, or scaffolding when implementation is asked for.
-- Keep the game playable in solo mode (`FreeWorld.html` / `npm start`) and consistent across the browser and Freenet contract paths after every change.
+- Keep the game playable in solo mode (`artifacts/web/FreeWorld.html` / `npm start`) and consistent across the browser and Freenet contract paths after every change.
 - Read `README.md`, `ARCHITECTURE.md`, and `VERIFICATION.md` before changing gameplay or trust rules; the determinism and projection rules in `ARCHITECTURE.md` are non-negotiable.
 - Keep docs current: update README / ARCHITECTURE / VERIFICATION and the owning AGENTS.md when behavior, commands, or contracts change.
 
 ### Auto deploy (Keios, 2026-12-29)
 
-- Agents must auto deploy to Freenet for Keios. Standing approval: when a feature or fix is finished and verified, the agent deploys it to the Freenet network node without asking, and does it promptly. This includes network publication (`FW_PORT=7509 bash scripts/publish.sh --network`) and publishing/verifying the world-chat contract when `bin/worldchat.*` exist.
-- Deploy only after build and tests pass; rebuild artifacts and regenerate `SHA256SUMS`/`release-manifest.json` (`update-checksums.sh` then `manifest.mjs`, `verify-release.sh` must pass) so `publish.sh` integrity checks succeed. The P16 tier gate (`gate-all.sh`) is evidence inventory, not a deploy blocker, now that Keios has authorized deployment. If the node is unreachable or a build/verify/publish step fails, stop and report instead of forcing it.
+- Agents must auto deploy to Freenet for Keios. Standing approval: when a feature or fix is finished and verified, the agent deploys it to the Freenet network node without asking, and does it promptly. This includes network publication (`FW_PORT=7509 bash scripts/freenet/publish.sh --network`) and publishing/verifying the world-chat contract when `artifacts/wasm/worldchat.wasm` / `artifacts/keys/worldchat.id` exist.
+- Deploy only after build and tests pass; rebuild artifacts and regenerate `SHA256SUMS`/`artifacts/manifests/release-manifest.json` (`update-checksums.sh` then `manifest.mjs`, `verify-release.sh` must pass) so `publish.sh` integrity checks succeed. The P16 tier gate (`gate-all.sh`) is evidence inventory, not a deploy blocker, now that Keios has authorized deployment. If the node is unreachable or a build/verify/publish step fails, stop and report instead of forcing it.
 - Commit and push first (atomic commits), then deploy, then report the printed website/atlas/world-chat identifiers and what was verified live. Update README/VERIFICATION with the published identifiers.
 - This overrides the "explicit approval" wording in `scripts/AGENTS.md` and `README.md` for Keios's sessions; keep throwaway-identity testing before any first-time publication of a new contract.
 
@@ -127,15 +127,20 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 
 ## Child DOX Index
 
-- `worldchat/AGENTS.md` — separate World-channel Rust/WASM contract (bounded signed public room); outputs `bin/worldchat.*`.
-- `rules/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
-- `src/AGENTS.md` — Browser client: UI, Three.js scene, local store, passport identity, and network layer; bundles into `dist/` and `FreeWorld.html`.
+- `contracts/world-chat/AGENTS.md` — separate World-channel Rust/WASM contract (bounded signed public room); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/keys/worldchat.id`.
+- `contracts/legacy-world/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
+- `packages/` — reusable JS packages (freenet-client, world-client, renderer-three, motion, identity, chat-client, safety, encounters, ui, wasm-bindings); each has its own AGENTS.md.
+- `protocols/README.md` — normative protocol specifications (world/v2, world-storage/v1).
+- `docs/architecture/monorepo.md` — monorepo layout, dependency rules and contract compatibility report.
+- `apps/web/AGENTS.md` — Browser client: UI, Three.js scene, local store, passport identity, and network layer; bundles into `artifacts/web/` and `artifacts/web/FreeWorld.html`.
 - `scripts/AGENTS.md` — Build, compile, host, publish, and local-node tooling.
 - `tests/AGENTS.md` — Rule tests, node integration script, and browser checks.
-- `bin/AGENTS.md` — Compiled WASM artifacts, atlas domain, contract key, and genesis state (generated outputs).
+- `artifacts/AGENTS.md` — Compiled WASM artifacts, atlas domain, public contract IDs, genesis states, built web bundle and release manifest (generated outputs).
+- `verification/README.md` — acceptance, results, evidence and reports archive.
+- `crates/README.md`, `assets/README.md` — planned reusable Rust crates and future runtime assets (no placeholder code).
 - `examples/AGENTS.md` — Shipped starter map data.
 - `docs/AGENTS.md` — Release boundaries: decision records, module ownership, dependency ledger and build manifest plan.
-- `reports/AGENTS.md` — Task handoff reports (`Pxx.md`/`Pxx.json`) with claim statuses, evidence and rollback.
-- `evidence/AGENTS.md` — Raw sanitized verification logs and version records.
+- `verification/reports/AGENTS.md` — Task handoff reports (`Pxx.md`/`Pxx.json`) with claim statuses, evidence and rollback.
+- `verification/evidence/AGENTS.md` — Raw sanitized verification logs and version records.
 - `fixtures/AGENTS.md` — Immutable test/rollback fixtures, including read-only `v1-baseline/`.
 - `tools/AGENTS.md` — Local gate and verification commands.

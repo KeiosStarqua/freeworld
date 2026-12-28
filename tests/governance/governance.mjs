@@ -1,4 +1,4 @@
-// Test-only JS mirror of rules/v2/governance.rs. Production authority remains
+// Test-only JS mirror of contracts/legacy-world/src/v2/governance.rs. Production authority remains
 // Rust; this mirror lets Node verify P07 behavior while Rust builds are blocked.
 import crypto from 'node:crypto'
 import { canonicalJson, profileId, signingDomain } from '../v2/codec.mjs'

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { detectCorrections, diffOutcomes } from '../../src/ui/corrections.js'
+import { detectCorrections, diffOutcomes } from '../../packages/ui/src/corrections.js'
 
 const pk = 'a'.repeat(64)
 const other = 'b'.repeat(64)

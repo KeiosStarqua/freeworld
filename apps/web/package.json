@@ -1,0 +1,22 @@
+{
+  "name": "@freeworld/web",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/dev/serve.mjs",
+    "build": "node ../../scripts/build/build.mjs"
+  },
+  "dependencies": {
+    "@freeworld/world-client": "0.2.0",
+    "@freeworld/freenet-client": "0.2.0",
+    "@freeworld/renderer-three": "0.2.0",
+    "@freeworld/wasm-bindings": "0.2.0",
+    "@freeworld/identity": "0.2.0",
+    "@freeworld/motion": "0.2.0",
+    "@freeworld/chat-client": "0.2.0",
+    "@freeworld/safety": "0.2.0",
+    "@freeworld/encounters": "0.2.0",
+    "@freeworld/ui": "0.2.0"
+  }
+}

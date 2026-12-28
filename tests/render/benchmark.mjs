@@ -13,13 +13,13 @@ import {
   parseChunkId,
   tileKey,
   tileToChunk,
-} from '../../src/render/chunks.js'
-import { WorldDiffTracker } from '../../src/render/worldDiff.js'
-import { ChunkRenderer } from '../../src/render/chunkRenderer.js'
-import { Batch } from '../../src/art.js'
-import { ResourceTracker } from '../../src/render/resources.js'
-import { FrameStats } from '../../src/render/stats.js'
-import { TOUCH_TARGET_MIN_CSS_PX } from '../../src/render/accessibility.js'
+} from '../../packages/renderer-three/src/render/chunks.js'
+import { WorldDiffTracker } from '../../packages/renderer-three/src/render/worldDiff.js'
+import { ChunkRenderer } from '../../packages/renderer-three/src/render/chunkRenderer.js'
+import { Batch } from '../../packages/renderer-three/src/art.js'
+import { ResourceTracker } from '../../packages/renderer-three/src/render/resources.js'
+import { FrameStats } from '../../packages/renderer-three/src/render/stats.js'
+import { TOUCH_TARGET_MIN_CSS_PX } from '../../packages/renderer-three/src/render/accessibility.js'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const fixture = JSON.parse(
@@ -392,7 +392,7 @@ function runFw039() {
     available_local_evidence: {
       touch_target_min_css_px: TOUCH_TARGET_MIN_CSS_PX,
       accessibility_helpers_test: 'tests/render/render.test.mjs (keymap, reduced motion, touch target helper)',
-      proposed_ui_patch: 'reports/P12-ui.patch (not applied: shared UI files owned by P13)',
+      proposed_ui_patch: 'verification/reports/P12-ui.patch (not applied: shared UI files owned by P13)',
       physical_device_metrics: null,
       low_quality_p95_ms: null,
     },

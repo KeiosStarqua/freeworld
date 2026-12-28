@@ -19,8 +19,8 @@ IndexedDB only; no live node, network or real identity is used.
 
 - Do not weaken existing tests. Findings fixed by P15 remediation are asserted
   as normal passing tests; do not re-add `todo` markers for them.
-- Source fixes for P15 are recorded in `reports/P15-remediation.md`; original
-  review reports under `reports/security/` and `reports/P15.md` stay untouched.
+- Source fixes for P15 are recorded in `verification/reports/P15-remediation.md`; original
+  review reports under `verification/reports/security/` and `verification/reports/P15.md` stay untouched.
 
 ## Verification
 

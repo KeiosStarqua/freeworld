@@ -13,19 +13,19 @@ import {
   parseChunkId,
   tileChunkId,
   tileToChunk,
-} from '../../src/render/chunks.js'
-import { WorldDiffTracker } from '../../src/render/worldDiff.js'
-import { InstanceIndex } from '../../src/render/instanceIndex.js'
+} from '../../packages/renderer-three/src/render/chunks.js'
+import { WorldDiffTracker } from '../../packages/renderer-three/src/render/worldDiff.js'
+import { InstanceIndex } from '../../packages/renderer-three/src/render/instanceIndex.js'
 import {
   LOD_FULL,
   LOD_IMPOSTOR,
   LOD_SIMPLIFIED,
   lodForDistance,
-} from '../../src/render/lod.js'
-import { QUALITY_LEVELS, QualityGovernor } from '../../src/render/quality.js'
-import { FrameBudget, SliceScheduler } from '../../src/render/scheduler.js'
-import { ResourceTracker } from '../../src/render/resources.js'
-import { FrameStats, nearestRank } from '../../src/render/stats.js'
+} from '../../packages/renderer-three/src/render/lod.js'
+import { QUALITY_LEVELS, QualityGovernor } from '../../packages/renderer-three/src/render/quality.js'
+import { FrameBudget, SliceScheduler } from '../../packages/renderer-three/src/render/scheduler.js'
+import { ResourceTracker } from '../../packages/renderer-three/src/render/resources.js'
+import { FrameStats, nearestRank } from '../../packages/renderer-three/src/render/stats.js'
 import {
   DEFAULT_KEY_BINDINGS,
   Keymap,
@@ -34,9 +34,9 @@ import {
   meetsTouchTarget,
   prefersReducedMotion,
   saveKeymap,
-} from '../../src/render/accessibility.js'
-import { Batch, plant, structure, traveller } from '../../src/art.js'
-import { ChunkRenderer } from '../../src/render/chunkRenderer.js'
+} from '../../packages/renderer-three/src/render/accessibility.js'
+import { Batch, plant, structure, traveller } from '../../packages/renderer-three/src/art.js'
+import { ChunkRenderer } from '../../packages/renderer-three/src/render/chunkRenderer.js'
 
 test('chunk math uses floor((tile + 72) / 16)', () => {
   assert.equal(tileToChunk(-72), 0)
@@ -517,8 +517,8 @@ test('scene integration uses chunk diffing, 4 ms slices and context-loss recover
   const path = await import('node:path')
   const { fileURLToPath } = await import('node:url')
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
-  const scene = fs.readFileSync(path.join(root, 'src/scene.js'), 'utf8')
-  const art = fs.readFileSync(path.join(root, 'src/art.js'), 'utf8')
+  const scene = fs.readFileSync(path.join(root, 'packages/renderer-three/src/scene.js'), 'utf8')
+  const art = fs.readFileSync(path.join(root, 'packages/renderer-three/src/art.js'), 'utf8')
   assert.equal(scene.includes('JSON.stringify'), false)
   assert.ok(scene.includes('WorldDiffTracker'))
   assert.ok(scene.includes('ChunkRenderer'))

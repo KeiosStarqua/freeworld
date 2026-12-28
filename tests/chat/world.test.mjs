@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { newIdentity } from '../../src/core.js'
-import { session } from '../../src/store.js'
+import { newIdentity } from '../../packages/wasm-bindings/src/core.js'
+import { session } from '../../packages/world-client/src/store.js'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { MockContractWorld } from '../sync/mock-world.mjs'
 import {
   ChatChannel, ChatError, WORLD_ROOM, WorldChatTransport, chatContext, signChat,
-} from '../../src/chat/index.js'
+} from '../../packages/chat-client/src/index.js'
 
 const ctx = chatContext(WORLD_ROOM)
 const until = async (fn, label = 'condition') => {
@@ -221,7 +221,7 @@ test('store wires a World channel for shared sessions only, never into exports',
   const base = (shared) => ({
     domain: 'freeworld/v1/archipelago',
     key: gameWorld.key,
-    wasmBytes: fs.readFileSync('bin/engine.wasm'),
+    wasmBytes: fs.readFileSync('artifacts/wasm/engine.wasm'),
     indexedDB: createFakeIndexedDB(),
     location: { pathname: '/v1/contract/web/' + gameWorld.key, protocol: 'http:', host: '127.0.0.1:7510' },
     window: new EventTarget(),

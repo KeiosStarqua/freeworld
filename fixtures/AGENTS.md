@@ -11,7 +11,7 @@ Immutable baseline and test fixtures used for rollback and deterministic verific
 
 ## Local Contracts
 
-- `v1-baseline/` is immutable: do not edit, regenerate or add/remove files. Preserve `bin/atlas` literal 24 bytes with no trailing newline and both WASM modules.
+- `v1-baseline/` is immutable: do not edit, regenerate or add/remove files. Preserve `fixtures/v1-baseline/bin/atlas` literal 24 bytes with no trailing newline and both WASM modules.
 - Never store production identities, private keys, node data or live secrets in fixtures.
 - Test-only identities must be synthetic and never reused for deployment.
 
@@ -22,7 +22,7 @@ Immutable baseline and test fixtures used for rollback and deterministic verific
 ## Verification
 
 - `(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)` — 56 listed files OK (57 total entries).
-- `bash tools/local-gate.sh` — checks file count, digest, sorted file list, literal `bin/atlas`, read-only mode and secret scan.
+- `bash tools/verification/local-gate.sh` — checks file count, digest, sorted file list, literal `fixtures/v1-baseline/bin/atlas`, read-only mode and secret scan.
 
 ## Child DOX Index
 

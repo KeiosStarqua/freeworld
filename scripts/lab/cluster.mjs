@@ -9,9 +9,9 @@ import { spawn, spawnSync } from 'node:child_process'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 export const ROOT = process.cwd()
-export const DOMAIN = fs.readFileSync(path.join(ROOT, 'bin/atlas'), 'utf8')
-export const CONTRACT_KEY = fs.readFileSync(path.join(ROOT, 'bin/key'), 'utf8').trim()
-export const ENGINE_WASM = fs.readFileSync(path.join(ROOT, 'bin/engine.wasm'))
+export const DOMAIN = fs.readFileSync(path.join(ROOT, 'artifacts/genesis/atlas'), 'utf8')
+export const CONTRACT_KEY = fs.readFileSync(path.join(ROOT, 'artifacts/keys/key'), 'utf8').trim()
+export const ENGINE_WASM = fs.readFileSync(path.join(ROOT, 'artifacts/wasm/engine.wasm'))
 
 export function sha256Hex(value) {
   return crypto
@@ -43,7 +43,7 @@ export function durablePackets(packets) {
 }
 
 // Canonical v1 durable set root: move packets keyed by first 16-byte ID,
-// deterministic higher-signature tie break (matches rules/lib.rs Log::append),
+// deterministic higher-signature tie break (matches contracts/legacy-world/src/lib.rs Log::append),
 // sorted by ID. Presence is excluded from durable roots.
 export function durableRootV1(packets) {
   const map = new Map()
@@ -493,12 +493,12 @@ export class LabCluster {
         '--timeout',
         '45',
         '--code',
-        'bin/contract.wasm',
+        'artifacts/wasm/contract.wasm',
         '--parameters',
-        'bin/atlas',
+        'artifacts/genesis/atlas',
         'contract',
         '--state',
-        'bin/genesis.json',
+        'artifacts/genesis/genesis.json',
       ],
       { cwd: ROOT, encoding: 'utf8', timeout: 60000 },
     )

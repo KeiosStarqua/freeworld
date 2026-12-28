@@ -1,8 +1,8 @@
 // P09 SnapshotV2 format, archive container, Open checkpoint rules and Stewarded
 // certified bundles. This is the runnable JS mirror; Rust authority lives in
-// rules/v2/snapshot.rs (uncompiled in this environment).
+// contracts/legacy-world/src/v2/snapshot.rs (uncompiled in this environment).
 // Additive snapshot schema revision: freeworld.snapshot.p09.v1. Protocol fixture
-// version 1 and docs/protocol-v2.md are not reinterpreted.
+// version 1 and protocols/world/v2/specification.md are not reinterpreted.
 import zlib from 'node:zlib'
 import fs from 'node:fs'
 import {

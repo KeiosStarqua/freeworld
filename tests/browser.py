@@ -5,7 +5,7 @@ import os,sys
 with sync_playwright() as pw:
     cli=os.getenv("FW_CHROMIUM")
     browser=pw.chromium.launch(executable_path=cli or None,args=["--enable-unsafe-swiftshader","--disable-dev-shm-usage"])
-    url=sys.argv[1] if len(sys.argv)>1 else Path('FreeWorld.html').resolve().as_uri()
+    url=sys.argv[1] if len(sys.argv)>1 else Path('artifacts/web/FreeWorld.html').resolve().as_uri()
     network=len(sys.argv)>1
     errors=[]
     def load():

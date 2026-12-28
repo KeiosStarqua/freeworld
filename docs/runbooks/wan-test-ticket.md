@@ -10,7 +10,7 @@ lab, a low-volume public canary and broad publication are distinct approvals.
 | --- | --- | --- |
 | Tier / scope | private multi-host lab · low-volume public canary · broad | undecided |
 | Profile | `open` (default) · `stewarded` (needs P05, unsupported) | open only |
-| Build identity | `sha256sum release-manifest.json` + `SHA256SUMS` digest | fill from current manifest |
+| Build identity | `sha256sum artifacts/manifests/release-manifest.json` + `SHA256SUMS` digest | fill from current manifest |
 | Participants | named owners/reviewers (no secrets) | TBD |
 | Machines/hosts | owned hosts, isolated node dirs/ports, network topology | TBD |
 | Time window | start/end timestamp + timezone | TBD |
@@ -29,7 +29,7 @@ lab, a low-volume public canary and broad publication are distinct approvals.
 1. Gate decision is GO for the exact tier/profile/build from a real gate run, not just
    a plan.
 2. Rust v2/WASM build is available for the intended profile (currently **BLOCKED**);
-   contract exports and derived key verified; `release-manifest.json` matches tree.
+   contract exports and derived key verified; `artifacts/manifests/release-manifest.json` matches tree.
 3. P15 high findings resolved/re-reviewed (currently P15-08/P15-10 remain open; P15-09
    addressed by P16 rebuild/manifest but requires re-review).
 4. Named hosts/participants, sanitized evidence collection, cleanup and stop procedure

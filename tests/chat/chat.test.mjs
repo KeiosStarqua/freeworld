@@ -1,13 +1,13 @@
 // Ephemeral chat: limits, throttle, escaping, bad-packet rejection, mute/block.
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { newIdentity } from '../../src/core.js'
-import { createPreferences, escapeHtml } from '../../src/safety/index.js'
+import { newIdentity } from '../../packages/wasm-bindings/src/core.js'
+import { createPreferences, escapeHtml } from '../../packages/safety/src/index.js'
 import {
   ChatChannel, ChatError, ChatHistory, InboundLimiter, LocalChatTransport, SendThrottle,
   TabChatTransport, chatBody, chatContext, chatReportInput, normalizeChatText, signChat,
   verifyChat, MAX_CHAT_CHARS,
-} from '../../src/chat/index.js'
+} from '../../packages/chat-client/src/index.js'
 
 const ctx = chatContext('test-world')
 const clock = (start = 1_700_000_000_000) => {

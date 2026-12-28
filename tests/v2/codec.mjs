@@ -1,4 +1,4 @@
-// Test/fixture mirror of rules/v2/codec.rs and rules/v2/profile.rs.
+// Test/fixture mirror of contracts/legacy-world/src/v2/codec.rs and contracts/legacy-world/src/v2/profile.rs.
 // It is a normative reference for the JS signing bridge and golden vectors;
 // production durable effects remain Rust-owned.
 import crypto from 'node:crypto'

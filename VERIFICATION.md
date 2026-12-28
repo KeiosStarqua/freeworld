@@ -20,51 +20,51 @@ Tested on Linux x86-64 on 27 December 2026 with the Freenet 1.0.0 release, fdev 
 | Check | Observed result |
 | --- | --- |
 | v2 JS signing bridge + reference tests | `P02_WRITE_EVIDENCE=1 node --test tests/v2/protocol.test.mjs`: 9 pass, 0 fail. Covers profile/domain and 21 byte-exact golden vectors, NFC decomposition rejection, malformed/oversized/wrong-context rejection, FW-004..FW-007, concurrent buys, edge codes and 1,000 seeded traces. |
-| FW-004 duplicate/wrong context | 3 duplicate packets -> 1 effect/history entry, wood 3; wrong-context packet `BAD_DOMAIN`, state/roots unchanged and zero effects alone (`evidence/P02/fw-004.json`). |
-| FW-005 all 24 orders | 24/24 permutations identical game/protocol roots, order, outcomes, effects and inventory; item drift 0 (`evidence/P02/fw-005-permutations.json`). |
-| FW-006 author fork | 120/120 arrival orders identical: canonical seq2 contender applied, loser `SEQ_CONFLICT`; only canonical child applied, losing child `BAD_PREV` (`evidence/P02/fw-006-fork.json`). |
-| FW-007 pending restart | Child before parent stays `Pending` through restart (persisted 482-byte packet JSON), then executes once after parent via plan/commit; duplicates change nothing (`evidence/P02/fw-007-restart-trace.json`). |
-| Seeded random traces | 1,000/1,000 equal roots, outcomes/effects and order under two shuffled arrivals; 7,505 unique events including 200 pending traces, 334 injected wrong-context admission rejections (`evidence/P02/random-traces-summary.json`, `random-traces.ndjson`). |
-| v1 regression | v1 fixture 56/56 checksums OK; v1 rules tests 11/11 pass; Reed Landing fixture tests 5/5 pass (`evidence/P02/v1-*.txt`). No v1 binaries/artifacts changed. |
-| Rust native/contract tests, WASM compile, v2 WASM vectors | **BLOCKED**: local cargo/rustc/build execution prohibited and justrust unavailable; `rules/v2` Rust tests are checked in but unrun, and the JS mirror is verification scaffolding, not a Rust/WASM pass. |
+| FW-004 duplicate/wrong context | 3 duplicate packets -> 1 effect/history entry, wood 3; wrong-context packet `BAD_DOMAIN`, state/roots unchanged and zero effects alone (`verification/evidence/P02/fw-004.json`). |
+| FW-005 all 24 orders | 24/24 permutations identical game/protocol roots, order, outcomes, effects and inventory; item drift 0 (`verification/evidence/P02/fw-005-permutations.json`). |
+| FW-006 author fork | 120/120 arrival orders identical: canonical seq2 contender applied, loser `SEQ_CONFLICT`; only canonical child applied, losing child `BAD_PREV` (`verification/evidence/P02/fw-006-fork.json`). |
+| FW-007 pending restart | Child before parent stays `Pending` through restart (persisted 482-byte packet JSON), then executes once after parent via plan/commit; duplicates change nothing (`verification/evidence/P02/fw-007-restart-trace.json`). |
+| Seeded random traces | 1,000/1,000 equal roots, outcomes/effects and order under two shuffled arrivals; 7,505 unique events including 200 pending traces, 334 injected wrong-context admission rejections (`verification/evidence/P02/random-traces-summary.json`, `random-traces.ndjson`). |
+| v1 regression | v1 fixture 56/56 checksums OK; v1 rules tests 11/11 pass; Reed Landing fixture tests 5/5 pass (`verification/evidence/P02/v1-*.txt`). No v1 binaries/artifacts changed. |
+| Rust native/contract tests, WASM compile, v2 WASM vectors | **BLOCKED**: local cargo/rustc/build execution prohibited and justrust unavailable; `contracts/legacy-world/src/v2` Rust tests are checked in but unrun, and the JS mirror is verification scaffolding, not a Rust/WASM pass. |
 
-P02 evidence is under `evidence/P02/`; handoff report `reports/P02.{md,json}`.
+P02 evidence is under `verification/evidence/P02/`; handoff report `verification/reports/P02.{md,json}`.
 
 ## P03 incremental replay, summaries and deltas (local, 27 December 2026)
 
 | Check | Observed result |
 | --- | --- |
 | P03 JS mirror convergence suite | `P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.mjs`: 10 pass, 0 fail (~24 s). Covers FW-008..FW-010, tail extension, prefix/restore, corrupt/stale cache fallback, framing bounds, pending/rejected durability, 1,000 fixed fault schedules and sync framing fixture. |
-| FW-008 late earlier branch | Both Open and Stewarded: late earlier root gives common prefix 0, `cache_invalidations=4`, `full_reducer_calls=2` (from 1), cache hit false, root/order/outcomes equal full `reference_replay` (`evidence/P03/fw-008.json`). |
-| Tail extension | Both profiles: checkpoint length 6 reused, common prefix 6, `replayed_records=1`, `cache_hits` +1, `full_reducer_calls` +0 (`evidence/P03/tail-extension.json`). |
-| FW-009 reconcile/merge | Full/delta/State+Delta converge from empty; equal peer emits 0-byte delta; identity/commutative/associative/idempotent merge laws hold; empty/unknown/missing-bucket catch-up verified (`evidence/P03/fw-009.json`, `framing-bounds.json`). |
-| FW-010 benchmark | 2,000 durable records: summary 2,435 bytes (gate 3,072, bucket mode); sparse 1-record divergence delta 17,025 B/37 packets (Open) and 14,731 B/32 packets (Stewarded); full empty-peer worst-case delta 916,326 B/2,000 packets; equal delta 0 B (`evidence/P03/fw-010-benchmark.json`). |
-| Fixed fault schedules | 1,000 schedules (500 Open / 500 Stewarded), 3,041 reference comparisons, 77 restores, 105 injected cache corruptions; all match full replay (`evidence/P03/fault-schedules-summary.json`, `fault-schedules.ndjson`). |
-| Corrupted/stale cache + signature cache | Both profiles invalidate checkpoint and re-verify corrupt signature cache entry; roots match full replay (`evidence/P03/corrupt-cache-fallback.json`). |
+| FW-008 late earlier branch | Both Open and Stewarded: late earlier root gives common prefix 0, `cache_invalidations=4`, `full_reducer_calls=2` (from 1), cache hit false, root/order/outcomes equal full `reference_replay` (`verification/evidence/P03/fw-008.json`). |
+| Tail extension | Both profiles: checkpoint length 6 reused, common prefix 6, `replayed_records=1`, `cache_hits` +1, `full_reducer_calls` +0 (`verification/evidence/P03/tail-extension.json`). |
+| FW-009 reconcile/merge | Full/delta/State+Delta converge from empty; equal peer emits 0-byte delta; identity/commutative/associative/idempotent merge laws hold; empty/unknown/missing-bucket catch-up verified (`verification/evidence/P03/fw-009.json`, `framing-bounds.json`). |
+| FW-010 benchmark | 2,000 durable records: summary 2,435 bytes (gate 3,072, bucket mode); sparse 1-record divergence delta 17,025 B/37 packets (Open) and 14,731 B/32 packets (Stewarded); full empty-peer worst-case delta 916,326 B/2,000 packets; equal delta 0 B (`verification/evidence/P03/fw-010-benchmark.json`). |
+| Fixed fault schedules | 1,000 schedules (500 Open / 500 Stewarded), 3,041 reference comparisons, 77 restores, 105 injected cache corruptions; all match full replay (`verification/evidence/P03/fault-schedules-summary.json`, `fault-schedules.ndjson`). |
+| Corrupted/stale cache + signature cache | Both profiles invalidate checkpoint and re-verify corrupt signature cache entry; roots match full replay (`verification/evidence/P03/corrupt-cache-fallback.json`). |
 | Sync framing vectors | `tests/fixtures/v2/p03-sync-vectors.json` pinned summary/delta/contract-state/prefix digest bytes; JS test passes; Rust test checked in but unrun. |
-| Rust native/contract tests, WASM compile, v2 contract/fdev | **BLOCKED**: local cargo/rustc prohibited and justrust unavailable; `rules/v2/{cache,index,sync,convergence_tests}.rs` uncompiled/unrun. v2 contract WASM/ABI not built; `rules/contract.rs` v1 unchanged. |
-| Preserved v1 regression | v1 fixture 56/56 checksums OK; v1 rules 11/11; Reed Landing 5/5; local v1 fdev verify-merge re-check recorded under `evidence/P03/` (preserved v1 contract, not v2). |
+| Rust native/contract tests, WASM compile, v2 contract/fdev | **BLOCKED**: local cargo/rustc prohibited and justrust unavailable; `contracts/legacy-world/src/v2/{cache,index,sync,convergence_tests}.rs` uncompiled/unrun. v2 contract WASM/ABI not built; `contracts/legacy-world/src/contract.rs` v1 unchanged. |
+| Preserved v1 regression | v1 fixture 56/56 checksums OK; v1 rules 11/11; Reed Landing 5/5; local v1 fdev verify-merge re-check recorded under `verification/evidence/P03/` (preserved v1 contract, not v2). |
 
-P03 evidence is under `evidence/P03/`; handoff report `reports/P03.{md,json}`.
+P03 evidence is under `verification/evidence/P03/`; handoff report `verification/reports/P03.{md,json}`.
 Release status remains NO-GO; no v2 contract/WASM artifact, release manifest or
 publication was produced.
 
-## P04–P15 verification summary (recorded in reports/evidence)
+## P04–P15 verification summary (recorded in verification/reports/evidence)
 
 - Full Node suite (P15 remediation baseline; P16 rerun **192 pass / 0 fail** adding P14
   lab model tests): across rules, P01 fixtures, v2 protocol JS mirror, convergence JS
   mirror, governance/passport, render, encounters, motion, sync, economy, progression,
   migrations, UI, browser-v2, lab model and regression suites (Node v22.23.4;
-  `evidence/P15/remediation/all-node-tests.txt`, `evidence/P16/all-node-tests.txt`).
+  `verification/evidence/P15/remediation/all-node-tests.txt`, `verification/evidence/P16/all-node-tests.txt`).
   These are Node/JS-mirror and mock-engine tests, not Rust/WASM or browser passes.
 - P14 private lab: FW-042/043/044 **PASS on preserved v1 compiled contract** in an
   isolated user+network namespace (3 real peers, 60 s partition/race, 8 synthetic actors
-  × 3 reps 60/300/60 s; `reports/perf/`); v2 contract deployment **BLOCKED**; FW-045
+  × 3 reps 60/300/60 s; `verification/reports/perf/`); v2 contract deployment **BLOCKED**; FW-045
   WAN pilot **UNTESTED/not authorized**. Client FPS/browser **UNTESTED**.
 - P15 security review (agent review only, not independent external audit): 16 findings
   (5 high, 5 medium, 5 low, 1 info); remediation fixed P15-01..07/12; remaining high
   P15-08/P15-10; external FW-048 **UNTESTED**.
-- Rust v2 modules (`rules/v2/*` P06–P11, `rules/presence.rs`) are wired into source by
+- Rust v2 modules (`contracts/legacy-world/src/v2/*` P06–P11, `contracts/legacy-world/src/presence.rs`) are wired into source by
   P16 but **uncompiled/unrun** (no permitted cargo/rustc/justrust). No v2 WASM/contract,
   v2 fdev deployment or native-vs-WASM comparison exists.
 
@@ -72,14 +72,14 @@ publication was produced.
 
 | Check | Observed result |
 | --- | --- |
-| Integration patches | P04/P07/P08/P09/P10/P11 applied manually/consolidated (`rules/lib.rs`, `rules/v2/mod.rs`, economy `refund_community`); P07 patch malformed and applied manually; P12 UI patch already integrated by P13; static export check confirms all mod re-exports resolve to `pub` items; **Rust compile/tests BLOCKED**. |
-| Two clean JS builds | `bash scripts/release/build-clean.sh`: build1/build2 byte-identical and match rebuilt repo `dist/`/`FreeWorld.html`; no Rust/WASM compile; details `evidence/P16/build-clean.txt`. |
-| Checksums/manifest | `scripts/release/update-checksums.sh` regenerated root `SHA256SUMS`; `node scripts/release/manifest.mjs` created `release-manifest.json`; `scripts/release/verify-release.sh` verifies v1 fixture 56/56, root checksums, local gate, manifest, contract exports/atlas bytes/derived key; `evidence/P16/verify-release.txt`. |
-| Node tests | `npm test` 11 pass / 0 fail; Reed Landing 5 pass / 0 fail; full Node suite **192 pass / 0 fail** (includes P14 lab model tests; 117.6 s under concurrent host load) on candidate: `evidence/P16/npm-test.txt`, `evidence/P16/reed-landing.txt`, `evidence/P16/all-node-tests.txt`. |
-| Gate decisions | `tools/gate.py` (pack tool) + `acceptance.csv` + `results-open.csv`/`results-stewarded.csv`: **NO-GO** for Open/Stewarded local, pilot, canary and broad; `evidence/P16/release-gate.txt`, `reports/release/DECISION.md`. |
+| Integration patches | P04/P07/P08/P09/P10/P11 applied manually/consolidated (`contracts/legacy-world/src/lib.rs`, `contracts/legacy-world/src/v2/mod.rs`, economy `refund_community`); P07 patch malformed and applied manually; P12 UI patch already integrated by P13; static export check confirms all mod re-exports resolve to `pub` items; **Rust compile/tests BLOCKED**. |
+| Two clean JS builds | `bash scripts/release/build-clean.sh`: build1/build2 byte-identical and match rebuilt repo `artifacts/web/`/`artifacts/web/FreeWorld.html`; no Rust/WASM compile; details `verification/evidence/P16/build-clean.txt`. |
+| Checksums/manifest | `scripts/release/update-checksums.sh` regenerated root `SHA256SUMS`; `node scripts/release/manifest.mjs` created `artifacts/manifests/release-manifest.json`; `scripts/release/verify-release.sh` verifies v1 fixture 56/56, root checksums, local gate, manifest, contract exports/atlas bytes/derived key; `verification/evidence/P16/verify-release.txt`. |
+| Node tests | `npm test` 11 pass / 0 fail; Reed Landing 5 pass / 0 fail; full Node suite **192 pass / 0 fail** (includes P14 lab model tests; 117.6 s under concurrent host load) on candidate: `verification/evidence/P16/npm-test.txt`, `verification/evidence/P16/reed-landing.txt`, `verification/evidence/P16/all-node-tests.txt`. |
+| Gate decisions | `tools/verification/gate.py` (pack tool) + `verification/acceptance/acceptance.csv` + `verification/results/open.csv`/`verification/results/stewarded.csv`: **NO-GO** for Open/Stewarded local, pilot, canary and broad; `verification/evidence/P16/release-gate.txt`, `verification/reports/release/DECISION.md`. |
 | Blocked/untested | Rust native/contract/WASM tests, `npm run compile`, v2 fdev, browser/Playwright/WebGL/IndexedDB/WebCrypto, physical mobile, live local-node staging/restore, WAN canary, external independent security review — **BLOCKED/UNTESTED**. No publication, real identities or network load run. |
 
-The test deployment was isolated. No test on the live public network, multi-node internet replication, network partition exercise (outside P14's private namespace lab), mobile hardware qualification, large-community load test or external independent security audit was performed. The client has an original visual design based on the written roadmap. Read ARCHITECTURE.md for gameplay and trust limitations; `reports/release/KNOWN-LIMITATIONS.md` and `DECISION.md` for candidate status.
+The test deployment was isolated. No test on the live public network, multi-node internet replication, network partition exercise (outside P14's private namespace lab), mobile hardware qualification, large-community load test or external independent security audit was performed. The client has an original visual design based on the written roadmap. Read ARCHITECTURE.md for gameplay and trust limitations; `verification/reports/release/KNOWN-LIMITATIONS.md` and `DECISION.md` for candidate status.
 
 To reproduce, follow README.md and `docs/runbooks/operator.md`. The shipped SHA256SUMS file covers the candidate tree other than itself (input pack excluded; it has its own manifest). From the project root, use `sha256sum -c SHA256SUMS` before editing or rebuilding.
 
@@ -87,7 +87,20 @@ To reproduce, follow README.md and `docs/runbooks/operator.md`. The shipped SHA2
 
 - `node --test tests/chat/*.test.mjs` — 21 pass: limits/NFC/control characters, sign/verify, bad-packet rejection, throttle, bounded history, replay/flood, mute/block, report redaction, tab transport, store integration, and the World client against a fake Freenet socket (GET->subscribe->GET order, history flag exempt from flood guard, live delivery without duplicate echo, forged/tampered/wrong-context room packets dropped, offline fast-fail with no queue, backoff reconnect and catch-up, rejected update, close).
 - Full Node suite `node --test $(find tests -name '*.test.mjs' | sort)` — 213 tests; 212 pass, `FW-013` presence p95 timing flaked once under full parallel load and passes alone (`node --test tests/sync/presence.test.mjs`: 4 pass).
-- `cargo test --offline` in `worldchat/` (via pueue) — 11 pass (valid/bad signature, bounds/context/canonical form, merge commutative/idempotent/associative, ring truncation, same-slot conflict, unsorted/non-canonical state, future clamp and burst admission, summary/delta, ABI round trip). `cargo build --release --target wasm32-unknown-unknown` via `bash scripts/compile-chat.sh` produced `bin/worldchat.wasm` (204 KB) with the four contract exports; instance id in `bin/worldchat.id`.
-- `fdev verify-merge --wasm bin/worldchat.wasm --params bin/worldchat.params ...` on three growing states: all merge laws held (idempotence, commutativity, associativity, delta/summary determinism, reconciliation, path agreement); a first probe with non-nested transition states reported a `transition_path_agreement` violation that disappears for valid update chains.
-- `bash scripts/test-chat-node.sh` — real isolated local Freenet 1.0.0 node (port 17611): two clients exchange live messages through the contract subscription, a late joiner loads history, the node rejects a forged signature and a burst over the per-author limit, and a dropped connection makes send fail fast. All `OK`.
-- UNTESTED/BLOCKED: browser rendering/keyboard behaviour of the chat panel (Playwright absent); replication between **different machines/nodes** or a public network (only one local node was available); long-run behaviour of the 200-message ring under real traffic; the existing P16 release manifest/checksums (`SHA256SUMS`, `release-manifest.json`) were not regenerated and now describe an older bundle.
+- `cargo test --offline` in `contracts/world-chat/` (via pueue) — 11 pass (valid/bad signature, bounds/context/canonical form, merge commutative/idempotent/associative, ring truncation, same-slot conflict, unsorted/non-canonical state, future clamp and burst admission, summary/delta, ABI round trip). `cargo build --release --target wasm32-unknown-unknown` via `bash scripts/build/compile-chat.sh` produced `artifacts/wasm/worldchat.wasm` (204 KB) with the four contract exports; instance id in `artifacts/keys/worldchat.id`.
+- `fdev verify-merge --wasm artifacts/wasm/worldchat.wasm --params artifacts/genesis/worldchat.params ...` on three growing states: all merge laws held (idempotence, commutativity, associativity, delta/summary determinism, reconciliation, path agreement); a first probe with non-nested transition states reported a `transition_path_agreement` violation that disappears for valid update chains.
+- `bash scripts/freenet/test-chat-node.sh` — real isolated local Freenet 1.0.0 node (port 17611): two clients exchange live messages through the contract subscription, a late joiner loads history, the node rejects a forged signature and a burst over the per-author limit, and a dropped connection makes send fail fast. All `OK`.
+- UNTESTED/BLOCKED: browser rendering/keyboard behaviour of the chat panel (Playwright absent); replication between **different machines/nodes** or a public network (only one local node was available); long-run behaviour of the 200-message ring under real traffic; the historical P16 evidence files were not rewritten; `SHA256SUMS` and `artifacts/manifests/release-manifest.json` were regenerated after the monorepo reorganization (see below).
+
+
+## Monorepo reorganization verification (local, 29 December 2026)
+
+Architectural refactor only (file moves, workspaces, scripts/docs); no gameplay rule or contract ABI logic changed. Full report: `verification/reports/P17-monorepo.md`.
+
+| Check | Observed result |
+| --- | --- |
+| Contract artifacts | Byte-identical to pre-reorg hashes: `artifacts/wasm/contract.wasm` `afa0034f…e9df2`, `artifacts/wasm/engine.wasm` `a35ccf8c…01a2`, `artifacts/wasm/worldchat.wasm` `b0666122…3e51`, `artifacts/genesis/atlas` 24 bytes, `artifacts/keys/key` `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`; `fdev get-contract-id` re-verified. `artifacts/keys/key` is a public contract ID, not a secret. |
+| JS build | `npm run build` rebuilt `artifacts/web/{index.html,world.css,world.js}` and `artifacts/web/FreeWorld.html`; `scripts/release/build-clean.sh` PASS (two clean builds match repo; deterministic). `world.js`/`FreeWorld.html` hashes changed only because UI help strings now point to the moved script paths. |
+| Node tests | `npm run test:all`: 217 tests, 216 pass, 1 fail = `FW-013` presence p95 timing (`2.37 ms > 2 ms`) under full parallel load; same pre-reorg flake and passes alone (`node --test tests/sync/presence.test.mjs`: 4 pass). New `tests/architecture/boundaries.test.mjs` 4 pass. `npm test` 11 pass. |
+| Rust workspace | `cargo metadata --locked --offline` PASS for both members; `cargo test --offline -p freeworld-worldchat` 11 pass via pueue. `cargo test --offline -p freeworld --features contract` still fails to compile the pre-existing uncompiled v2/presence code (same known baseline; not caused by reorg) — see report for the 5+15 error categories. |
+| Release integrity | `node scripts/release/manifest.mjs` regenerated `artifacts/manifests/release-manifest.json`; `scripts/release/update-checksums.sh` regenerated `SHA256SUMS` (749 files); `scripts/release/verify-release.sh` PASS; `tools/verification/local-gate.sh` PASS. `scripts/release/gate-all.sh` still expected NO-GO (exit 1). Playwright/browser live-node/WAN remain UNTESTED/BLOCKED. |

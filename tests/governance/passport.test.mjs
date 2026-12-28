@@ -10,10 +10,10 @@ import { testIdentity } from '../fixtures/identity.mjs'
 import {
   backup, backupReminder, cancelRestore, confirmRestore, restore, stageRestore,
   TRAVELER_SAFETY_NOTICE, validateTravelerFile,
-} from '../../src/passport.js'
+} from '../../packages/identity/src/passport.js'
 
 const writeEvidence = process.env.P07_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P07')
+const evidenceDir = path.resolve('verification/evidence/P07')
 if (writeEvidence) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidenceFile(name, data) {
   if (!writeEvidence) return

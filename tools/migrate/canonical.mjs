@@ -1,5 +1,5 @@
 // P09 canonical JSON/profile helpers shared by snapshot, migration and restore tools.
-// Mirrors rules/v2/profile.rs and the canonical JSON rules in docs/protocol-v2.md.
+// Mirrors contracts/legacy-world/src/v2/profile.rs and the canonical JSON rules in protocols/world/v2/specification.md.
 import crypto from 'node:crypto'
 
 export class P09Error extends Error {

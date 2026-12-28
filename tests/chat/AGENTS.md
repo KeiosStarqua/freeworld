@@ -2,13 +2,13 @@
 
 ## Purpose
 
-Node verification for the ephemeral chat helpers in `src/chat/` and their store integration, using synthetic identities and in-process transports only.
+Node verification for the ephemeral chat helpers in `packages/chat-client/src/` and their store integration, using synthetic identities and in-process transports only.
 
 ## Ownership
 
 - `chat.test.mjs` — limits, NFC/control characters, sign/verify, bad-packet rejection, send throttle, bounded history, replay/flood drops, mute/block, local report redaction, tab transport.
 - `world.test.mjs` — World client against a fake Freenet socket (bootstrap order, history flag, delivery, forged packets, offline/backoff/reconnect, rejected update, store wiring).
-- `world-node.mjs` — live local-node integration (not a `.test.mjs`; run via `bash scripts/test-chat-node.sh`).
+- `world-node.mjs` — live local-node integration (not a `.test.mjs`; run via `bash scripts/freenet/test-chat-node.sh`).
 - `store.test.mjs` — session `chat` getter with injected transport, no chat in map export, history cleared on close (reuses `tests/sync` mocks).
 
 ## Local Contracts
@@ -23,7 +23,7 @@ Node verification for the ephemeral chat helpers in `src/chat/` and their store 
 ## Verification
 
 - `node --test tests/chat/*.test.mjs` — 21 pass.
-- `bash scripts/test-chat-node.sh` — needs `freenet`/`fdev` and `bin/worldchat.*`.
+- `bash scripts/freenet/test-chat-node.sh` — needs `freenet`/`fdev` and `bin/worldchat.*`.
 
 ## Child DOX Index
 

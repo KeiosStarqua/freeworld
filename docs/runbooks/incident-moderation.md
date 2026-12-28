@@ -11,7 +11,7 @@ divergence, unsupported node behavior, hostile traffic, or capacity breach:
 2. Isolate affected disposable nodes; keep control APIs on loopback and never expose them.
 3. Preserve sanitized logs/exports, build manifest digest, checksums and timestamps; do not
    copy private keys, passphrases, traveler files, node data or real player traces into
-   reports/evidence.
+   verification/reports/evidence.
 4. Notify the incident owner/escalation contact (names kept in the operational approval
    record, not in this public repo). For real-world threats, handle outside replicated
    state and never publish personal data.
@@ -22,7 +22,7 @@ divergence, unsupported node behavior, hostile traffic, or capacity breach:
 
 ## 2. Moderation (Open default; Stewarded unavailable)
 
-Authoritative moderation design and procedures: `reports/P07-moderation-runbook.md`.
+Authoritative moderation design and procedures: `verification/reports/P07-moderation-runbook.md`.
 Key operational constraints:
 
 - Moderators change **visibility only** (hide/reverse at render/search); they cannot
@@ -43,6 +43,6 @@ Key operational constraints:
 
 - User recovery: `docs/runbooks/migration-recovery.md` and `docs/runbooks/player-guide-vi.md`.
 - Consent/data retention: `docs/runbooks/consent-and-support.md`.
-- Security review status: `reports/security/REVIEW.md`, `reports/security/issues.json`,
-  `reports/P15-remediation.md`; external independent review (FW-048) is still **UNTESTED**.
+- Security review status: `verification/reports/security/REVIEW.md`, `verification/reports/security/issues.json`,
+  `verification/reports/P15-remediation.md`; external independent review (FW-048) is still **UNTESTED**.
 - Incident contact/support process: operator approval record (blank until assigned).

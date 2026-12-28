@@ -24,7 +24,7 @@ races, restarts and capacity harnesses. The real-node lab lives in
 
 - Keep assertions on merge laws, durable roots, canonical order, outcomes,
   rejected/pending retention and the FW-043 race invariants.
-- Write sanitized evidence under `evidence/P14/` only with
+- Write sanitized evidence under `verification/evidence/P14/` only with
   `P14_WRITE_EVIDENCE=1`.
 
 ## Verification

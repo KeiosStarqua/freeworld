@@ -1,14 +1,14 @@
 // Live local-node integration for the World channel (not part of `node --test`).
-// Driven by scripts/test-chat-node.sh: FW_PORT, bin/worldchat.* published.
+// Driven by scripts/freenet/test-chat-node.sh: FW_PORT, bin/worldchat.* published.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { openTransport } from '../../src/network.js'
-import { newIdentity } from '../../src/core.js'
+import { openTransport } from '../../packages/freenet-client/src/network.js'
+import { newIdentity } from '../../packages/wasm-bindings/src/core.js'
 import {
   ChatChannel, WORLD_ROOM, WorldChatTransport, chatContext, signChat,
-} from '../../src/chat/index.js'
+} from '../../packages/chat-client/src/index.js'
 
-const key = fs.readFileSync('bin/worldchat.id', 'utf8').trim()
+const key = fs.readFileSync('artifacts/keys/worldchat.id', 'utf8').trim()
 const url = 'ws://127.0.0.1:' + process.env.FW_PORT + '/v1/contract/command'
 const ctx = chatContext(WORLD_ROOM)
 const until = async (fn, label) => {

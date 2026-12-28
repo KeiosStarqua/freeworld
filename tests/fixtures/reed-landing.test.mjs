@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
-import { createEngine, sign } from '../../src/core.js'
+import { createEngine, sign } from '../../packages/wasm-bindings/src/core.js'
 import { testIdentity, packetId } from './identity.mjs'
 import { projectionCounts, projectionDigests, sha256Hex } from './canonical.mjs'
 import { DOMAIN, generateWorkload, MIX_COUNTS, MIX_PATTERN } from './workloads.mjs'
 
-const wasm = fs.readFileSync('bin/engine.wasm')
+const wasm = fs.readFileSync('artifacts/wasm/engine.wasm')
 const fixtureBytes = fs.readFileSync('tests/fixtures/reed-landing.v1.json')
 const fixture = JSON.parse(fixtureBytes.toString('utf8'))
 const expected = JSON.parse(

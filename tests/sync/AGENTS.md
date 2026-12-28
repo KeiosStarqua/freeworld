@@ -20,7 +20,7 @@ P04 Node verification for durable synchronization, outbox recovery, presence, ma
 
 - Synthetic label-derived identities only; never private/deployment keys, traveler files, node data or live traces.
 - The P03 JS sync mirror and fake transport are test mocks; passing them is not a Rust/WASM, live Freenet node or browser Playwright pass.
-- Evidence writes are gated by `P04_WRITE_EVIDENCE=1` and go under `evidence/P04/`.
+- Evidence writes are gated by `P04_WRITE_EVIDENCE=1` and go under `verification/evidence/P04/`.
 
 ## Work Guidance
 

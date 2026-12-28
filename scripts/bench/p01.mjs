@@ -1,6 +1,6 @@
 // P01 reproduction, workload, timing, negative-control and budget harness.
 // Usage (heavy; run through pueue):
-//   node scripts/bench/p01.mjs --out evidence/P01
+//   node scripts/bench/p01.mjs --out verification/evidence/P01
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -16,13 +16,13 @@ import {
 } from '../../tests/fixtures/workloads.mjs'
 import { projectionCounts, projectionDigests, sha256Hex } from '../../tests/fixtures/canonical.mjs'
 import { testIdentity } from '../../tests/fixtures/identity.mjs'
-import { sign } from '../../src/core.js'
+import { sign } from '../../packages/wasm-bindings/src/core.js'
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`)
   return i > 0 ? process.argv[i + 1] : fallback
 }
-const OUT = arg('out', 'evidence/P01')
+const OUT = arg('out', 'verification/evidence/P01')
 const WARMUPS = Number(arg('warmups', 3))
 const TRIALS = Number(arg('trials', 30))
 const MAX_TRIAL_MS = Number(arg('max-trial-ms', 20000))
@@ -36,8 +36,8 @@ const RUN_STREAM = arg('stream', '1') !== '0'
 const STREAM_IDLE_MS = Number(arg('idle-ms', 250))
 
 fs.mkdirSync(OUT, { recursive: true })
-const wasm = fs.readFileSync('bin/engine.wasm')
-const domain = fs.readFileSync('bin/atlas', 'utf8')
+const wasm = fs.readFileSync('artifacts/wasm/engine.wasm')
+const domain = fs.readFileSync('artifacts/genesis/atlas', 'utf8')
 const budgets = JSON.parse(fs.readFileSync('tests/perf/budgets.json', 'utf8'))
 const startedAt = new Date()
 const startClock = performance.now()
@@ -165,14 +165,14 @@ const environment = {
   git_head: gitHead(),
   domain_sha256: sha256Hex(domain),
   engine_wasm_sha256: sha256Hex(wasm),
-  contract_wasm_sha256: sha256Hex(fs.readFileSync('bin/contract.wasm')),
+  contract_wasm_sha256: sha256Hex(fs.readFileSync('artifacts/wasm/contract.wasm')),
   reed_landing_sha256: sha256Hex(fs.readFileSync('tests/fixtures/reed-landing.v1.json')),
   budgets_file: 'tests/perf/budgets.json',
   budgets_status: budgets.status,
   memory_measurement_scope:
     'Node harness process only; excludes browser compositor/WebGL/GPU and Freenet node',
   rust_toolchain_note:
-    'No cargo/rustc/local Rust build was run; prebuilt bin/engine.wasm used. justrust unavailable per P00.',
+    'No cargo/rustc/local Rust build was run; prebuilt artifacts/wasm/engine.wasm used. justrust unavailable per P00.',
 }
 envNotes.push(environment)
 

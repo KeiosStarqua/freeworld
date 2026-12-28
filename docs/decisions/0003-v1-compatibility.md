@@ -10,7 +10,7 @@ Shipped FreeWorld 0.1.0 uses literal domain `freeworld/v1/archipelago`, a JSON m
 
 - **Keep v1 read, export, solo and trusted restore working.** Do not reinterpret old packets.
 - Preserve the v1 engine and artifacts byte-for-byte in `fixtures/v1-baseline/`. On v1 packet import, always run the preserved v1 engine.
-- v1 `bin/atlas` is the literal 24 bytes `freeworld/v1/archipelago` with **no trailing newline** (`sha256 d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227`).
+- v1 `artifacts/genesis/atlas` is the literal 24 bytes `freeworld/v1/archipelago` with **no trailing newline** (`sha256 d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227`).
 - Changes to action meaning require a new domain, a new release manifest and a new game contract ID. Never edit v1 action semantics in place.
 - Do not silently upgrade a v1 Open save; v2 saves live in a new namespace and v1 import is opt-in (records 0007–0008).
 
@@ -30,4 +30,4 @@ Shipped FreeWorld 0.1.0 uses literal domain `freeworld/v1/archipelago`, a JSON m
 
 ## Evidence
 
-`evidence/P00/fixture-sha256-verify.txt`, `evidence/P00/v1-verification.txt`, and `bash tools/local-gate.sh`.
+`verification/evidence/P00/fixture-sha256-verify.txt`, `verification/evidence/P00/v1-verification.txt`, and `bash tools/verification/local-gate.sh`.

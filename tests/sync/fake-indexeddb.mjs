@@ -1,5 +1,5 @@
 // Minimal in-memory IndexedDB test double implementing only the operations
-// used by src/sync/storage.js and the v1 legacy adapter. Transactions apply to
+// used by packages/world-client/src/sync/storage.js and the v1 legacy adapter. Transactions apply to
 // cloned working state and commit atomically or discard on abort.
 function clone(value) {
   return value === undefined ? undefined : structuredClone(value)

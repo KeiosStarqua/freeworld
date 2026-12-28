@@ -4,19 +4,19 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { session } from '../../src/store.js'
-import { backup, stageRestore } from '../../src/passport.js'
-import { signPresence, verifyPresence } from '../../src/sync/presence.js'
-import { presenceContext } from '../../src/sync/packet.js'
-import { validateMapImport } from '../../src/safety/imports.js'
-import { sanitizeMapExport, containsSensitiveData } from '../../src/safety/report.js'
-import { createPreferences, stripPersonalFields } from '../../src/safety/preferences.js'
-import { atomicWriteFile, recoverPredecessor } from '../../src/sync/atomic-file.js'
+import { session } from '../../packages/world-client/src/store.js'
+import { backup, stageRestore } from '../../packages/identity/src/passport.js'
+import { signPresence, verifyPresence } from '../../packages/world-client/src/sync/presence.js'
+import { presenceContext } from '../../packages/freenet-client/src/packet.js'
+import { validateMapImport } from '../../packages/safety/src/imports.js'
+import { sanitizeMapExport, containsSensitiveData } from '../../packages/safety/src/report.js'
+import { createPreferences, stripPersonalFields } from '../../packages/safety/src/preferences.js'
+import { atomicWriteFile, recoverPredecessor } from '../../packages/world-client/src/sync/atomic-file.js'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { testIdentity } from '../fixtures/identity.mjs'
 
 const domain = 'freeworld/v1/archipelago'
-const wasmBytes = fs.readFileSync('bin/engine.wasm')
+const wasmBytes = fs.readFileSync('artifacts/wasm/engine.wasm')
 const profileFixture = JSON.parse(fs.readFileSync('tests/fixtures/v2/profile.json', 'utf8'))
 
 test('traveler backup/stage renders no key material and logs nothing', async () => {

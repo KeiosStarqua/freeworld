@@ -8,8 +8,8 @@ import {
   readProcessTree, dirBytes, readNetnsLoopbackBytes, sha256Hex,
   writeEvidenceJson, ENGINE_WASM, DOMAIN, CONTRACT_KEY,
 } from './cluster.mjs'
-import { connect } from '../../src/network.js'
-import { sign } from '../../src/core.js'
+import { connect } from '../../packages/freenet-client/src/network.js'
+import { sign } from '../../packages/wasm-bindings/src/core.js'
 import { testIdentity } from '../../tests/fixtures/identity.mjs'
 import { createInstrumentedEngine } from '../../tests/perf/instrumented-engine.mjs'
 import { projectionDigests } from '../../tests/fixtures/canonical.mjs'
@@ -19,8 +19,8 @@ function arg(name, fallback) {
   const i = args.indexOf(`--${name}`)
   return i >= 0 ? args[i + 1] : fallback
 }
-const OUT = arg('out', 'reports/perf')
-const EVIDENCE = arg('evidence', 'evidence/P14')
+const OUT = arg('out', 'verification/reports/perf')
+const EVIDENCE = arg('evidence', 'verification/evidence/P14')
 const TAG = arg('tag', 'fw044')
 const ACTORS = Number(arg('actors', 8))
 const REPS = Number(arg('reps', 3))
@@ -1216,7 +1216,7 @@ async function runRep(rep, options = {}) {
     repResult.topology_start = topo0
     repResult.cleanup = await cluster.cleanup()
     repResult.idle_clients = idleClients.map((i) => i.clientStats)
-    repResult.evidence_file = `evidence/P14/${TAG}-rep${rep}.ndjson`
+    repResult.evidence_file = `verification/evidence/P14/${TAG}-rep${rep}.ndjson`
     const ndjson = [
       ...observations,
       ...traceRecords,

@@ -12,8 +12,7 @@ find . -type f \
   ! -path './.tools/*' \
   ! -path './.opencode/*' \
   ! -path './atlases/*' \
-  ! -path './FreeWorld-Agent-Pack/*' \
-  ! -name 'FreeWorld-Agent-Pack.zip' \
+  ! -path './artifacts/release/*' \
   ! -name 'FreeWorld-Agent-Specs.md' \
   ! -name 'SHA256SUMS' \
   ! -name '*.zip' \

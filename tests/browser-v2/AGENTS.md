@@ -20,7 +20,7 @@ persistence) and FW-041 (depleted starter world alternative trace).
 
 - Synthetic identities via `tests/fixtures/identity.mjs`; no live Freenet node,
   no network, no browser launch, no real player data.
-- Evidence gates write under `evidence/P13/` only when
+- Evidence gates write under `verification/evidence/P13/` only when
   `P13_WRITE_EVIDENCE=1`.
 - These are Node/store/adapter tests, not browser DOM tests; reports must mark
   browser/Playwright and device checks UNTESTED/BLOCKED until run.

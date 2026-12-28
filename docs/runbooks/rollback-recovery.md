@@ -20,7 +20,7 @@ writing. Never promise deletion or revocation of already replicated data.
    do not overwrite or prune either branch.
 5. **Restore the previous trusted UI**: use the checksum-verified prior release
    artifact (or `fixtures/v1-baseline/` for the v1 baseline) with its matching
-   `bin/contract.wasm`, `bin/atlas` and `bin/key`; verify checksums before serving.
+   `artifacts/wasm/contract.wasm`, `artifacts/genesis/atlas` and `artifacts/keys/key`; verify checksums before serving.
 6. **Retain exports**: keep map exports and encrypted traveler files; remind players
    that passphrases are unrecoverable if lost.
 7. **Migrate only after a reviewed diff**: compare roots, balances/escrow totals,
@@ -28,13 +28,13 @@ writing. Never promise deletion or revocation of already replicated data.
    silently upgrade an Open save to Stewarded.
 8. **Successor site trust**: only the designated release owner (holder of the offline
    website signing key) may sign the successor website. Publish the successor build's
-   `release-manifest.json` SHA-256 and `SHA256SUMS` through the previously trusted page
+   `artifacts/manifests/release-manifest.json` SHA-256 and `SHA256SUMS` through the previously trusted page
    and an out-of-band channel; players verify the website address/key and the embedded
-   atlas contract ID (`bin/key`) before restoring travelers. Keep `releaseAuthorized:
+   atlas contract ID (`artifacts/keys/key`) before restoring travelers. Keep `releaseAuthorized:
    false` in the candidate manifest until approvals are recorded.
 
 Open data cannot be recalled from peers. Moderation hides are visibility-only and
-never delete or rewrite history (`reports/P07-moderation-runbook.md`).
+never delete or rewrite history (`verification/reports/P07-moderation-runbook.md`).
 
 ## 2. Incident branches and reconciliation
 
@@ -65,7 +65,7 @@ publication and no real data.
    balances and escrow against pre-rollback totals; document any expected provisional
    differences.
 5. Write a reconciliation report with both branch exports retained and name an owner
-   for cleanup/next step; store sanitized evidence under `evidence/`.
+   for cleanup/next step; store sanitized evidence under `verification/evidence/`.
 6. Record PASS only if both branches are retained, no unexplained value drift occurs,
    and the report/owner are recorded; otherwise mark FAIL/BLOCKED. P16 did not run
    this rehearsal (no live local node/browser session authorized in this environment),
@@ -78,5 +78,5 @@ publication and no real data.
   `docs/runbooks/migration-recovery.md`.
 - Host-map read-only subscriber: `FW_PORT=<port> npm run host-map [-- --once]`.
 - Rollback artifacts: keep `fixtures/v1-baseline/` immutable; retain prior
-  checksum-verified `dist/`/`FreeWorld.html` archive separately, never by editing
+  checksum-verified `artifacts/web/`/`artifacts/web/FreeWorld.html` archive separately, never by editing
   shipped artifacts in place.

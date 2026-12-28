@@ -6,7 +6,7 @@ không phải blockchain và không có bảo đảm hoàn tất giao dịch.
 
 ## 1. Bắt đầu chơi đơn
 
-- Mở tệp `FreeWorld.html` trong trình duyệt máy tính để bàn gần đây (WebGL 2, WebAssembly,
+- Mở tệp `artifacts/web/FreeWorld.html` trong trình duyệt máy tính để bàn gần đây (WebGL 2, WebAssembly,
   Web Crypto có Ed25519). Nếu trình duyệt hạn chế `file://`, chạy `npm start` và mở
   `http://127.0.0.1:8080/`.
 - Chọn **Continue solo** để vào thế giới riêng. Chơi đơn không cần node Freenet.
@@ -59,5 +59,5 @@ không phải blockchain và không có bảo đảm hoàn tất giao dịch.
   Tùy chọn cá nhân (ẩn/chặn, báo cáo cục bộ) được lưu trên thiết bị và không tự gửi đi.
 - Báo cáo sự cố: lưu bản xuất bản đồ/traveler (không gửi kèm mật khẩu/khóa), mô tả thời
   điểm và hành vi; gửi cho người vận hành theo kênh được công bố trong đợt thử nghiệm.
-- Bằng chứng, giới hạn và quyết định phát hành: `reports/release/DECISION.md`,
-  `reports/release/RELEASE-NOTES.md`, `evidence/P16/`.
+- Bằng chứng, giới hạn và quyết định phát hành: `verification/reports/release/DECISION.md`,
+  `verification/reports/release/RELEASE-NOTES.md`, `verification/evidence/P16/`.

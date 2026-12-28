@@ -2,7 +2,7 @@
 // browser compositor is started: memory measurements cover this Node process only.
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { sign } from '../../src/core.js'
+import { sign } from '../../packages/wasm-bindings/src/core.js'
 import { createInstrumentedEngine } from './instrumented-engine.mjs'
 import { testIdentities } from '../fixtures/identity.mjs'
 
@@ -20,8 +20,8 @@ function fingerprintBytes(packet) {
 
 export async function runStreamTests({
   actorsList = STREAM_ACTORS,
-  wasm = fs.readFileSync('bin/engine.wasm'),
-  domain = fs.readFileSync('bin/atlas', 'utf8'),
+  wasm = fs.readFileSync('artifacts/wasm/engine.wasm'),
+  domain = fs.readFileSync('artifacts/genesis/atlas', 'utf8'),
   idleMs = 250,
   reconnectTrials = 3,
   onRecord = () => {},

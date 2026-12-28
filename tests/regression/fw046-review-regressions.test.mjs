@@ -3,20 +3,20 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { session } from '../../src/store.js'
-import { backup } from '../../src/passport.js'
-import { sign } from '../../src/core.js'
-import { DurableTransportClient } from '../../src/sync/transport.js'
+import { session } from '../../packages/world-client/src/store.js'
+import { backup } from '../../packages/identity/src/passport.js'
+import { sign } from '../../packages/wasm-bindings/src/core.js'
+import { DurableTransportClient } from '../../packages/freenet-client/src/transport.js'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { MockContractWorld } from '../sync/mock-world.mjs'
 import { testIdentity } from '../fixtures/identity.mjs'
-import { openDurableStorage, openV1Legacy } from '../../src/sync/storage.js'
-import { verifyPacket } from '../../src/sync/verify.js'
-import { buildVisibilityIndex } from '../../src/safety/moderation.js'
+import { openDurableStorage, openV1Legacy } from '../../packages/world-client/src/sync/storage.js'
+import { verifyPacket } from '../../packages/world-client/src/sync/verify.js'
+import { buildVisibilityIndex } from '../../packages/safety/src/moderation.js'
 import { makeIntent, signIntent } from '../v2/codec.mjs'
 
 const domain = 'freeworld/v1/archipelago'
-const wasmBytes = fs.readFileSync('bin/engine.wasm')
+const wasmBytes = fs.readFileSync('artifacts/wasm/engine.wasm')
 
 function makeWindow() {
   return { addEventListener() {} }

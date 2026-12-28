@@ -19,7 +19,7 @@ Status: candidate policy documentation; no live support channel/service provisio
 - Backups (encrypted traveler + map export + local host-map copy) are the player's
   responsibility; lost passphrases cannot be recovered.
 
-Detailed data inventory: `reports/security/DATA-INVENTORY.md`.
+Detailed data inventory: `verification/reports/security/DATA-INVENTORY.md`.
 
 ## 2. Support process (roles to be named in an approved pilot)
 
@@ -37,18 +37,18 @@ Detailed data inventory: `reports/security/DATA-INVENTORY.md`.
 
 ## 3. Change log
 
-- `reports/P16.md` / `reports/release/RELEASE-NOTES.md` — packaging, release manifest,
+- `verification/reports/P16.md` / `verification/reports/release/RELEASE-NOTES.md` — packaging, release manifest,
   rebuild, integration wiring, gate decisions and known limitations for this candidate.
-- `reports/P15-remediation.md`, `reports/security/REVIEW.md`, `reports/security/issues.json`
+- `verification/reports/P15-remediation.md`, `verification/reports/security/REVIEW.md`, `verification/reports/security/issues.json`
   — review findings and remediation status.
-- `reports/P13.md`, `reports/P14.md`, `reports/P12.md`, `reports/P09.md` .. `reports/P04.md`
+- `verification/reports/P13.md`, `verification/reports/P14.md`, `verification/reports/P12.md`, `verification/reports/P09.md` .. `verification/reports/P04.md`
   — feature/integration and lab history.
 - `docs/build-manifest.md`, `docs/module-ownership.md`, `docs/dependency-ledger.md` —
   release identity, ownership and dependency ledger.
 
 ## 4. Release scope statement
 
-This archive contains source, the rebuilt solo client (`dist/`, `FreeWorld.html`), the
+This archive contains source, the rebuilt solo client (`artifacts/web/`, `artifacts/web/FreeWorld.html`), the
 preserved v1 contract/WASM artifacts, fixtures, tests, operator/player runbooks,
 evidence and limits. It is a **local candidate**; publication remains **NO-GO** and
 requires separate authorization and resolved gates.

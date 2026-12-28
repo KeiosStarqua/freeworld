@@ -17,7 +17,7 @@ import {
   SWEEP_INTERVAL_MS,
   signPresence,
   verifyPresence,
-} from '../../src/sync/presence.js'
+} from '../../packages/world-client/src/sync/presence.js'
 
 const profileFixture = JSON.parse(
   fs.readFileSync(path.resolve('tests/fixtures/v2/profile.json'), 'utf8'),
@@ -43,7 +43,7 @@ const contexts = [
   ['stewarded', signingDomain(stewardedProfile, 'presence')],
 ]
 const writeEvidence = process.env.P04_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P04')
+const evidenceDir = path.resolve('verification/evidence/P04')
 if (writeEvidence) fs.mkdirSync(evidenceDir, { recursive: true })
 function evidenceFile(name, data) {
   if (!writeEvidence) return

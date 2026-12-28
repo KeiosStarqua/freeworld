@@ -23,4 +23,4 @@ A contract address, replay root and save are only meaningful if the rules that p
 
 ## Evidence
 
-`docs/decisions/0003-v1-compatibility.md`, `docs/decisions/0007-v2-saves-new-namespace.md`, and `reports/P00.json`.
+`docs/decisions/0003-v1-compatibility.md`, `docs/decisions/0007-v2-saves-new-namespace.md`, and `verification/reports/P00.json`.

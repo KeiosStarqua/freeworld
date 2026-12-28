@@ -1,5 +1,5 @@
 // P07 acceptance tests: FW-022, FW-023 and governance/identity/safety matrices.
-// JS mirror tests are test scaffolding; rules/v2/governance.rs Rust tests are
+// JS mirror tests are test scaffolding; contracts/legacy-world/src/v2/governance.rs Rust tests are
 // checked in but uncompiled because local Rust builds are blocked.
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
@@ -20,7 +20,7 @@ import {
   filterVisible, projectItem, projectView, reasonCodesFor, redactValue, renderProjectedText,
   sanitizeMapExport, searchItems, stripPersonalFields, travelerLabel, validateMapImport,
   validateModerationDecision, writeTextNode,
-} from '../../src/safety/index.js'
+} from '../../packages/safety/src/index.js'
 
 const fixtureDir = path.resolve('tests/fixtures/v2')
 const profileFixture = JSON.parse(fs.readFileSync(path.join(fixtureDir, 'profile.json'), 'utf8'))
@@ -36,7 +36,7 @@ const openProfile = {
 }
 const stewarded = { ...openProfile, atlas_namespace: 'p07-stewarded', profile_type: 'stewarded' }
 const writeEvidence = process.env.P07_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P07')
+const evidenceDir = path.resolve('verification/evidence/P07')
 if (writeEvidence) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidenceFile(name, data) {
   if (!writeEvidence) return

@@ -1,10 +1,14 @@
 # How FreeWorld works
 
+## Repository architecture
+
+The codebase is a protocol-first polyglot monorepo (`docs/architecture/monorepo.md`, ADR 0011). `apps/web` is the playable client; `packages/*` are reusable browser packages (freenet-client, world-client, renderer-three, motion, identity, chat-client, safety, encounters, ui, wasm-bindings); `contracts/legacy-world` and `contracts/world-chat` are independent Cargo workspace contracts; `crates/` documents future reusable Rust boundaries; `protocols/` holds normative specifications; `content/` is plain data; `verification/` holds historical evidence/reports; `artifacts/` holds generated WASM/web/manifests and the frozen agent pack. The browser talks to Rust only through WASM artifacts, and neither contract imports the other.
+
 ## One shared rules engine
 
 The signed web container serves HTML, CSS and a JavaScript bundle with embedded WebAssembly. The browser sends GET, SUBSCRIBE and UPDATE through @freenetorg/freenet-stdlib. A GET supplies the full contract key including the code hash needed for UPDATE. The browser uses a separate Rust WASM build of the same projection code. It verifies received packets and replays them locally before rendering them. Local solo play uses that module without a socket.
 
-The baseline atlas ID in bin/key is derived by fdev from the shipped contract and the literal bytes of bin/atlas. One atlas is one Freenet contract so an exchange can update both inventories and close the listing in one projection. Its realms have separate geography, claims and markets. An atlas is the unit of replication. Portals never cross trust domains. The browser creates the underlying 145 × 145 tile field from a seed. Only edits and signed actions travel over the network. The renderer batches repeated scenery and adds details near the player.
+The baseline atlas ID in artifacts/keys/key is derived by fdev from the shipped contract and the literal bytes of artifacts/genesis/atlas. One atlas is one Freenet contract so an exchange can update both inventories and close the listing in one projection. Its realms have separate geography, claims and markets. An atlas is the unit of replication. Portals never cross trust domains. The browser creates the underlying 145 × 145 tile field from a seed. Only edits and signed actions travel over the network. The renderer batches repeated scenery and adds details near the player.
 
 ## Signed action set
 
@@ -32,7 +36,7 @@ The journal is append-only. It retains rejected actions and the last presence pa
 
 ## Versioned v2 protocol (P02 interface freeze)
 
-`rules/v2/` adds a new protocol without reinterpreting v1 packets. A v2 profile
+`contracts/legacy-world/src/v2/` adds a new protocol without reinterpreting v1 packets. A v2 profile
 is identified by `profileId`, derived from canonical immutable rules, a unique
 atlas namespace, terrain version, policy, profile type and genesis digest; it
 does not depend on the final contract key or compiled WASM digest. The signing
@@ -62,15 +66,15 @@ commands are never silently re-signed.
 `stateRoots` separates the accepted game root from the protocol root (ordered
 IDs, outcomes, consumed heads and unresolved dependencies). Presence signing and
 storage are outside both roots. v1 parser, domain, 32-hex IDs, ordering and game
-rules remain unchanged; `rules/game.rs` only gained `Clone` derives for atomic
-v2 plans. Full wire/schema/API/root specification: `docs/protocol-v2.md`; golden
+rules remain unchanged; `contracts/legacy-world/src/game.rs` only gained `Clone` derives for atomic
+v2 plans. Full wire/schema/API/root specification: `protocols/world/v2/specification.md`; golden
 vectors: `tests/fixtures/v2/`. P02 verified the JS signing bridge and reference
 mirror under Node; Rust/WASM compilation remains BLOCKED until tooling is
 available, and no v2 WASM artifact or release manifest has been produced.
 
 ## Incremental replay, summaries and deltas (P03)
 
-`rules/v2/index.rs` wraps the reference state with a materialized dependency
+`contracts/legacy-world/src/v2/index.rs` wraps the reference state with a materialized dependency
 index (verified records, children, transitive missing dependencies, canonical
 `(depth, id)` order, author heads, outcomes, per-author/per-tile indexes and
 prefix commitments). `ReplayIndex::ingest` authenticates new packets through a
@@ -86,7 +90,7 @@ only drops projections, never open-log packets or tombstones, and caches hold no
 signing secret. A tail extension replays only the new suffix and does not invoke
 a full reducer; the slow reference reducer remains the correctness oracle.
 
-`rules/v2/sync.rs` defines fixed binary sync format version 1. Durable IDs are
+`contracts/legacy-world/src/v2/sync.rs` defines fixed binary sync format version 1. Durable IDs are
 partitioned into 64 disjoint buckets by the first six digest bits; each
 nonempty bucket commits to sorted `(id, packet_digest)` pairs, count and bucket
 number. Summaries are <=3072 bytes: tiny states use a sorted 16-byte packet
@@ -103,62 +107,62 @@ commutativity, associativity and idempotence; `Full`, `Delta` and
 encoding plus stateless `contract_summarize_state`/`contract_get_state_delta`/
 `contract_apply_update` functions let a contract call decode state per
 invocation without process memory caches. P03 does not change v1
-`rules/contract.rs`; wiring v2 into the contract requires a permitted build.
+`contracts/legacy-world/src/contract.rs`; wiring v2 into the contract requires a permitted build.
 JS mirrors and framing vectors (`tests/convergence/`, `tests/fixtures/v2/
 p03-sync-vectors.json`) are verification scaffolding; Rust/WASM builds remain
 required before release.
 
 ## Client modules and v2 extensions (P04–P16)
 
-P04 owns browser synchronization in `src/sync/` and the store/network integration:
+P04 owns browser synchronization in `packages/world-client/src/sync/` and the store/network integration:
 durable saves in the new `freeworld-v2-*` namespace, explicit legacy v1 opt-in,
 verified admissions before durable/local mutation (v1/v2 envelope/domain/bounds/
 canonical/Ed25519 checks), outbox state machine with observer/quarantine, reconnect
 backoff and reconciliation, separate presence channel with local-only fallback,
-map-export whitelist and preview/confirm import. `rules/presence.rs` is a standalone
-presence rule module wired into `rules/lib.rs`; production network presence and the
+map-export whitelist and preview/confirm import. `contracts/legacy-world/src/presence.rs` is a standalone
+presence rule module wired into `contracts/legacy-world/src/lib.rs`; production network presence and the
 separate presence contract remain unimplemented/seam-only.
 
-P06–P11 add `rules/v2/{motion,governance,economy,encounter,progression,snapshot}.rs`
-and JS/client mirrors. P16 wired these modules and re-exports into `rules/v2/mod.rs`
+P06–P11 add `contracts/legacy-world/src/v2/{motion,governance,economy,encounter,progression,snapshot}.rs`
+and JS/client mirrors. P16 wired these modules and re-exports into `contracts/legacy-world/src/v2/mod.rs`
 (with the additive P11 `EconomyState::refund_community` helper), but **none of the
 Rust v2 modules have been compiled or run in this environment**: local cargo/rustc/
-justrust is prohibited/unavailable, `bin/*.wasm` remain the preserved v1 baseline
-binaries, and `docs/protocol-v2.md` fixture version 1 is unchanged. Proposed action
+justrust is prohibited/unavailable, `artifacts/wasm/*.wasm` remain the preserved v1 baseline
+binaries, and `protocols/world/v2/specification.md` fixture version 1 is unchanged. Proposed action
 extensions (spatial routes, v2 economy/moderation/encounter/progression records) need
 a reviewed protocol/fixture revision, new namespace/profile ID and contract identity
 before wire use. JS mirrors are verification scaffolding, not Rust authority.
 
-P12 adds rendering quality/accessibility helpers (`src/render/`), P13 integrates
+P12 adds rendering quality/accessibility helpers (`packages/renderer-three/src/render/`), P13 integrates
 start chooser/profile disclosure, isolated Reed demo, staged restore, local safety/
-moderation visibility and preview-only UI panels for P08/P10/P11 (`src/ui/`).
+moderation visibility and preview-only UI panels for P08/P10/P11 (`packages/ui/src/`).
 Browser Playwright/WebGL/IndexedDB/WebCrypto runtime and physical-device checks
 remain UNTESTED; the client remains desktop WebGL 2 targeted.
 
-P14 adds a private multi-node lab (`scripts/lab/`, `tests/lab/`, `reports/perf/`);
+P14 adds a private multi-node lab (`scripts/lab/`, `tests/lab/`, `verification/reports/perf/`);
 measured FW-042..FW-044 used the preserved v1 contract on one host (3 peers, 8
 synthetic actors) and do not establish WAN/public capacity. P15 security review
 (agent-only; external FW-048 UNTESTED) found 16 issues; remediation fixed
-P15-01..07/12. P16 rebuilt the JS bundle, generated `release-manifest.json`/
+P15-01..07/12. P16 rebuilt the JS bundle, generated `artifacts/manifests/release-manifest.json`/
 `SHA256SUMS`, applied integration wiring and produced runbooks/gates (`scripts/release/`,
-`docs/runbooks/`, `reports/release/`). Release remains **NO-GO** for all tiers/profiles:
+`docs/runbooks/`, `verification/reports/release/`). Release remains **NO-GO** for all tiers/profiles:
 P15-08 (Rust v2/WASM unbuilt), P15-10 (no admission/capacity envelope), missing browser/
 live-node/WAN/external-review evidence, and Stewarded/P05 unsupported. See
-`reports/release/DECISION.md` and `KNOWN-LIMITATIONS.md`.
+`verification/reports/release/DECISION.md` and `KNOWN-LIMITATIONS.md`.
 
 ## Chat (ephemeral) and the World channel
 
-Chat is a channel beside durable events and presence, in `src/chat/`. It is not game state: never given to the rules engine/WASM, the outbox, replay, roots, saves or map exports. Each line is a signed fixed-order JSON body `[1, context, author, seq, name, text]` (Ed25519, own signing context `freeworld/chat/<room>`), at most 200 characters, NFC, no control characters. Receivers verify context, bounds, canonical form and signature before display, drop replays (`seq` not above the author's last), flood (8 per 10 s per author, room history exempt) and blocked authors, and hide muted ones at read time. Senders throttle (1 s gap, 5 per 10 s). History is the last 100 lines in memory and cleared when the session closes; all text is written with `textContent`. The transport is injected (`publish/subscribe/close`, optional `canPublish/status/onStatus`).
+Chat is a channel beside durable events and presence, in `packages/chat-client/src/`. It is not game state: never given to the rules engine/WASM, the outbox, replay, roots, saves or map exports. Each line is a signed fixed-order JSON body `[1, context, author, seq, name, text]` (Ed25519, own signing context `freeworld/chat/<room>`), at most 200 characters, NFC, no control characters. Receivers verify context, bounds, canonical form and signature before display, drop replays (`seq` not above the author's last), flood (8 per 10 s per author, room history exempt) and blocked authors, and hide muted ones at read time. Senders throttle (1 s gap, 5 per 10 s). History is the last 100 lines in memory and cleared when the session closes; all text is written with `textContent`. The transport is injected (`publish/subscribe/close`, optional `canPublish/status/onStatus`).
 
-**Design note: World channel.** The public room is a separate Freenet contract in `worldchat/` (standalone crate; own key, params, genesis and artifacts `bin/worldchat.*`; the game contract, `bin/key`, `bin/genesis.json` and `bin/contract.wasm` are untouched). Studied pattern (Freecord, River): the room state is a bounded, signed, sorted list of recent messages; every message carries its own author signature so any node can validate it; merge is a set union followed by newest-N truncation; sender-claimed times only order messages; moderation lives in clients.
-- *State*: `{"events":[{m,s},...]}` with at most 200 packets, strictly sorted by `(seq, author)`, one message per `(author, seq)`. `m`/`s` are exactly the browser chat envelope, so the contract and `src/chat/message.js` verify the same bytes. Parameters are the context string `freeworld/chat/world`; `bin/worldchat.id` is the instance id baked into the bundle as `FW_CHAT_KEY`.
+**Design note: World channel.** The public room is a separate Freenet contract in `contracts/world-chat/` (standalone crate; own key, params, genesis and artifacts under `artifacts/{wasm,genesis,keys}/worldchat.*`; the game contract, `artifacts/keys/key`, `artifacts/genesis/genesis.json` and `artifacts/wasm/contract.wasm` are untouched). Studied pattern (Freecord, River): the room state is a bounded, signed, sorted list of recent messages; every message carries its own author signature so any node can validate it; merge is a set union followed by newest-N truncation; sender-claimed times only order messages; moderation lives in clients.
+- *State*: `{"events":[{m,s},...]}` with at most 200 packets, strictly sorted by `(seq, author)`, one message per `(author, seq)`. `m`/`s` are exactly the browser chat envelope, so the contract and `packages/chat-client/src/message.js` verify the same bytes. Parameters are the context string `freeworld/chat/world`; `artifacts/keys/worldchat.id` is the instance id baked into the bundle as `FW_CHAT_KEY`.
 - *validate_state*: every packet passes shape/bounds (text <= 200 chars, name <= 20, no control chars, body <= 1280 bytes), canonical re-serialisation, absolute `seq` range (2023-11 to 2100) and Ed25519 signature; installed state must be sorted, unique and byte-canonical.
 - *update_state*: merge is commutative, idempotent and associative (union, sort, keep newest 200); checked with `fdev verify-merge` on the real WASM. Peer state merges only need intrinsic validity so peers converge. **Deltas** (client posts, max 8 packets) also pass admission control: `seq` may not exceed the newest seq in state by more than 5 minutes (the only guard against a runaway sender clock, since there is no authoritative clock) and an author may not exceed 5 messages per 10 s. A bad packet rejects the whole delta.
 - *summarize/get_delta*: summary is the list of 8-byte SHA-256 prefixes of `m`; delta is the bare array of packets not in the summary.
-- *Client*: `WorldChatTransport` (`src/chat/world.js`) reuses `openTransport` from `src/network.js` and the generation-fenced `DurableTransportClient` (GET -> subscribe -> gap GET, duplicate suppression via an injected id function) with jittered reconnect backoff. Publishing is `UPDATE` with a delta; room history arrives flagged `history` (no flood guard, no unread). There is no offline queue: while not connected `send` fails fast with `OFFLINE` and the text stays in the input. The chat panel has a **World** and a **This device** tab; shared sessions default to World, solo sessions show a connect-to-a-node state. Own lines are recognised from room history, so reloads keep the conversation.
+- *Client*: `WorldChatTransport` (`packages/chat-client/src/world.js`) reuses `openTransport` from `packages/freenet-client/src/network.js` and the generation-fenced `DurableTransportClient` (GET -> subscribe -> gap GET, duplicate suppression via an injected id function) with jittered reconnect backoff. Publishing is `UPDATE` with a delta; room history arrives flagged `history` (no flood guard, no unread). There is no offline queue: while not connected `send` fails fast with `OFFLINE` and the text stays in the input. The chat panel has a **World** and a **This device** tab; shared sessions default to World, solo sessions show a connect-to-a-node state. Own lines are recognised from room history, so reloads keep the conversation.
 - *Limits*: chat content in a public room is world-readable and cannot be deleted (only evicted by newer messages). Because the room has no clock authority and anyone with a key can post, throwaway keys can crowd the 200-line ring (clients can mute/block per key); admission control bounds clock drift and burst rate per key, not Sybil volume. Names are sender-claimed and shown with a key-prefix suffix. Cross-machine replication relies on the node's normal contract sync and was only exercised on one local node.
 
 ## Extending the source
 
-Start with the Action enum and Game::apply in rules/game.rs. Ensure a rejected action has no side effects. Avoid dependence on device time, random values, network arrival order or unsorted collections. Add a test with concurrent operations and one with reordered duplicates. For new resources, update the integer generator, visual model and UI labels together. Treat a change to the generator as a new game domain. Run the tests and fdev's merge checker before distributing a new release.
+Start with the Action enum and Game::apply in contracts/legacy-world/src/game.rs. Ensure a rejected action has no side effects. Avoid dependence on device time, random values, network arrival order or unsorted collections. Add a test with concurrent operations and one with reordered duplicates. For new resources, update the integer generator, visual model and UI labels together. Treat a change to the generator as a new game domain. Run the tests and fdev's merge checker before distributing a new release.
 

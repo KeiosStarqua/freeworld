@@ -6,25 +6,26 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 
 ## Ownership
 
-- `compile.sh` — builds browser and contract WASM targets with cargo, copies to `bin/`, verifies contract exports, regenerates `bin/key` with `fdev`.
-- `compile-chat.sh` — builds the separate `worldchat/` contract into `bin/worldchat.*` (run cargo through pueue; never touches the game artifacts).
-- `test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.mjs`).
-- `build.mjs` — bundles `src/main.js` with esbuild into `dist/` and the standalone `FreeWorld.html`.
-- `serve.mjs` — local HTTP server (`npm start`).
-- `atlas.mjs`, `host-map.mjs`, `example.mjs` — atlas and map hosting/creation helpers.
-- `node.sh`, `publish.sh`, `publish-state.sh`, `test-node.sh` — (publish scripts also publish/verify the world-chat contract when `bin/worldchat.wasm` exists) local/network Freenet node lifecycle and integration test driver.
-- `install-tools-linux.sh` — downloads and SHA-256-verifies pinned Freenet 1.0.0 tools into `.tools/`.
-- `publish.sh --network` requires approval; Keios has granted standing approval to auto deploy (root `AGENTS.md`, "Auto deploy"), subject to passing gates; before publishing `.` it verifies `release-manifest.json`/artifact digests and `SHA256SUMS` (if present).
+- `build/build.mjs` — bundles `apps/web/src/main.js` with esbuild into `artifacts/web/` and the standalone `artifacts/web/FreeWorld.html`.
+- `build/compile.sh` — builds browser and contract WASM targets for `contracts/legacy-world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
+- `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
+- `dev/serve.mjs` — local HTTP server (`npm start`) serving `artifacts/web/`.
+- `dev/example.mjs` — example script.
+- `freenet/test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.mjs`).
+- `freenet/atlas.mjs`, `freenet/host-map.mjs` — atlas and map hosting/creation helpers.
+- `freenet/node.sh`, `freenet/publish.sh`, `freenet/publish-state.sh`, `freenet/test-node.sh` — local/network Freenet node lifecycle and integration test driver (publish scripts also publish/verify the world-chat contract when `artifacts/wasm/worldchat.wasm` exists).
+- `setup/install-tools-linux.sh` — downloads and SHA-256-verifies pinned Freenet 1.0.0 tools into `.tools/`.
+- `freenet/publish.sh --network` requires approval; Keios has granted standing approval to auto deploy (root `AGENTS.md`, "Auto deploy"), subject to passing gates; before publishing `.` it verifies `artifacts/manifests/release-manifest.json`/artifact digests and `SHA256SUMS` (if present).
 - `bench/` — P01 benchmark orchestrator and bounded local-node integration wrapper (`bench/AGENTS.md`).
-- `lab/` — P14 isolated private multi-node lab (`scripts/lab/AGENTS.md`): netns runner, cluster scenario, partition and load harnesses.
+- `lab/` — P14 isolated private multi-node lab (`lab/AGENTS.md`): netns runner, cluster scenario, partition and load harnesses.
 - `restore/` — P09 archive verify/restore/status CLI over the Node snapshot mirror (`restore/AGENTS.md`).
 - `release/` — P16 offline release engineering (`release/AGENTS.md`): clean JS builds, checksums, deterministic manifest, SBOM, verification and gate driver.
 
 ## Local Contracts
 
 - Scripts assume the repo root as working directory and use `.tools/` on `PATH`.
-- `build.mjs` bakes `bin/worldchat.id` as `FW_CHAT_KEY` when present (empty = no World channel); it requires valid `bin/key`, `bin/atlas`, `bin/engine.wasm`; it writes generated files (`dist/*`, `FreeWorld.html`).
-- `publish.sh --network` deliberately targets a network node on port 7509 and makes the site/atlas publicly discoverable; do not run it unless publication is intended and explicitly approved.
+- `build/build.mjs` bakes `artifacts/keys/worldchat.id` as `FW_CHAT_KEY` when present (empty = no World channel); it requires valid `artifacts/keys/key`, `artifacts/genesis/atlas`, `artifacts/wasm/engine.wasm`; it writes generated files (`artifacts/web/*`, `artifacts/web/FreeWorld.html`).
+- `freenet/publish.sh --network` deliberately targets a network node on port 7509 and makes the site/atlas publicly discoverable; do not run it unless publication is intended and explicitly approved.
 - Local play uses `FW_PORT` (default 7510) and must never reuse 7509.
 - Release scripts are offline-only: they never publish, call network, or invoke cargo/rustc; `gate-all.sh` exits non-zero for NO-GO.
 
@@ -37,8 +38,8 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 ## Verification
 
 - `npm run build` — bundle step.
-- `bash scripts/test-node.sh` — local node integration test (requires `freenet`/`fdev` in `.tools/` or PATH).
-- `node scripts/bench/p01.mjs --out evidence/P01` — P01 benchmark harness (heavy; pueue).
+- `bash scripts/freenet/test-node.sh` — local node integration test (requires `freenet`/`fdev` in `.tools/` or PATH).
+- `node scripts/bench/p01.mjs --out verification/evidence/P01` — P01 benchmark harness (heavy; pueue).
 - `bash scripts/bench/node-integration.sh` — bounded local node integration wrapper.
 - `bash scripts/release/build-clean.sh`, `bash scripts/release/verify-release.sh`, `bash scripts/release/gate-all.sh` — P16 offline release checks (builds via pueue; gate expected NO-GO).
 - `scripts/lab/netns.sh node scripts/lab/scenarios.mjs` / `load.mjs` — P14 private loopback lab (heavy; pueue; no public network).

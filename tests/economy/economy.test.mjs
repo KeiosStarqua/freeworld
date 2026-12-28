@@ -13,7 +13,7 @@ import {
   ACTION_COST, MAX_ACTION_POINTS, MotionError, MotionWorld, OPEN,
   currentPlayer, fullBudget, restOpen, spendAction, spendMovement,
   validateSpatialIntent,
-} from '../../src/motion/index.js'
+} from '../../packages/motion/src/index.js'
 import { TradeBook } from '../governance/governance.mjs'
 import {
   ACCOUNT, BUILTIN_RECIPES, CONSTRUCTION_COSTS, FARM_BASE_YIELD, FARM_MILL_BONUS,
@@ -30,7 +30,7 @@ import {
 } from './economy.mjs'
 
 const P08_WRITE = process.env.P08_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P08')
+const evidenceDir = path.resolve('verification/evidence/P08')
 if (P08_WRITE) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidence(name, data) {
   if (!P08_WRITE) return
@@ -130,8 +130,8 @@ function permutations(items) {
   return out
 }
 
-test('balance/trade.json aligns with JS mirror constants', () => {
-  const cfg = JSON.parse(fs.readFileSync('balance/trade.json', 'utf8'))
+test('content/economy/trade.json aligns with JS mirror constants', () => {
+  const cfg = JSON.parse(fs.readFileSync('content/economy/trade.json', 'utf8'))
   assert.equal(cfg.schema, 'freeworld.economy.balance.v1')
   assert.equal(cfg.max_balance, MAX_BALANCE)
   assert.deepEqual(cfg.native_assets, [...NATIVE_ASSETS])
@@ -491,7 +491,7 @@ test('FW-027 10,000 seeded economy traces: no negative balances, unexplained min
     fixture: 'FW-027',
     traces: seeds.length,
     seeds: '0..9999',
-    seedFile: 'evidence/P08/fw-027-seeds.json',
+    seedFile: 'verification/evidence/P08/fw-027-seeds.json',
     totalOperations: totalOps,
     expectedRejectionsObserved: totalRejections,
     conservationRowsChecked: conservationRows,

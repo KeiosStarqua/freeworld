@@ -6,12 +6,12 @@ P10 verification for cooperative encounters, NPCs, FW-032, FW-033, content valid
 
 ## Ownership
 
-- `encounter.test.mjs` — Node `node --test` suite (11 tests) exercising `src/encounters/` with `tests/economy/economy.mjs`, `src/motion/`, `src/safety/` and synthetic identities; writes sanitized evidence under `evidence/P10/` only when `P10_WRITE_EVIDENCE=1`.
+- `encounter.test.mjs` — Node `node --test` suite (11 tests) exercising `packages/encounters/src/` with `tests/economy/economy.mjs`, `packages/motion/src/`, `packages/safety/src/` and synthetic identities; writes sanitized evidence under `verification/evidence/P10/` only when `P10_WRITE_EVIDENCE=1`.
 - `golden-vectors.json` — pinned balance/ID golden vectors (`freeworld.encounters.golden.v1`) for fixed seed 7351, profile `b`×64, content version `encounters-2026-12-27.1`; regenerate with the test's canon when balance/content changes.
 
 ## Local Contracts
 
-- JS mirror is verification scaffolding; durable authority remains Rust (`rules/v2/encounter.rs`). Rust/WASM compile and tests must be reported BLOCKED until actually run.
+- JS mirror is verification scaffolding; durable authority remains Rust (`contracts/legacy-world/src/v2/encounter.rs`). Rust/WASM compile and tests must be reported BLOCKED until actually run.
 - Synthetic identities/keys only; no network, publication, node data, artifact edits or dependency installs.
 - Content stays bounded; any balance/content change updates `content/encounters/registry.json`, `golden-vectors.json` and the Rust constants together.
 

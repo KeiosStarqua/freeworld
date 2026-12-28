@@ -10,7 +10,7 @@ export FW_PORT="${FW_PORT:-7510}"
 if curl -fsS --max-time 2 "http://127.0.0.1:$FW_PORT/" >/dev/null 2>&1; then
  echo "Port $FW_PORT is already in use. Set FW_PORT to a free port."; exit 1
 fi
-bash scripts/node.sh &
+bash scripts/freenet/node.sh &
 pid=$!
 trap 'kill "$pid" 2>/dev/null || true; wait "$pid" || true' EXIT
 for i in {1..100}; do
@@ -19,6 +19,6 @@ for i in {1..100}; do
  sleep 0.2
 done
 kill -0 "$pid"
-bash scripts/publish.sh --local
+bash scripts/freenet/publish.sh --local
 echo "Local play only. Keep this terminal open. Ctrl+C to stop."
 wait "$pid"

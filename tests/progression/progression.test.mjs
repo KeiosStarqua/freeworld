@@ -17,7 +17,7 @@ import {
 } from '../economy/economy.mjs'
 import {
   EncounterBook, journalEntry as encounterJournalEntry, validateRegistry as validateEncounterRegistry,
-} from '../../src/encounters/index.js'
+} from '../../packages/encounters/src/index.js'
 import {
   MAX_LEVEL, MAX_XP, PROGRESSION_STATE_FIELDS, ProgressionError,
   advanceSeason, applyEffect, applyEncounterOutcome, cancelProjectStage,
@@ -29,7 +29,7 @@ import {
 } from './progression.mjs'
 
 const WRITE = process.env.P11_WRITE_EVIDENCE === '1'
-const evidenceDir = path.resolve('evidence/P11')
+const evidenceDir = path.resolve('verification/evidence/P11')
 if (WRITE) fs.mkdirSync(evidenceDir, { recursive: true })
 function writeEvidence(name, data) {
   if (!WRITE) return

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createActionAdapter } from '../../src/ui/adapter.js'
-import { confirmIdentity, createIdentityGate, SelectionGuard } from '../../src/ui/machine.js'
+import { createActionAdapter } from '../../packages/ui/src/adapter.js'
+import { confirmIdentity, createIdentityGate, SelectionGuard } from '../../packages/ui/src/machine.js'
 
 const pk = 'a'.repeat(64)
 const other = 'b'.repeat(64)

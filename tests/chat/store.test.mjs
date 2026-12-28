@@ -5,11 +5,11 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { MockContractWorld } from '../sync/mock-world.mjs'
-import { session } from '../../src/store.js'
-import { LocalChatTransport } from '../../src/chat/index.js'
+import { session } from '../../packages/world-client/src/store.js'
+import { LocalChatTransport } from '../../packages/chat-client/src/index.js'
 
 const domain = 'freeworld/v1/archipelago'
-const wasmBytes = fs.readFileSync('bin/engine.wasm')
+const wasmBytes = fs.readFileSync('artifacts/wasm/engine.wasm')
 
 function options(world, extra = {}) {
   return {
