@@ -15,6 +15,8 @@ const drawings = {
     '<path fill="#b46240" d="M7 5 24 3v23l-17 3Q4 28 4 25V9Z"/><path fill="#f5dca9" d="m7 25 19-3v5L7 30Z"/><path d="M9 5v19m4-14 7-1m-7 6 6-1"/>',
   Profile:
     '<circle fill="#e8b57a" cx="16" cy="11" r="5.5"/><path fill="#5f9a8f" d="M5 28q0-11 11-11t11 11Z"/>',
+  Chat: '<path fill="#5f9a8f" d="M16 4C9 4 4 8.5 4 14c0 3 1.500 5.500 4 7.200L7 27l5.300-3.300c1.200.3 2.400.4 3.700.4 7 0 12-4.500 12-10S23 4 16 4Z"/><path d="M10 13h12M10 17.500h8"/>',
+  send: '<path d="M4 16 28 5 22 27 16 18Z"/><path d="M16 18 28 5"/>',
   mute: '<path d="M3 12h6l8-7v22l-8-7H3ZM22 12l7 8m0-8-7 8"/>',
   audio: '<path d="M3 12h6l8-7v22l-8-7H3ZM22 11q4 5 0 10m4-14q7 9 0 18"/>',
 }

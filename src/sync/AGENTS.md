@@ -8,7 +8,7 @@ P04 browser synchronization, durable outbox/recovery, presence channel and map-i
 
 - `packet.js` — envelope validation, authenticated packet IDs (v1 32-hex prefix, v2 64-hex), presence context helper.
 - `verify.js` — browser-safe v1/v2 envelope domain/bounds/canonical/Ed25519 verification before ingest or persistence.
-- `transport.js` — generation-fenced `DurableTransportClient` (GET -> subscribe -> gap GET startup, notification buffering/dedup by full envelope identity, timeout/stale fencing).
+- `transport.js` — generation-fenced `DurableTransportClient` (optional `idOf` override lets `src/chat/world.js` reuse it for chat packets; GET -> subscribe -> gap GET startup, notification buffering/dedup by full envelope identity, timeout/stale fencing).
 - `storage.js` — v2 IndexedDB namespace (`freeworld-v2-*`) with identity meta, atomic `commitIntent` CAS plus volatile descriptor; existing v1 saves are read-only and opened only for explicit opt-in import.
 - `coordination.js` — single-writer coordinator (Web Lock + IDB CAS; fail closed without safe coordination).
 - `outbox.js` — Draft -> SavedLocal -> Sent -> TransportAck -> ObservedInState state machine, reducer status, unknown-send read-and-compare, quarantine and rollback journal.

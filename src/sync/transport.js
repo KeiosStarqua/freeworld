@@ -215,7 +215,7 @@ export class DurableTransportClient {
     for (const packet of packets) {
       let id
       try {
-        id = await authenticatedId(packet)
+        id = await (this.options.idOf ?? authenticatedId)(packet)
       } catch {
         // Malformed/unsigned envelopes never mutate state or enter dedup maps.
         continue

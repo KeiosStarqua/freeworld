@@ -30,6 +30,14 @@ import {
   STALE_AFTER_MS,
   SWEEP_INTERVAL_MS,
 } from './sync/presence.js'
+import {
+  ChatChannel,
+  LocalChatTransport,
+  WORLD_ROOM,
+  WorldChatTransport,
+  chatContext,
+  defaultChatTransport,
+} from './chat/index.js'
 import { prepareMapImport } from './sync/map-import.js'
 import { createV1SyncAdapter } from './sync/v2-adapter.js'
 
@@ -76,6 +84,11 @@ export async function session(update, notice, options = {}) {
       : locationObj.pathname.startsWith('/v1/contract/web/') &&
         ['http:', 'https:'].includes(locationObj.protocol)
   const space = key + (shared ? '-net' : '-solo')
+  const wsUrl =
+    (locationObj.protocol === 'https:' ? 'wss:' : 'ws:') +
+    '//' +
+    locationObj.host +
+    '/v1/contract/command'
   const trace = options.trace ?? []
   const stats = {
     durableReplays: 0,
@@ -219,6 +232,46 @@ export async function session(update, notice, options = {}) {
     setIntervalFn: options.setIntervalFn,
     clearIntervalFn: options.clearIntervalFn,
   })
+  // Ephemeral chat: separate signed channel, never part of state/outbox/saves.
+  // Shared sessions use an injected transport or same-device tabs; solo sessions
+  // get an inert local transport and the UI shows a connect-to-a-node state.
+  const chat = new ChatChannel({
+    context: chatContext(options.profileId ?? domain),
+    identity,
+    transport:
+      options.chat?.transport ??
+      (shared ? defaultChatTransport(options.profileId ?? domain) : new LocalChatTransport()),
+    now,
+  })
+  // World channel: a public room in its own contract (FW_CHAT_KEY, published
+  // beside the game contract). Only shared sessions connect; solo has none.
+  const worldKey =
+    options.chat?.worldKey ??
+    (typeof FW_CHAT_KEY !== 'undefined' ? FW_CHAT_KEY : readGlobal('FW_CHAT_KEY'))
+  const worldTransport =
+    options.chat?.worldTransport ??
+    (shared && worldKey
+      ? new WorldChatTransport({
+          key: worldKey,
+          timeoutMs: options.timeoutMs ?? 15000,
+          open: (handlers) =>
+            (options.chat?.openWorld ?? options.openTransport ?? openTransport)(
+              wsUrl,
+              worldKey,
+              handlers,
+              { timeoutMs: options.timeoutMs ?? 15000 },
+            ),
+        })
+      : null)
+  const worldChat = worldTransport
+    ? new ChatChannel({
+        context: chatContext(WORLD_ROOM),
+        identity,
+        transport: worldTransport,
+        now,
+      })
+    : null
+  worldTransport?.start?.()
   let lastPresenceSignature = ''
   function presenceView() {
     const merged = { ...state.view.visitors }
@@ -576,11 +629,7 @@ export async function session(update, notice, options = {}) {
     if (!shared || closed) return
     const myEpoch = ++epoch
     try {
-      const url =
-        (locationObj.protocol === 'https:' ? 'wss:' : 'ws:') +
-        '//' +
-        locationObj.host +
-        '/v1/contract/command'
+      const url = wsUrl
       const openFn = options.openTransport ?? openTransport
       const client = new DurableTransportClient({
         open: (handlers) =>
@@ -815,6 +864,8 @@ export async function session(update, notice, options = {}) {
     healthTimer = null
     sweepTimer = null
     presence.close()
+    chat.close()
+    worldChat?.close()
     try {
       wire?.close()
     } catch {}
@@ -846,6 +897,12 @@ export async function session(update, notice, options = {}) {
     },
     get presence() {
       return presence
+    },
+    get chat() {
+      return chat
+    },
+    get worldChat() {
+      return worldChat
     },
     get reconcileStats() {
       return reconciler.stats
@@ -898,6 +955,8 @@ export async function session(update, notice, options = {}) {
           }
           identity = incoming
           presence.identity = incoming
+          chat.identity = incoming
+          if (worldChat) worldChat.identity = incoming
           presence.resumed = false
           if (shared) await presence.resume().catch(() => {})
           update?.(currentView())

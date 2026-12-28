@@ -17,6 +17,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `motion/`, `governance/`, `economy/`, `migrations/`, `encounters/`, `progression/` — P06–P11 JS mirror/client tests and fixtures (`*/AGENTS.md`).
 - `render/` — P12 chunk/LOD/quality/accessibility render tests (`render/AGENTS.md`).
 - `ui/`, `browser-v2/` — P13 UI surface/projection/machine/economy/goals and FW-040/041 Node traces (`ui/AGENTS.md`, `browser-v2/AGENTS.md`).
+- `chat/` — ephemeral chat limits/throttle/escaping/bad-packet/mute-block/store tests, World client fake-socket tests and the live-node script (`chat/AGENTS.md`).
 - `lab/` — P14 offline model tests for shuffled/partitioned v2 batches (`lab/AGENTS.md`).
 - `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
 
@@ -60,5 +61,6 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `render/AGENTS.md` — P12 renderer/LOD/quality/accessibility tests.
 - `ui/AGENTS.md` — P13 UI projection/surface/goals/economy tests.
 - `browser-v2/AGENTS.md` — P13 FW-040/041 Node/browser-v2 test scripts.
+- `chat/AGENTS.md` — chat message, channel, transport and store-integration tests.
 - `lab/AGENTS.md` — P14 offline model tests.
 - `regression/AGENTS.md` — P15 security review regressions and controls.

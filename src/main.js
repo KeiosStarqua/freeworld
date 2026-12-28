@@ -19,6 +19,7 @@ import {
   validateMapImport,
 } from './safety/index.js'
 import { backupReminder } from './passport.js'
+import { ChatError, MAX_CHAT_CHARS, chatReportInput } from './chat/index.js'
 import {
   LOCALES,
   normalizeLocale,
@@ -2516,6 +2517,7 @@ async function startSession({
   const nextStore = await session(update, notice, options)
   store = nextStore
   book = store.engine('book')
+  bindChat()
   profileKind = reed ? 'reed' : store.shared ? 'shared' : kind || 'solo'
   if (!scene) {
     scene = createScene($('game'), store.engine, hud)
@@ -2575,6 +2577,260 @@ async function startSession({
       'Play multiplayer: host a local node with bash play-freenet.sh, then open the URL it prints in two browser profiles.',
       true,
     )
+}
+
+// ---- Chat (ephemeral; see src/chat/AGENTS.md). Text is only ever written via
+// textContent, history is memory-only and never enters saves or exports.
+let chatOpen = false
+let chatTab = 'world'
+let chatUnread = { world: 0, device: 0 }
+let chatOffs = []
+const unreadTotal = () => chatUnread.world + chatUnread.device
+const chatChannel = (id) => (id === 'world' ? store?.worldChat : store?.chat) || null
+// One state per tab: which status/notice to show and whether sending works.
+function chatState(id = chatTab) {
+  const channel = chatChannel(id)
+  if (id === 'device') {
+    const solo = !store?.shared
+    return {
+      id,
+      channel,
+      canSend: !solo,
+      status: solo ? 'chat.soloStatus' : 'chat.tabsStatus',
+      notice: solo ? 'chat.soloNotice' : 'chat.tabsNotice',
+    }
+  }
+  if (!channel) {
+    return {
+      id,
+      channel: null,
+      canSend: false,
+      status: 'chat.soloStatus',
+      notice: store?.shared ? 'chat.worldUnavailable' : 'chat.soloNotice',
+    }
+  }
+  const live = channel.status === 'connected'
+  return {
+    id,
+    channel,
+    canSend: live,
+    status: live
+      ? 'chat.liveStatus'
+      : channel.status === 'offline'
+        ? 'chat.worldOffline'
+        : 'chat.worldConnecting',
+    notice: live ? null : 'chat.worldOfflineNotice',
+  }
+}
+function chatLabel(entry) {
+  if (entry.own) return tr('chat.you')
+  try {
+    return travelerLabel({ pk: entry.author, name: entry.name }).label
+  } catch {
+    return 'Scout ' + String(entry.author).slice(0, 5)
+  }
+}
+function chatButton(label, kind, id) {
+  const b = document.createElement('button')
+  b.type = 'button'
+  b.className = 'chat-act'
+  b.dataset.chatAct = kind
+  b.dataset.chatId = id
+  b.textContent = label
+  return b
+}
+function renderChat() {
+  const log = $('chatLog')
+  if (!log) return
+  const st = chatState()
+  const disabled = !st.canSend
+  $('chatTitle').textContent = tr('chat.title')
+  $('chatStatus').textContent = tr(st.status)
+  for (const id of ['world', 'device']) {
+    const tabBtn = $(id === 'world' ? 'chatTabWorld' : 'chatTabDevice')
+    tabBtn.textContent = tr(id === 'world' ? 'chat.tabWorld' : 'chat.tabDevice')
+    tabBtn.setAttribute('aria-selected', String(chatTab === id))
+    tabBtn.tabIndex = chatTab === id ? 0 : -1
+    if (chatUnread[id] && chatTab !== id) tabBtn.textContent += ' (' + chatUnread[id] + ')'
+  }
+  $('chatClose').setAttribute('aria-label', tr('chat.close'))
+  $('chatClose').title = tr('chat.close')
+  $('chatToggle').setAttribute('aria-label', tr('chat.open'))
+  $('chatToggle').title = tr('chat.open')
+  $('chatToggle').setAttribute('aria-expanded', String(chatOpen))
+  $('chatPanel').hidden = !chatOpen
+  const input = $('chatInput')
+  input.disabled = disabled
+  input.maxLength = MAX_CHAT_CHARS
+  input.placeholder = tr('chat.placeholder')
+  input.setAttribute('aria-label', tr('chat.inputLabel'))
+  $('chatSend').disabled = disabled
+  $('chatSend').setAttribute('aria-label', tr('chat.send'))
+  $('chatSend').title = tr('chat.send')
+  const badge = $('chatBadge')
+  const unread = chatOpen ? chatUnread.world + chatUnread.device - chatUnread[chatTab] : unreadTotal()
+  badge.hidden = unread === 0
+  badge.textContent = unread > 99 ? '99+' : String(unread)
+  badge.setAttribute('aria-label', tr('chat.unread', { count: unread }))
+  if (!chatOpen) return
+  const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 40
+  log.textContent = ''
+  const lines = st.channel ? st.channel.messages() : []
+  const note = (text) => {
+    const li = document.createElement('li')
+    li.className = 'chat-empty'
+    li.textContent = text
+    log.append(li)
+  }
+  if (st.notice) note(tr(st.notice))
+  if (!lines.length && st.channel) note(tr('chat.empty'))
+  for (const entry of lines) {
+    const li = document.createElement('li')
+    if (entry.own) li.className = 'own'
+    const name = document.createElement('b')
+    name.textContent = chatLabel(entry)
+    const text = document.createElement('span')
+    text.textContent = entry.text
+    li.append(name, text)
+    if (!entry.own) {
+      li.append(
+        chatButton(tr('chat.mute'), 'mute', entry.id),
+        chatButton(tr('chat.block'), 'block', entry.id),
+        chatButton(tr('chat.report'), 'report', entry.id),
+      )
+    }
+    log.append(li)
+  }
+  if (atBottom || !log.dataset.seen) log.scrollTop = log.scrollHeight
+  log.dataset.seen = '1'
+  const priv = document.createElement('li')
+  priv.className = 'chat-empty'
+  priv.textContent = tr('chat.privacy')
+  log.append(priv)
+}
+function bindChat() {
+  for (const off of chatOffs) off()
+  chatOffs = []
+  chatUnread = { world: 0, device: 0 }
+  chatTab = store?.worldChat ? 'world' : 'device'
+  const log = $('chatLog')
+  if (log) delete log.dataset.seen
+  for (const id of ['world', 'device']) {
+    const channel = chatChannel(id)
+    if (!channel) continue
+    channel.setPreferences(prefs)
+    chatOffs.push(
+      channel.onMessage((entry) => {
+        const counts =
+          !entry.own && !entry.history && !prefs?.filterReason({ author: entry.author })
+        if (counts && !(chatOpen && chatTab === id)) chatUnread[id]++
+        renderChat()
+      }),
+      channel.onStatus(() => renderChat()),
+    )
+  }
+  renderChat()
+}
+function setChatTab(id) {
+  chatTab = id
+  chatUnread[id] = 0
+  const log = $('chatLog')
+  if (log) delete log.dataset.seen
+  renderChat()
+}
+function setChatOpen(open, { focus = false } = {}) {
+  chatOpen = open
+  if (open) {
+    chatUnread[chatTab] = 0
+    scene?.stop()
+  }
+  renderChat()
+  if (open && focus && !$('chatInput').disabled) $('chatInput').focus()
+  else if (open && focus) $('chatToggle').focus()
+}
+async function submitChat() {
+  const input = $('chatInput')
+  if (!store || input.disabled) return
+  const name = game?.players?.[store.pk]?.name || ''
+  const channel = chatState().channel
+  if (!channel) return
+  try {
+    await channel.send(input.value, { name })
+    input.value = ''
+  } catch (e) {
+    if (e instanceof ChatError) {
+      if (e.code === 'THROTTLED') {
+        notice(tr('chat.throttled', { seconds: Math.ceil(e.retryAfterMs / 1000) }))
+      } else if (e.code === 'OFFLINE') notice(tr('chat.worldOfflineNotice'))
+      else if (e.code === 'SEND_FAILED') notice(tr('chat.notDelivered'))
+      else if (e.code === 'TOO_LONG' || e.code === 'TOO_LARGE') notice(tr('chat.tooLong'))
+      else if (e.code !== 'EMPTY') notice(tr('chat.badText'))
+    } else notice(errText(e))
+  }
+  renderChat()
+}
+function initChat() {
+  $('chatIcon').innerHTML = icon('Chat')
+  $('chatSend').innerHTML = icon('send')
+  $('chatToggle').onclick = () => setChatOpen(!chatOpen, { focus: !chatOpen })
+  $('chatClose').onclick = () => {
+    setChatOpen(false)
+    $('chatToggle').focus()
+  }
+  $('chatForm').onsubmit = (e) => {
+    e.preventDefault()
+    submitChat()
+  }
+  $('chatTabWorld').onclick = () => setChatTab('world')
+  $('chatTabDevice').onclick = () => setChatTab('device')
+  $('chatTabs').addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    const next = chatTab === 'world' ? 'device' : 'world'
+    setChatTab(next)
+    $(next === 'world' ? 'chatTabWorld' : 'chatTabDevice').focus()
+  })
+  $('chatInput').onfocus = () => scene?.stop()
+  $('chatInput').addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    e.preventDefault()
+    e.stopPropagation()
+    $('chatInput').blur()
+  })
+  $('chatLog').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-chat-act]')
+    if (!b || !store) return
+    const entry = chatState().channel?.history.items.find((m) => m.id === b.dataset.chatId)
+    if (!entry) return
+    const kind = b.dataset.chatAct
+    const label = chatLabel(entry)
+    if (kind === 'mute') {
+      prefs.mute(entry.author)
+      notice(tr('chat.muted', { name: label }))
+    } else if (kind === 'block') {
+      prefs.block(entry.author)
+      notice(tr('chat.blocked', { name: label }))
+    } else if (kind === 'report') {
+      try {
+        reportDraft = chatReportInput({ reporterPk: store.pk, entry })
+        notice(tr('chat.reportMade'))
+        open('Profile')
+      } catch (error) {
+        notice(errText(error))
+      }
+    }
+    renderChat()
+  })
+  window.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.ctrlKey || e.altKey || e.metaKey || e.repeat) return
+    if (e.target.matches?.('input,select,textarea') || startOpen || rebinding) return
+    const onCanvas = e.target === document.body || e.target?.id === 'game'
+    if (e.code === 'KeyT' || (e.key === 'Enter' && onCanvas)) {
+      e.preventDefault()
+      setChatOpen(true, { focus: true })
+    }
+  })
+  renderChat()
 }
 
 async function main() {
@@ -2660,6 +2916,7 @@ async function main() {
   $('sound').innerHTML = icon('mute')
   $('sound').onclick = toggleSound
   $('profile').innerHTML = icon('Profile')
+  initChat()
   $('act').onclick = () => prompt()[1]()
   document.addEventListener('click', (e) => {
     const startBtn = e.target.closest('[data-start]')

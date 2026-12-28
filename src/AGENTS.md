@@ -6,7 +6,7 @@ Browser client for FreeWorld: UI, rendering, local persistence, identity, sync, 
 
 ## Ownership
 
-- `main.js` — app state, menus, start chooser/profile disclosure, gameplay interactions, HUD, safety/economy/progression/encounter panel integration.
+- `main.js` — app state, menus, chat dock wiring, start chooser/profile disclosure, gameplay interactions, HUD, safety/economy/progression/encounter panel integration.
 - `scene.js` — Three.js world rendering, camera, quality governor/settings wiring.
 - `art.js` — procedural geometry and models (all art is original procedural geometry).
 - `store.js` — saved world state (`freeworld-v2-*` namespace), v2 outbox/sync integration, staged traveler restore, explicit-confirmation map import, legacy v1 read-only opt-in, replay of the shared rules engine.
@@ -15,6 +15,7 @@ Browser client for FreeWorld: UI, rendering, local persistence, identity, sync, 
 - `core.js`, `icons.js`, `index.html`, `world.css` — shared helpers, icons, markup, styles.
 - `sync/` — P04 transport/storage/outbox/batching/presence/map-import/v2-adapter/projection/verify helpers (`sync/AGENTS.md`).
 - `safety/` — P07 local preferences/visibility/moderation/report redaction/import validation (`safety/AGENTS.md`).
+- `chat/` — ephemeral signed chat (validation, rate limits, bounded history, local/tab/World transports, local report helper) (`chat/AGENTS.md`).
 - `motion/` — P06 movement/reach/prediction helpers (`motion/AGENTS.md`).
 - `render/` — P12 chunk/LOD/quality/accessibility helpers (`render/AGENTS.md`).
 - `encounters/` — P10 client encounter logic/content helpers (`encounters/AGENTS.md`).
@@ -28,6 +29,7 @@ Browser client for FreeWorld: UI, rendering, local persistence, identity, sync, 
 - Solo sessions auto-show a persistent, click-dismissable notice to host a local node (`bash play-freenet.sh`) for multiplayer; shared sessions do not show it.
 - Travelers with no saved name get a `#welcome` name prompt on entry (signed `Name` action; Skip allowed); the name can be changed later in the Profile panel (person button in the top-right utilities, key `P`), which also holds the sound setting and links to the traveler file and field guide.
 - New namespace/opt-in: v2 saves use `freeworld-v2-*`; legacy v1 events are read-only and opened only with explicit opt-in; map import requires explicit confirmation for real/shared use; staged restore commits identity atomically and resumes outbox.
+- Chat (`chat/`) is ephemeral and never enters rules/WASM, outbox, saves, exports or roots; solo shows a connect-to-a-node state; shared sessions get a World tab (contract `worldchat/`, key `FW_CHAT_KEY`) plus a This-device tab (same-origin tabs), with no offline queue; incoming chat is verified, throttled and filtered by local mute/block before display; HUD chat is toggled with `T`/Enter (movement suspended while typing).
 - Presence is separate from durable state/roots; current browser uses local-only presence fallback unless a separate transport is injected; no authoritative presence clock; age by local receipt, 15 s stale/1 hz sweep.
 - Renderer batches repeated scenery and adds detail near the player; keep it usable on desktop WebGL 2. Quality/accessibility/remap helpers exist; physical mobile/browser evidence remains UNTESTED.
 
@@ -45,12 +47,15 @@ Browser client for FreeWorld: UI, rendering, local persistence, identity, sync, 
 - `bash scripts/release/build-clean.sh` — two clean builds must match repo artifacts.
 - `npm start` — local static server at http://127.0.0.1:8080/ for manual/headless browser checks.
 - `node --test tests/{sync,safety,motion,render,encounters,ui,browser-v2,governance}/**/*.test.mjs` — Node/JS mirror tests (full suite 190 pass baseline).
+- `node --test tests/chat/*.test.mjs` — chat limits/throttle/escaping/bad packets/mute/block/store integration.
+- `bash scripts/test-chat-node.sh` — World channel on an isolated local node (needs `freenet`/`fdev`).
 - `tests/browser.py` / Playwright browser session — Playwright absent here; **UNTESTED/BLOCKED**.
 
 ## Child DOX Index
 
 - `sync/AGENTS.md` — P04 browser sync/outbox/storage/presence/map-import/v2-adapter/projection/verify helpers.
 - `safety/AGENTS.md` — P07 local safety, visibility, moderation report and import validation helpers.
+- `chat/AGENTS.md` — ephemeral chat message/limits/transport/channel/report helpers.
 - `motion/AGENTS.md` — P06 client movement/reach/prediction rules.
 - `render/AGENTS.md` — P12 chunk/LOD/quality/accessibility rendering helpers.
 - `encounters/AGENTS.md` — P10 client encounter content/engine helpers.

@@ -21,6 +21,7 @@ Pure, UI-independent local safety helpers for P07: local mute/block preferences,
 - Nation-scoped moderator hides must never flatten into a global subject-ID block; pass the active scope to visibility checks.
 - Replicated moderator records carry fixed machine codes and no free text; avoidable free text stays local.
 - Untrusted text is rendered through DOM text nodes or escaped; control characters and oversize input are rejected.
+- `src/chat/` consumes `LocalPreferences` (mute/block) and `createLocalReport`; chat reports keep subject-only references (no message text).
 - No shared UI/store edits here; wiring is proposed in `reports/P07.md`.
 
 ## Work Guidance
