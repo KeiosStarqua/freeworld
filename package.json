@@ -18,7 +18,8 @@
     "test:all": "node --test $(find tests -name '*.test.mjs' | sort)",
     "verify": "bash scripts/release/verify-release.sh",
     "gate": "bash scripts/release/gate-all.sh",
-    "local-gate": "bash tools/verification/local-gate.sh"
+    "local-gate": "bash tools/verification/local-gate.sh",
+    "typecheck": "tsc -p tsconfig.json"
   },
   "keywords": [],
   "author": "",
