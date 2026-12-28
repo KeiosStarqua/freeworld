@@ -27,13 +27,13 @@ export function runCommand(runtime: GameRuntime, fn: () => unknown): void {
 export function useDraftField(id: string, fallback: string): [string, (value: string) => void] {
   const runtime = useRuntime()
   const [value, setValue] = useState(() => {
-    const key = 'form:' + id
+    const key = `form:${id}`
     const snapshot = runtime.draftSnapshot()
     return key in snapshot ? snapshot[key] : fallback
   })
   const update = (next: string) => {
     setValue(next)
-    runtime.commands.setDraft('form:' + id, next)
+    runtime.commands.setDraft(`form:${id}`, next)
   }
   return [value, update]
 }

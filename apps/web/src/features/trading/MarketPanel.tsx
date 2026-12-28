@@ -4,7 +4,7 @@ import {
   selectMarket,
   selectPk,
   selectPlainItem,
-  selectWho,
+  selectors,
 } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 
@@ -17,9 +17,12 @@ export function MarketPanel() {
   const game = selectGame(state)
   const book = state.book
   const tr = (key: string, params: Record<string, unknown> = {}) => runtime.tr(key, params)
-  const draft = (key: string) => runtime.getDraft('form:' + key) as string | undefined
-  const setDraft = (key: string, value: string) =>
-    runtime.commands.setDraft('form:' + key, value)
+  const draft = (key: string, fallback: string) => {
+    const full = `form:${key}`
+    const snapshot = runtime.draftSnapshot()
+    return Object.hasOwn(snapshot, full) ? snapshot[full] : fallback
+  }
+  const setDraft = (key: string, value: string) => runtime.commands.setDraft(`form:${key}`, value)
   const run = (fn: () => unknown) => {
     try {
       Promise.resolve(fn()).catch((err: unknown) => runtime.notice(runtime.errText(err)))
@@ -28,14 +31,16 @@ export function MarketPanel() {
     }
   }
   const invItems = [
-    'wood',
-    'stone',
-    'fiber',
-    'grain',
-    'seed',
-    'crystal',
-    ...Object.keys(book?.craft || {}),
-    ...Object.keys(game?.designs || {}),
+    ...new Set([
+      'wood',
+      'stone',
+      'fiber',
+      'grain',
+      'seed',
+      'crystal',
+      ...Object.keys(book?.craft || {}),
+      ...Object.keys(game?.designs || {}),
+    ]),
   ]
   const items = invItems.map((key) => [key, selectPlainItem(state, key)] as const)
   const wantItems = items.slice(1).concat(items.slice(0, 1))
@@ -84,11 +89,11 @@ export function MarketPanel() {
             You offer
             <select
               name="give"
-              defaultValue={draft('give') || items[0]?.[0] || ''}
+              defaultValue={draft('give', items[0]?.[0] || '')}
               onChange={(e) => setDraft('give', e.target.value)}
             >
-              {items.map(([value, label], index) => (
-                <option key={`give-${value}-${index}`} value={value}>
+              {items.map(([value, label]) => (
+                <option key={value} value={value}>
                   {label}
                 </option>
               ))}
@@ -102,7 +107,7 @@ export function MarketPanel() {
               min={1}
               max={999}
               aria-label="Quantity to offer"
-              defaultValue={draft('n') ?? '1'}
+              defaultValue={draft('n', '1')}
               onChange={(e) => setDraft('n', e.target.value)}
             />
           </label>
@@ -112,11 +117,11 @@ export function MarketPanel() {
             You want
             <select
               name="want"
-              defaultValue={draft('want') || wantItems[0]?.[0] || ''}
+              defaultValue={draft('want', wantItems[0]?.[0] || '')}
               onChange={(e) => setDraft('want', e.target.value)}
             >
-              {wantItems.map(([value, label], index) => (
-                <option key={`want-${value}-${index}`} value={value}>
+              {wantItems.map(([value, label]) => (
+                <option key={value} value={value}>
                   {label}
                 </option>
               ))}
@@ -130,7 +135,7 @@ export function MarketPanel() {
               min={1}
               max={999}
               aria-label="Quantity wanted"
-              defaultValue={draft('count') ?? '1'}
+              defaultValue={draft('count', '1')}
               onChange={(e) => setDraft('count', e.target.value)}
             />
           </label>
@@ -143,7 +148,7 @@ export function MarketPanel() {
             maxLength={48}
             autoComplete="off"
             placeholder="Stone for the harbor"
-            defaultValue={draft('quest') ?? ''}
+            defaultValue={draft('quest', '')}
             onChange={(e) => setDraft('quest', e.target.value)}
           />
         </label>
@@ -182,7 +187,7 @@ export function MarketPanel() {
             )
           }
           const stateBuy = market.postings[listing.id]
-          const titleText = trade.title || 'Trade by ' + selectWho(state, trade.by)
+          const titleText = trade.title || `Trade by ${selectors.selectWho(state, trade.by)}`
           return (
             <div className="row" key={listing.id}>
               <div>

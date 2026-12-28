@@ -30,7 +30,7 @@ Commands (run only on disposable copies; never on live production saves):
 
 ```bash
 node tools/migrate/migrate.ts --help        # dry-run / verify / cutover (--confirm-cutover)
-node scripts/restore/restore-v2.mjs --help   # archive verify / restore / status
+node scripts/restore/restore-v2.ts --help   # archive verify / restore / status
 ```
 
 - Always run `dry-run` and inspect the diff first; cutover requires explicit confirmation.

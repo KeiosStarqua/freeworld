@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './../routes/__root'
 import { Route as IndexRouteImport } from './../routes/index'
 import { Route as CharacterRouteImport } from './../routes/character'
+import { Route as MenuRouteImport } from './../routes/menu'
 import { Route as SettingsRouteImport } from './../routes/settings'
 import { Route as WorldsRouteImport } from './../routes/worlds'
 import { Route as PlayWorldIdRouteImport } from './../routes/play.$worldId'
@@ -23,6 +24,11 @@ const IndexRoute = IndexRouteImport.update({
 const CharacterRoute = CharacterRouteImport.update({
   id: '/character',
   path: '/character',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MenuRoute = MenuRouteImport.update({
+  id: '/menu',
+  path: '/menu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsRoute = SettingsRouteImport.update({
@@ -44,6 +50,7 @@ const PlayWorldIdRoute = PlayWorldIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/character': typeof CharacterRoute
+  '/menu': typeof MenuRoute
   '/settings': typeof SettingsRoute
   '/worlds': typeof WorldsRoute
   '/play/$worldId': typeof PlayWorldIdRoute
@@ -51,6 +58,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/character': typeof CharacterRoute
+  '/menu': typeof MenuRoute
   '/settings': typeof SettingsRoute
   '/worlds': typeof WorldsRoute
   '/play/$worldId': typeof PlayWorldIdRoute
@@ -59,22 +67,31 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/character': typeof CharacterRoute
+  '/menu': typeof MenuRoute
   '/settings': typeof SettingsRoute
   '/worlds': typeof WorldsRoute
   '/play/$worldId': typeof PlayWorldIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/character' | '/settings' | '/worlds' | '/play/$worldId'
+  fullPaths:
+    '/' | '/character' | '/menu' | '/settings' | '/worlds' | '/play/$worldId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/character' | '/settings' | '/worlds' | '/play/$worldId'
+  to: '/' | '/character' | '/menu' | '/settings' | '/worlds' | '/play/$worldId'
   id:
-    '__root__' | '/' | '/character' | '/settings' | '/worlds' | '/play/$worldId'
+    | '__root__'
+    | '/'
+    | '/character'
+    | '/menu'
+    | '/settings'
+    | '/worlds'
+    | '/play/$worldId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   CharacterRoute: typeof CharacterRoute
+  MenuRoute: typeof MenuRoute
   SettingsRoute: typeof SettingsRoute
   WorldsRoute: typeof WorldsRoute
   PlayWorldIdRoute: typeof PlayWorldIdRoute
@@ -94,6 +111,13 @@ declare module '@tanstack/react-router' {
       path: '/character'
       fullPath: '/character'
       preLoaderRoute: typeof CharacterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/menu': {
+      id: '/menu'
+      path: '/menu'
+      fullPath: '/menu'
+      preLoaderRoute: typeof MenuRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/settings': {
@@ -123,6 +147,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   CharacterRoute: CharacterRoute,
+  MenuRoute: MenuRoute,
   SettingsRoute: SettingsRoute,
   WorldsRoute: WorldsRoute,
   PlayWorldIdRoute: PlayWorldIdRoute,

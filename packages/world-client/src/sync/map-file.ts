@@ -1,4 +1,4 @@
-// Pure validation helpers shared by scripts/freenet/host-map.mjs and tests.
+// Pure validation helpers shared by scripts/freenet/host-map.ts and tests.
 // Host maps never include presence samples.
 import type { SignedPacket } from '../types.ts'
 

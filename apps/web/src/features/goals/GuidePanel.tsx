@@ -26,7 +26,15 @@ function StepIcon({ done, active }: { done: boolean; active: boolean }) {
   return <Circle size={14} weight="bold" aria-hidden="true" />
 }
 
-function Row({ title, detail, children }: { title: ReactNode; detail: ReactNode; children?: ReactNode }) {
+function Row({
+  title,
+  detail,
+  children,
+}: {
+  title: ReactNode
+  detail: ReactNode
+  children?: ReactNode
+}) {
   return (
     <div className="row">
       <div>
@@ -155,8 +163,8 @@ export function GuidePanel() {
       </div>
       <h2>Start a community</h2>
       <p>
-        Find wild flax for cloth and seeds. Plant a farm, or build a hall and name a nation.
-        Harvest violet crystals for portals. Leave notes on tiles for future travelers.
+        Find wild flax for cloth and seeds. Plant a farm, or build a hall and name a nation. Harvest
+        violet crystals for portals. Leave notes on tiles for future travelers.
       </p>
       <h2>Movement and action cost</h2>
       <p>

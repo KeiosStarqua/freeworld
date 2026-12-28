@@ -74,7 +74,7 @@ publication and no real data.
 ## 4. Tooling references
 
 - Migration/snapshot tooling: `tools/migrate/` (`--dry-run`, `verify`, `cutover`
-  with explicit confirmation) and `scripts/restore/restore-v2.mjs`; see
+  with explicit confirmation) and `scripts/restore/restore-v2.ts`; see
   `docs/runbooks/migration-recovery.md`.
 - Host-map read-only subscriber: `FW_PORT=<port> npm run host-map [-- --once]`.
 - Rollback artifacts: keep `fixtures/v1-baseline/` immutable; retain prior

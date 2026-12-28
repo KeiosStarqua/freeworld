@@ -4,7 +4,6 @@ import {
   selectPk,
   selectPlainItem,
   selectPrompt,
-  selectWho,
   selectors,
 } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
@@ -116,7 +115,7 @@ export function PackPanel() {
       <h2>Your traveler</h2>
       <div className="row">
         <div>
-          <b>{selectWho(state, pk)}</b>
+          <b>{selectors.selectWho(state, pk)}</b>
           <small>Public player ID · {pk.slice(0, 10)}</small>
         </div>
       </div>

@@ -202,7 +202,7 @@ export async function openTransport(
   }
 }
 
-// Backwards-compatible facade used by tests/node.ts and scripts/freenet/host-map.mjs.
+// Backwards-compatible facade used by tests/node.ts and scripts/freenet/host-map.ts.
 // Startup still does GET -> subscribe -> GET, buffers notifications during
 // bootstrap, deduplicates by authenticated ID and fences stale generations.
 export interface ConnectedNode {

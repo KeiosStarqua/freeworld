@@ -2,10 +2,9 @@ import { createServer } from 'node:http'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-const webDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../artifacts/web',
-)
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+const webDir = path.resolve(repoRoot, process.env.FW_WEB_DIR || 'artifacts/web')
+const port = Number(process.env.FW_PORT || process.env.FW_E2E_PORT || process.env.PORT || 8080)
 const resources = {
   '/': ['index.html', 'text/html'],
   '/world.js': ['world.js', 'text/javascript'],
@@ -24,6 +23,6 @@ createServer((req, res) => {
     'Cache-Control': 'no-store',
   })
   res.end(readFileSync(path.join(webDir, file)))
-}).listen(8080, '127.0.0.1', () =>
-  console.log('Solo mode  http://127.0.0.1:8080/'),
+}).listen(port, '127.0.0.1', () =>
+  console.log(`Solo mode  http://127.0.0.1:${port}/  (${webDir})`),
 )

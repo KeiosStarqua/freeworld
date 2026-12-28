@@ -105,9 +105,9 @@ WASM artifact was rebuilt. Verified byte-identical preserved artifacts:
 ## Generated artifacts and historical data
 
 - Build outputs (`artifacts/web/*`, `artifacts/web/FreeWorld.html`) are produced
-  by `scripts/build/build.mjs` and verified by `scripts/release/build-clean.sh`.
+  by `scripts/build/build.ts` and verified by `scripts/release/build-clean.sh`.
 - The parallel Vite/React/TS shell (`apps/web/src/main.tsx`) builds the same artifact set
-  into `artifacts/web-vite/` via `scripts/build/build-vite.mjs`; it is not published until
+  into `artifacts/web-vite/` via `scripts/build/build-vite.ts`; it is not published until
   cutover (see `docs/architecture/vite-shell.md`).
 - `SHA256SUMS` (root) and `artifacts/manifests/release-manifest.json` are
   regenerated after the move; the manifest source digest/source paths now point

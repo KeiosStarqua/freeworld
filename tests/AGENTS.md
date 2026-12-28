@@ -48,7 +48,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `node --test tests/lab/model.test.ts` — P14 offline model suite.
 - `node --test tests/architecture/*.test.mjs` — monorepo boundary graph and dependency-cruiser error-severity checks.
 - `pnpm test:e2e` — Playwright browser baseline against `artifacts/web/` (run through pueue; browser cleanup required).
-- `node scripts/bench/p01.mjs --out verification/evidence/P01` — P01 benchmark/budget evidence (run via pueue).
+- `node scripts/bench/p01.ts --out verification/evidence/P01` — P01 benchmark/budget evidence (run via pueue).
 
 ## Child DOX Index
 

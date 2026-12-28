@@ -42,10 +42,10 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `pnpm build` — bundle step (legacy esbuild).
 - `npm run build:vite` — Vite shell build; two runs must be byte-identical (see `docs/architecture/vite-shell.md`).
 - `bash scripts/freenet/test-node.sh` — local node integration test (requires `freenet`/`fdev` in `.tools/` or PATH).
-- `node scripts/bench/p01.mjs --out verification/evidence/P01` — P01 benchmark harness (heavy; pueue).
+- `node scripts/bench/p01.ts --out verification/evidence/P01` — P01 benchmark harness (heavy; pueue).
 - `bash scripts/bench/node-integration.sh` — bounded local node integration wrapper.
 - `bash scripts/release/build-clean.sh`, `bash scripts/release/verify-release.sh`, `bash scripts/release/gate-all.sh` — P16 offline release checks (builds via pueue; gate expected NO-GO).
-- `scripts/lab/netns.sh node scripts/lab/scenarios.mjs` / `load.mjs` — P14 private loopback lab (heavy; pueue; no public network).
+- `scripts/lab/netns.sh node scripts/lab/scenarios.ts` / `load.mjs` — P14 private loopback lab (heavy; pueue; no public network).
 
 ## Child DOX Index
 

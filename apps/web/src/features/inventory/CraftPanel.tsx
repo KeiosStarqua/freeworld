@@ -1,18 +1,27 @@
-import {
-  ITEM_DESCRIPTIONS,
-  selectGame,
-  selectHave,
-  selectPlainItem,
-  selectWho,
-} from '@freeworld/game-runtime'
+import { ITEM_DESCRIPTIONS, selectGame, selectPlainItem, selectors } from '@freeworld/game-runtime'
 import type { ReactNode } from 'react'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 
 // Mirrors packages/renderer-three/src/art.ts `styles`; features cannot import renderer-three.
 // shortcut: local display labels, move to runtime.labels() if design styles change.
-const DESIGN_STYLES = ['Jade spire', 'Sun idol', 'Blue arch', 'Rose tree', 'Fire bowl', 'Amber cairn']
+const DESIGN_STYLES = [
+  'Jade spire',
+  'Sun idol',
+  'Blue arch',
+  'Rose tree',
+  'Fire bowl',
+  'Amber cairn',
+]
 
-function Row({ title, detail, children }: { title: ReactNode; detail: ReactNode; children?: ReactNode }) {
+function Row({
+  title,
+  detail,
+  children,
+}: {
+  title: ReactNode
+  detail: ReactNode
+  children?: ReactNode
+}) {
   return (
     <div className="row">
       <div>
@@ -30,6 +39,7 @@ export function CraftPanel() {
   const state = useRuntimeStore((s) => s)
   const book = state.book
   const game = selectGame(state)
+  const craft = (book?.craft || {}) as Record<string, readonly (readonly [string, number])[]>
   const designs = Object.entries(game?.designs || {})
   const run = (fn: () => unknown) => {
     try {
@@ -40,13 +50,16 @@ export function CraftPanel() {
   }
   const prices = (cost: readonly (readonly [string, number])[]) =>
     cost
-      .map(([item, need]) => `${selectPlainItem(state, item)} ${selectHave(state, item)}/${need}`)
+      .map(
+        ([item, need]) =>
+          `${selectPlainItem(state, item)} ${selectors.selectHave(state, item)}/${need}`,
+      )
       .join(' · ')
   return (
     <>
       <h2>Field recipes</h2>
       <p>Each ingredient shows what you have and what you need. Tools work automatically.</p>
-      {Object.entries(book?.craft || {}).map(([recipe, cost]) => (
+      {Object.entries(craft).map(([recipe, cost]) => (
         <Row
           key={recipe}
           title={
@@ -85,7 +98,8 @@ export function CraftPanel() {
           detail={
             <>
               {prices([[data.material, data.amount]])} ·{' '}
-              {DESIGN_STYLES[data.style] ?? String(data.style)} by {selectWho(state, data.by)}
+              {DESIGN_STYLES[data.style] ?? String(data.style)} by{' '}
+              {selectors.selectWho(state, data.by)}
             </>
           }
         >

@@ -11,15 +11,7 @@ function runCommand(runtime: GameRuntime, fn: () => unknown): void {
   }
 }
 
-function Row({
-  title,
-  detail,
-  action,
-}: {
-  title: string
-  detail: string
-  action?: ReactNode
-}) {
+function Row({ title, detail, action }: { title: string; detail: string; action?: ReactNode }) {
   return (
     <div className="row">
       <div>
@@ -68,11 +60,7 @@ export function VillagePanel() {
         </p>
       )}
       <div className="buttons">
-        <button
-          type="button"
-          className="alt"
-          onClick={() => runtime.commands.openPanel('Build')}
-        >
+        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Build')}>
           Build a hall
         </button>
       </div>
@@ -93,7 +81,7 @@ export function VillagePanel() {
               action={
                 <button
                   type="button"
-                  title={'Walk to ' + label}
+                  title={`Walk to ${label}`}
                   onClick={() => runtime.commands.walkTo(v.x, v.z)}
                 >
                   Walk
@@ -123,9 +111,7 @@ export function VillagePanel() {
                   <div className="buttons">
                     <button
                       type="button"
-                      onClick={() =>
-                        runCommand(runtime, () => runtime.commands.joinNation(v.by))
-                      }
+                      onClick={() => runCommand(runtime, () => runtime.commands.joinNation(v.by))}
                     >
                       Join nation
                     </button>

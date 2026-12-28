@@ -1,6 +1,4 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Placeholder } from '../screens/Placeholder.tsx'
+import { SettingsScreen } from '../screens/SettingsScreen.tsx'
 
-export const Route = createFileRoute('/settings')({
-  component: () => <Placeholder title="Settings" />,
-})
+export const Route = createFileRoute('/settings')({ component: SettingsScreen })

@@ -59,8 +59,8 @@ export function BuildPanel() {
               <>
                 {who(b.by)}
                 {b.kind === 'portal'
-                  ? ' → ' + worldName(String(b.label ?? ''))
-                  : ' ' + String(b.label ?? '')}
+                  ? ` → ${worldName(String(b.label ?? ''))}`
+                  : ` ${String(b.label ?? '')}`}
               </>
             }
           />
@@ -91,9 +91,7 @@ export function BuildPanel() {
           <button
             type="button"
             onClick={() =>
-              runCommand(runtime, () =>
-                runtime.commands.gather(t, { check: true, selectionToken }),
-              )
+              runCommand(runtime, () => runtime.commands.gather(t, { check: true, selectionToken }))
             }
           >
             Gather {RESOURCES[r]}
@@ -142,7 +140,7 @@ export function BuildPanel() {
                   action={
                     <button
                       type="button"
-                      title={'Build ' + plainItem(k)}
+                      title={`Build ${plainItem(k)}`}
                       onClick={() => runCommand(runtime, () => buildAction(k))}
                     >
                       Build
@@ -163,7 +161,7 @@ export function BuildPanel() {
                 action={
                   <button
                     type="button"
-                    title={'Place ' + plainItem(k)}
+                    title={`Place ${plainItem(k)}`}
                     onClick={() =>
                       runCommand(runtime, () =>
                         runtime.commands.placeDesign(t, k, { selectionToken }),

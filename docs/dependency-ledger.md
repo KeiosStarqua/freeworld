@@ -20,7 +20,7 @@ Status: Accepted (P16 actual release/interop status) · Owner: P00/P16 · Date: 
 | v1 genesis | `fixtures/v1-baseline/bin/genesis.json` | `[]` (sha256 `4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945`) | Verified |
 | v1 example export | `fixtures/v1-baseline/examples/Reed-Landing.json` | `6cec65a7c713aed3a05804df2344cab58b2847884db4f311298a1a7ec1adde5d` | Verified |
 | Dependency locks | `Cargo.lock`, `package-lock.json` | `75647d80f8157f64a2571d8ba1eaccd743fb8ce4d763a7f13abfb166d8113738`, `22c74802b7ac0cd55e9813b11146798ab361eb33312fc902d79b0d872dfd9d3e` | Match v1 baseline; unchanged by P01–P16 |
-| Candidate release manifest | `artifacts/manifests/release-manifest.json` | Generated 2026-12-27 by `scripts/release/manifest.mjs`; release identity is its SHA-256 (see `verification/evidence/P16/verify-release.txt`) | Actual candidate tree; `releaseAuthorized: false`; NO-GO |
+| Candidate release manifest | `artifacts/manifests/release-manifest.json` | Generated 2026-12-27 by `scripts/release/manifest.ts`; release identity is its SHA-256 (see `verification/evidence/P16/verify-release.txt`) | Actual candidate tree; `releaseAuthorized: false`; NO-GO |
 | Candidate checksums | `SHA256SUMS` | Regenerated 2026-12-27 by `scripts/release/update-checksums.sh`; verified by `sha256sum -c SHA256SUMS` | Covers candidate tree; input pack excluded (has own `PACK-SHA256SUMS`) |
 | Candidate SBOM | `verification/evidence/P16/sbom.json` | Generated from `package-lock.json`, `Cargo.lock` and `third_party/NOTICES.txt`; advisory audit offline BLOCKED | Inventory only; not a vulnerability audit |
 

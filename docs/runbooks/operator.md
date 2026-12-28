@@ -39,7 +39,7 @@ bash scripts/release/build-clean.sh            # or via pueue task
 
 # 4. Regenerate candidate checksums and deterministic manifest after assembly
 bash scripts/release/update-checksums.sh
-node scripts/release/manifest.mjs
+node scripts/release/manifest.ts
 bash scripts/release/verify-release.sh
 
 # 5. Evidence gate (all profiles x tiers; exits 1 for NO-GO)
@@ -54,7 +54,7 @@ v1 baseline digest, gate inputs and `releaseAuthorized: false`.
 
 The release identity used by `tools/verification/gate.py` is `sha256sum artifacts/manifests/release-manifest.json`.
 If any source, artifact, lockfile or doc changes after assembly, regenerate checksums
-and the manifest; never hand-edit a digest. `scripts/release/manifest.mjs --check`
+and the manifest; never hand-edit a digest. `scripts/release/manifest.ts --check`
 must pass before staging.
 
 ## 3. Gate rules and decisions

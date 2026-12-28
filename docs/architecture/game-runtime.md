@@ -272,7 +272,7 @@ only bridge: feature components never call engine/store packages directly.
 
 ## Legacy DOM view
 
-`apps/web/src/main.ts` is the esbuild entry (`scripts/build/build.mjs`) and now
+`apps/web/src/main.ts` is the esbuild entry (`scripts/build/build.ts`) and now
 only mounts the legacy view from `apps/web/src/legacy/view.ts` (DOM helpers in
 `apps/web/src/legacy/dom.ts`). The legacy view owns DOM queries, HTML escaping,
 toasts/live regions, audio, file inputs, canvas pointer/keyboard listeners,

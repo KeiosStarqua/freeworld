@@ -34,7 +34,7 @@ ledger, build manifest and operational runbooks.
 ## Verification
 
 - `bash tools/verification/local-gate.sh` checks decision records, ownership/ledger/manifest docs and report JSON shape.
-- `bash scripts/release/verify-release.sh`, `node scripts/release/manifest.mjs --check` and `bash scripts/release/gate-all.sh` check candidate integrity/gates offline.
+- `bash scripts/release/verify-release.sh`, `node scripts/release/manifest.ts --check` and `bash scripts/release/gate-all.sh` check candidate integrity/gates offline.
 
 ## Child DOX Index
 

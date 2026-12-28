@@ -32,7 +32,7 @@ Owns deterministic game projection (`game.rs`), packet log and validation (`lib.
 - `npm test` — Node-run v1 browser WASM rule tests.
 - `node --test tests/v2/protocol.test.ts` — P02 JS signing bridge + reference mirror fixtures.
 - `node --test tests/convergence/convergence.test.ts` — P03 JS mirror incremental/sync convergence tests.
-- `node scripts/release/manifest.mjs --check` — confirms manifest v1 artifact digests/exports/atlas identity.
+- `node scripts/release/manifest.ts --check` — confirms manifest v1 artifact digests/exports/atlas identity.
 
 ## Child DOX Index
 

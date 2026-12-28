@@ -44,7 +44,7 @@ You are the implementation lead for FreeWorld. Work in the supplied FreeWorld/ s
 | `packages/world-client/src/store.js`, `reconcile` | Đọc lại toàn bộ trạng thái mỗi 16 giây, gửi lại theo nhóm 40 gói | P04, P14 |
 | `apps/web/src/main.ts`, `packages/renderer-three/src/scene.js` | Khoảng cách 2,22 ô, tốc độ và hồi nhà do client xử lý. `Here` không xác nhận quyền hành động | P06 |
 | `contracts/legacy-world/src/game.rs` | Túi đồ chung đi qua realm sản lượng 1–4. Luật thành viên cho phép tự gia nhập. Tưới cây được tính theo thao tác | P07, P08 |
-| `scripts/freenet/host-map.mjs` | Có thể hợp lịch sử cũ trong backup vào file mới. Phải xử lý biên phiên bản trước khi có pruning | P09 |
+| `scripts/freenet/host-map.ts` | Có thể hợp lịch sử cũ trong backup vào file mới. Phải xử lý biên phiên bản trước khi có pruning | P09 |
 | `packages/renderer-three/src/scene.js`, `set` | So sánh JSON của địa hình thay đổi rồi tạo lại nhóm cây và công trình | P12 |
 
 ### Phép đo ưu tiên công việc
@@ -155,7 +155,7 @@ References for integration are [Freenet build](https://freenet.org/build/), [the
 **Primary ownership** — docs/decisions, reports, integration branches, registry and generated release files  
 **Required evidence** — FW-001
 
-Prepare the release branch and coordinate delivery. Start with a clean baseline, protect saves and make every proposal independently testable. Own the integration of contracts/legacy-world/src/game.rs, contracts/legacy-world/src/lib.rs, contracts/legacy-world/src/contract.rs, contracts/legacy-world/src/browser.rs, packages/wasm-bindings/src/core.js, scripts/build/build.mjs, scripts/build/compile.sh and shared manifests. The copied source may have no Git metadata. In that case create an isolated working copy and record the SHA256SUMS file digest before editing.
+Prepare the release branch and coordinate delivery. Start with a clean baseline, protect saves and make every proposal independently testable. Own the integration of contracts/legacy-world/src/game.rs, contracts/legacy-world/src/lib.rs, contracts/legacy-world/src/contract.rs, contracts/legacy-world/src/browser.rs, packages/wasm-bindings/src/core.js, scripts/build/build.ts, scripts/build/compile.sh and shared manifests. The copied source may have no Git metadata. In that case create an isolated working copy and record the SHA256SUMS file digest before editing.
 
 ### Execution sequence
 
@@ -304,10 +304,10 @@ Verify join laws, equivalent grouping of State, Delta and StateAndDelta, empty s
 ## P04 · Browser synchronization, presence and recovery
 
 **Inputs** — P03  
-**Primary ownership** — src/sync, packages/freenet-client/src/network.js, packages/world-client/src/store.js, contracts/legacy-world/src/presence, scripts/freenet/host-map.mjs  
+**Primary ownership** — src/sync, packages/freenet-client/src/network.js, packages/world-client/src/store.js, contracts/legacy-world/src/presence, scripts/freenet/host-map.ts  
 **Required evidence** — FW-011, FW-012, FW-013, FW-014
 
-Decouple high-frequency presence from durable game state and make lost acknowledgements recoverable. Start in packages/world-client/src/store.js, packages/freenet-client/src/network.js, contracts/legacy-world/src/browser.rs and scripts/freenet/host-map.mjs. Retain the v1 adapter for old saves. The current implementation replays the full log for Here and performs a full GET every 16 seconds. A pending orphan can escape the current persistence predicate.
+Decouple high-frequency presence from durable game state and make lost acknowledgements recoverable. Start in packages/world-client/src/store.js, packages/freenet-client/src/network.js, contracts/legacy-world/src/browser.rs and scripts/freenet/host-map.ts. Retain the v1 adapter for old saves. The current implementation replays the full log for Here and performs a full GET every 16 seconds. A pending orphan can escape the current persistence predicate.
 
 ### Durable synchronization
 
@@ -471,7 +471,7 @@ Start seller A with 5 wood, B and C each with 2 stone. A offers 3 wood for 2 sto
 **Primary ownership** — contracts/legacy-world/src/v2/snapshot.rs, tools/migrate, scripts/restore, tests/migrations  
 **Required evidence** — FW-028, FW-029, FW-030, FW-031
 
-Implement recoverable checkpoints, backup rotation and intentional migration. Read contracts/legacy-world/src/contract.rs, scripts/freenet/atlas.mjs, scripts/freenet/host-map.mjs, the v1 export/import code and P03's prefix cache. A digest validates integrity relative to a chosen root. It cannot establish which concurrent past was globally final.
+Implement recoverable checkpoints, backup rotation and intentional migration. Read contracts/legacy-world/src/contract.rs, scripts/freenet/atlas.ts, scripts/freenet/host-map.ts, the v1 export/import code and P03's prefix cache. A digest validates integrity relative to a chosen root. It cannot establish which concurrent past was globally final.
 
 ### Snapshot format and Open rules
 
@@ -631,7 +631,7 @@ Run standalone and actual signed-container tests. Prove from fresh profiles that
 **Primary ownership** — tests/lab, scripts/lab, verification/reports/perf  
 **Required evidence** — FW-042, FW-043, FW-044, FW-045
 
-Build an authorized private network lab and capacity harness. Read scripts/freenet/node.sh, scripts/freenet/test-node.sh, tests/node.ts and scripts/freenet/host-map.mjs. The existing local test uses two SDK connections to one node. That proves a different property from peer replication.
+Build an authorized private network lab and capacity harness. Read scripts/freenet/node.sh, scripts/freenet/test-node.sh, tests/node.ts and scripts/freenet/host-map.ts. The existing local test uses two SDK connections to one node. That proves a different property from peer replication.
 
 ### Lab and workload
 

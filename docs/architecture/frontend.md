@@ -128,3 +128,48 @@ Screenshots/traces are Playwright failure artifacts under `tests/e2e/.output/` (
   port (never 7509/7510) with Chromium + SwiftShader WebGL.
 - Typecheck: `pnpm typecheck`; just recipes: `just typecheck`, `just lint`, `just check-arch`,
   `just test-e2e`.
+
+## Implemented surfaces
+
+Wave 2 R0 shell landed in `apps/web/src/{app,shared,widgets,screens,routes,main.tsx}`:
+
+- `app/bootstrap.ts` — creates the one `GameRuntime` with browser ports (`createWorldRenderer`
+  injected through the renderer port, Web Audio chime, `confirm`, file download, safe
+  `localStorage`, `location`, window/matchMedia, `BroadcastChannel` websocket port) and calls
+  `start()` once; `app/runtime.tsx` exports `RuntimeProvider`, `useRuntime`,
+  `useRuntimeStore` (subscribes to the state object and applies the selector locally so zustand
+  v5 derived-object selectors do not loop; StrictMode-safe deferred dispose on unmount);
+  `app/providers.tsx` wraps the hash router and renders `LoadingScreen` (`data-testid="boot"`)
+  until runtime status is `ready` (or error).
+- Routes: `/` renders `GameScreen` (so the legacy baseline URL `/` still opens the game/start
+  chooser), `/menu` renders `MainMenu`, `/play/$worldId` renders `GameScreen`, `/worlds`
+  renders `WorldSelection`, `/character` and `/settings` render the feature screens.
+- Widgets: `game-canvas` (plain `<canvas id="game" data-testid="game-canvas">`, attaches the
+  renderer via `runtime.attachRenderer` and starts the renderer once ready),
+  `hud` (`#hud`/`data-testid="hud"`, brand/worlds button, compass, goal task card, temporary
+  traveler shortcut, live regions, interact prompt calling `commands.interact()`),
+  `hotbar` (control hints + touch stick), `menu-bar` (`data-testid="game-menu-bar"` 8-tab bar
+  with `menu-pack`/`menu-map`, utilities including `profile-button` and sound toggle) +
+  `minimap` (`map-button` + `map-coords`), `side-panel` (`data-testid` side-panel/heading/body/
+  close; maps `activePanel` to Traveler/Profile/Pack/Craft/Build/Village/Market/Map/Worlds/
+  Workshop/Journal/Guide feature components), `toast` (`data-testid="toast"`, hold notices stay
+  click-dismissable, timed notices clear after 3.4 s), `start-chooser` (`start-chooser`,
+  `start-solo`, `start-shared`, `start-restore`, `start-reed`, locale select, plus welcome form
+  `welcome-form`/`welcome-name`/`welcome-submit`/`welcome-skip` when the default Scout name is
+  still active), `network-status` (shared/pending/failures sync summary, reconcile and presence
+  toggle), `corrections` (journal/retry/dismiss banner), `key-capture` (global keydown wiring
+  `commands.handleKeyDown` incl. editable/canvas detection and focus-chat handoff).
+- `GameScreen` composes the canvas, HUD (with menu bar/hotbar/toast/corrections/network-status/
+  chat dock+toggle inside `#hud`), side panel, start chooser and keyboard capture; chat lives in
+  `<section id="chat">` with the R4 `ChatToggle`/`ChatDock`.
+- Static server and Playwright: `scripts/dev/serve.ts` (and `serve.mjs` shim) reads `FW_WEB_DIR`
+  (default `artifacts/web`) and `FW_PORT`/`FW_E2E_PORT`/`PORT` (default 8080); `playwright.config.ts`
+  starts `node scripts/dev/serve.ts` with the dynamic port and inherits `FW_WEB_DIR`, so
+  `FW_WEB_DIR=artifacts/web-vite pnpm exec playwright test` runs the same baseline against the
+  React build. Burn-in result: 9/9 baseline specs pass on `artifacts/web-vite/`.
+- Contract note: per the wave-2 hook contract, features/widgets/screens import
+  `useRuntime`/`useRuntimeStore` from `apps/web/src/app/runtime.tsx`. `.dependency-cruiser.cjs`
+  currently flags those imports under `features-layer-direction`, `widgets-layer-direction` and
+  `screens-layer-direction` (32 error-severity violations, all pointing at that single context
+  module). Allow `^apps/web/src/app/runtime\\.tsx$` as a target for those three rules (or move the
+  context module into `shared/` and re-export it from `app/runtime.tsx`) to clear them.

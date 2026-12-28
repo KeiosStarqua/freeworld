@@ -1,5 +1,94 @@
-// One-time startup hook, run before React renders. The game runtime (packages/game-runtime)
-// is framework-agnostic and will be created here, never inside a component.
-export function bootstrap(): void {
+// One-time startup hook: creates the single framework-agnostic GameRuntime with browser
+// ports (Three.js renderer, Web Audio, confirm, downloads, storage, location, websocket)
+// and starts it once. React never creates the runtime inside a component.
+import {
+  createGameRuntime,
+  type GameRenderer,
+  type GameRuntime,
+  type RuntimePorts,
+} from '@freeworld/game-runtime'
+import { createWorldRenderer } from '@freeworld/renderer-three'
+
+let soundCtx: AudioContext | null = null
+
+function chimePort(notes: readonly number[]): void {
+  const Ctor =
+    window.AudioContext ??
+    (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+  if (!Ctor) return
+  soundCtx ??= new Ctor()
+  const ctx = soundCtx
+  for (const [i, hz] of notes.entries()) {
+    const osc = ctx.createOscillator()
+    const gain = ctx.createGain()
+    const start = ctx.currentTime + i * 0.07
+    osc.frequency.value = hz
+    gain.gain.setValueAtTime(0.045, start)
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.41)
+    osc.connect(gain)
+    gain.connect(ctx.destination)
+    osc.start(start)
+    osc.stop(start + 0.42)
+  }
+}
+
+function safeStorage(): Storage | null {
+  try {
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+function saveFile(data: string, filename: string): void {
+  const anchor = document.createElement('a')
+  anchor.href = URL.createObjectURL(new Blob([data], { type: 'application/json' }))
+  anchor.download = filename
+  anchor.click()
+  setTimeout(() => URL.revokeObjectURL(anchor.href), 5000)
+}
+
+export function browserPorts(): RuntimePorts {
+  return {
+    storage: safeStorage(),
+    clock: {
+      now: () => Date.now(),
+      setTimeout: (fn, ms) => window.setTimeout(fn, ms),
+      clearTimeout: (id) => window.clearTimeout(id as number),
+      setInterval: (fn, ms) => window.setInterval(fn, ms),
+      clearInterval: (id) => window.clearInterval(id as number),
+    },
+    location: {
+      pathname: window.location.pathname,
+      protocol: window.location.protocol,
+      host: window.location.host,
+      search: window.location.search,
+    },
+    window,
+    matchMedia: (q) => (window.matchMedia ? window.matchMedia(q) : null),
+    websocket: {
+      BroadcastChannel:
+        typeof globalThis.BroadcastChannel !== 'undefined' ? globalThis.BroadcastChannel : undefined,
+    },
+    createRenderer: ({ container, runtime: engineRuntime, onChange }) =>
+      // renderer-three implements the runtime renderer port; its stats.frame type is looser.
+      createWorldRenderer({
+        canvas: container as HTMLCanvasElement,
+        runtime: { engine: engineRuntime.engine },
+        onChange,
+      }) as unknown as GameRenderer,
+    sound: chimePort,
+    confirm: (message) => window.confirm(message),
+    download: (data, filename) => saveFile(data, filename),
+  }
+}
+
+export function bootstrap(): GameRuntime {
   document.documentElement.dataset.shell = 'vite'
+  const runtime = createGameRuntime({ ports: browserPorts() })
+  // Single start call; StrictMode remounts reuse this same runtime instance.
+  void runtime.start().catch((error) => {
+    console.error(error)
+  })
+  return runtime
 }

@@ -6,7 +6,7 @@ Status: scaffolding · Branch `feat/react-ts-vite` · Date 2026-12-29
 
 `apps/web` gets a parallel React 19 + TypeScript + Vite application shell while the
 legacy esbuild pipeline (`apps/web/index.html`, `apps/web/src/main.ts`,
-`scripts/build/build.mjs` -> `artifacts/web/`) keeps running untouched. The shell builds to
+`scripts/build/build.ts` -> `artifacts/web/`) keeps running untouched. The shell builds to
 `artifacts/web-vite/` with the same artifact set and build-time inputs as legacy; it is not
 published and does not replace `artifacts/web/` until the cutover.
 
@@ -30,7 +30,7 @@ published and does not replace `artifacts/web/` until the cutover.
 - `apps/web/globals.d.ts` — declares `*.css` and the build-time constants
   `FW_DOMAIN`, `FW_KEY`, `FW_CHAT_KEY`, `FW_WASM`.
 
-## Build parity (`scripts/build/build-vite.mjs`)
+## Build parity (`scripts/build/build-vite.ts`)
 
 `npm run build:vite` runs two Vite passes that share `apps/web/vite.config.ts`:
 
@@ -38,7 +38,7 @@ published and does not replace `artifacts/web/` until the cutover.
 2. single-file pass with `fw-escape-script-close` + `vite-plugin-singlefile`:
    `artifacts/web-vite/FreeWorld.html` (inline `<style>` + `<script>`).
 
-Matches legacy `scripts/build/build.mjs`:
+Matches legacy `scripts/build/build.ts`:
 
 - reads `artifacts/{keys/key,keys/worldchat.id,genesis/atlas,wasm/engine.wasm}` from
   `FW_RELEASE` when set (else repo root); validates `key` and optional `worldchat.id`
@@ -103,5 +103,5 @@ params (`?query`), never more raw fragment segments — the fragment belongs to 
 - Shell screens are placeholders; `packages/game-runtime` and existing client packages are
   not yet wired into `main.tsx` (bootstrap hook only).
 - `artifacts/web-vite/` is not in checksums/release manifest and is not deployed.
-- Cutover will switch `scripts/build/build.mjs`/release docs and `apps/web` entry, then remove
+- Cutover will switch `scripts/build/build.ts`/release docs and `apps/web` entry, then remove
   the legacy `main.js`/`index.html` path; until then keep both pipelines green.

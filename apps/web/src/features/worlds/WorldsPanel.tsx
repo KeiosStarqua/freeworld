@@ -87,11 +87,7 @@ export function WorldsPanel() {
         >
           Create a world
         </button>
-        <button
-          type="button"
-          className="alt"
-          onClick={() => runtime.commands.openPanel('Build')}
-        >
+        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Build')}>
           Build a portal
         </button>
       </div>
@@ -149,11 +145,7 @@ export function WorldsPanel() {
         >
           {runtime.tr('worlds.mapExport')}
         </button>
-        <button
-          type="button"
-          className="alt"
-          onClick={() => fileRef.current?.click()}
-        >
+        <button type="button" className="alt" onClick={() => fileRef.current?.click()}>
           {runtime.tr('worlds.mapImport')}
         </button>
       </div>
@@ -230,17 +222,10 @@ export function WorldsPanel() {
       />
       <Row
         title={runtime.tr('sync.saveState')}
-        detail={
-          session.temporary
-            ? runtime.tr('state.temporary')
-            : runtime.tr('state.durable')
-        }
+        detail={session.temporary ? runtime.tr('state.temporary') : runtime.tr('state.durable')}
         action={
           session.temporary ? (
-            <button
-              type="button"
-              onClick={() => runtime.commands.openPanel('Traveler')}
-            >
+            <button type="button" onClick={() => runtime.commands.openPanel('Traveler')}>
               {runtime.tr('sync.backup')}
             </button>
           ) : undefined
@@ -276,9 +261,7 @@ export function WorldsPanel() {
           <Row
             title={runtime.tr('sync.presence')}
             detail={
-              sync.presence.enabled
-                ? runtime.tr('sync.presenceOn')
-                : runtime.tr('sync.presenceOff')
+              sync.presence.enabled ? runtime.tr('sync.presenceOn') : runtime.tr('sync.presenceOff')
             }
             action={
               <button

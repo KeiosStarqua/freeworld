@@ -383,7 +383,7 @@ export function ProfilePanel() {
     (stats?.chunks?.meshCount ?? 0) +
     ' · quality ' +
     (stats?.quality?.name || 'auto') +
-    (stats?.frame?.p95 != null ? ' · p95 ' + Number(stats.frame.p95).toFixed(1) + ' ms' : '') +
+    (stats?.frame?.p95 != null ? ` · p95 ${Number(stats.frame.p95).toFixed(1)} ms` : '') +
     ' · reduced motion ' +
     (stats?.reducedMotion ? 'on' : 'off')
 
@@ -464,7 +464,7 @@ export function ProfilePanel() {
       <h2>Graphics</h2>
       <Row
         title="Rendering quality"
-        detail={q.manual ? 'Manual · ' + q.name : 'Auto · ' + q.name}
+        detail={q.manual ? `Manual · ${q.name}` : `Auto · ${q.name}`}
       >
         <button
           type="button"
@@ -493,7 +493,7 @@ export function ProfilePanel() {
         >
           {selectors.LOCALES.map((entry) => (
             <option key={entry} value={entry}>
-              {tr('locale.' + entry)}
+              {tr(`locale.${entry}`)}
             </option>
           ))}
         </select>

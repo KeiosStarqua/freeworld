@@ -1,9 +1,39 @@
-import { Placeholder } from './Placeholder.tsx'
+import { useRuntime, useRuntimeStore } from '../app/runtime.tsx'
+import { ChatDock, ChatToggle } from '../features/chat/index.ts'
+import { Corrections } from '../widgets/corrections/Corrections.tsx'
+import { GameCanvas } from '../widgets/game-canvas/GameCanvas.tsx'
+import { Hotbar } from '../widgets/hotbar/Hotbar.tsx'
+import { Hud } from '../widgets/hud/Hud.tsx'
+import { KeyboardCapture } from '../widgets/key-capture/KeyboardCapture.tsx'
+import { MenuBar } from '../widgets/menu-bar/MenuBar.tsx'
+import { NetworkStatus } from '../widgets/network-status/NetworkStatus.tsx'
+import { SidePanel } from '../widgets/side-panel/SidePanel.tsx'
+import { StartChooser } from '../widgets/start-chooser/StartChooser.tsx'
+import { Toast } from '../widgets/toast/Toast.tsx'
 
-export function GameScreen({ worldId }: { worldId: string }) {
+// Main game screen: renders the imperative canvas plus every overlay widget, with the
+// legacy DOM order/ids so world.css layout and the e2e selector contract stay identical.
+export function GameScreen(_props: { worldId?: string }) {
+  const runtime = useRuntime()
+  const locale = useRuntimeStore((s) => s.locale)
+  void locale
   return (
-    <Placeholder title="Play">
-      <p>World: {worldId}</p>
-    </Placeholder>
+    <>
+      <GameCanvas />
+      <Hud>
+        <MenuBar />
+        <Hotbar />
+        <Toast />
+        <Corrections />
+        <NetworkStatus />
+        <section id="chat" aria-label={runtime.tr('chat.title')}>
+          <ChatToggle />
+          <ChatDock />
+        </section>
+      </Hud>
+      <SidePanel />
+      <StartChooser />
+      <KeyboardCapture />
+    </>
   )
 }

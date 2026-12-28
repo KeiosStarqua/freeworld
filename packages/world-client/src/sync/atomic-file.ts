@@ -1,4 +1,4 @@
-// Node-only atomic file persistence used by scripts/freenet/host-map.mjs.
+// Node-only atomic file persistence used by scripts/freenet/host-map.ts.
 // Writes a temporary file, flushes it with fsync, keeps one good predecessor,
 // then atomically renames into place and fsyncs the directory.
 import fs from 'node:fs'

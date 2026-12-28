@@ -8,7 +8,7 @@ Freenet-facing client primitives, kept free of durable game rules: low-level std
 
 - `src/network.ts` — `connect()`/transport facade over `@freenetorg/freenet-stdlib`; contract sync.
 - `src/packet.ts`, `src/transport.ts`, `src/batch.ts` — packet identity/hash helpers, `DurableTransportClient`, `BatchSender`/`JitterBackoff`/`Reconciler`.
-- Consumed by `packages/world-client`, `packages/chat-client`, `scripts/freenet/host-map.mjs` and tests.
+- Consumed by `packages/world-client`, `packages/chat-client`, `scripts/freenet/host-map.ts` and tests.
 
 ## Local Contracts
 

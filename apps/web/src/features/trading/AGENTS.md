@@ -11,7 +11,7 @@ Market side-panel feature ported from the legacy `view.js` `Market` case: barter
 
 ## Local Contracts
 
-- Reads `useRuntimeStore((s) => s)` from `app/runtime.tsx` and `selectMarket` / `selectGame` / `selectPk` / `selectPlainItem` / `selectWho` from `@freeworld/game-runtime`; commands only (`postListing`, `buyListing`, `cancelListing`, `setDraft`, `openPanel`) — no purchase/material rules in React.
+- Reads `useRuntimeStore((s) => s)` from `app/runtime.tsx` and `selectMarket` / `selectGame` / `selectPk` / `selectPlainItem` plus `selectors.selectWho` from `@freeworld/game-runtime`; commands only (`postListing`, `buyListing`, `cancelListing`, `setDraft`, `openPanel`) — no purchase/material rules in React.
 - Quantity inputs keep `type="number"` with `min=1 max=999`; invalid or empty values call `runtime.notice(runtime.errText({ code: 'NUMBER_RANGE' }))` like legacy `count()`.
 - Form drafts persist through `runtime.commands.setDraft('form:give'|'form:n'|'form:want'|'form:count'|'form:quest', value)` and restore via `runtime.getDraft(...)` so switching panels preserves the offer, matching legacy form drafts.
 - Listing visibility/state comes from `selectMarket(state)` (`hidden`, `selected`, `selectedGone`, `postings[id].buy.enabled`); never compute buyer/seller eligibility in React.

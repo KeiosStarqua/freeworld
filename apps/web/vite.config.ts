@@ -1,6 +1,6 @@
 // Vite application shell config (React + TanStack Router hash history + Tailwind 4).
-// Build-time constants mirror scripts/build/build.mjs (esbuild) exactly; the build itself is
-// driven by scripts/build/build-vite.mjs which adds the single-file pass.
+// Build-time constants mirror scripts/build/build.ts (esbuild) exactly; the build itself is
+// driven by scripts/build/build-vite.ts which adds the single-file pass.
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'

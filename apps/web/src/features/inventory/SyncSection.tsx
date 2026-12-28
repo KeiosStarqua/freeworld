@@ -33,9 +33,7 @@ export function SyncSection() {
       <div className="row">
         <div>
           <b>{tr('sync.saveState')}</b>
-          <small>
-            {state.session.temporary ? tr('state.temporary') : tr('state.durable')}
-          </small>
+          <small>{state.session.temporary ? tr('state.temporary') : tr('state.durable')}</small>
         </div>
         {state.session.temporary ? (
           <button type="button" onClick={() => runtime.commands.openPanel('Traveler')}>
@@ -79,11 +77,7 @@ export function SyncSection() {
                 {sync.presence.enabled ? tr('sync.presenceOn') : tr('sync.presenceOff')}
               </small>
             </div>
-            <button
-              type="button"
-              className="alt"
-              onClick={() => runtime.commands.togglePresence()}
-            >
+            <button type="button" className="alt" onClick={() => runtime.commands.togglePresence()}>
               {sync.presence.enabled ? tr('sync.presenceOptOut') : tr('sync.presenceOptIn')}
             </button>
           </div>

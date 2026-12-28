@@ -16,19 +16,23 @@ const LAND_OPTIONS = [
 
 const SHAPE_OPTIONS = SHAPE_STYLES.map((style, index) => [String(index), style] as const)
 
-const INGREDIENT_OPTIONS = ['wood', 'stone', 'crystal', 'grain', 'cloth', 'bread', 'plank', 'fiber'].map(
-  (k) => [k, k[0].toUpperCase() + k.slice(1)] as const,
-)
+const INGREDIENT_OPTIONS = [
+  'wood',
+  'stone',
+  'crystal',
+  'grain',
+  'cloth',
+  'bread',
+  'plank',
+  'fiber',
+].map((k) => [k, k[0].toUpperCase() + k.slice(1)] as const)
 
 // Legacy Workshop panel: create a realm and publish a community design recipe.
 export function WorkshopPanel() {
   const runtime = useRuntime()
   const hasView = useRuntimeStore((s) => s.view !== null)
   const [newrealm, setNewrealm] = useDraftField('newrealm', '')
-  const [seed, setSeed] = useDraftField(
-    'seed',
-    String(Math.floor(Math.random() * 1000000)),
-  )
+  const [seed, setSeed] = useDraftField('seed', String(Math.floor(Math.random() * 1000000)))
   const [yieldRate, setYieldRate] = useDraftField('yield', '1')
   const [grow, setGrow] = useDraftField('grow', '2')
   const [land, setLand] = useDraftField('land', 'town')
@@ -85,14 +89,7 @@ export function WorkshopPanel() {
           min={1}
           max={4}
         />
-        <NumberField
-          id="grow"
-          label="Waterings"
-          value={grow}
-          onChange={setGrow}
-          min={1}
-          max={6}
-        />
+        <NumberField id="grow" label="Waterings" value={grow} onChange={setGrow} min={1} max={6} />
       </div>
       <SelectField
         id="land"
@@ -128,31 +125,16 @@ export function WorkshopPanel() {
           onChange={setIngredient}
           options={INGREDIENT_OPTIONS}
         />
-        <NumberField
-          id="price"
-          label="Cost"
-          value={price}
-          onChange={setPrice}
-          min={1}
-          max={24}
-        />
+        <NumberField id="price" label="Cost" value={price} onChange={setPrice} min={1} max={24} />
       </div>
       <button type="button" onClick={() => runCommand(runtime, publishRecipe)}>
         Publish recipe
       </button>
       <div className="buttons">
-        <button
-          type="button"
-          className="alt"
-          onClick={() => runtime.commands.openPanel('Craft')}
-        >
+        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Craft')}>
           Craft
         </button>
-        <button
-          type="button"
-          className="alt"
-          onClick={() => runtime.commands.openPanel('Worlds')}
-        >
+        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Worlds')}>
           Worlds
         </button>
       </div>
