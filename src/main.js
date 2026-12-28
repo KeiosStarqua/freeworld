@@ -3077,7 +3077,10 @@ async function main() {
   $('hud').hidden = false
   scene.start()
   askName()
-  if (!initialReed) openStart()
+  // Hosted on a Freenet node (shared atlas): go straight into the world.
+  // The chooser stays reachable from the Profile panel ("journey.title").
+  if (!initialReed && !store?.shared) openStart()
+  else if (!initialReed) closeStart()
   else {
     closeStart()
     notice(tr('journey.reedLoaded'))
