@@ -171,3 +171,4 @@ Original FreeWorld files are offered under the MIT license. Third-party componen
 - Atlas: `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`; World channel contract: `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`.
 - Published from the local node on port 7509; cross-machine replication is not yet verified from a second node.
 - Republished the monorepo-reorganized client and both contracts (same website/atlas/World-channel IDs) to the network node on 2026-12-29.
+- Republished the React 19 + TypeScript + Vite rewrite (same website/atlas/World-channel IDs) on 2026-12-29; see `VERIFICATION.md`.
