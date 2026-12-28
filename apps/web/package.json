@@ -8,15 +8,15 @@
     "build": "node ../../scripts/build/build.mjs"
   },
   "dependencies": {
-    "@freeworld/world-client": "0.2.0",
-    "@freeworld/freenet-client": "0.2.0",
-    "@freeworld/renderer-three": "0.2.0",
-    "@freeworld/wasm-bindings": "0.2.0",
-    "@freeworld/identity": "0.2.0",
-    "@freeworld/motion": "0.2.0",
-    "@freeworld/chat-client": "0.2.0",
-    "@freeworld/safety": "0.2.0",
-    "@freeworld/encounters": "0.2.0",
-    "@freeworld/ui": "0.2.0"
+    "@freeworld/world-client": "workspace:*",
+    "@freeworld/freenet-client": "workspace:*",
+    "@freeworld/renderer-three": "workspace:*",
+    "@freeworld/wasm-bindings": "workspace:*",
+    "@freeworld/identity": "workspace:*",
+    "@freeworld/motion": "workspace:*",
+    "@freeworld/chat-client": "workspace:*",
+    "@freeworld/safety": "workspace:*",
+    "@freeworld/encounters": "workspace:*",
+    "@freeworld/ui": "workspace:*"
   }
 }

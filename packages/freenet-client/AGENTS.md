@@ -18,7 +18,7 @@ Freenet-facing client primitives, kept free of durable game rules: low-level std
 
 ## Verification
 
-- `node --test tests/sync/transport.test.mjs tests/sync/batch.test.mjs tests/chat/world.test.mjs tests/node.mjs` (Node tests via `npm run test:all`; live node via `npm run test:node`).
+- `node --test tests/sync/transport.test.mjs tests/sync/batch.test.mjs tests/chat/world.test.mjs tests/node.mjs` (Node tests via `pnpm test:all`; live node via `pnpm test:node`).
 
 ## Work Guidance
 

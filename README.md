@@ -4,7 +4,7 @@ A playable open-world building game for small communities. The browser draws the
 
 ## Play in one minute
 
-Open **artifacts/web/FreeWorld.html** in a recent desktop browser. The single file includes the art, JavaScript and game rules. If file URLs are restricted, run `npm start` with Node 24 and open [the local game](http://127.0.0.1:8080/). This is solo mode. Use WebGL 2, WebAssembly and Web Crypto with Ed25519 support. The renderer was tested in Chromium.
+Open **artifacts/web/FreeWorld.html** in a recent desktop browser. The single file includes the art, JavaScript and game rules. If file URLs are restricted, run `pnpm start` with Node 24 and open [the local game](http://127.0.0.1:8080/). This is solo mode. Use WebGL 2, WebAssembly and Web Crypto with Ed25519 support. The renderer was tested in Chromium.
 
 1. Press **E** to harvest the pine ahead. Select a gray rock, walk close and press **E**. Press **2** and craft planks.
 2. Click a clear tile. Press **3** and build a hut. **6** shows your home flag and lets you recall. A map click walks toward a coordinate.
@@ -85,30 +85,30 @@ To bring a local world online, export the local map and private traveler separat
 
 ### Keep a replica and a signed backup
 
-Install Node 24 and run `npm ci` first. Run this on another machine with its own connected Freenet node and the same project release. The subscriber retrieves and verifies the event stream, subscribes, reconciles periodically and writes a JSON backup. It exposes no additional port. For local testing use 7510.
+Install Node 24 and run `pnpm install --frozen-lockfile` first. Run this on another machine with its own connected Freenet node and the same project release. The subscriber retrieves and verifies the event stream, subscribes, reconciles periodically and writes a JSON backup. It exposes no additional port. For local testing use 7510.
 
 ```bash
-FW_PORT=7509 npm run host-map
-FW_PORT=7510 npm run host-map -- --once
+FW_PORT=7509 pnpm host-map
+FW_PORT=7510 pnpm host-map -- --once
 ```
 
 Set FW_BACKUP to a custom backup filename. Existing compatible history is merged into the local backup. This helper does not write the backup to the network. Use the game's Merge map for an intentional restore. Keeping a process subscribed is useful redundancy, with no guarantee of permanent network storage.
 
 ## Build, fork and test
 
-The release includes the compiled client and contract. Rebuilding uses Node 24, npm, Rust stable with the wasm32-unknown-unknown target, Freenet and fdev. The pinned versions are in Cargo.lock and package-lock.json. The installer above supplies the node and fdev on Linux x86-64. On other systems use the official tools and a Bash-compatible environment.
+The release includes the compiled client and contract. Rebuilding uses Node 24, pnpm (v12, pinned by `packageManager`), Turborepo, Rust stable with the wasm32-unknown-unknown target, Freenet and fdev. The pinned versions are in Cargo.lock and pnpm-lock.yaml. The installer above supplies the node and fdev on Linux x86-64. On other systems use the official tools and a Bash-compatible environment.
 
 ```bash
-npm ci
+pnpm install --frozen-lockfile
 rustup target add wasm32-unknown-unknown
-npm run compile
-npm test
+pnpm compile
+pnpm test
 cargo test --locked --features contract
-npm run test:node
+pnpm test:node
 ```
 
-- `npm run build` rebuilds the JavaScript, CSS and HTML from existing artifact files into `artifacts/web/`. `npm run compile` rebuilds both Rust modules first, checks their contract exports, recalculates the instance key and builds the web client.
-- `npm run test:node` uses an isolated temporary local node on 17510. It needs Bash, curl and GNU timeout. Override FW_TEST_PORT to choose a different free port.
+- `pnpm build` runs `turbo run build`, which invokes the `@freeworld/web` build and rebuilds the JavaScript, CSS and HTML from existing artifact files into `artifacts/web/`. `pnpm compile` rebuilds both Rust modules first, checks their contract exports, recalculates the instance key and builds the web client.
+- `pnpm test:node` uses an isolated temporary local node on 17510. It needs Bash, curl and GNU timeout. Override FW_TEST_PORT to choose a different free port.
 - For the optional UI checks, install Python Playwright and its Chromium browser. Run `python3 tests/browser.py` for solo mode. To test shared play, launch a fresh development node and pass its game URL as the first argument. These tests consume the initial resources on that map, so use a throwaway atlas. Set FW_CHROMIUM to an existing Chromium executable if needed.
 
 ### Custom contracts and worlds
@@ -118,19 +118,19 @@ npm run test:node
 **A separate atlas** is an independent Freenet contract instance. This example creates an extra release under atlases/first-light with seed 81233, resource yield ×3, two waterings per harvest and common land. It does not change the default game.
 
 ```bash
-npm run atlas -- first-light 81233 3 2 open
+pnpm atlas -- first-light 81233 3 2 open
 FW_RELEASE=atlases/first-light bash play-freenet.sh
 ```
 
 Use a new name for each separate release. Allowed settings are a lowercase alphanumeric or hyphenated name up to 24 characters, a 32-bit unsigned seed, yield 1–4, waterings 1–6, and open or town. Set FW_RELEASE when publishing or subscribing to a custom release as well. Atlas names are public parameters. Anyone using the same parameters and contract joins the same data set.
 
-**New game logic** belongs in contracts/legacy-world/src/game.rs and contracts/legacy-world/src/profile.rs. Add a typed action, apply its validation and costs on both targets through the shared module, expose the action in apps/web/src/main.js and add replay tests. Use a fresh signing domain in artifacts/genesis/atlas when changing the meaning of actions. Run npm run compile. Modified WASM can change the contract address. Existing history is not automatically migrated. Player-made recipes are bounded data. The game does not execute arbitrary third-party code submitted through a form.
+**New game logic** belongs in contracts/legacy-world/src/game.rs and contracts/legacy-world/src/profile.rs. Add a typed action, apply its validation and costs on both targets through the shared module, expose the action in apps/web/src/main.js and add replay tests. Use a fresh signing domain in artifacts/genesis/atlas when changing the meaning of actions. Run pnpm compile. Modified WASM can change the contract address. Existing history is not automatically migrated. Player-made recipes are bounded data. The game does not execute arbitrary third-party code submitted through a form.
 
 **v2 protocol work** lives under `contracts/legacy-world/src/v2/` with its wire spec and fixture version frozen in `protocols/world/v2/specification.md`. v1 packets, saves and domain stay untouched; v2 intents are fixed-order canonical JSON arrays signed in a profile-derived domain, replayed by the deterministic reference reducer, and use separate game and protocol roots. P03 adds incremental replay checkpoints (every 128 records, at most 8, invalidated on earlier-branch changes), bounded binary summaries/deltas (64 buckets or tiny fingerprints, <=3072-byte summary, zero-byte equal delta, merge laws) and a stateless contract seam in `contracts/legacy-world/src/v2/{cache,index,sync}.rs`. P04 adds browser sync/outbox/storage/presence/map-import (`packages/world-client/src/sync/`), P06–P11 add motion/governance/economy/encounters/progression/snapshot modules (wired into `contracts/legacy-world/src/v2/mod.rs` by P16, **uncompiled/unreleased**), and P13 integrates them into the playable UI with explicit opt-in import and preview-only controls for uncompiled rules. `node --test tests/convergence/convergence.test.mjs` runs the JS mirror tests; Rust/WASM rebuilds are required before releasing v2 and the JS mirror does not replace Rust authority. See `verification/reports/P16.md` and `verification/reports/release/KNOWN-LIMITATIONS.md` for exact status and limits.
 
 ## Repository layout
 
-FreeWorld is organized as a polyglot monorepo: browser app in `apps/web/`, reusable JS packages in `packages/`, Rust contracts in `contracts/` (workspace `Cargo.toml`), protocol specs in `protocols/`, data in `content/`, historical verification in `verification/`, and generated artifacts in `artifacts/`. `just --list` shows unified commands (`just build`, `just test`, `just verify`, `just release`, ...). See `docs/architecture/monorepo.md` for dependency rules and the migration map.
+FreeWorld is organized as a polyglot monorepo: browser app in `apps/web/`, reusable JS packages in `packages/`, Rust contracts in `contracts/` (workspace `Cargo.toml`), protocol specs in `protocols/`, data in `content/`, historical verification in `verification/`, and generated artifacts in `artifacts/`. JS workspaces are managed by pnpm (`pnpm-workspace.yaml`, `pnpm-lock.yaml`) and Turborepo (`turbo.json`); `just --list` shows unified commands (`just build`, `just test`, `just verify`, `just release`, ...). See `docs/architecture/monorepo.md` for dependency rules and the migration map.
 
 ## Repository guide
 

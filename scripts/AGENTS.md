@@ -9,7 +9,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `build/build.mjs` — bundles `apps/web/src/main.js` with esbuild into `artifacts/web/` and the standalone `artifacts/web/FreeWorld.html`.
 - `build/compile.sh` — builds browser and contract WASM targets for `contracts/legacy-world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
 - `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
-- `dev/serve.mjs` — local HTTP server (`npm start`) serving `artifacts/web/`.
+- `dev/serve.mjs` — local HTTP server (`pnpm start`) serving `artifacts/web/`.
 - `dev/example.mjs` — example script.
 - `freenet/test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.mjs`).
 - `freenet/atlas.mjs`, `freenet/host-map.mjs` — atlas and map hosting/creation helpers.
@@ -37,7 +37,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 
 ## Verification
 
-- `npm run build` — bundle step.
+- `pnpm build` — bundle step.
 - `bash scripts/freenet/test-node.sh` — local node integration test (requires `freenet`/`fdev` in `.tools/` or PATH).
 - `node scripts/bench/p01.mjs --out verification/evidence/P01` — P01 benchmark harness (heavy; pueue).
 - `bash scripts/bench/node-integration.sh` — bounded local node integration wrapper.

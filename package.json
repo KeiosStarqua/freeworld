@@ -6,8 +6,8 @@
     "test": "tests"
   },
   "scripts": {
-    "build": "node scripts/build/build.mjs",
-    "compile": "bash scripts/build/compile.sh && npm run build",
+    "build": "turbo run build",
+    "compile": "bash scripts/build/compile.sh && pnpm run build",
     "start": "node scripts/dev/serve.mjs",
     "test": "node --test tests/rules.test.mjs",
     "test:node": "bash scripts/freenet/test-node.sh",
@@ -48,12 +48,10 @@
     "dependency-cruiser": "^18.9.1",
     "prettier": "^3.10.3",
     "tailwindcss": "^4.3.5",
+    "turbo": "^2.11.17",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vite-plugin-singlefile": "^2.3.4"
   },
-  "workspaces": [
-    "apps/*",
-    "packages/*"
-  ]
+  "packageManager": "pnpm@12.9.0"
 }

@@ -2,14 +2,14 @@
 
 # Start the local game server (artifacts/web).
 dev:
-    npm start
+    pnpm start
 
 # Build the web client bundle into artifacts/web.
 build: build-web
 
 # Build the web client bundle into artifacts/web.
 build-web:
-    npm run build
+    pnpm build
 
 # Build the browser WASM rules engine (does not rebuild the contract).
 build-engine:
@@ -22,11 +22,11 @@ build-contracts:
 
 # Run the v1 rules tests.
 test:
-    npm test
+    pnpm test
 
 # Run the full Node test suite (v1 + v2 JS mirrors/client tests).
 test-all:
-    npm run test:all
+    pnpm test:all
 
 # Run the World-chat contract Rust tests (through pueue rust group per repo rules).
 # legacy-world v2 Rust tests remain uncompiled/BLOCKED per P16 docs.
@@ -35,7 +35,7 @@ test-contracts:
 
 # Run the live local Freenet node integration test.
 test-node:
-    npm run test:node
+    pnpm test:node
 
 # Run the World-channel local node integration test.
 test-chat-node:
@@ -43,7 +43,7 @@ test-chat-node:
 
 # Start an isolated local Freenet node on port 7510.
 freenet-node:
-    npm run dev:node
+    pnpm dev:node
 
 # Publish locally (port 7510).
 freenet-publish-local:

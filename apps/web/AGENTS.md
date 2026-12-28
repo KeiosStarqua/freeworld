@@ -28,15 +28,15 @@ Playable FreeWorld browser application. It wires the client packages into a sing
 - Keep UI aligned with Apple HIG principles and use Phosphor icons only.
 - The client is plain ES modules bundled by esbuild; there is no TypeScript/React layer.
 - Update labels here and in `packages/ui/src/strings.js` whenever a resource or action changes in `contracts/legacy-world/src/`.
-- Rebuild after edits: `npm run build` (bundles `apps/web/src/main.js` with `artifacts/wasm/engine.wasm`, `artifacts/keys/key`, `artifacts/genesis/atlas` into `artifacts/web/` and `artifacts/web/FreeWorld.html`).
+- Rebuild after edits: `pnpm build` (bundles `apps/web/src/main.js` with `artifacts/wasm/engine.wasm`, `artifacts/keys/key`, `artifacts/genesis/atlas` into `artifacts/web/` and `artifacts/web/FreeWorld.html`).
 - Never add Node-only imports to browser code; `packages/world-client/src/sync/atomic-file.js` is Node/host-map only.
 
 ## Verification
 
-- `npm run build` — esbuild bundle must succeed.
+- `pnpm build` — esbuild bundle must succeed.
 - `bash scripts/release/build-clean.sh` — two clean builds must match repo artifacts.
-- `npm start` — local static server at http://127.0.0.1:8080/ serving `artifacts/web/`.
-- `npm run test:all` — full Node/JS mirror suite; `npm test` — v1 rules.
+- `pnpm start` — local static server at http://127.0.0.1:8080/ serving `artifacts/web/`.
+- `pnpm test:all` — full Node/JS mirror suite; `pnpm test` — v1 rules.
 - `bash scripts/freenet/test-chat-node.sh` — World channel on an isolated local node (needs `freenet`/`fdev`).
 - `tests/browser.py` / Playwright browser session — Playwright absent here; **UNTESTED/BLOCKED**.
 

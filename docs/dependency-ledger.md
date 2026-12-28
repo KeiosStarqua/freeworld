@@ -77,10 +77,11 @@ Any unresolved interface is replaced locally with an explicitly named mock; inte
 
 | Dependency | Pinned by | Version / digest | Status |
 | --- | --- | --- | --- |
-| Node runtime | `README.md`, `package-lock.json` | installed `v22.23.4`; project baseline/README expects Node 24 | WARNING/BLOCKED for full compile verification; Node JS/module build/tests run on v22.23.4; no packages installed |
-| npm | `package-lock.json` | `10.9.9` | Present; `npm ci`/audit not run offline |
+| Node runtime | `README.md`, `pnpm-lock.yaml` | installed `v22.23.4`; project baseline/README expects Node 24 | WARNING/BLOCKED for full compile verification; Node JS/module build/tests run on v22.23.4 |
+| pnpm | `package.json` (`packageManager`), `pnpm-workspace.yaml` | `12.9.0`, `node_modules` linked | Present; `pnpm install` and workspace scripts run offline |
+| Turborepo | `package.json`, `turbo.json` | `2.11.17` | Present; `pnpm build` runs `turbo run build` |
 | Release gate tooling | `tools/verification/gate.py`, `verification/acceptance/acceptance.csv`, `verification/results/open.csv`, `verification/results/stewarded.csv` | Python `3.14.8`; gate logic copied unchanged from pack | Present; expected NO-GO for all tiers/profiles (`verification/evidence/P16/release-gate.txt`) |
-| JS packages | `package-lock.json` | `22c74802...` (three `^0.188.0`, esbuild `^0.28.2`, @freenetorg/freenet-stdlib `^0.4.0`, prettier dev) | Locked; no changes made |
+| JS packages | `pnpm-lock.yaml` | three `^0.188.0`, esbuild `^0.28.2`, @freenetorg/freenet-stdlib `^0.4.0`, React/Vite/TS toolchain | Locked; packages declare their direct deps |
 | Rust toolchain | `Cargo.lock` | `rustc 1.93.1`, `cargo 1.93.1` (version only; never run local cargo) | justrust MISSING, rustup MISSING, wasm32 target unknown; Rust native/WASM/v2 contract build BLOCKED |
 | Freenet / fdev | shipped tool versions | `freenet 1.0.0 (7907b3fce619)`, `fdev 0.3.344` | Present on PATH |
 | Python | `tests/browser.py`, `tools/verification/gate.py` | `Python 3.14.8`; Playwright CLI MISSING | Browser tests UNTESTED |

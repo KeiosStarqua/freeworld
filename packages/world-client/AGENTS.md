@@ -24,8 +24,8 @@ Browser durable world client: saved world state (`store.js`), sync/outbox/storag
 
 ## Verification
 
-- `node --test tests/sync/*.test.mjs tests/chat/store.test.mjs tests/regression/*.test.mjs` (included in `npm run test:all`).
-- `node --check packages/world-client/src/*.js packages/world-client/src/sync/*.js` and `npm run build`.
+- `node --test tests/sync/*.test.mjs tests/chat/store.test.mjs tests/regression/*.test.mjs` (included in `pnpm test:all`).
+- `node --check packages/world-client/src/*.js packages/world-client/src/sync/*.js` and `pnpm build`.
 - `P04_WRITE_EVIDENCE=1 node --test tests/sync/*.test.mjs` regenerates sanitized `verification/evidence/P04/` artifacts.
 
 ## Child DOX Index

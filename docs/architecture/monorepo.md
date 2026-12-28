@@ -35,7 +35,7 @@ freeworld/
 ├── artifacts/                wasm, genesis, keys, web, manifests, frozen release pack
 ├── third_party/              license texts and Freenet crate sources
 ├── Cargo.toml / Cargo.lock   Cargo workspace (contracts/*)
-├── package.json / lock       npm workspaces (apps/*, packages/*)
+├── package.json / pnpm-lock  pnpm workspaces (apps/*, packages/*) + Turborepo
 └── justfile                  unified command entry points
 ```
 
@@ -108,11 +108,11 @@ WASM artifact was rebuilt. Verified byte-identical preserved artifacts:
 ## Commands
 
 ```bash
-npm run build                 # apps/web bundle -> artifacts/web
-npm run compile               # Rust WASM (via cargo) + web build; requires allowed Rust toolchain
-npm test                      # v1 rules tests
-npm run test:all              # full Node suite
-npm run test:node             # local Freenet node integration
-npm run verify                # offline release verification
+pnpm build                 # turbo run build: apps/web bundle -> artifacts/web
+pnpm compile               # Rust WASM (via cargo) + web build; requires allowed Rust toolchain
+pnpm test                      # v1 rules tests
+pnpm test:all              # full Node suite
+pnpm test:node             # local Freenet node integration
+pnpm verify                # offline release verification
 just --list                    # unified shortcuts (build, test-contracts, verify, release, ...)
 ```
