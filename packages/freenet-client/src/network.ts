@@ -9,37 +9,84 @@ import {
   UpdateDataType,
   DisconnectRequest,
 } from '@freenetorg/freenet-stdlib'
+import type { SignedPacket } from '../../protocol-types/src/index.ts'
 import { withTimeout } from './transport.ts'
 import { authenticatedId } from './packet.ts'
+
+export interface TransportHandlers {
+  onNotification?(packets: SignedPacket[]): void
+  onClose?(reason: string): void
+  onError?(error: unknown): void
+}
+
+export interface OpenTransportOptions {
+  timeoutMs?: number
+}
+
+export interface RawRead {
+  key: ContractKey
+  bytes: Uint8Array
+  packets: SignedPacket[]
+}
+
+/** The transport object returned by `openTransport`. */
+export interface NodeTransport {
+  readonly key: ContractKey
+  readonly fullKey: ContractKey | null
+  read(): Promise<{ key: ContractKey; packets: SignedPacket[] }>
+  readRaw(): Promise<RawRead>
+  subscribe(): Promise<void>
+  send(payload: SignedPacket[] | { packets?: SignedPacket[] }): Promise<unknown>
+  close(): void
+  _markStopped(): void
+}
+
+/** Subset of the stdlib update payload that we read. */
+interface UpdatePayload {
+  state?: ArrayLike<number>
+  delta?: ArrayLike<number>
+}
 
 const enc = new TextEncoder(),
   dec = new TextDecoder()
 
-function decode(bytes) {
+/** Decode contract state/delta bytes into packets (or the raw object for unknown shapes). */
+function decode(bytes: ArrayLike<number> | null | undefined): SignedPacket[] {
   if (!bytes?.length) return []
-  const state = JSON.parse(dec.decode(Uint8Array.from(bytes)))
-  if (Array.isArray(state)) return state
-  if (state && Array.isArray(state.events)) return state.events
-  if (state && typeof state === 'object') return state
+  const state: unknown = JSON.parse(dec.decode(Uint8Array.from(bytes)))
+  if (Array.isArray(state)) return state as SignedPacket[]
+  const events = (state as { events?: unknown } | null)?.events
+  if (state && Array.isArray(events)) return events as SignedPacket[]
+  // Legacy shape: a non-array object is passed through unchanged.
+  if (state && typeof state === 'object') return state as unknown as SignedPacket[]
   return []
 }
 
 // Low-level Freenet transport. The full ContractKey returned by the initial
 // GET is preserved for subsequent GET/SUBSCRIBE/UPDATE requests.
-export async function openTransport(url, keyString, handlers = {}, options = {}) {
+export async function openTransport(
+  url: string | URL,
+  keyString: string,
+  handlers: TransportHandlers = {},
+  options: OpenTransportOptions = {},
+): Promise<NodeTransport> {
   const timeoutMs = options.timeoutMs ?? 15000
   let key = ContractKey.fromInstanceId(keyString)
-  let fullKey = null
-  let api
+  let fullKey: ContractKey | null = null
+  let api: FreenetWsApi | undefined
+  const node = (): FreenetWsApi => {
+    if (!api) throw Error('Node unavailable')
+    return api
+  }
   let opened = false
   let stopped = false
   const currentKey = () => fullKey || key
-  const bounded = (promise, label) =>
+  const bounded = <T>(promise: Promise<T>, label?: string): Promise<T> =>
     withTimeout(promise, timeoutMs, label || 'node')
 
-  const readRaw = async () => {
+  const readRaw = async (): Promise<RawRead> => {
     const reply = await bounded(
-      api.get(new GetRequest(currentKey(), false, false)),
+      node().get(new GetRequest(currentKey(), false, false)),
       'get',
     )
     if (reply?.key?.instance) fullKey = reply.key
@@ -49,7 +96,7 @@ export async function openTransport(url, keyString, handlers = {}, options = {})
 
   try {
     await bounded(
-      new Promise((resolve, reject) => {
+      new Promise<void>((resolve, reject) => {
         api = new FreenetWsApi(
           new URL(url),
           {
@@ -57,13 +104,13 @@ export async function openTransport(url, keyString, handlers = {}, options = {})
               opened = true
               resolve()
             },
-            onClose(_, reason) {
+            onClose(_code: number, reason: string) {
               if (stopped) return
               if (!opened) reject(Error('Node unavailable'))
               else handlers.onClose?.(reason || 'closed')
             },
-            onErr(e) {
-              const error = Error(String(e?.cause ?? e))
+            onErr(e: unknown) {
+              const error = Error(String((e as { cause?: unknown } | null)?.cause ?? e))
               if (!opened) reject(error)
               else handlers.onError?.(error)
             },
@@ -72,11 +119,11 @@ export async function openTransport(url, keyString, handlers = {}, options = {})
             onContractNotFound() {},
             onContractUpdate() {},
             onDelegateResponse() {},
-            onContractUpdateNotification(n) {
+            onContractUpdateNotification(n: { update?: { updateData?: unknown } | null }) {
               if (stopped) return
               try {
-                const data = n.update?.updateData
-                const packets = []
+                const data = n.update?.updateData as UpdatePayload | null | undefined
+                const packets: SignedPacket[] = []
                 if (data?.state?.length) packets.push(...decode(data.state))
                 if (data?.delta?.length) packets.push(...decode(data.delta))
                 if (!data?.state?.length && !data?.delta?.length) {
@@ -108,10 +155,10 @@ export async function openTransport(url, keyString, handlers = {}, options = {})
   }
 
   return {
-    get key() {
+    get key(): ContractKey {
       return currentKey()
     },
-    get fullKey() {
+    get fullKey(): ContractKey | null {
       return fullKey
     },
     async read() {
@@ -123,17 +170,17 @@ export async function openTransport(url, keyString, handlers = {}, options = {})
     },
     async subscribe() {
       await bounded(
-        api.subscribe(new SubscribeRequest(currentKey(), [])),
+        node().subscribe(new SubscribeRequest(currentKey(), [])),
         'subscribe',
       )
     },
-    async send(payload) {
+    async send(payload: SignedPacket[] | { packets?: SignedPacket[] }) {
       const events = Array.isArray(payload) ? payload : payload?.packets ?? []
       const data = new DeltaUpdate(
         Array.from(enc.encode(JSON.stringify(events))),
       )
       return bounded(
-        api.update(
+        node().update(
           new UpdateRequest(
             currentKey(),
             new UpdateData(UpdateDataType.DeltaUpdate, data),
@@ -158,19 +205,35 @@ export async function openTransport(url, keyString, handlers = {}, options = {})
 // Backwards-compatible facade used by tests/node.mjs and scripts/freenet/host-map.mjs.
 // Startup still does GET -> subscribe -> GET, buffers notifications during
 // bootstrap, deduplicates by authenticated ID and fences stale generations.
-export async function connect(url, keyString, receive, closed = () => {}) {
+export interface ConnectedNode {
+  read(): Promise<Uint8Array>
+  pull(): Promise<SignedPacket[]>
+  subscribe(): Promise<void>
+  send(events: SignedPacket[] | { packets?: SignedPacket[] }): Promise<unknown>
+  close(): void
+  reconnect(): Promise<ConnectedNode>
+  readonly generation: number
+  readonly key: ContractKey
+}
+
+export async function connect(
+  url: string | URL,
+  keyString: string,
+  receive: (packets: SignedPacket[]) => void,
+  closed: () => void = () => {},
+): Promise<ConnectedNode> {
   let generation = 0
-  let active = null
+  let active: NodeTransport | null = null
   let stopped = false
   let booting = true
-  let buffer = []
-  const seen = new Set()
+  let buffer: SignedPacket[] = []
+  const seen = new Set<string>()
 
-  const dispatch = async (gen, packets) => {
+  const dispatch = async (gen: number, packets: SignedPacket[]): Promise<void> => {
     if (stopped || gen !== generation) return
-    const fresh = []
+    const fresh: SignedPacket[] = []
     for (const packet of packets) {
-      let id
+      let id: string
       try {
         id = await authenticatedId(packet)
       } catch {
@@ -184,7 +247,7 @@ export async function connect(url, keyString, receive, closed = () => {}) {
     if (fresh.length && !stopped && gen === generation) receive(fresh)
   }
 
-  const boot = async () => {
+  const boot = async (): Promise<ConnectedNode> => {
     const gen = ++generation
     if (active) {
       try {

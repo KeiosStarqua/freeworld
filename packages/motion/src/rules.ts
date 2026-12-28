@@ -6,33 +6,105 @@ import {
   buildingOverride, checkInteraction, hasSpawnExit, recallLanding,
   spawnExit, validateRoute,
 } from './world.ts'
+import type { MotionWorld, Route } from './world.ts'
+import type { Tile } from './constants.ts'
+
+export interface OpenProfile {
+  kind: 'open'
+}
+export interface StewardedProfile {
+  kind: 'stewarded'
+  p05Enabled: boolean
+}
+export type Profile = OpenProfile | StewardedProfile
+export interface Budget {
+  movement: number
+  action: number
+}
+export interface Anchor {
+  tile: Tile
+  revision: number
+}
+export interface PlayerMotionState {
+  realm: string
+  anchor: Anchor
+  budget: Budget
+  unresolvedEncounter: unknown
+  lastSignedTick: number | null
+}
+export interface MotionState {
+  players?: Record<string, PlayerMotionState>
+}
+export interface StewardedState {
+  lastSignedTick?: number | null
+}
+/** A game action as carried in an intent (`tag` selects the variant). */
+export interface GameAction {
+  tag?: string
+  x?: number
+  z?: number
+  kind?: string
+  [key: string]: unknown
+}
+export type IntentAction =
+  | { kind: 'move' }
+  | { kind: 'act'; action: GameAction }
+  | { kind: 'recall' }
+  | { kind: 'rest' }
+  | { kind: 'surrender' }
+export interface SpatialIntent {
+  realm: string
+  startRevision: number
+  route: Route
+  action: IntentAction
+}
+/** Minimal game-state shape read by the rules mirror. */
+export interface GameLike {
+  players?: Record<
+    string,
+    {
+      realm?: string
+      homes?: Record<string, readonly [number, number] | Tile | undefined>
+    } | undefined
+  >
+}
+export interface SpatialValidation {
+  end: Tile
+  movementCost: number
+  actionCost: number
+  nextRevision: number
+  landing: Tile | null
+  routeSteps: number
+}
+export type InteractionTag =
+  | 'gather' | 'build' | 'remove' | 'tend' | 'reap' | 'home' | 'travel' | 'note'
 
 // Client/test mirror of contracts/legacy-world/src/v2/motion.rs action rules and budgets.
 // Durable authority remains Rust; P13 uses this only for prediction/clarity.
 
-export const OPEN = Object.freeze({ kind: 'open' })
-export function stewarded(p05Enabled = false) {
+export const OPEN: Readonly<OpenProfile> = Object.freeze({ kind: 'open' as const })
+export function stewarded(p05Enabled = false): StewardedProfile {
   return { kind: 'stewarded', p05Enabled: !!p05Enabled }
 }
 
-export function fullBudget() {
+export function fullBudget(): Budget {
   return { movement: MAX_ACTION_POINTS, action: MAX_ACTION_POINTS }
 }
 
-export function restOpen(budget) {
+export function restOpen(budget: Budget): Budget {
   budget.movement = Math.min(MAX_ACTION_POINTS, budget.movement + REST_REFILL)
   budget.action = Math.min(MAX_ACTION_POINTS, budget.action + REST_REFILL)
   return budget
 }
 
-export function spendMovement(budget, cost) {
+export function spendMovement(budget: Budget, cost: number): void {
   if (cost < 0 || budget.movement - cost < 0) {
     throw new MotionError('INSUFFICIENT_MOVEMENT')
   }
   budget.movement -= cost
 }
 
-export function spendAction(budget, cost) {
+export function spendAction(budget: Budget, cost: number): void {
   if (cost < 0 || budget.action - cost < 0) {
     throw new MotionError('INSUFFICIENT_ACTION')
   }
@@ -42,12 +114,12 @@ export function spendAction(budget, cost) {
 // Stewarded refill comes only from signed operator receipt ticks; client
 // clock advances never add credit. P05-disabled is explicit unsupported.
 export function reconcileStewarded(
-  profile,
-  budget,
-  state,
-  signedOperatorTick,
-  clientClockMs,
-) {
+  profile: Profile,
+  budget: Budget,
+  state: StewardedState,
+  signedOperatorTick: number,
+  clientClockMs?: number,
+): Budget {
   void clientClockMs
   if (profile.kind === 'open') throw new MotionError('WRONG_PROFILE')
   if (!profile.p05Enabled) throw new MotionError('STEWARDED_UNSUPPORTED')
@@ -72,7 +144,7 @@ export function reconcileStewarded(
   return budget
 }
 
-export function actionTarget(action) {
+export function actionTarget(action: GameAction | null | undefined): Tile | null {
   if (!action || typeof action !== 'object') return null
   const tag = action.tag
   if (
@@ -80,12 +152,12 @@ export function actionTarget(action) {
     tag === 'tend' || tag === 'reap' || tag === 'home' ||
     tag === 'travel' || tag === 'note'
   ) {
-    return { x: action.x, z: action.z }
+    return { x: action.x as number, z: action.z as number } // validated by caller (integer check)
   }
   return null
 }
 
-export function actionInteraction(action) {
+export function actionInteraction(action: GameAction | null | undefined): InteractionTag | null {
   const tag = action?.tag
   if (tag === 'gather') return 'gather'
   if (tag === 'build') return 'build'
@@ -98,7 +170,7 @@ export function actionInteraction(action) {
   return null
 }
 
-function validateBuildSpawn(world, target, kind) {
+function validateBuildSpawn(world: MotionWorld, target: Tile, kind: string | undefined): void {
   if (target.x === SPAWN_TILE.x && target.z === SPAWN_TILE.z) {
     throw new MotionError('PROTECTED_SPAWN')
   }
@@ -112,7 +184,7 @@ function validateBuildSpawn(world, target, kind) {
   }
 }
 
-export function currentPlayer(state, author, game) {
+export function currentPlayer(state: MotionState, author: string, game?: GameLike): PlayerMotionState {
   const existing = state.players?.[author]
   if (existing) return existing
   return {
@@ -124,14 +196,25 @@ export function currentPlayer(state, author, game) {
   }
 }
 
-export function homeOf(game, author, realm) {
+export function homeOf(game: GameLike | null | undefined, author: string, realm: string): Tile | null {
   const home = game?.players?.[author]?.homes?.[realm]
   if (!home) return null
-  if (Array.isArray(home)) return { x: home[0], z: home[1] }
-  return { x: home.x, z: home.z }
+  if (Array.isArray(home)) {
+    const pair = home as readonly [number, number] // isArray does not narrow readonly tuples
+    return { x: pair[0], z: pair[1] }
+  }
+  const tile = home as Tile
+  return { x: tile.x, z: tile.z }
 }
 
-export function validateSpatialIntent(profile, world, game, state, author, intent) {
+export function validateSpatialIntent(
+  profile: Profile,
+  world: MotionWorld,
+  game: GameLike | undefined,
+  state: MotionState,
+  author: string,
+  intent: SpatialIntent,
+): SpatialValidation {
   if (profile.kind === 'stewarded' && !profile.p05Enabled) {
     throw new MotionError('STEWARDED_UNSUPPORTED')
   }
@@ -147,7 +230,7 @@ export function validateSpatialIntent(profile, world, game, state, author, inten
   const end = route.end
   const nextRevision = player.anchor.revision + 1
   let actionCost = 0
-  let landing = null
+  let landing: Tile | null = null
   const action = intent.action
 
   if (action.kind === 'move') {
@@ -213,7 +296,7 @@ export function validateSpatialIntent(profile, world, game, state, author, inten
   }
 }
 
-export function publicStateShape(state) {
+export function publicStateShape(state: MotionState): { players: Record<string, PlayerMotionState> } {
   return {
     players: Object.fromEntries(
       Object.entries(state.players || {}).map(([key, player]) => [

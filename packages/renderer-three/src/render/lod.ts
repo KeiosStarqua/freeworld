@@ -7,7 +7,9 @@ export const NEAR_TILES = 16
 export const SIMPLIFIED_TILES = 48
 export const LOD_HYSTERESIS = 2
 
-export function lodForDistance(distance, current = null) {
+export type LodTier = 0 | 1 | 2
+
+export function lodForDistance(distance: number, current: number | null | undefined = null): LodTier {
   const d = Number.isFinite(distance) ? Math.max(0, distance) : Infinity
   if (current === null || current === undefined)
     return d <= NEAR_TILES

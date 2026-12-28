@@ -2,7 +2,28 @@
 // Revisions are stable across presence-only view updates.
 import { parseTileKey, tileKey } from './chunks.ts'
 
-function sameValue(a, b) {
+/** Tile-keyed record values (building/note entries): arrays or plain objects. */
+export type TileValue = unknown[] | Record<string, unknown>
+export interface WorldLike {
+  cleared?: Iterable<string> | null
+  buildings?: Record<string, TileValue> | null
+  notes?: Record<string, TileValue> | null
+}
+export interface WorldDiffResult {
+  changedTiles: string[]
+  revision: number
+  clearedChanged: boolean
+  buildingsChanged: boolean
+  notesChanged: boolean
+  homeChanged: boolean
+}
+interface WorldSnapshot {
+  cleared: Set<string>
+  buildings: Map<string, TileValue>
+  notes: Map<string, TileValue>
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
   if (a === b) return true
   if (a == null || b == null) return false
   if (Array.isArray(a) || Array.isArray(b)) {
@@ -12,26 +33,28 @@ function sameValue(a, b) {
     return true
   }
   if (typeof a === 'object' && typeof b === 'object') {
-    const ak = Object.keys(a),
-      bk = Object.keys(b)
+    const ao = a as Record<string, unknown>
+    const bo = b as Record<string, unknown>
+    const ak = Object.keys(ao),
+      bk = Object.keys(bo)
     if (ak.length !== bk.length) return false
     for (const k of ak) {
-      if (!Object.hasOwn(b, k) || !sameValue(a[k], b[k])) return false
+      if (!Object.hasOwn(bo, k) || !sameValue(ao[k], bo[k])) return false
     }
     return true
   }
   return false
 }
 
-const cloneValue = (v) => (Array.isArray(v) ? v.slice() : { ...v })
-const homeKey = (home) => {
+const cloneValue = (v: TileValue): TileValue => (Array.isArray(v) ? v.slice() : { ...v })
+const homeKey = (home: unknown): string | null => {
   if (!Array.isArray(home) || home.length < 2) return null
   const x = Number(home[0]),
     z = Number(home[1])
   return Number.isFinite(x) && Number.isFinite(z) ? tileKey(x | 0, z | 0) : null
 }
 
-function snapshot(world) {
+function snapshot(world: WorldLike | null | undefined): WorldSnapshot {
   return {
     cleared: new Set(world?.cleared || []),
     buildings: new Map(
@@ -44,10 +67,16 @@ function snapshot(world) {
 }
 
 export class WorldDiffTracker {
+  initialized!: boolean
+  revision!: number
+  prev!: WorldSnapshot | null
+  prevHomeKey!: string | null
+  tileRevisions!: Map<string, number>
+  lastChangedTiles!: string[]
   constructor() {
     this.reset()
   }
-  reset() {
+  reset(): void {
     this.initialized = false
     this.revision = 0
     this.prev = null
@@ -55,10 +84,10 @@ export class WorldDiffTracker {
     this.tileRevisions = new Map()
     this.lastChangedTiles = []
   }
-  update(world, home) {
+  update(world: WorldLike | null | undefined, home?: unknown): WorldDiffResult {
     const next = snapshot(world)
     const nextHomeKey = homeKey(home)
-    const changed = new Set()
+    const changed = new Set<string>()
     let clearedChanged = false,
       buildingsChanged = false,
       notesChanged = false,
@@ -74,34 +103,35 @@ export class WorldDiffTracker {
       homeChanged = nextHomeKey !== null
       this.initialized = true
     } else {
-      for (const k of this.prev.cleared)
+      const prev = this.prev as WorldSnapshot
+      for (const k of prev.cleared)
         if (!next.cleared.has(k)) {
           changed.add(k)
           clearedChanged = true
         }
       for (const k of next.cleared)
-        if (!this.prev.cleared.has(k)) {
+        if (!prev.cleared.has(k)) {
           changed.add(k)
           clearedChanged = true
         }
       for (const [k, v] of next.buildings) {
-        if (!this.prev.buildings.has(k) || !sameValue(this.prev.buildings.get(k), v)) {
+        if (!prev.buildings.has(k) || !sameValue(prev.buildings.get(k), v)) {
           changed.add(k)
           buildingsChanged = true
         }
       }
-      for (const k of this.prev.buildings.keys())
+      for (const k of prev.buildings.keys())
         if (!next.buildings.has(k)) {
           changed.add(k)
           buildingsChanged = true
         }
       for (const [k, v] of next.notes) {
-        if (!this.prev.notes.has(k) || !sameValue(this.prev.notes.get(k), v)) {
+        if (!prev.notes.has(k) || !sameValue(prev.notes.get(k), v)) {
           changed.add(k)
           notesChanged = true
         }
       }
-      for (const k of this.prev.notes.keys())
+      for (const k of prev.notes.keys())
         if (!next.notes.has(k)) {
           changed.add(k)
           notesChanged = true
@@ -134,7 +164,7 @@ export class WorldDiffTracker {
       homeChanged,
     }
   }
-  revisionForTile(tile) {
+  revisionForTile(tile: string): number {
     return this.tileRevisions.get(tile) ?? 0
   }
 }

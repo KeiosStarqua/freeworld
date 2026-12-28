@@ -1,11 +1,24 @@
 // Bounded text helpers shared by local safety helpers. Untrusted output is
 // rendered through text nodes; this module never builds markup strings.
 export class SafetyError extends Error {
-  constructor(code, message = code) {
+  code: string
+
+  constructor(code: string, message: string = code) {
     super(message)
     this.name = 'SafetyError'
     this.code = code
   }
+}
+
+export interface TextOptions {
+  maxChars?: number
+  maxBytes?: number
+  optional?: boolean
+}
+
+/** Minimal document surface needed to create text nodes (DOM `Document` satisfies it). */
+export interface TextNodeDocument<N = unknown> {
+  createTextNode(text: string): N
 }
 
 export const LIMITS = Object.freeze({
@@ -23,18 +36,21 @@ export const LIMITS = Object.freeze({
 })
 
 const encoder = new TextEncoder()
-export const utf8Bytes = (value) => encoder.encode(value).byteLength
+export const utf8Bytes = (value: string): number => encoder.encode(value).byteLength
 
-export function hasControlChars(value) {
+export function hasControlChars(value: unknown): boolean {
   if (typeof value !== 'string') return true
   for (const ch of value) {
-    const cp = ch.codePointAt(0)
+    const cp = ch.codePointAt(0) as number
     if (cp <= 0x1f || (cp >= 0x7f && cp <= 0x9f)) return true
   }
   return false
 }
 
-export function requireText(value, { maxChars = 280, maxBytes = 1024, optional = false } = {}) {
+export function requireText(
+  value: unknown,
+  { maxChars = 280, maxBytes = 1024, optional = false }: TextOptions = {},
+): string {
   if (typeof value !== 'string') throw new SafetyError('NOT_TEXT', 'Expected text')
   if (hasControlChars(value)) throw new SafetyError('CONTROL_CHARS', 'Control characters are not allowed')
   if (value.length === 0 && optional) return ''
@@ -44,11 +60,11 @@ export function requireText(value, { maxChars = 280, maxBytes = 1024, optional =
   return value.normalize('NFC')
 }
 
-export function normalizeDisplayText(value, opts) {
+export function normalizeDisplayText(value: unknown, opts?: TextOptions): string {
   return requireText(value, opts)
 }
 
-export function escapeHtml(value) {
+export function escapeHtml(value: unknown): string {
   if (typeof value !== 'string') throw new SafetyError('NOT_TEXT', 'Expected text')
   if (hasControlChars(value)) throw new SafetyError('CONTROL_CHARS', 'Control characters are not allowed')
   return value
@@ -60,18 +76,22 @@ export function escapeHtml(value) {
 }
 
 // Prefer a DOM text node; never assign untrusted strings to innerHTML.
-export function writeTextNode(doc, text) {
+export function writeTextNode<N = unknown>(doc: TextNodeDocument<N> | null | undefined, text: unknown): N {
   if (!doc || typeof doc.createTextNode !== 'function') {
     throw new SafetyError('NO_DOCUMENT', 'A document is required')
   }
   return doc.createTextNode(String(text ?? ''))
 }
 
-export function isPlainObject(value) {
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-export function assertExactKeys(value, allowed, code = 'BAD_SCHEMA') {
+export function assertExactKeys(
+  value: unknown,
+  allowed: readonly string[],
+  code = 'BAD_SCHEMA',
+): asserts value is Record<string, unknown> {
   if (!isPlainObject(value)) throw new SafetyError(code, 'Expected an object')
   for (const key of Object.keys(value)) {
     if (!allowed.includes(key)) throw new SafetyError(code, 'Unexpected field')

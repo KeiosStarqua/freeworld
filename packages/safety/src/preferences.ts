@@ -5,7 +5,26 @@ import { isPlainObject, requireText, SafetyError } from './text.ts'
 export const SAFETY_STORAGE_KEY = 'freeworld.safety.v1'
 const PUBLIC_ID = /^[0-9a-f]{64}$/
 
-const defaultStorage = () => {
+/** Storage subset used for persistence (DOM `Storage` satisfies it). */
+export interface PreferencesStorage {
+  getItem?(key: string): string | null
+  setItem?(key: string, value: string): void
+}
+
+export interface PreferencesSnapshot {
+  version: 1
+  muted: string[]
+  blocked: string[]
+  hiddenCategories: string[]
+}
+
+export interface LocalPreferencesOptions {
+  storage?: PreferencesStorage | null
+  key?: string
+  initial?: unknown
+}
+
+const defaultStorage = (): PreferencesStorage | null => {
   try {
     return globalThis.localStorage || null
   } catch {
@@ -13,14 +32,14 @@ const defaultStorage = () => {
   }
 }
 
-function checkId(value, code = 'BAD_ID') {
+function checkId(value: unknown, code = 'BAD_ID'): string {
   if (typeof value !== 'string' || !PUBLIC_ID.test(value)) {
     throw new SafetyError(code, 'Expected a lowercase 64-hex public ID')
   }
   return value
 }
 
-export function validatePreferences(raw) {
+export function validatePreferences(raw: unknown): PreferencesSnapshot {
   if (!isPlainObject(raw)) throw new SafetyError('BAD_PREFS', 'Expected a preferences object')
   for (const key of Object.keys(raw)) {
     if (!['version', 'muted', 'blocked', 'hiddenCategories'].includes(key)) {
@@ -30,12 +49,12 @@ export function validatePreferences(raw) {
   if (raw.version !== undefined && raw.version !== 1) {
     throw new SafetyError('BAD_PREFS', 'Unsupported preferences version')
   }
-  const idList = (value) => {
+  const idList = (value: unknown): string[] => {
     if (value === undefined) return []
     if (!Array.isArray(value)) throw new SafetyError('BAD_PREFS', 'Expected an ID list')
     return [...new Set(value.map((id) => checkId(id)))]
   }
-  const catList = (value) => {
+  const catList = (value: unknown): string[] => {
     if (value === undefined) return []
     if (!Array.isArray(value)) throw new SafetyError('BAD_PREFS', 'Expected a category list')
     return [...new Set(value.map((c) => requireText(c, { maxChars: 32, maxBytes: 64 })))]
@@ -49,7 +68,13 @@ export function validatePreferences(raw) {
 }
 
 export class LocalPreferences {
-  constructor({ storage = defaultStorage(), key = SAFETY_STORAGE_KEY, initial = null } = {}) {
+  storage: PreferencesStorage | null
+  key: string
+  muted: Set<string>
+  blocked: Set<string>
+  hiddenCategories: Set<string>
+
+  constructor({ storage = defaultStorage(), key = SAFETY_STORAGE_KEY, initial = null }: LocalPreferencesOptions = {}) {
     this.storage = storage
     this.key = key
     const loaded = initial ?? this._read()
@@ -59,7 +84,7 @@ export class LocalPreferences {
     this.hiddenCategories = new Set(safe.hiddenCategories)
   }
 
-  _read() {
+  _read(): unknown {
     try {
       const text = this.storage?.getItem?.(this.key)
       return text ? JSON.parse(text) : null
@@ -68,7 +93,7 @@ export class LocalPreferences {
     }
   }
 
-  _write() {
+  _write(): boolean {
     if (!this.storage?.setItem) return false
     try {
       this.storage.setItem(this.key, JSON.stringify(this.snapshot()))
@@ -78,7 +103,7 @@ export class LocalPreferences {
     }
   }
 
-  snapshot() {
+  snapshot(): PreferencesSnapshot {
     return {
       version: 1,
       muted: [...this.muted].sort(),
@@ -89,59 +114,59 @@ export class LocalPreferences {
 
   // Explicitly excluded from replicated saves/roots. Merging a remote save
   // must ignore this namespace rather than importing another user's blocks.
-  replicatedState() {
+  replicatedState(): null {
     return null
   }
 
-  mute(pk) {
+  mute(pk: unknown): this {
     this.muted.add(checkId(pk))
     this._write()
     return this
   }
 
-  unmute(pk) {
+  unmute(pk: unknown): this {
     this.muted.delete(checkId(pk))
     this._write()
     return this
   }
 
-  block(pk) {
+  block(pk: unknown): this {
     this.blocked.add(checkId(pk))
     this._write()
     return this
   }
 
-  unblock(pk) {
+  unblock(pk: unknown): this {
     this.blocked.delete(checkId(pk))
     this._write()
     return this
   }
 
-  hideCategory(category) {
+  hideCategory(category: unknown): this {
     this.hiddenCategories.add(requireText(category, { maxChars: 32, maxBytes: 64 }))
     this._write()
     return this
   }
 
-  unhideCategory(category) {
+  unhideCategory(category: unknown): this {
     this.hiddenCategories.delete(requireText(category, { maxChars: 32, maxBytes: 64 }))
     this._write()
     return this
   }
 
-  isMuted(pk) {
+  isMuted(pk: unknown): boolean {
     return typeof pk === 'string' && this.muted.has(pk)
   }
 
-  isBlocked(pk) {
+  isBlocked(pk: unknown): boolean {
     return typeof pk === 'string' && this.blocked.has(pk)
   }
 
-  isCategoryHidden(category) {
+  isCategoryHidden(category: unknown): boolean {
     return typeof category === 'string' && this.hiddenCategories.has(category)
   }
 
-  filterReason({ author, category } = {}) {
+  filterReason({ author, category }: { author?: unknown; category?: unknown } = {}): 'blocked' | 'muted' | 'category' | null {
     if (this.isBlocked(author)) return 'blocked'
     if (this.isMuted(author)) return 'muted'
     if (this.isCategoryHidden(category)) return 'category'
@@ -149,7 +174,7 @@ export class LocalPreferences {
   }
 }
 
-export function createPreferences(options) {
+export function createPreferences(options?: LocalPreferencesOptions): LocalPreferences {
   return new LocalPreferences(options)
 }
 
@@ -167,10 +192,10 @@ export const PERSONAL_FIELDS = Object.freeze([
   'telemetry',
 ])
 
-export function stripPersonalFields(value) {
+export function stripPersonalFields(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stripPersonalFields)
   if (!isPlainObject(value)) return value
-  const out = {}
+  const out: Record<string, unknown> = {}
   for (const [key, item] of Object.entries(value)) {
     if (PERSONAL_FIELDS.includes(key)) continue
     out[key] = stripPersonalFields(item)

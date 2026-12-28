@@ -3,18 +3,111 @@
 // transitions and contribution ledgers remain Rust/P00 authority.
 import seasons from '../../../content/seasons/registry.json' with { type: 'json' }
 
+import type { HistoryEntry } from './corrections.ts'
+
 export const PROGRESSION_CONTENT = seasons
+
+export interface QuestTarget {
+  kind: string
+  ref?: string
+  count: number
+  progress_reducer?: string
+}
+export interface QuestStep {
+  id: string
+  target: QuestTarget
+  progress_reducer?: string
+}
+export interface QuestDef {
+  id: string
+  kind?: string
+  optional?: boolean
+  ending?: boolean
+  recovery?: unknown
+  reward_id?: string
+  localized?: unknown
+  start?: { kind: string; quest?: string; quests?: string[] }
+  target: QuestTarget
+  steps?: QuestStep[]
+}
+export interface ProjectStageDef {
+  id: string
+  targets: { asset: string; amount: number }[]
+}
+export interface ProjectDef {
+  id: string
+  quest_id?: string
+  title_key?: string
+  summary_key?: string
+  title?: string
+  summary?: string
+  stages: ProjectStageDef[]
+}
+export interface SeasonObjectiveDef {
+  id: string
+  event: string
+  [key: string]: unknown
+}
+/** Shape of content/seasons/registry.json that the projections read. */
+export interface ProgressionRegistry {
+  quests?: QuestDef[]
+  unlocks?: { level: number; [key: string]: unknown }[]
+  projects?: ProjectDef[]
+  season?: { id?: string; objectives?: SeasonObjectiveDef[]; objectives_required?: number }
+  content_version?: unknown
+}
+
+export type EventCounts = Map<string, number>
+export interface EventScan {
+  events: EventCounts
+  distinct: Map<string, boolean>
+  crops: number
+}
+export type QuestStatus = 'complete' | 'active' | 'available' | 'locked'
+export interface QuestStepResult {
+  id: string
+  target: QuestTarget
+  progress: number
+  count: number
+  done: boolean
+}
+export interface QuestResult {
+  id: string
+  kind: string | undefined
+  optional: boolean | undefined
+  ending: boolean | undefined
+  recovery: unknown
+  rewardId: string | undefined
+  localizedKey: unknown
+  status: QuestStatus
+  steps: QuestStepResult[]
+  complete: boolean
+}
+export interface QuestEvaluation extends EventScan {
+  quests: QuestResult[]
+}
+export interface SeasonState {
+  seasonId?: string
+  contributions?: Record<string, unknown>
+  projects?: Record<
+    string,
+    {
+      contributions?: Record<string, unknown>
+      stages?: Record<string, { contributions?: Record<string, Record<string, number> | undefined> }>
+    }
+  >
+}
 export const MAX_LEVEL = 10
 export const MAX_XP = 2250
-export const XP_PER_LEVEL_FORMULA = (level) => 25 * level * (level - 1)
+export const XP_PER_LEVEL_FORMULA = (level: number): number => 25 * level * (level - 1)
 
-export function totalXpForLevel(level) {
+export function totalXpForLevel(level: number): number {
   if (!Number.isInteger(level) || level < 1 || level > MAX_LEVEL)
     throw Error('BAD_LEVEL')
   return XP_PER_LEVEL_FORMULA(level)
 }
 
-export function levelForXp(xp) {
+export function levelForXp(xp: unknown): number {
   const clamped = Math.max(0, Math.min(MAX_XP, Math.floor(Number(xp) || 0)))
   let level = 1
   for (let l = 2; l <= MAX_LEVEL; l++) {
@@ -24,7 +117,7 @@ export function levelForXp(xp) {
   return level
 }
 
-export function levelProgress(xp) {
+export function levelProgress(xp: unknown) {
   const level = levelForXp(xp)
   const current = totalXpForLevel(level)
   const next = level < MAX_LEVEL ? totalXpForLevel(level + 1) : MAX_XP
@@ -38,24 +131,24 @@ export function levelProgress(xp) {
   }
 }
 
-export function emptyEventCounts() {
+export function emptyEventCounts(): EventCounts {
   return new Map()
 }
 
-function bump(map, key, by = 1) {
+function bump(map: EventCounts, key: string, by = 1) {
   map.set(key, (map.get(key) || 0) + by)
 }
 
-function addEvent(map, type, detail, count = 1) {
+function addEvent(map: EventCounts, type: string, detail: string, count = 1) {
   bump(map, `${type}:${detail}`, count)
   bump(map, `${type}:*`, count)
 }
 
-export function eventsFromHistory(history = []) {
+export function eventsFromHistory(history: readonly HistoryEntry[] = []): EventScan {
   const events = emptyEventCounts()
-  const distinct = new Map()
+  const distinct = new Map<string, boolean>()
   let crops = 0
-  const addDistinct = (key) => distinct.set(key, true)
+  const addDistinct = (key: string) => distinct.set(key, true)
   for (const entry of history) {
     const [, by, , label] = entry
     void by
@@ -87,7 +180,7 @@ export function eventsFromHistory(history = []) {
   return { events, distinct, crops }
 }
 
-function targetMet(target, events, distinct) {
+function targetMet(target: QuestTarget, events: EventCounts, distinct: Map<string, boolean>): number {
   const [type, detail] = String(target.ref || '').split(':')
   if (target.kind === 'event' || target.kind === 'count' || target.kind === 'distinct') {
     if (target.progress_reducer === 'distinct') {
@@ -97,7 +190,7 @@ function targetMet(target, events, distinct) {
         if (key.startsWith(prefix) && (detail === '*' || key === target.ref)) count += 1
       return Math.min(count, target.count)
     }
-    const full = target.ref
+    const full = target.ref as string
     const wildcard = `${type}:*`
     const count = detail === '*' ? events.get(wildcard) || 0 : events.get(full) || 0
     return Math.min(count, target.count)
@@ -105,14 +198,18 @@ function targetMet(target, events, distinct) {
   return 0
 }
 
-export function evaluateQuests(registry, history = [], extraEvents = {}) {
+export function evaluateQuests(
+  registry: ProgressionRegistry,
+  history: readonly HistoryEntry[] = [],
+  extraEvents: Record<string, number> = {},
+): QuestEvaluation {
   const { events, distinct, crops } = eventsFromHistory(history)
   for (const [key, value] of Object.entries(extraEvents)) {
     const [type, detail = '*'] = key.split(':')
     addEvent(events, type, detail, value)
   }
-  const completed = new Set()
-  const results = []
+  const completed = new Set<string>()
+  const results: QuestResult[] = []
   const ordered = registry.quests || []
   for (let pass = 0; pass < 3; pass++) {
     for (const quest of ordered) {
@@ -120,7 +217,7 @@ export function evaluateQuests(registry, history = [], extraEvents = {}) {
       let started = false
       if (quest.start?.kind === 'always') started = true
       else if (quest.start?.kind === 'quest_complete')
-        started = completed.has(quest.start.quest)
+        started = completed.has(quest.start.quest as string)
       else if (quest.start?.kind === 'any_quest')
         started = (quest.start.quests || []).some((q) => completed.has(q))
       else if (quest.start?.kind === 'story')
@@ -136,7 +233,7 @@ export function evaluateQuests(registry, history = [], extraEvents = {}) {
     let started = false
     if (quest.start?.kind === 'always') started = true
     else if (quest.start?.kind === 'quest_complete')
-      started = completed.has(quest.start.quest)
+      started = completed.has(quest.start.quest as string)
     else if (quest.start?.kind === 'any_quest')
       started = (quest.start.quests || []).some((q) => completed.has(q))
     else if (quest.start?.kind === 'story')
@@ -179,9 +276,9 @@ export function evaluateQuests(registry, history = [], extraEvents = {}) {
   return { quests: results, events, distinct, crops }
 }
 
-export function xpPreview(questEvaluation, registry) {
+export function xpPreview(questEvaluation: QuestEvaluation, registry: ProgressionRegistry) {
   let xp = 0
-  const types = new Set()
+  const types = new Set<string>()
   for (const key of questEvaluation.distinct.keys()) {
     const [type, detail] = key.split(':')
     if (type === 'building_complete' && detail) types.add(detail)
@@ -193,7 +290,7 @@ export function xpPreview(questEvaluation, registry) {
   xp += completedQuests * 30
   // Season objectives completed by observed events.
   const objectiveDefs = registry.season?.objectives || []
-  const doneObjectives = new Set()
+  const doneObjectives = new Set<string>()
   for (const obj of objectiveDefs) {
     if ((questEvaluation.events.get(`${obj.event}:*`) || 0) > 0) doneObjectives.add(obj.id)
   }
@@ -217,6 +314,11 @@ export function projectProgression({
   registry = seasons,
   extraEvents = {},
   seasonState = null,
+}: {
+  history?: readonly HistoryEntry[]
+  registry?: ProgressionRegistry
+  extraEvents?: Record<string, number>
+  seasonState?: SeasonState | null
 } = {}) {
   const evaluation = evaluateQuests(registry, history, extraEvents)
   const xpInfo = xpPreview(evaluation, registry)
@@ -284,7 +386,7 @@ export function projectProgression({
   }
 }
 
-export function firstSessionSteps(projection) {
+export function firstSessionSteps(projection: { quests: QuestResult[] }): QuestStepResult[] {
   const quest = projection.quests.find((q) => q.id === 'q_first_landing')
   return quest ? quest.steps : []
 }

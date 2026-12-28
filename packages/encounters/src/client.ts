@@ -6,8 +6,13 @@ import { ACTION_KEY_HINTS, ACTION_LABELS, ACTIONS } from './constants.ts'
 import { journalEntry } from './engine.ts'
 import { rewardId } from './content.ts'
 import { projectItem } from '../../safety/src/index.ts'
+import type { ContentItem, ProjectedItem, ProjectionOptions } from '../../safety/src/index.ts'
+import type {
+  Action, ClaimRequest, ClaimableReward, ControlDisabledReason, ControlView, EncounterJournalEntry,
+  EncounterRegistry, EncounterState, EncounterView, MemberView, NpcDef,
+} from './types.ts'
 
-function sortedMembers(enc) {
+function sortedMembers(enc: EncounterState): MemberView[] {
   return Object.keys(enc.members).sort().map((actor) => {
     const m = enc.members[actor]
     return {
@@ -26,12 +31,14 @@ function sortedMembers(enc) {
   })
 }
 
-export function createEncounterView(enc, registry, { actor = null } = {}) {
+export function createEncounterView(
+  enc: EncounterState, registry: EncounterRegistry, { actor = null }: { actor?: string | null } = {},
+): EncounterView {
   const def = registry.encounters[enc.encounterDef]
   const members = sortedMembers(enc)
   const own = actor ? enc.members[actor] || null : null
-  const controls = ACTIONS.map((action) => {
-    let disabledReason = null
+  const controls: ControlView[] = ACTIONS.map((action) => {
+    let disabledReason: ControlDisabledReason | null = null
     if (enc.phase !== 'collect') disabledReason = 'NOT_COLLECTING'
     else if (enc.continueRequired) disabledReason = 'CONTINUE_VOTE_REQUIRED'
     else if (actor && !own) disabledReason = 'NOT_MEMBER'
@@ -57,7 +64,7 @@ export function createEncounterView(enc, registry, { actor = null } = {}) {
   const tutorial = def ? [...def.tutorial] : []
   const retryable = ['retreat', 'closed'].includes(enc.phase) && !enc.won
   const journal = journalEntry(enc, registry)
-  const claimable = []
+  const claimable: ClaimableReward[] = []
   if (enc.phase === 'reward' && enc.won && !enc.peaceful) {
     for (const member of members) {
       if (member.status !== 'active') continue
@@ -113,10 +120,13 @@ export function createEncounterView(enc, registry, { actor = null } = {}) {
   }
 }
 
-export function projectEncounterJournal(enc, registry, options = {}) {
+export function projectEncounterJournal(
+  enc: EncounterState, registry: EncounterRegistry, options: ProjectionOptions = {},
+): ProjectedItem | null {
   const entry = journalEntry(enc, registry)
   if (!entry) return null
-  return projectItem(entry, {
+  // EncounterJournalEntry has no index signature; projectItem only reads identity/label fields.
+  return projectItem(entry as unknown as ContentItem, {
     surface: options.surface || 'journal',
     preferences: options.preferences || null,
     moderatorHidden: options.moderatorHidden || null,
@@ -124,7 +134,7 @@ export function projectEncounterJournal(enc, registry, options = {}) {
   })
 }
 
-export function projectEncounterItem(item, options = {}) {
+export function projectEncounterItem<T extends ContentItem>(item: T, options: ProjectionOptions = {}): ProjectedItem<T> {
   return projectItem(item, {
     surface: options.surface || 'mapPreview',
     preferences: options.preferences || null,
@@ -133,7 +143,7 @@ export function projectEncounterItem(item, options = {}) {
   })
 }
 
-export function projectNpcList(registry, realm, options = {}) {
+export function projectNpcList(registry: EncounterRegistry, realm: string, options: ProjectionOptions = {}): ProjectedItem[] {
   return Object.values(registry.npcs)
     .filter((npc) => npc.realm === realm)
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
@@ -153,7 +163,7 @@ export function projectNpcList(registry, realm, options = {}) {
     }))
 }
 
-export function buildClaimRequest(enc, actor, slot, group) {
+export function buildClaimRequest(enc: EncounterState, actor: string, slot: string, group: string): ClaimRequest | null {
   const member = enc.members[actor]
   if (!member || member.status !== 'active') return null
   const drop = enc.manifest.dropTable.find((d) => d.slot === slot)
@@ -176,9 +186,11 @@ export function buildClaimRequest(enc, actor, slot, group) {
   }
 }
 
-export function simulateFramePolling(enc, registry, frames, { actor = null } = {}) {
+export function simulateFramePolling(
+  enc: EncounterState, registry: EncounterRegistry, frames: number, { actor = null }: { actor?: string | null } = {},
+): EncounterView | null {
   // Client animation frames only read projections; engine state is untouched.
-  let last = null
+  let last: EncounterView | null = null
   for (let i = 0; i < frames; i++) last = createEncounterView(enc, registry, { actor })
   return last
 }

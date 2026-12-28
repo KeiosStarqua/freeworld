@@ -22,41 +22,79 @@ const mats = {
 export const geometries = shapes
 export const materials = mats
 const dummy = new T.Object3D()
-export class Batch {
+export type ShapeName = keyof typeof shapes
+export type MaterialName = keyof typeof mats
+export type ColorInput = ConstructorParameters<typeof T.Color>[0]
+/** One queued instance awaiting `Batch.add`. */
+export interface BatchEntry {
+  matrix: T.Matrix4
+  color: T.Color
+  tile: string | null
+}
+/** Structure description consumed by `structure()` (realm building). */
+export interface StructureBuilding {
+  x: number
+  z: number
+  kind: string
+  growth: number
+  [key: string]: unknown
+}
+export type StructureDesigns = Record<string, { style?: number } | undefined>
+/** Subset of Batch used by the plant/structure builders. */
+export interface BatchLike {
+  put(
+    shape: ShapeName,
+    color: ColorInput,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h?: number,
+    d?: number,
+    ry?: number,
+    rz?: number,
+    rx?: number,
+    type?: MaterialName,
+  ): void
+}
+export class Batch implements BatchLike {
+  batches: Map<string, BatchEntry[]>
+  tile: string | null
   constructor() {
     this.batches = new Map()
     this.tile = null
   }
   put(
-    shape,
-    color,
-    x,
-    y,
-    z,
-    w,
-    h = w,
-    d = w,
+    shape: ShapeName,
+    color: ColorInput,
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number = w,
+    d: number = w,
     ry = 0,
     rz = 0,
     rx = 0,
-    type = 'normal',
-  ) {
+    type: MaterialName = 'normal',
+  ): void {
     const k = shape + ' ' + type
-    if (!this.batches.has(k)) this.batches.set(k, [])
+    let list = this.batches.get(k)
+    if (!list) this.batches.set(k, (list = []))
     dummy.position.set(x, y, z)
     dummy.scale.set(w, h, d)
     dummy.rotation.set(rx, ry, rz)
     dummy.updateMatrix()
-    this.batches.get(k).push({
+    list.push({
       matrix: dummy.matrix.clone(),
       color: new T.Color(color),
       tile: this.tile,
     })
   }
-  add(group, shadows = true) {
+  add(group: T.Object3D, shadows = true): void {
     for (const [k, a] of this.batches) {
       if (!a.length) continue
-      const [shape, type] = k.split(' '),
+      const [shape, type] = k.split(' ') as [ShapeName, MaterialName],
         mesh = new T.InstancedMesh(shapes[shape], mats[type], a.length)
       a.forEach((e, i) => {
         mesh.setMatrixAt(i, e.matrix)
@@ -72,13 +110,13 @@ export class Batch {
     this.batches.clear()
   }
 }
-export function clear(g) {
+export function clear(g: T.Object3D): void {
   g.traverse((m) => {
-    if (m.isInstancedMesh) m.dispose()
+    if ((m as T.InstancedMesh).isInstancedMesh) (m as T.InstancedMesh).dispose()
   })
   g.clear()
 }
-export function random(x, z, i = 0) {
+export function random(x: number, z: number, i = 0): number {
   let v =
     Math.imul(x + 39, 374761393) +
     Math.imul(z - 16, 668265263) +
@@ -86,8 +124,28 @@ export function random(x, z, i = 0) {
   v = Math.imul(v ^ (v >>> 13), 1274126177)
   return ((v ^ (v >>> 16)) >>> 0) / 4294967296
 }
-export function plant(batch, k, x, y, z, scale = 1) {
-  const put = (g, c, a, b, d, w, h = w, l = w, r = 0, t = 0, rx = 0, m) =>
+export function plant(
+  batch: BatchLike,
+  k: number,
+  x: number,
+  y: number,
+  z: number,
+  scale = 1,
+): void {
+  const put = (
+    g: ShapeName,
+    c: ColorInput,
+    a: number,
+    b: number,
+    d: number,
+    w: number,
+    h: number = w,
+    l: number = w,
+    r = 0,
+    t = 0,
+    rx = 0,
+    m?: MaterialName,
+  ) =>
     batch.put(
       g,
       c,
@@ -193,11 +251,40 @@ export const styles = [
   'Fire bowl',
   'Amber cairn',
 ]
-export function structure(batch, b, y, designs) {
+export function structure(
+  batch: BatchLike,
+  b: StructureBuilding,
+  y: number,
+  designs: StructureDesigns,
+): void {
   const { x, z, kind: k } = b
-  const put = (g, c, a, h, d, w, l = w, f = w, r = 0, t = 0, rx = 0, m) =>
-    batch.put(g, c, x + a, y + h, z + d, w, l, f, r, t, rx, m)
-  const box = (...args) => put('box', ...args),
+  const put = (
+    g: ShapeName,
+    c: ColorInput,
+    a: number,
+    h: number,
+    d: number,
+    w: number,
+    l: number = w,
+    f: number = w,
+    r = 0,
+    t = 0,
+    rx = 0,
+    m?: MaterialName,
+  ) => batch.put(g, c, x + a, y + h, z + d, w, l, f, r, t, rx, m)
+  const box = (
+      c: ColorInput,
+      a: number,
+      h: number,
+      d: number,
+      w: number,
+      l?: number,
+      f?: number,
+      r?: number,
+      t?: number,
+      rx?: number,
+      m?: MaterialName,
+    ) => put('box', c, a, h, d, w, l, f, r, t, rx, m),
     timber = 0x774332,
     brass = 0xffbe56
   if (k === 'hut' || k === 'hall') {
@@ -320,11 +407,22 @@ export function structure(batch, b, y, designs) {
     }
   }
 }
-export function traveller(other = false) {
+export type TravellerWalk = (time: number, run: number) => void
+export function traveller(other = false): T.Group {
   const g = new T.Group(),
     body = new T.Group(),
-    limbs = [],
-    part = (parent, shape, c, x, y, z, w, h = w, d = w) => {
+    limbs: T.Group[] = [],
+    part = (
+      parent: T.Object3D,
+      shape: ShapeName,
+      c: ColorInput,
+      x: number,
+      y: number,
+      z: number,
+      w: number,
+      h: number = w,
+      d: number = w,
+    ) => {
       const m = new T.Mesh(
         shapes[shape],
         new T.MeshStandardMaterial({ color: c, flatShading: true }),
@@ -376,12 +474,12 @@ export function traveller(other = false) {
     part(arm, 'box', coat, 0, -0.071, 0, 0.121, 0.201, 0.193)
     part(arm, 'box', skin, 0, -0.219, 0, 0.111, 0.124, 0.14)
   }
-  g.userData.walk = (time, run) => {
+  g.userData.walk = ((time: number, run: number) => {
     limbs.forEach(
       (l, i) =>
         (l.rotation.x = Math.sin(time) * [1, -1, -1, 1][i] * run * 0.64),
     )
     body.position.y = Math.abs(Math.sin(time)) * run * 0.051
-  }
+  }) satisfies TravellerWalk
   return g
 }

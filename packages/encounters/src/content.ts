@@ -10,18 +10,27 @@ import { canonicalJson, sha256Hex } from './hash.ts'
 import {
   checkInteraction, findRoute, R,
 } from '../../motion/src/index.ts'
+import type {
+  BiomeDef, ContentLine, EncounterDef, EncounterRegistry, EncounterWorld, EntryPath,
+  NpcDef, NpcInteraction, NpcLocation, OpponentDef, PeacefulDef, StageDef, TelegraphDef,
+  Tile,
+} from './types.ts'
 
 const ID_RE = /^[a-z0-9_]{1,32}$/
-const ASSET_RE = /^[a-z0-9-]{1,32}$/
 const STORY_RE = /^[a-z0-9_.]{1,48}$/
 
-function bad(detail) {
+// Untrusted registry JSON: every field is validated by exactKeys/text/id/intIn
+// before it is copied into the typed registry, so `any` stays confined here.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type RawObject = Record<string, any>
+
+function bad(detail: string): never {
   throw new EncounterError('BAD_CONTENT', detail)
 }
-function isObj(v) {
-  return v && typeof v === 'object' && !Array.isArray(v)
+function isObj(v: unknown): v is RawObject {
+  return !!v && typeof v === 'object' && !Array.isArray(v)
 }
-function exactKeys(obj, keys, label) {
+function exactKeys(obj: unknown, keys: readonly string[], label: string): asserts obj is RawObject {
   if (!isObj(obj)) bad(`${label} must be object`)
   const actual = Object.keys(obj).sort()
   const expected = [...keys].sort()
@@ -29,7 +38,7 @@ function exactKeys(obj, keys, label) {
     bad(`${label} keys mismatch`)
   }
 }
-function text(value, max = MAX_TEXT_CHARS, label = 'text') {
+function text(value: unknown, max: number = MAX_TEXT_CHARS, label: string = 'text'): string {
   if (typeof value !== 'string' || value.length === 0 || value.length > max) {
     bad(`${label} length`)
   }
@@ -39,23 +48,26 @@ function text(value, max = MAX_TEXT_CHARS, label = 'text') {
   }
   return value
 }
-function id(value, label = 'id') {
+function id(value: unknown, label: string = 'id'): string {
   if (typeof value !== 'string' || !ID_RE.test(value)) bad(`${label}`)
   return value
 }
-function storyId(value, label = 'story_id') {
+function storyId(value: unknown, label: string = 'story_id'): string {
   if (typeof value !== 'string' || !STORY_RE.test(value)) bad(`${label}`)
   return value
 }
-function intIn(value, min, max, label) {
-  if (!Number.isSafeInteger(value) || value < min || value > max) bad(`${label}`)
+function intIn(value: unknown, min: number, max: number, label: string): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < min || value > max) {
+    bad(`${label}`)
+  }
   return value
 }
-function list(value, min, max, label) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function list(value: unknown, min: number, max: number, label: string): any[] {
   if (!Array.isArray(value) || value.length < min || value.length > max) bad(`${label}`)
   return value
 }
-function parseLines(raw) {
+function parseLines(raw: unknown): ContentLine[] {
   const arr = list(raw, 1, 4, 'lines')
   return arr.map((line) => {
     exactKeys(line, ['code', 'text'], 'line')
@@ -63,15 +75,15 @@ function parseLines(raw) {
     return { code: line.code, text: text(line.text) }
   })
 }
-function parseTile(raw, label) {
+function parseTile(raw: unknown, label: string): Tile {
   exactKeys(raw, ['x', 'z'], label)
   const x = intIn(raw.x, -R, R, `${label} x`)
   const z = intIn(raw.z, -R, R, `${label} z`)
   return { x, z }
 }
 
-export function validateRegistry(input) {
-  let raw = input
+export function validateRegistry(input: unknown): EncounterRegistry {
+  let raw: RawObject = input as RawObject
   if (typeof input === 'string') {
     if (new TextEncoder().encode(input).length > MAX_CONTENT_BYTES) bad('content too large')
     try { raw = JSON.parse(input) } catch { bad('invalid json') }
@@ -99,7 +111,7 @@ export function validateRegistry(input) {
     bad('limits must match engine bounds')
   }
 
-  const biomes = {}
+  const biomes: Record<string, BiomeDef> = {}
   for (const b of list(raw.biomes, 1, 8, 'biomes')) {
     exactKeys(b, ['id', 'name', 'realm', 'kind', 'description'], 'biome')
     const bid = id(b.id, 'biome id')
@@ -114,7 +126,7 @@ export function validateRegistry(input) {
     }
   }
 
-  const npcs = {}
+  const npcs: Record<string, NpcDef> = {}
   const npcRoles = new Set(['harbor_guide', 'gardener', 'cartographer'])
   for (const n of list(raw.npcs, 3, 3, 'npcs')) {
     exactKeys(n, [
@@ -134,7 +146,7 @@ export function validateRegistry(input) {
     if (biomes[n.biome].realm !== id(n.realm, 'npc realm')) bad('npc biome realm')
     const tutorial = list(n.tutorial, 1, MAX_TUTORIAL_STEPS, 'npc tutorial')
       .map((step) => text(step, MAX_TEXT_CHARS, 'tutorial'))
-    const def = {
+    const def: NpcDef = {
       id: nid,
       name: text(n.name, 48),
       role: n.role,
@@ -151,14 +163,14 @@ export function validateRegistry(input) {
     npcs[nid] = def
   }
 
-  const opponents = {}
+  const opponents: Record<string, OpponentDef> = {}
   for (const o of list(raw.opponents, 4, 4, 'opponents')) {
     exactKeys(o, ['id', 'name', 'kind', 'biome', 'stages', 'telegraphs'], 'opponent')
     const oid = id(o.id, 'opponent id')
     if (opponents[oid]) bad('duplicate opponent')
     if (!biomes[o.biome]) bad('opponent biome')
     if (!['standard', 'guardian'].includes(o.kind)) bad('opponent kind')
-    const telegraphs = list(o.telegraphs, 1, 8, 'telegraphs').map((t) => {
+    const telegraphs: TelegraphDef[] = list(o.telegraphs, 1, 8, 'telegraphs').map((t) => {
       exactKeys(t, ['id', 'code', 'text', 'damage', 'icon'], 'telegraph')
       if (typeof t.code !== 'string' || !/^[A-Z0-9_]{1,48}$/.test(t.code)) bad('telegraph code')
       return {
@@ -171,7 +183,7 @@ export function validateRegistry(input) {
     })
     const teleIds = new Set(telegraphs.map((t) => t.id))
     if (teleIds.size !== telegraphs.length) bad('duplicate telegraph')
-    const stages = list(o.stages, 1, MAX_STAGES, 'stages').map((s) => {
+    const stages: StageDef[] = list(o.stages, 1, MAX_STAGES, 'stages').map((s) => {
       exactKeys(s, ['id', 'name', 'max_hp', 'armor', 'pattern'], 'stage')
       const pattern = list(s.pattern, 1, 8, 'stage pattern')
         .map((pid) => {
@@ -201,7 +213,7 @@ export function validateRegistry(input) {
     }
   }
 
-  const encounters = {}
+  const encounters: Record<string, EncounterDef> = {}
   for (const e of list(raw.encounters, 4, 12, 'encounters')) {
     exactKeys(e, [
       'id', 'name', 'biome', 'realm', 'site', 'site_tile', 'opponent',
@@ -226,7 +238,7 @@ export function validateRegistry(input) {
     })
     if (new Set(drops.map((d) => d.slot)).size !== drops.length) bad('duplicate drop slot')
     exactKeys(e.peaceful, ['steps', 'story_id', 'lines'], 'peaceful')
-    const peaceful = {
+    const peaceful: PeacefulDef = {
       steps: list(e.peaceful.steps, 1, MAX_PEACEFUL_STEPS, 'peaceful steps')
         .map((s) => id(s, 'peaceful step')),
       storyId: storyId(e.peaceful.story_id, 'peaceful story_id'),
@@ -257,7 +269,9 @@ export function validateRegistry(input) {
   return { schema: raw.schema, contentVersion, limits, biomes, npcs, opponents, encounters }
 }
 
-export function encounterId(profileId, realm, site, generation) {
+export function encounterId(
+  profileId: string, realm: string, site: string, generation: number,
+): string {
   if (typeof profileId !== 'string' || profileId.length === 0 || profileId.length > 128) {
     throw new EncounterError('BAD_PROFILE')
   }
@@ -269,7 +283,7 @@ export function encounterId(profileId, realm, site, generation) {
   ]))
 }
 
-export function rewardId(encounterIdValue, participant, slot) {
+export function rewardId(encounterIdValue: string, participant: string, slot: string): string {
   if (typeof encounterIdValue !== 'string' || !/^[0-9a-f]{64}$/.test(encounterIdValue)) {
     throw new EncounterError('BAD_CONTENT', 'reward needs 64-hex encounter id')
   }
@@ -282,7 +296,9 @@ export function rewardId(encounterIdValue, participant, slot) {
   ]))
 }
 
-export function pickHash32(seed, identity, turn, purpose) {
+export function pickHash32(
+  seed: number, identity: unknown, turn: number, purpose: unknown,
+): number {
   if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new EncounterError('BAD_CONTENT', 'seed')
   }
@@ -294,30 +310,37 @@ export function pickHash32(seed, identity, turn, purpose) {
   return parseInt(hex.slice(0, 8), 16)
 }
 
-export function deterministicPick(seed, identity, turn, purpose, modulo) {
+export function deterministicPick(
+  seed: number, identity: unknown, turn: number, purpose: unknown, modulo: number,
+): number {
   if (!Number.isSafeInteger(modulo) || modulo <= 0) throw new EncounterError('BAD_CONTENT', 'modulo')
   return pickHash32(seed, identity, turn, purpose) % modulo
 }
 
-export function strikeDamage(attack = PLAYER_ATTACK, assist = 0, armor = ENEMY_ARMOR) {
+export function strikeDamage(
+  attack: number = PLAYER_ATTACK, assist: number = 0, armor: number = ENEMY_ARMOR,
+): number {
   const raw = attack + assist - armor
   return Math.max(1, raw)
 }
 
-export function guardDamage(incoming) {
+export function guardDamage(incoming: number): number {
   if (!Number.isSafeInteger(incoming) || incoming <= 0) return 0
   return Math.ceil(incoming / 2)
 }
 
-export function assistBonusFor(choices) {
+export function assistBonusFor(choices: Iterable<string | null>): number {
   return [...choices].some((a) => a === 'assist') ? ASSIST_BONUS : 0
 }
 
-function center(tile) {
+function center(tile: Tile): Tile {
   return { x: tile.x * 100, z: tile.z * 100 }
 }
 
-export function npcLocation(world, registry, seed, npcId, realm, fromTile) {
+export function npcLocation(
+  world: EncounterWorld, registry: EncounterRegistry, seed: number, npcId: string,
+  realm: string, fromTile: Tile,
+): NpcLocation {
   const npc = registry.npcs[npcId]
   if (!npc) throw new EncounterError('UNKNOWN_NPC')
   if (npc.realm !== realm) throw new EncounterError('WRONG_REALM')
@@ -331,7 +354,7 @@ export function npcLocation(world, registry, seed, npcId, realm, fromTile) {
       return { npcId, anchor, tile: anchor, fallbackIndex: 0, blockedAnchor: false }
     } catch { /* fall through to deterministic fallback */ }
   }
-  const candidates = []
+  const candidates: Array<{ rank: number, dx: number, dz: number, tile: Tile }> = []
   for (let dz = -NPC_FALLBACK_RADIUS; dz <= NPC_FALLBACK_RADIUS; dz++) {
     for (let dx = -NPC_FALLBACK_RADIUS; dx <= NPC_FALLBACK_RADIUS; dx++) {
       if (dx === 0 && dz === 0) continue
@@ -355,7 +378,9 @@ export function npcLocation(world, registry, seed, npcId, realm, fromTile) {
   throw new EncounterError('UNREACHABLE')
 }
 
-export function validateEntryPath(world, startTile, siteTile) {
+export function validateEntryPath(
+  world: EncounterWorld, startTile: Tile, siteTile: Tile,
+): EntryPath {
   if (!siteTile || !Number.isSafeInteger(siteTile.x) || !Number.isSafeInteger(siteTile.z)) {
     throw new EncounterError('BAD_SITE')
   }
@@ -363,7 +388,7 @@ export function validateEntryPath(world, startTile, siteTile) {
     throw new EncounterError('BAD_SITE')
   }
   if (!world.isPassableCell(startTile)) throw new EncounterError('BLOCKED_TILE')
-  const candidates = []
+  const candidates: Array<{ d2: number, tile: Tile }> = []
   for (let dz = -1; dz <= 1; dz++) {
     for (let dx = -1; dx <= 1; dx++) {
       if (dx === 0 && dz === 0) continue
@@ -394,8 +419,9 @@ export function validateEntryPath(world, startTile, siteTile) {
 }
 
 export function validateNpcInteraction(
-  world, registry, seed, npcId, realm, fromTile, { hidden = false } = {},
-) {
+  world: EncounterWorld, registry: EncounterRegistry, seed: number, npcId: string,
+  realm: string, fromTile: Tile, { hidden = false }: { hidden?: boolean } = {},
+): NpcInteraction {
   if (hidden) throw new EncounterError('HIDDEN_CONTENT')
   const npc = registry.npcs[npcId]
   if (!npc) throw new EncounterError('UNKNOWN_NPC')
@@ -403,7 +429,7 @@ export function validateNpcInteraction(
   try {
     checkInteraction(world, center(fromTile), loc.tile)
   } catch (err) {
-    throw new EncounterError(err.code || 'OUT_OF_REACH')
+    throw new EncounterError((err as { code?: string }).code || 'OUT_OF_REACH')
   }
   return {
     npcId: npc.id,

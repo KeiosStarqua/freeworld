@@ -5,31 +5,38 @@ export const WORLD_SIZE = 145
 export const CHUNK_SIZE = 16
 export const CHUNKS_PER_AXIS = Math.ceil(WORLD_SIZE / CHUNK_SIZE)
 
-export const tileToChunk = (tile) => Math.floor((tile + 72) / CHUNK_SIZE)
-export const chunkId = (cx, cz) => cz * CHUNKS_PER_AXIS + cx
-export const parseChunkId = (id) => ({
+export const tileToChunk = (tile: number): number => Math.floor((tile + 72) / CHUNK_SIZE)
+export const chunkId = (cx: number, cz: number): number => cz * CHUNKS_PER_AXIS + cx
+export const parseChunkId = (id: number): { cx: number; cz: number } => ({
   cx: id % CHUNKS_PER_AXIS,
   cz: Math.floor(id / CHUNKS_PER_AXIS),
 })
-export const tileKey = (x, z) => x + ',' + z
-export const parseTileKey = (key) => {
+export const tileKey = (x: number, z: number): string => x + ',' + z
+export type TileKeyLike = string | readonly [unknown, unknown] | readonly unknown[]
+export const parseTileKey = (key: TileKeyLike): [number, number] => {
   if (Array.isArray(key)) return [Number(key[0]), Number(key[1])]
-  const [x, z] = String(key).split(',').map(Number)
+  const [x = NaN, z = NaN] = String(key).split(',').map(Number)
   return [x, z]
 }
-export const isTileInBounds = (x, z) =>
+export const isTileInBounds = (x: number, z: number): boolean =>
   Number.isInteger(x) &&
   Number.isInteger(z) &&
   x >= WORLD_MIN &&
   x <= WORLD_MAX &&
   z >= WORLD_MIN &&
   z <= WORLD_MAX
-export const tileChunkId = (x, z) =>
+export const tileChunkId = (x: number, z: number): number =>
   chunkId(tileToChunk(x), tileToChunk(z))
-export const chunkTileMin = (c) => WORLD_MIN + c * CHUNK_SIZE
-export const chunkTileMax = (c) =>
+export const chunkTileMin = (c: number): number => WORLD_MIN + c * CHUNK_SIZE
+export const chunkTileMax = (c: number): number =>
   Math.min(WORLD_MAX, WORLD_MIN + (c + 1) * CHUNK_SIZE - 1)
-export function chunkBounds(cx, cz) {
+export interface ChunkBounds {
+  minX: number
+  maxX: number
+  minZ: number
+  maxZ: number
+}
+export function chunkBounds(cx: number, cz: number): ChunkBounds {
   return {
     minX: chunkTileMin(cx),
     maxX: chunkTileMax(cx),
@@ -37,13 +44,13 @@ export function chunkBounds(cx, cz) {
     maxZ: chunkTileMax(cz),
   }
 }
-export function chunkDistanceToPoint(cx, cz, px, pz) {
+export function chunkDistanceToPoint(cx: number, cz: number, px: number, pz: number): number {
   const b = chunkBounds(cx, cz)
   const dx = px < b.minX ? b.minX - px : px > b.maxX ? px - b.maxX : 0
   const dz = pz < b.minZ ? b.minZ - pz : pz > b.maxZ ? pz - b.maxZ : 0
   return Math.hypot(dx, dz)
 }
-export function chunkCenter(cx, cz) {
+export function chunkCenter(cx: number, cz: number): [number, number] {
   const b = chunkBounds(cx, cz)
   return [(b.minX + b.maxX) / 2, (b.minZ + b.maxZ) / 2]
 }
@@ -51,8 +58,8 @@ export function chunkCenter(cx, cz) {
 // Return every chunk that must be rebuilt for the changed tiles. A tile in the
 // interior of a chunk only dirties that chunk; a tile on a chunk seam also
 // dirties the adjacent chunk(s) whose border cell can be affected.
-export function invalidatedChunksForTiles(tiles) {
-  const out = new Set()
+export function invalidatedChunksForTiles(tiles?: Iterable<TileKeyLike> | null): number[] {
+  const out = new Set<number>()
   for (const key of tiles || []) {
     const [x, z] = parseTileKey(key)
     if (!isTileInBounds(x, z)) continue
@@ -77,8 +84,8 @@ export function invalidatedChunksForTiles(tiles) {
   return [...out].sort((a, b) => a - b)
 }
 
-export function allChunkIds() {
-  const out = []
+export function allChunkIds(): number[] {
+  const out: number[] = []
   for (let cz = 0; cz < CHUNKS_PER_AXIS; cz++)
     for (let cx = 0; cx < CHUNKS_PER_AXIS; cx++) out.push(chunkId(cx, cz))
   return out

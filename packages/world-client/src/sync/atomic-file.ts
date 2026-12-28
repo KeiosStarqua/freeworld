@@ -6,7 +6,7 @@ import path from 'node:path'
 
 let sequence = 0
 
-function fsyncDir(dir) {
+function fsyncDir(dir: string): void {
   try {
     const fd = fs.openSync(dir, 'r')
     try {
@@ -19,7 +19,7 @@ function fsyncDir(dir) {
   }
 }
 
-function flushFile(file, data, mode) {
+function flushFile(file: string, data: string | Uint8Array, mode: number): void {
   const fd = fs.openSync(file, 'w', mode)
   try {
     fs.writeFileSync(fd, data)
@@ -29,11 +29,11 @@ function flushFile(file, data, mode) {
   }
 }
 
-export function predecessorPath(file) {
+export function predecessorPath(file: string): string {
   return file + '.predecessor'
 }
 
-export function recoverPredecessor(file) {
+export function recoverPredecessor(file: string): boolean {
   const pred = predecessorPath(file)
   if (!fs.existsSync(file) && fs.existsSync(pred)) {
     fs.renameSync(pred, file)
@@ -43,7 +43,22 @@ export function recoverPredecessor(file) {
   return false
 }
 
-export function atomicWriteFile(file, data, options = {}) {
+export interface AtomicWriteOptions {
+  mode?: number
+  keepPredecessor?: boolean
+}
+
+export interface AtomicWriteResult {
+  file: string
+  tmp: string
+  bytes: number
+}
+
+export function atomicWriteFile(
+  file: string,
+  data: string | Uint8Array,
+  options: AtomicWriteOptions = {},
+): AtomicWriteResult {
   const mode = options.mode ?? 0o600
   const dir = path.dirname(path.resolve(file))
   fs.mkdirSync(dir, { recursive: true })

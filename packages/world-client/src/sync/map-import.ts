@@ -1,27 +1,50 @@
 // Map import preview/validation/confirmation with atomic commit or recovery.
 // No partial merge is committed when validation or persistence fails.
 import { authenticatedId, isDurablePacket, packetAuthor } from '../../../freenet-client/src/packet.ts'
+import type {
+  DurableStorage,
+  Engine,
+  EngineState,
+  JournalEntry,
+  MapImportPreview,
+  OutboxRecord,
+  SignedPacket,
+  StoredPacket,
+} from '../types.ts'
 
 export const MAX_MAP_IMPORT_BYTES = 8_000_000
 export const MAX_MAP_EVENTS = 100_000
 
 export class MapImportError extends Error {
-  constructor(code, message = code) {
+  code: string
+  constructor(code: string, message: string = code) {
     super(message)
     this.name = 'MapImportError'
     this.code = code
   }
 }
 
-function byteLength(text) {
+function byteLength(text: string): number {
   return new TextEncoder().encode(text).length
 }
 
-export function validateMapExport(text, options = {}) {
+export interface MapValidateOptions {
+  maxBytes?: number
+  maxEvents?: number
+  domain?: string
+}
+
+export interface ValidatedMap {
+  data: { domain?: unknown; events: SignedPacket[] }
+  durable: SignedPacket[]
+  presence: number
+}
+
+export function validateMapExport(text: unknown, options: MapValidateOptions = {}): ValidatedMap {
   const maxBytes = options.maxBytes ?? MAX_MAP_IMPORT_BYTES
   if (typeof text !== 'string') throw new MapImportError('BAD_INPUT', 'Map is not text')
   if (byteLength(text) > maxBytes) throw new MapImportError('TOO_LARGE', 'Map too large')
-  let data
+  let data: { domain?: unknown; events?: unknown } | null
   try {
     data = JSON.parse(text)
   } catch {
@@ -39,8 +62,9 @@ export function validateMapExport(text, options = {}) {
   if (data.events.length > (options.maxEvents ?? MAX_MAP_EVENTS)) {
     throw new MapImportError('TOO_MANY_EVENTS', 'Too many map events')
   }
-  for (let i = 0; i < data.events.length; i++) {
-    const p = data.events[i]
+  const events = data.events as Array<Partial<SignedPacket> | null>
+  for (let i = 0; i < events.length; i++) {
+    const p = events[i]
     if (
       !p ||
       typeof p !== 'object' ||
@@ -52,9 +76,9 @@ export function validateMapExport(text, options = {}) {
       throw new MapImportError('BAD_PACKET', `Malformed packet at ${i}`)
     }
   }
-  const durable = []
+  const durable: SignedPacket[] = []
   let presence = 0
-  for (const p of data.events) {
+  for (const p of data.events as SignedPacket[]) {
     let keep = true
     try {
       keep = isDurablePacket(p)
@@ -64,27 +88,44 @@ export function validateMapExport(text, options = {}) {
     if (keep) durable.push(p)
     else presence++
   }
-  return { data, durable, presence }
+  return { data: data as ValidatedMap['data'], durable, presence }
 }
 
-export async function previewMapImport(text, options = {}) {
+export interface MapImportOptions extends MapValidateOptions {
+  baselineEvents?: SignedPacket[]
+  baselineHistory?: number
+  baselineRejected?: number
+  replay?: (events: SignedPacket[]) => Partial<EngineState>
+  engine?: Engine
+  shared?: boolean
+  confirmed?: boolean
+  confirmation?: string
+  signal?: { aborted?: boolean }
+  now?: () => number
+  storage?: DurableStorage | null
+  requireDurable?: boolean
+  onCommit?: (packets: StoredPacket[], info: { shared: boolean; preview: MapImportPreview }) => unknown
+}
+
+export async function previewMapImport(text: unknown, options: MapImportOptions = {}): Promise<MapImportPreview> {
   const { data, durable, presence } = validateMapExport(text, options)
   const before = options.baselineEvents ?? []
-  const replay =
+  const engine = options.engine
+  const replay: (events: SignedPacket[]) => Partial<EngineState> =
     options.replay ??
-    (options.engine
-      ? (events) => options.engine('merge', { events })
+    (engine
+      ? (events) => engine('merge', { events })
       : (events) => ({
           events,
-          view: { game: { history: [] }, rejected: {} },
+          view: { game: { players: {}, history: [] }, rejected: {}, tip: '', visitors: {} },
         }))
   const result = replay([...before, ...durable])
-  const view = result.view ?? {}
-  const history = view.game?.history?.length ?? 0
-  const rejected = Object.keys(view.rejected ?? {}).length
+  const view = result.view
+  const history = view?.game?.history?.length ?? 0
+  const rejected = Object.keys(view?.rejected ?? {}).length
   const baselineHistory = options.baselineHistory ?? 0
   const baselineRejected = options.baselineRejected ?? 0
-  const ids = []
+  const ids: string[] = []
   for (const p of durable) {
     try {
       ids.push(await authenticatedId(p))
@@ -92,7 +133,7 @@ export async function previewMapImport(text, options = {}) {
       throw new MapImportError('BAD_BODY', 'Malformed signed body')
     }
   }
-  const preview = {
+  const preview: MapImportPreview = {
     domain: data.domain,
     eventCount: data.events.length,
     durableCount: durable.length,
@@ -107,7 +148,15 @@ export async function previewMapImport(text, options = {}) {
   return preview
 }
 
-export async function prepareMapImport(text, options = {}) {
+export interface PreparedMapImport {
+  preview: MapImportPreview
+  commit(): Promise<
+    | { committed: false; duplicate: true }
+    | { committed: true; packets: StoredPacket[]; outbox: OutboxRecord[] }
+  >
+}
+
+export async function prepareMapImport(text: unknown, options: MapImportOptions = {}): Promise<PreparedMapImport> {
   const preview = await previewMapImport(text, options)
   const shared = options.shared === true
   const confirmed =
@@ -125,31 +174,31 @@ export async function prepareMapImport(text, options = {}) {
         )
       }
       if (options.signal?.aborted) throw new MapImportError('ABORTED')
-      const packets = []
+      const packets: StoredPacket[] = []
       for (let i = 0; i < preview.durable.length; i++) {
         const p = preview.durable[i]
         packets.push({
           id: preview.ids[i],
           m: p.m,
           s: p.s,
-          author: packetAuthor(p),
+          author: packetAuthor(p) as string | null,
         })
       }
-      const outbox = shared
+      const outbox: OutboxRecord[] = shared
         ? packets.map((p) => ({
             id: p.id,
             packet: { m: p.m, s: p.s },
-            author: p.author,
+            author: p.author as string,
             seq: null,
-            state: 'SavedLocal',
-            reducerStatus: 'Pending',
+            state: 'SavedLocal' as const,
+            reducerStatus: 'Pending' as const,
             unknown: false,
             attempts: 0,
             quarantined: false,
             fromImport: true,
           }))
         : []
-      const journal = [
+      const journal: JournalEntry[] = [
         {
           id: 'map-import',
           kind: 'map_import',
@@ -165,7 +214,7 @@ export async function prepareMapImport(text, options = {}) {
         } catch (error) {
           throw new MapImportError(
             'COMMIT_FAILED',
-            error?.message || 'Map commit failed; nothing was merged',
+            (error as Error | undefined)?.message || 'Map commit failed; nothing was merged',
           )
         }
       } else if (options.requireDurable) {

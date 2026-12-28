@@ -2,7 +2,7 @@
 // reward IDs and content selection. Runs in browsers and Node without
 // ambient randomness or platform crypto in the hot path.
 
-export function canonicalJson(value) {
+export function canonicalJson(value: unknown): string {
   if (value === null) return 'null'
   if (value === true) return 'true'
   if (value === false) return 'false'
@@ -13,8 +13,9 @@ export function canonicalJson(value) {
   }
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
   if (value && typeof value === 'object') {
-    const keys = Object.keys(value).sort()
-    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(value[k])}`).join(',')}}`
+    const record = value as Record<string, unknown>
+    const keys = Object.keys(record).sort()
+    return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(record[k])}`).join(',')}}`
   }
   throw new Error('UNSUPPORTED_VALUE')
 }
@@ -33,14 +34,14 @@ const K = new Uint32Array([
   0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ])
 
-function rotr(x, n) {
+function rotr(x: number, n: number): number {
   return (x >>> n) | (x << (32 - n))
 }
 
-export function sha256Hex(input) {
+export function sha256Hex(input: string | Uint8Array | ArrayBuffer | ArrayLike<number>): string {
   const bytes = typeof input === 'string'
     ? new TextEncoder().encode(input)
-    : input instanceof Uint8Array ? input : new Uint8Array(input)
+    : input instanceof Uint8Array ? input : new Uint8Array(input as ArrayBuffer)
   const bitLen = bytes.length * 8
   const paddedLen = ((bytes.length + 9 + 63) >> 6) << 6
   const data = new Uint8Array(paddedLen)

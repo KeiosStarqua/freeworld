@@ -7,7 +7,7 @@ export const MAX_EVENT_BODY_BYTES = 2048
 export const MAX_EVENT_ENVELOPE_BYTES = 4096
 export const MAX_JSON_DEPTH = 16
 
-function checkDepth(value, depth = 0) {
+function checkDepth(value: unknown, depth = 0): void {
   if (depth > MAX_JSON_DEPTH) throw new SafetyError('TOO_DEEP', 'Imported data is nested too deeply')
   if (Array.isArray(value)) {
     for (const item of value) checkDepth(item, depth + 1)
@@ -25,10 +25,20 @@ function checkDepth(value, depth = 0) {
   }
 }
 
-export function validateMapImport(text, { domain = null } = {}) {
+export interface MapImportEvent {
+  m: string
+  s: string
+}
+
+export interface MapImport {
+  domain: string
+  events: MapImportEvent[]
+}
+
+export function validateMapImport(text: unknown, { domain = null }: { domain?: string | null } = {}): MapImport {
   if (typeof text !== 'string') throw new SafetyError('NOT_TEXT', 'Expected map JSON text')
   if (utf8Bytes(text) > MAX_IMPORT_BYTES) throw new SafetyError('TOO_LARGE', 'Map is too large')
-  let data
+  let data: unknown
   try {
     data = JSON.parse(text)
   } catch {
@@ -40,7 +50,7 @@ export function validateMapImport(text, { domain = null } = {}) {
   if (domain !== null && mapDomain !== domain) throw new SafetyError('BAD_DOMAIN', 'Wrong atlas')
   if (!Array.isArray(data.events)) throw new SafetyError('BAD_SCHEMA', 'Expected an events array')
   if (data.events.length > MAX_IMPORT_EVENTS) throw new SafetyError('TOO_LARGE', 'Too many events')
-  const events = data.events.map((event) => {
+  const events = data.events.map((event: unknown): MapImportEvent => {
     assertExactKeys(event, ['m', 's'], 'BAD_EVENT')
     const m = requireText(event.m, { maxChars: MAX_EVENT_BODY_BYTES, maxBytes: MAX_EVENT_BODY_BYTES })
     const s = requireText(event.s, { maxChars: 128, maxBytes: 128 })
@@ -48,7 +58,7 @@ export function validateMapImport(text, { domain = null } = {}) {
       throw new SafetyError('TOO_LARGE', 'Event envelope is too large')
     }
     if (!/^[0-9a-f]{128}$/.test(s)) throw new SafetyError('BAD_SIGNATURE', 'Expected lowercase hex signature')
-    let body
+    let body: unknown
     try {
       body = JSON.parse(m)
     } catch {

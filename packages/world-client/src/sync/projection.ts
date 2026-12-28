@@ -1,7 +1,13 @@
 // Stream already-verified changes into a worker-backed projection when CSP
 // permits; otherwise use the tested main-thread fallback. Projection workers
 // never verify signatures or decide durable state.
-export function cspAllowsWorker(csp) {
+export type CspPolicy =
+  | boolean
+  | { workerAllowed?: boolean; workerSrc?: boolean | string }
+  | null
+  | undefined
+
+export function cspAllowsWorker(csp?: CspPolicy): boolean {
   if (csp === false) return false
   if (csp && typeof csp === 'object') {
     if (csp.workerAllowed === false || csp.workerSrc === false) return false
@@ -12,8 +18,30 @@ export function cspAllowsWorker(csp) {
   return true
 }
 
-export class ProjectionBridge {
-  constructor(options) {
+/** Subset of `Worker` the bridge needs. */
+export interface ProjectionWorker {
+  postMessage(message: unknown): void
+  terminate?(): void
+  addEventListener?(type: string, listener: (event: unknown) => void): void
+  onerror?: ((event: unknown) => void) | null
+}
+
+export interface ProjectionBridgeOptions<C> {
+  apply: (changes: C[]) => unknown
+  onError?: (error: unknown) => void
+  workerFactory?: () => ProjectionWorker | null | undefined
+  csp?: CspPolicy
+}
+
+export class ProjectionBridge<C = unknown> {
+  apply: (changes: C[]) => unknown
+  onError: (error: unknown) => void
+  workerFactory: ProjectionBridgeOptions<C>['workerFactory']
+  mode: 'main' | 'worker'
+  worker: ProjectionWorker | null
+  stats: { workerPushed: number; mainApplied: number; fallbacks: number }
+
+  constructor(options: ProjectionBridgeOptions<C>) {
     if (typeof options?.apply !== 'function') {
       throw Error('projection apply function required')
     }
@@ -26,10 +54,10 @@ export class ProjectionBridge {
     const allowed = cspAllowsWorker(options.csp)
     if (allowed && typeof this.workerFactory === 'function') {
       try {
-        this.worker = this.workerFactory()
+        this.worker = this.workerFactory() ?? null
         if (this.worker && typeof this.worker.postMessage === 'function') {
           if ('onerror' in this.worker || this.worker.addEventListener) {
-            const onError = (error) => {
+            const onError = (error: unknown) => {
               this._fallbackToMain(error)
             }
             if (typeof this.worker.addEventListener === 'function')
@@ -48,7 +76,7 @@ export class ProjectionBridge {
     if (this.mode !== 'worker') this.stats.fallbacks++
   }
 
-  _fallbackToMain(error) {
+  _fallbackToMain(error: unknown): void {
     if (this.mode === 'main') return
     this.mode = 'main'
     this.stats.fallbacks++
@@ -61,11 +89,11 @@ export class ProjectionBridge {
     } catch {}
   }
 
-  async push(changes) {
+  async push(changes: C[]): Promise<void> {
     if (!changes?.length) return
     if (this.mode === 'worker') {
       try {
-        this.worker.postMessage({ type: 'verified_changes', changes })
+        this.worker!.postMessage({ type: 'verified_changes', changes })
         this.stats.workerPushed += changes.length
         return
       } catch (error) {
@@ -76,7 +104,7 @@ export class ProjectionBridge {
     this.stats.mainApplied += changes.length
   }
 
-  close() {
+  close(): void {
     try {
       this.worker?.terminate?.()
     } catch {}

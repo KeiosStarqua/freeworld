@@ -2,15 +2,31 @@
 // Old v1 saves (`freeworld-<key>-solo|net`) stay untouched; the v1 adapter in
 // store.js only reads them. IndexedDB denial produces an explicit volatile
 // descriptor instead of silently falling back to temporary storage.
+import type {
+  CommitImportEntry,
+  CommitIncomingEntry,
+  CommitIntentEntry,
+  DurableStorage,
+  ExpectedHead,
+  HeadRecord,
+  Identity,
+  JournalEntry,
+  LegacySave,
+  OutboxRecord,
+  SignedPacket,
+  StoredPacket,
+} from '../types.ts'
+
 export const V2_NAMESPACE_PREFIX = 'freeworld-v2-'
 export const STORE_NAMES = ['packets', 'heads', 'outbox']
 
-export function v2DatabaseName(scope) {
+export function v2DatabaseName(scope: unknown): string {
   const clean = String(scope).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 180)
   return V2_NAMESPACE_PREFIX + clean
 }
 
 export class HeadConflictError extends Error {
+  code: string
   constructor(message = 'author head conflict') {
     super(message)
     this.name = 'HeadConflictError'
@@ -19,6 +35,7 @@ export class HeadConflictError extends Error {
 }
 
 export class StorageUnavailableError extends Error {
+  code: string
   constructor(reason = 'storage unavailable') {
     super(reason)
     this.name = 'StorageUnavailableError'
@@ -26,28 +43,28 @@ export class StorageUnavailableError extends Error {
   }
 }
 
-function req(request) {
-  return new Promise((resolve, reject) => {
+function req<T>(request: IDBRequest<T>): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error || Error('IndexedDB request failed'))
   })
 }
 
-function txDone(tx) {
-  return new Promise((resolve, reject) => {
+function txDone(tx: IDBTransaction): Promise<void> {
+  return new Promise<void>((resolve, reject) => {
     tx.oncomplete = () => resolve()
     tx.onabort = () => reject(tx.error || Error('IndexedDB transaction aborted'))
     tx.onerror = () => reject(tx.error || Error('IndexedDB transaction error'))
   })
 }
 
-function matchesHead(current, expected) {
+function matchesHead(current: HeadRecord | null, expected: ExpectedHead | null | undefined): boolean {
   if (!expected) return !current
   if (!current) return expected.id === null || expected.id === undefined
   return (current.packetId ?? current.id) === expected.id && current.seq === expected.seq
 }
 
-export function volatileStorage(reason = 'storage unavailable') {
+export function volatileStorage(reason = 'storage unavailable'): DurableStorage {
   return {
     available: false,
     volatile: true,
@@ -97,7 +114,20 @@ export function volatileStorage(reason = 'storage unavailable') {
   }
 }
 
-export async function openDurableStorage(options = {}) {
+/** IndexedDB-backed storage; adds the raw `getAll` accessor. */
+export interface IdbDurableStorage extends DurableStorage {
+  getAll<T = unknown>(store: string): Promise<T[]>
+}
+
+export interface OpenStorageOptions {
+  indexedDB?: IDBFactory | null
+  forceDeny?: boolean
+  name?: string
+  scope?: string
+  profileId?: string
+}
+
+export async function openDurableStorage(options: OpenStorageOptions = {}): Promise<DurableStorage> {
   const idb =
     options.indexedDB !== undefined
       ? options.indexedDB
@@ -111,10 +141,10 @@ export async function openDurableStorage(options = {}) {
   const name =
     options.name ??
     v2DatabaseName(options.scope ?? options.profileId ?? 'default')
-  let db
+  let db: IDBDatabase
   try {
     const openReq = idb.open(name, 1)
-    const openPromise = new Promise((resolve, reject) => {
+    const openPromise = new Promise<IDBDatabase>((resolve, reject) => {
       openReq.onupgradeneeded = () => {
         const database = openReq.result
         for (const store of STORE_NAMES) {
@@ -132,7 +162,8 @@ export async function openDurableStorage(options = {}) {
     })
     db = await openPromise
   } catch (error) {
-    return volatileStorage(error?.name || error?.message || 'IndexedDB denied')
+    const e = error as { name?: string; message?: string } | undefined
+    return volatileStorage(e?.name || e?.message || 'IndexedDB denied')
   }
 
   db.onversionchange = () => {
@@ -141,33 +172,30 @@ export async function openDurableStorage(options = {}) {
     } catch {}
   }
 
-  const objectStore = (store, mode = 'readonly') =>
-    db.transaction(store, mode).objectStore(Array.isArray(store) ? store[0] : store)
-
-  const storage = {
+  const storage: IdbDurableStorage = {
     available: true,
     volatile: false,
     reason: null,
     name,
     cas: true,
-    async getAll(store) {
+    async getAll<T = unknown>(store: string): Promise<T[]> {
       const tx = db.transaction(store, 'readonly')
       const done = txDone(tx)
       const result = await req(tx.objectStore(store).getAll())
       await done
-      return result ?? []
+      return (result ?? []) as T[]
     },
     async getPackets() {
-      return (await storage.getAll('packets')).map((p) => ({ m: p.m, s: p.s }))
+      return (await storage.getAll<SignedPacket>('packets')).map((p) => ({ m: p.m, s: p.s }))
     },
     async getIdentity() {
       const tx = db.transaction('meta', 'readonly')
       const done = txDone(tx)
       const value = await req(tx.objectStore('meta').get('identity'))
       await done
-      return value?.identity ?? null
+      return (value as { identity?: Identity } | undefined)?.identity ?? null
     },
-    async putIdentity(identity) {
+    async putIdentity(identity: Identity) {
       if (!identity || typeof identity.pk !== 'string' || !identity.key) {
         throw Error('putIdentity requires a traveler identity')
       }
@@ -176,32 +204,32 @@ export async function openDurableStorage(options = {}) {
       await txDone(tx)
     },
     async getHeads() {
-      return storage.getAll('heads')
+      return storage.getAll<HeadRecord>('heads')
     },
-    async getHead(author) {
+    async getHead(author: string) {
       const tx = db.transaction('heads', 'readonly')
       const done = txDone(tx)
       const value = await req(tx.objectStore('heads').get(author))
       await done
-      return value ?? null
+      return (value as HeadRecord | undefined) ?? null
     },
     async getOutbox() {
-      return storage.getAll('outbox')
+      return storage.getAll<OutboxRecord>('outbox')
     },
     async getJournal() {
-      return storage.getAll('journal')
+      return storage.getAll<JournalEntry>('journal')
     },
-    async putOutbox(record) {
+    async putOutbox(record: OutboxRecord) {
       const tx = db.transaction('outbox', 'readwrite')
       tx.objectStore('outbox').put({ ...record })
       await txDone(tx)
     },
-    async deleteOutbox(id) {
+    async deleteOutbox(id: string) {
       const tx = db.transaction('outbox', 'readwrite')
       tx.objectStore('outbox').delete(id)
       await txDone(tx)
     },
-    async appendJournal(entry) {
+    async appendJournal(entry: JournalEntry) {
       const tx = db.transaction('journal', 'readwrite')
       const { key: _key, ...record } = entry
       tx.objectStore('journal').add(record)
@@ -211,7 +239,7 @@ export async function openDurableStorage(options = {}) {
     // Persist signed bytes, authenticated ID, author head and SavedLocal
     // outbox record in ONE readwrite transaction. The head comparison is a
     // transactional compare-and-set; conflicting writers fail closed.
-    async commitIntent(entry) {
+    async commitIntent(entry: CommitIntentEntry) {
       const { packet, id, author, seq, expectedHead, outbox, journal } = entry
       if (!packet?.m || !packet?.s || !id || !author) {
         throw Error('commitIntent requires packet, id and author')
@@ -221,11 +249,11 @@ export async function openDurableStorage(options = {}) {
         'readwrite',
       )
       const done = txDone(tx)
-      let failure = null
+      let failure: unknown = null
       const headStore = tx.objectStore('heads')
       const getReq = headStore.get(author)
       getReq.onsuccess = () => {
-        const current = getReq.result || null
+        const current = (getReq.result as HeadRecord | undefined) || null
         if (!matchesHead(current, expectedHead)) {
           failure = new HeadConflictError()
           try {
@@ -264,13 +292,13 @@ export async function openDurableStorage(options = {}) {
         await done
       } catch (error) {
         if (failure) throw failure
-        if (error?.name === 'AbortError') throw new HeadConflictError()
+        if ((error as { name?: string } | undefined)?.name === 'AbortError') throw new HeadConflictError()
         throw error
       }
       return { head: { author, seq, packetId: id } }
     },
 
-    async commitIncoming({ packets = [], heads = [] }) {
+    async commitIncoming({ packets = [], heads = [] }: CommitIncomingEntry) {
       if (!packets.length && !heads.length) return
       const stores = heads.length ? ['packets', 'heads'] : ['packets']
       const tx = db.transaction(stores, 'readwrite')
@@ -284,7 +312,7 @@ export async function openDurableStorage(options = {}) {
       await done
     },
 
-    async commitImport({ packets = [], outbox = [], journal = [] }) {
+    async commitImport({ packets = [], outbox = [], journal = [] }: CommitImportEntry) {
       const tx = db.transaction(
         ['packets', 'outbox', 'journal'],
         'readwrite',
@@ -313,7 +341,10 @@ export async function openDurableStorage(options = {}) {
 // Legacy v1 identity/events reader. Existing v1 saves are read-only and never
 // created or modified unless a caller explicitly seeds a fixture with
 // `create: true`; v2 sessions must opt in to reading them.
-async function legacyDatabaseExists(idb, name) {
+/** Fixture IndexedDB factories may expose a private `_databases` map. */
+type LegacyIdbFactory = IDBFactory & { _databases?: Map<string, unknown> }
+
+async function legacyDatabaseExists(idb: LegacyIdbFactory, name: string): Promise<boolean> {
   if (idb._databases instanceof Map) return idb._databases.has(name)
   if (typeof idb.databases === 'function') {
     try {
@@ -324,7 +355,15 @@ async function legacyDatabaseExists(idb, name) {
   return false
 }
 
-export async function openV1Legacy({ indexedDB: idbArg, space, create = false }) {
+export async function openV1Legacy({
+  indexedDB: idbArg,
+  space,
+  create = false,
+}: {
+  indexedDB?: IDBFactory | null
+  space: string
+  create?: boolean
+}): Promise<LegacySave> {
   const idb =
     idbArg !== undefined
       ? idbArg
@@ -338,8 +377,8 @@ export async function openV1Legacy({ indexedDB: idbArg, space, create = false })
   if (!create && !(await legacyDatabaseExists(idb, name))) {
     return { available: false, volatile: true, identity: null, events: [], reason: 'missing' }
   }
-  return new Promise((resolve) => {
-    let openReq
+  return new Promise<LegacySave>((resolve) => {
+    let openReq: IDBOpenDBRequest
     try {
       openReq = idb.open(name, 1)
     } catch (error) {
@@ -362,15 +401,15 @@ export async function openV1Legacy({ indexedDB: idbArg, space, create = false })
       resolve({ available: false, volatile: true, identity: null, events: [], reason: 'blocked' })
     openReq.onsuccess = async () => {
       const db = openReq.result
-      const get = (key) =>
-        new Promise((res, rej) => {
+      const get = (key: string) =>
+        new Promise<unknown>((res, rej) => {
           const tx = db.transaction('records', 'readonly')
           const r = tx.objectStore('records').get(key)
           r.onsuccess = () => res(r.result)
           r.onerror = () => rej(r.error)
         })
-      const put = (key, value, add = false) =>
-        new Promise((res, rej) => {
+      const put = (key: string, value: unknown, add = false) =>
+        new Promise<void>((res, rej) => {
           const tx = db.transaction('records', 'readwrite')
           const store = tx.objectStore('records')
           if (add) store.add(value, key)
@@ -380,18 +419,18 @@ export async function openV1Legacy({ indexedDB: idbArg, space, create = false })
           tx.onerror = () => rej(tx.error)
         })
       try {
-        let identity = await get('identity')
+        let identity = (await get('identity')) as Identity | null | undefined
         if (create && !identity) {
           const { newIdentity } = await import('../../../wasm-bindings/src/core.ts')
-          identity = await newIdentity()
+          identity = (await newIdentity()) as Identity
           try {
             await put('identity', identity, true)
           } catch (error) {
-            if (error?.name !== 'ConstraintError') throw error
-            identity = await get('identity')
+            if ((error as { name?: string } | undefined)?.name !== 'ConstraintError') throw error
+            identity = (await get('identity')) as Identity | null | undefined
           }
         }
-        const events = (await get('events')) || []
+        const events = ((await get('events')) || []) as SignedPacket[]
         resolve({
           available: true,
           volatile: false,
@@ -410,7 +449,7 @@ export async function openV1Legacy({ indexedDB: idbArg, space, create = false })
           volatile: true,
           identity: null,
           events: [],
-          reason: error?.name || error?.message,
+          reason: (error as { name?: string; message?: string } | undefined)?.name || (error as { message?: string } | undefined)?.message,
         })
       }
     }

@@ -1,39 +1,73 @@
+import type {
+  EngineParams,
+  EngineResultMap,
+  EngineOp,
+  SigningIdentity,
+  SignedPacket,
+  V1Action,
+} from '../../protocol-types/src/index.ts'
+
 const encoder = new TextEncoder(),
   decoder = new TextDecoder()
-const hex = (bytes) =>
+const hex = (bytes: ArrayBuffer): string =>
   Array.from(new Uint8Array(bytes), (x) =>
     x.toString(16).padStart(2, '0'),
   ).join('')
-export async function newIdentity() {
-  const key = await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
+
+export async function newIdentity(): Promise<SigningIdentity> {
+  const key = (await crypto.subtle.generateKey({ name: 'Ed25519' }, true, [
     'sign',
     'verify',
-  ])
+  ])) as CryptoKeyPair
   return {
     pk: hex(await crypto.subtle.exportKey('raw', key.publicKey)),
     key: key.privateKey,
   }
 }
-export async function sign(identity, domain, realm, parent, action) {
+
+export async function sign(
+  identity: SigningIdentity,
+  domain: string,
+  realm: string,
+  parent: string | null,
+  action: V1Action,
+): Promise<SignedPacket> {
   const m = JSON.stringify([domain, identity.pk, realm, parent, action])
   const s = hex(
     await crypto.subtle.sign('Ed25519', identity.key, encoder.encode(m)),
   )
   return { m, s }
 }
-export async function createEngine(wasm, domain) {
+
+interface EngineExports {
+  memory: WebAssembly.Memory
+  reserve(n: number): number
+  run(ptr: number, n: number): number
+  size(): number
+}
+
+export type Engine = <Op extends EngineOp>(
+  op: Op,
+  params?: EngineParams,
+) => EngineResultMap[Op]
+
+export async function createEngine(
+  wasm: BufferSource,
+  domain: string,
+): Promise<Engine> {
   const {
-    instance: { exports: w },
+    instance: { exports },
   } = await WebAssembly.instantiate(wasm, {})
-  return (op, params = {}) => {
+  const w = exports as unknown as EngineExports
+  return <Op extends EngineOp>(op: Op, params: EngineParams = {}) => {
     const data = encoder.encode(JSON.stringify({ ...params, domain, op })),
       ptr = w.reserve(data.length)
     new Uint8Array(w.memory.buffer, ptr, data.length).set(data)
     const out = w.run(ptr, data.length)
     const result = JSON.parse(
       decoder.decode(new Uint8Array(w.memory.buffer, out, w.size())),
-    )
-    if (result.error) throw new Error(result.error)
-    return result
+    ) as EngineResultMap[Op] | { error?: string }
+    if ('error' in result && result.error) throw new Error(result.error)
+    return result as EngineResultMap[Op]
   }
 }

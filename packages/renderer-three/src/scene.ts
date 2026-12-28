@@ -1,5 +1,21 @@
 import * as T from 'three'
-import { Batch, plant, structure, traveller, random } from './art.ts'
+import {
+  Batch,
+  plant,
+  structure,
+  traveller,
+  random,
+  type BatchLike,
+} from './art.ts'
+import type {
+  Grid,
+  RealmState,
+  RenderStats,
+  SceneView,
+  SunOffset,
+  WorldEngine,
+  WorldRenderer,
+} from './types.ts'
 import {
   CHUNKS_PER_AXIS,
   chunkBounds,
@@ -17,10 +33,15 @@ import {
   LOD_IMPOSTOR,
   LOD_SIMPLIFIED,
   lodForDistance,
+  type LodTier,
 } from './render/lod.ts'
 import { ChunkRenderer } from './render/chunkRenderer.ts'
 import { QualityGovernor } from './render/quality.ts'
-import { FrameBudget, SliceScheduler } from './render/scheduler.ts'
+import {
+  FrameBudget,
+  SliceScheduler,
+  type SliceTask,
+} from './render/scheduler.ts'
 import { ResourceTracker } from './render/resources.ts'
 import { FrameStats } from './render/stats.ts'
 import {
@@ -31,11 +52,39 @@ import {
 const R = 72,
   N = 145,
   TAU = Math.PI * 2
-const clamp = (n, a, b) => Math.max(a, Math.min(b, n))
-const $ = (id) => document.getElementById(id)
+const clamp = (n: number, a: number, b: number): number =>
+  Math.max(a, Math.min(b, n))
+const $ = (id: string) => document.getElementById(id) as HTMLCanvasElement | null
 const flagColor = 0xe14721
 const LOAD_RADIUS = 52
-export function createScene(canvas, engine, change) {
+
+type Vec2 = [number, number]
+type ChunkReason = 'edit' | 'seam' | 'lod' | 'realm' | 'missing' | 'quality'
+interface ChunkState {
+  lod: LodTier
+  cx: number
+  cz: number
+}
+interface ChunkRequest {
+  chunkId: number
+  cx: number
+  cz: number
+  lod: LodTier
+  reason: ChunkReason
+  token: number
+  epoch: number
+  task?: SliceTask
+}
+type Proxy = [number, number, T.Box3]
+type Walker = T.Group // userData.walk is a TravellerWalk (set by traveller())
+const materialOf = (o: T.Object3D): T.Material | T.Material[] | undefined =>
+  (o as T.Mesh).material
+
+export function createScene(
+  canvas: HTMLCanvasElement,
+  engine: WorldEngine,
+  change: () => void,
+): WorldRenderer {
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(48, 1, 0.055, 140)
   const renderer = new T.WebGLRenderer({
@@ -176,48 +225,48 @@ export function createScene(canvas, engine, change) {
     chunkMin = new T.Vector3(),
     chunkMax = new T.Vector3(),
     peerTarget = new T.Vector3()
-  let grid,
-    world,
-    land,
-    cleared = new Set(),
-    topo,
-    worldId,
-    designs = {},
-    peers = {},
-    others = {},
-    names = {},
-    peerSeen = new Map(),
-    home,
-    pk,
+  let grid: Grid | undefined,
+    world: RealmState | undefined,
+    land: T.Mesh | null | undefined,
+    cleared = new Set<string>(),
+    topo: HTMLCanvasElement | undefined,
+    worldId: string | undefined,
+    designs: SceneView['game']['designs'] = {},
+    peers: SceneView['visitors'] = {},
+    others: Record<string, Walker> = {},
+    names: SceneView['game']['players'] = {},
+    peerSeen = new Map<string, { when: number; at: number }>(),
+    home: Readonly<Vec2> | undefined,
+    pk: string | undefined,
     turn = 0.42,
     tilt = 0.205,
     dist = 6.2,
-    keys = {},
+    keys: Record<string, boolean> = {},
     keymap = new Keymap(),
-    path = null,
+    path: Vec2 | null = null,
     dir = 0,
-    target = [0, 7],
+    target: Vec2 = [0, 7],
     manual = false,
     pace = 0,
     lift = 0,
     vy = 0
-  let chunkStates = new Map(),
-    pendingChunkRequests = new Map(),
-    chunkProxyKeys = new Map(),
-    proxies = new Map(),
+  let chunkStates = new Map<number, ChunkState>(),
+    pendingChunkRequests = new Map<number, ChunkRequest>(),
+    chunkProxyKeys = new Map<number, string[]>(),
+    proxies = new Map<string, Proxy>(),
     chunkTokens = 0,
     realmEpoch = 0,
-    lastChunkRefresh = [Infinity, Infinity],
+    lastChunkRefresh: Vec2 = [Infinity, Infinity],
     shadowDirty = true,
     shadowRefreshes = 0,
-    sunOffset = [-10, 18, 8],
+    sunOffset: SunOffset = [-10, 18, 8],
     contextLost = false,
     contextLosses = 0,
     contextRestores = 0,
     started = false,
     wasStarted = false,
     frameCulling = { visible: 0, culled: 0 },
-    statsCounters = {
+    statsCounters: Record<string, number> = {
       presenceUpdates: 0,
       staticSets: 0,
       realmSets: 0,
@@ -239,10 +288,11 @@ export function createScene(canvas, engine, change) {
     }
   const pos = hero.position,
     stick = { x: 0, z: 0 }
-  const bounds = (v) => clamp(Math.round(v), -R, R)
-  const at = (x, z) => grid[(bounds(z) + R) * N + bounds(x) + R]
-  const height = (x, z) => at(x, z)[0] / 8
-  const floor = (x, z) => {
+  const bounds = (v: number) => clamp(Math.round(v), -R, R)
+  const at = (x: number, z: number): readonly [number, number] =>
+    grid![(bounds(z) + R) * N + bounds(x) + R]!
+  const height = (x: number, z: number) => at(x, z)[0] / 8
+  const floor = (x: number, z: number) => {
     const i = Math.floor(x),
       j = Math.floor(z),
       a = x - i,
@@ -251,7 +301,7 @@ export function createScene(canvas, engine, change) {
       (1 - a) * ((1 - b) * height(i, j) + b * height(i, j + 1)) +
       a * ((1 - b) * height(i + 1, j) + b * height(i + 1, j + 1))
     return Math.max(
-      world.buildings[[bounds(x), bounds(z)]]?.kind === 'bridge'
+      world!.buildings[tileKey(bounds(x), bounds(z))]?.kind === 'bridge'
         ? 0.205
         : -0.23,
       h,
@@ -264,17 +314,17 @@ export function createScene(canvas, engine, change) {
     if (land) {
       scene.remove(land)
       realmResources.release(land.geometry)
-      realmResources.release(land.material)
+      realmResources.release(land.material as T.Material)
       land = null
     }
     const geo = realmResources.track(new T.BufferGeometry()),
-      coords = [],
-      colors = [],
-      idx = []
+      coords: number[] = [],
+      colors: number[] = [],
+      idx: number[] = []
     const map = document.createElement('canvas')
     map.width = map.height = N
     topo = map
-    const c = map.getContext('2d')
+    const c = map.getContext('2d')!
     for (let z = -R; z <= R; z++)
       for (let x = -R; x <= R; x++) {
         const [h, k] = at(x, z),
@@ -325,18 +375,24 @@ export function createScene(canvas, engine, change) {
     land.receiveShadow = true
     scene.add(land)
   }
-  function putBanner(b, x, z, color) {
+  function putBanner(b: BatchLike, x: number, z: number, color: number) {
     const y = Math.max(0, height(x, z))
     b.put('round', 0x77442c, x, y + 0.65, z, 0.041, 1.38, 0.041)
     b.put('box', color, x + 0.195, y + 1.17, z, 0.39, 0.24, 0.04)
   }
-  function buildTileIntoBatch(b, x, z, lod, proxiesOut) {
+  function buildTileIntoBatch(
+    b: Batch,
+    x: number,
+    z: number,
+    lod: LodTier,
+    proxiesOut: Proxy[],
+  ) {
     const key = tileKey(x, z)
     b.tile = key
     const y = height(x, z),
       k = at(x, z)[1],
       r = random(x, z)
-    const building = world.buildings[key]
+    const building = world!.buildings[key]
     if (lod === LOD_IMPOSTOR) {
       if ((k === 1 || k === 5) && !cleared.has(key))
         b.put(
@@ -393,7 +449,7 @@ export function createScene(canvas, engine, change) {
       } else if (k && !cleared.has(key)) {
         const scale = 0.8 + 0.41 * random(z, x)
         plant(b, k, x, y - 0.025, z, scale)
-        const high = [0, 2.1, 0.46, 0.64, 0.81, 1.64][k] * scale
+        const high = [0, 2.1, 0.46, 0.64, 0.81, 1.64][k]! * scale
         proxiesOut.push([
           x,
           z,
@@ -440,15 +496,20 @@ export function createScene(canvas, engine, change) {
     }
     if (building) {
       b.tile = key
-      structure(b, building, Math.max(0, height(building.x, building.z)), designs)
+      structure(
+        b,
+        building,
+        Math.max(0, height(building.x, building.z)),
+        designs ?? {},
+      )
     }
     if (home && home[0] === x && home[1] === z) putBanner(b, x, z, flagColor)
-    if (world.notes[key]) putBanner(b, x, z, 0xffefb4)
+    if (world!.notes[key]) putBanner(b, x, z, 0xffefb4)
   }
-  function* buildChunkJob(request) {
+  function* buildChunkJob(request: ChunkRequest): Generator<string, void> {
     const { chunkId: id, cx, cz, lod, token, reason, epoch } = request
     const b = new Batch()
-    const chunkProxies = []
+    const chunkProxies: Proxy[] = []
     const boundsXY = chunkBounds(cx, cz)
     const stale = () =>
       epoch !== realmEpoch ||
@@ -476,7 +537,7 @@ export function createScene(canvas, engine, change) {
     pendingChunkRequests.delete(id)
     const oldKeys = chunkProxyKeys.get(id)
     if (oldKeys) for (const k of oldKeys) proxies.delete(k)
-    const newKeys = []
+    const newKeys: string[] = []
     for (const [x, z, box] of chunkProxies) {
       const k = tileKey(x, z)
       proxies.set(k, [x, z, box])
@@ -495,14 +556,21 @@ export function createScene(canvas, engine, change) {
       missing: 'rebuiltByMissing',
       quality: 'rebuiltByQuality',
     }[reason]
-    if (reasonKey) statsCounters[reasonKey]++
+    if (reasonKey) statsCounters[reasonKey]!++
     markShadowDirty()
   }
-  function enqueueChunk(id, cx, cz, lod, reason, priority) {
+  function enqueueChunk(
+    id: number,
+    cx: number,
+    cz: number,
+    lod: LodTier,
+    reason: ChunkReason,
+    priority: number,
+  ) {
     const previous = pendingChunkRequests.get(id)
     if (previous?.task) scheduler.cancel(previous.task)
     const token = ++chunkTokens
-    const request = {
+    const request: ChunkRequest = {
       chunkId: id,
       cx,
       cz,
@@ -517,7 +585,10 @@ export function createScene(canvas, engine, change) {
     })
     pendingChunkRequests.set(id, request)
   }
-  function refreshChunkWindow(force = false, initialReason = 'realm') {
+  function refreshChunkWindow(
+    force = false,
+    initialReason: ChunkReason = 'realm',
+  ) {
     const px = pos.x,
       pz = pos.z
     for (const [id, state] of [...chunkStates]) {
@@ -588,7 +659,7 @@ export function createScene(canvas, engine, change) {
       const m = others[key]
       scene.remove(m)
       m.traverse((o) => {
-        const material = o.material
+        const material = materialOf(o)
         if (Array.isArray(material))
           material.forEach((x) => actorResources.release(x))
         else if (material && actorResources.has(material))
@@ -602,10 +673,10 @@ export function createScene(canvas, engine, change) {
     markShadowDirty()
     return { removedChunks: removed, disposedMeshes: bucketsDisposed, actorDisposed }
   }
-  function applyWorldEdits(diff) {
+  function applyWorldEdits(diff: ReturnType<typeof worldDiff.update>) {
     statsCounters.edits++
     statsCounters.editedTiles += diff.changedTiles.length
-    if (diff.clearedChanged) cleared = new Set(world.cleared)
+    if (diff.clearedChanged) cleared = new Set(world!.cleared)
     const ownChunks = new Set()
     for (const key of diff.changedTiles) {
       const [x, z] = parseTileKey(key)
@@ -625,8 +696,13 @@ export function createScene(canvas, engine, change) {
     }
     markShadowDirty()
   }
-  function set(view, id, me, where) {
-    const w = view.game.realms[id],
+  function set(
+    view: SceneView,
+    id: string,
+    me: string,
+    where?: readonly number[] | null,
+  ) {
+    const w = view.game.realms[id]!,
       reseed = id !== worldId || world?.seed !== w.seed
     const realmChanged = id !== worldId || reseed
     if (id !== worldId) peerSeen.clear()
@@ -639,7 +715,7 @@ export function createScene(canvas, engine, change) {
     home = view.game.players[me]?.homes[id]
     if (realmChanged) disposeRealmGraphics()
     if (reseed) {
-      grid = engine('grid', { seed: w.seed })
+      grid = engine('grid', { seed: w.seed }) as Grid
       buildTerrain()
       const [x, z] =
         Array.isArray(where) &&
@@ -686,7 +762,7 @@ export function createScene(canvas, engine, change) {
   }
   resize()
   window.addEventListener('resize', resize)
-  function applyQualityLevel(result) {
+  function applyQualityLevel(result: ReturnType<QualityGovernor['setManual']>) {
     if (!result) return
     const cfg = quality.config
     const changed = result.changed || {
@@ -713,7 +789,7 @@ export function createScene(canvas, engine, change) {
   }
   const ray = new T.Raycaster(),
     ndc = new T.Vector2()
-  let drag = null
+  let drag: { x: number; y: number; len: number; id: number } | null = null
   canvas.addEventListener('pointerdown', (e) => {
     canvas.setPointerCapture(e.pointerId)
     drag = { x: e.clientX, y: e.clientY, len: 0, id: e.pointerId }
@@ -736,7 +812,7 @@ export function createScene(canvas, engine, change) {
         1 - (e.clientY / innerHeight) * 2,
       )
       ray.setFromCamera(ndc, camera)
-      const hit = ray.intersectObjects([land, sea])[0]?.point
+      const hit = ray.intersectObjects([land!, sea])[0]?.point
       if (hit) {
         let nearest = ray.ray.origin.distanceTo(hit)
         target = [bounds(hit.x), bounds(hit.z)]
@@ -750,7 +826,7 @@ export function createScene(canvas, engine, change) {
             }
           }
         }
-        for (const b of Object.values(world.buildings)) {
+        for (const b of Object.values(world!.buildings)) {
           const y = Math.max(0, height(b.x, b.z)),
             h =
               { bridge: 0.18, path: 0.09, farm: 0.38, hall: 2.3 }[b.kind] ||
@@ -784,7 +860,7 @@ export function createScene(canvas, engine, change) {
     },
     { passive: true },
   )
-  const moveKey = (e) => {
+  const moveKey = (e: Pick<KeyboardEvent, 'code' | 'repeat'>) => {
     const action = keymap.actionForCode(e.code)
     if (!action) return
     if (action === 'jump' && !e.repeat && lift <= 0) vy = 4.3
@@ -801,8 +877,8 @@ export function createScene(canvas, engine, change) {
     stick.x = stick.z = 0
   }
   window.addEventListener('blur', stop)
-  function walk(dt, t) {
-    const held = (a) => +!!keys[a]
+  function walk(dt: number, t: number) {
+    const held = (a: string) => +!!keys[a]
     let u = held('strafeRight') - held('strafeLeft') + stick.x,
       v = held('moveBack') - held('moveForward') + stick.z
     turn += dt * 1.9 * (held('turnLeft') - held('turnRight'))
@@ -845,7 +921,7 @@ export function createScene(canvas, engine, change) {
     const [x, z] = target
     cursor.position.set(x, Math.max(0, height(x, z)) + 0.058, z)
     arrow.position.y =
-      (world.buildings[target]
+      (world!.buildings[String(target)]
         ? 1.8
         : cleared.has(String(target))
           ? 0.22
@@ -862,7 +938,7 @@ export function createScene(canvas, engine, change) {
       cz,
     )
     camera.lookAt(pos.x, lookY, pos.z)
-    sky.position.copy(camera)
+    sky.position.copy(camera.position)
     light.position.set(
       pos.x + sunOffset[0],
       pos.y + sunOffset[1],
@@ -873,8 +949,8 @@ export function createScene(canvas, engine, change) {
     clouds.position.set(pos.x, 0, pos.z)
     sparkles.position.x = reducedMotion ? 0 : 0.21 * Math.sin(t * 1.3)
   }
-  function drawMap(canvas, big = false) {
-    const c = canvas.getContext('2d'),
+  function drawMap(canvas: HTMLCanvasElement, big = false) {
+    const c = canvas.getContext('2d')!,
       s = canvas.width,
       unit = s / (big ? N : 38)
     c.fillStyle = '#288d99'
@@ -884,13 +960,13 @@ export function createScene(canvas, engine, change) {
     c.scale(unit, unit)
     if (!big) c.translate(-pos.x, -pos.z)
     c.imageSmoothingEnabled = false
-    c.drawImage(topo, -R - 0.5, -R - 0.5)
+    c.drawImage(topo!, -R - 0.5, -R - 0.5)
     for (const key of cleared) {
-      const [x, z] = key.split(',')
+      const [x, z] = key.split(',').map(Number) as Vec2
       c.fillStyle = '#a4b766'
       c.fillRect(x - 0.5, z - 0.5, 1, 1)
     }
-    for (const b of Object.values(world.buildings)) {
+    for (const b of Object.values(world!.buildings)) {
       if (b.kind === 'hall') {
         c.strokeStyle = '#fff2b1'
         c.lineWidth = 0.27
@@ -899,7 +975,7 @@ export function createScene(canvas, engine, change) {
       c.fillStyle = b.kind === 'portal' ? '#4120d9' : '#963923'
       c.fillRect(b.x - 0.68, b.z - 0.68, 1.36, 1.36)
     }
-    for (const key of Object.keys(world.notes)) {
+    for (const key of Object.keys(world!.notes)) {
       const [x, z] = key.split(',').map(Number)
       c.fillStyle = '#fff6dd'
       c.fillRect(x - 0.5, z - 0.5, 1, 1)
@@ -907,7 +983,7 @@ export function createScene(canvas, engine, change) {
     if (home) {
       c.fillStyle = '#fa5021'
       c.beginPath()
-      c.arc(...home, big ? 2 : 1, 0, TAU)
+      c.arc(home[0], home[1], big ? 2 : 1, 0, TAU)
       c.fill()
       c.strokeStyle = 'white'
       c.lineWidth = 0.28
@@ -955,7 +1031,7 @@ export function createScene(canvas, engine, change) {
   // Age samples by local receipt so clock skew between browsers cannot hide peers.
   function visiblePeers() {
     const now = Date.now(),
-      out = []
+      out: [string, number, number, number][] = []
     for (const [key, [when, id, a, b, yaw]] of Object.entries(peers)) {
       if (key === pk || worldId !== id) continue
       let seen = peerSeen.get(key)
@@ -970,8 +1046,8 @@ export function createScene(canvas, engine, change) {
       if (!Object.hasOwn(peers, key)) peerSeen.delete(key)
     return out
   }
-  function displayPeers(dt, t) {
-    const active = new Set()
+  function displayPeers(dt: number, t: number) {
+    const active = new Set<string>()
     let moved = false
     for (const [key, x, z, yaw] of visiblePeers()) {
       active.add(key)
@@ -979,9 +1055,10 @@ export function createScene(canvas, engine, change) {
         const m = traveller(true)
         scene.add(m)
         m.traverse((o) => {
-          if (Array.isArray(o.material))
-            o.material.forEach((mat) => actorResources.track(mat))
-          else if (o.material) actorResources.track(o.material)
+          const material = materialOf(o)
+          if (Array.isArray(material))
+            material.forEach((mat) => actorResources.track(mat))
+          else if (material) actorResources.track(material)
         })
         others[key] = m
         m.position.set(x, 0, z)
@@ -1006,10 +1083,11 @@ export function createScene(canvas, engine, change) {
         const m = others[key]
         scene.remove(m)
         m.traverse((o) => {
-          if (Array.isArray(o.material))
-            o.material.forEach((mat) => actorResources.release(mat))
-          else if (o.material && actorResources.has(o.material))
-            actorResources.release(o.material)
+          const material = materialOf(o)
+          if (Array.isArray(material))
+            material.forEach((mat) => actorResources.release(mat))
+          else if (material && actorResources.has(material))
+            actorResources.release(material)
         })
         delete others[key]
         moved = true
@@ -1038,7 +1116,7 @@ export function createScene(canvas, engine, change) {
     frameCulling.visible = visible
     frameCulling.culled = culled
   }
-  function onContextLost(e) {
+  function onContextLost(e: Event) {
     e.preventDefault()
     contextLosses++
     contextLost = true
@@ -1076,7 +1154,7 @@ export function createScene(canvas, engine, change) {
   let last = 0,
     mapTime = 0,
     frame = 0
-  function draw(time) {
+  function draw(time: number) {
     if (contextLost) return
     const busy =
       scheduler.busy ||
@@ -1103,7 +1181,7 @@ export function createScene(canvas, engine, change) {
     flushChunkWork()
     displayPeers(dt, time / 1000)
     if (time - mapTime > 105) {
-      drawMap($('mini'))
+      drawMap($('mini')!)
       const big = $('big')
       if (big && big.getBoundingClientRect().width) drawMap(big, true)
       change()
@@ -1235,7 +1313,11 @@ export function createScene(canvas, engine, change) {
     setKeymap: (next) => {
       if (next instanceof Keymap) keymap = next
       else if (next && typeof next === 'object')
-        keymap = Keymap.fromJSON(next.bindings ? next : next.toJSON?.() || { bindings: next })
+        keymap = Keymap.fromJSON(
+          'bindings' in next
+            ? next
+            : { bindings: next as Record<string, readonly string[]> },
+        )
       keys = {}
       return keymap.toJSON()
     },

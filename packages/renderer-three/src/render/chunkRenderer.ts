@@ -3,32 +3,86 @@ import * as T from 'three'
 import { geometries, materials } from '../art.ts'
 import { InstanceIndex } from './instanceIndex.ts'
 
-const nextCapacity = (n) => {
+/** One instance to draw: world matrix, tint colour and optional source tile key. */
+export interface BatchEntry {
+  tile?: string | null
+  matrix: T.Matrix4
+  color: T.Color
+}
+export interface ChunkBatch {
+  batches?: Map<string, BatchEntry[]> | null
+}
+export interface ChunkRecord {
+  id: number
+  group: T.Group
+  buckets: Map<string, ChunkBucket>
+  lod: number
+  instances: number
+}
+export interface BucketUpdateResult {
+  size: number
+  reused: boolean
+}
+export interface ChunkRendererOptions {
+  parent?: T.Object3D | null
+  shadows?: boolean
+}
+export interface ChunkRendererStats {
+  chunks: number
+  buckets: number
+  meshCount: number
+  instances: number
+  capacity: number
+  rebuilds: number
+  reusedBuffers: number
+  disposedMeshes: number
+  createdMeshes: number
+}
+
+// art.ts exposes shape/material lookup tables; unknown keys resolve to undefined at runtime.
+const geometryTable = geometries as unknown as Record<string, T.BufferGeometry | undefined>
+const materialTable = materials as unknown as Record<string, T.Material | T.Material[] | undefined>
+
+const nextCapacity = (n: number): number => {
   let c = 4
   while (c < n) c *= 2
   return c
 }
 
 export class ChunkBucket {
-  constructor(group, key) {
+  key: string
+  shape: string
+  type: string
+  geometry: T.BufferGeometry
+  material: T.Material | T.Material[]
+  group: T.Group
+  mesh: T.InstancedMesh | null
+  capacity: number
+  index: InstanceIndex<string, BatchEntry>
+  count: number
+  reuses: number
+  creations: number
+  disposals: number
+  constructor(group: T.Group, key: string) {
     this.key = key
-    const [shape, type] = key.split(' ')
+    const [shape = '', type = ''] = key.split(' ')
     this.shape = shape
     this.type = type
-    this.geometry = geometries[shape]
-    this.material = materials[type]
-    if (!this.geometry || !this.material)
-      throw Error('Unknown batch bucket: ' + key)
+    const geometry = geometryTable[shape]
+    const material = materialTable[type]
+    if (!geometry || !material) throw Error('Unknown batch bucket: ' + key)
+    this.geometry = geometry
+    this.material = material
     this.group = group
     this.mesh = null
     this.capacity = 0
-    this.index = new InstanceIndex()
+    this.index = new InstanceIndex<string, BatchEntry>()
     this.count = 0
     this.reuses = 0
     this.creations = 0
     this.disposals = 0
   }
-  _ensureCapacity(size) {
+  _ensureCapacity(size: number): void {
     if (this.mesh && this.capacity >= size) return
     const capacity = nextCapacity(size)
     if (this.mesh) {
@@ -47,9 +101,9 @@ export class ChunkBucket {
     this.creations++
     this.group.add(mesh)
   }
-  update(entries = []) {
-    const desired = new Map()
-    const perTile = new Map()
+  update(entries: BatchEntry[] = []): BucketUpdateResult {
+    const desired = new Map<string, BatchEntry>()
+    const perTile = new Map<string, number>()
     for (const e of entries) {
       const base = e.tile ?? 'any'
       const n = perTile.get(base) || 0
@@ -71,7 +125,7 @@ export class ChunkBucket {
     }
     const existed = !!this.mesh && this.capacity >= size
     this._ensureCapacity(size)
-    const mesh = this.mesh
+    const mesh = this.mesh as T.InstancedMesh
     let i = 0
     for (const entry of this.index) {
       const e = entry.value
@@ -88,13 +142,13 @@ export class ChunkBucket {
     if (existed) this.reuses++
     return { size, reused: existed }
   }
-  setShadows(enabled) {
+  setShadows(enabled: boolean): void {
     if (!this.mesh) return
     const cast = !!enabled && this.type === 'normal'
     this.mesh.castShadow = cast
     this.mesh.receiveShadow = cast
   }
-  clear() {
+  clear(): void {
     for (const key of this.index.keys()) this.index.remove(key)
     if (this.mesh) {
       this.mesh.count = 0
@@ -102,7 +156,7 @@ export class ChunkBucket {
     }
     this.count = 0
   }
-  dispose() {
+  dispose(): void {
     this.clear()
     if (this.mesh) {
       this.group.remove(this.mesh)
@@ -115,7 +169,14 @@ export class ChunkBucket {
 }
 
 export class ChunkRenderer {
-  constructor({ parent, shadows = true } = {}) {
+  parent: T.Object3D | null | undefined
+  shadows: boolean
+  chunks: Map<number, ChunkRecord>
+  disposedMeshes: number
+  createdMeshes: number
+  reusedBuffers: number
+  rebuilds: number
+  constructor({ parent, shadows = true }: ChunkRendererOptions = {}) {
     this.parent = parent
     this.shadows = shadows
     this.chunks = new Map()
@@ -124,7 +185,7 @@ export class ChunkRenderer {
     this.reusedBuffers = 0
     this.rebuilds = 0
   }
-  rebuildChunk(chunkId, lod, batch) {
+  rebuildChunk(chunkId: number, lod: number, batch?: ChunkBatch | null): ChunkRecord {
     let chunk = this.chunks.get(chunkId)
     if (!chunk) {
       const group = new T.Group()
@@ -135,7 +196,7 @@ export class ChunkRenderer {
       this.chunks.set(chunkId, chunk)
     }
     chunk.lod = lod
-    const incoming = batch?.batches || new Map()
+    const incoming: Map<string, BatchEntry[]> = batch?.batches || new Map()
     for (const [key, entries] of incoming) {
       let bucket = chunk.buckets.get(key)
       if (!bucket) {
@@ -170,20 +231,20 @@ export class ChunkRenderer {
     this.rebuilds++
     return chunk
   }
-  setLodShadows(chunkId, lod) {
+  setLodShadows(chunkId: number, lod: number): void {
     const chunk = this.chunks.get(chunkId)
     if (!chunk) return
     chunk.lod = lod
     for (const bucket of chunk.buckets.values())
       bucket.setShadows(this.shadows && lod === 0)
   }
-  setShadowsEnabled(enabled) {
+  setShadowsEnabled(enabled: boolean): void {
     this.shadows = !!enabled
     for (const chunk of this.chunks.values())
       for (const bucket of chunk.buckets.values())
         bucket.setShadows(this.shadows && chunk.lod === 0)
   }
-  removeChunk(chunkId) {
+  removeChunk(chunkId: number): boolean {
     const chunk = this.chunks.get(chunkId)
     if (!chunk) return false
     for (const bucket of chunk.buckets.values()) {
@@ -197,12 +258,12 @@ export class ChunkRenderer {
     this.chunks.delete(chunkId)
     return true
   }
-  disposeAll() {
+  disposeAll(): number {
     let n = 0
     for (const id of [...this.chunks.keys()]) if (this.removeChunk(id)) n++
     return n
   }
-  get stats() {
+  get stats(): ChunkRendererStats {
     let buckets = 0,
       instances = 0,
       capacity = 0,

@@ -9,42 +9,49 @@ import {
 import {
   encounterId as deriveEncounterId, guardDamage, rewardId, strikeDamage,
 } from './content.ts'
+import type {
+  Action, ChoiceAction, CloseResult, ContinueCheck, CreateEncounterOptions, DeadlineAnnouncement,
+  DeadlineGuardResult, EncounterEconomy, EncounterJournalEntry, EncounterManifest, EncounterMember,
+  EncounterRegistry, EncounterSnapshot, EncounterState, EncounterTelegraph, EnemyAction, ExitResult,
+  MendResult, PeacefulDuplicateResult, PeacefulResult, RejoinResult, RewardReceipt, StrikeResult,
+  SubmitChoiceResult, SurrenderResult, TurnOutcome, WithdrawResult,
+} from './types.ts'
 
-function clone(value) {
+function clone<T>(value: T): T {
   return JSON.parse(JSON.stringify(value))
 }
-function isHex64(v) {
+function isHex64(v: unknown): v is string {
   return typeof v === 'string' && /^[0-9a-f]{64}$/.test(v)
 }
-function activeMembers(enc) {
+function activeMembers(enc: EncounterState): EncounterMember[] {
   return Object.keys(enc.members).sort()
     .map((actor) => enc.members[actor])
     .filter((m) => m.status === 'active')
 }
-function sortedMemberIds(enc) {
+function sortedMemberIds(enc: EncounterState): string[] {
   return Object.keys(enc.members).sort()
 }
-function requireMember(enc, actor) {
+function requireMember(enc: EncounterState, actor: string): EncounterMember {
   const member = enc.members[actor]
   if (!member) throw new EncounterError('NOT_MEMBER')
   return member
 }
-function requireActiveMember(enc, actor) {
+function requireActiveMember(enc: EncounterState, actor: string): EncounterMember {
   const member = requireMember(enc, actor)
   if (member.status !== 'active') throw new EncounterError('NOT_ACTIVE')
   return member
 }
-function opponentOf(enc, registry) {
+function opponentOf(enc: EncounterState, registry: EncounterRegistry) {
   return registry.opponents[enc.manifest.opponentId]
 }
-function stageOf(enc, registry) {
+function stageOf(enc: EncounterState, registry: EncounterRegistry) {
   return opponentOf(enc, registry).stages[enc.enemyStage]
 }
-function computeTelegraph(enc, registry) {
+function computeTelegraph(enc: EncounterState, registry: EncounterRegistry): EncounterTelegraph {
   const opponent = opponentOf(enc, registry)
   const stage = opponent.stages[enc.enemyStage]
   const moveId = stage.pattern[(enc.turn - 1) % stage.pattern.length]
-  const tele = opponent.telegraphs.find((t) => t.id === moveId)
+  const tele = opponent.telegraphs.find((t) => t.id === moveId)!
   const candidates = activeMembers(enc)
     .slice()
     .sort((a, b) => b.threat - a.threat || (a.actor < b.actor ? -1 : a.actor > b.actor ? 1 : 0))
@@ -60,22 +67,22 @@ function computeTelegraph(enc, registry) {
   }
 }
 
-export function createEncounter(registry, opts) {
+export function createEncounter(registry: EncounterRegistry, opts: CreateEncounterOptions): EncounterState {
   const {
     profileId, seed, realm, site, generation, encounterDef,
     participants, profileType = 'open', deadlineTick = null,
-  } = opts || {}
+  } = opts || ({} as Partial<CreateEncounterOptions>)
   if (typeof profileId !== 'string' || profileId.length === 0 || profileId.length > 128) {
     throw new EncounterError('BAD_PROFILE')
   }
-  if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff) {
+  if (!Number.isSafeInteger(seed) || (seed as number) < 0 || (seed as number) > 0xffffffff) {
     throw new EncounterError('BAD_CONTENT', 'seed')
   }
-  const def = registry.encounters[encounterDef]
+  const def = registry.encounters[encounterDef as string]
   if (!def) throw new EncounterError('UNKNOWN_CONTENT')
   if (def.realm !== realm) throw new EncounterError('WRONG_REALM')
   if (def.site !== site) throw new EncounterError('BAD_SITE')
-  if (!Number.isSafeInteger(generation) || generation < 0) {
+  if (!Number.isSafeInteger(generation) || (generation as number) < 0) {
     throw new EncounterError('BAD_CONTENT', 'generation')
   }
   if (!['open', 'stewarded'].includes(profileType)) {
@@ -92,8 +99,8 @@ export function createEncounter(registry, opts) {
     if (ordered[i] === ordered[i - 1]) throw new EncounterError('DUPLICATE_PARTICIPANT')
   }
   const opponent = registry.opponents[def.opponent]
-  const id = deriveEncounterId(profileId, realm, site, generation)
-  const manifest = {
+  const id = deriveEncounterId(profileId, realm, site, generation as number)
+  const manifest: EncounterManifest = {
     formatVersion: ENCOUNTER_FORMAT_VERSION,
     encounterId: id,
     profileId,
@@ -119,7 +126,7 @@ export function createEncounter(registry, opts) {
     peaceful: { steps: [...def.peaceful.steps], storyId: def.peaceful.storyId },
     tutorial: [...def.tutorial],
   }
-  const members = {}
+  const members: Record<string, EncounterMember> = {}
   for (const actor of ordered) {
     members[actor] = {
       actor,
@@ -167,27 +174,28 @@ export function createEncounter(registry, opts) {
   }
 }
 
-export function getManifest(enc) {
+export function getManifest(enc: EncounterState): EncounterManifest {
   return clone(enc.manifest)
 }
 
-export function enterEncounter(enc, registry) {
+export function enterEncounter(enc: EncounterState, registry: EncounterRegistry): EncounterTelegraph {
   if (enc.phase !== 'dormant') throw new EncounterError('BAD_PHASE')
   enc.turn = 1
   enc.phase = 'telegraph'
-  enc.telegraph = computeTelegraph(enc, registry)
-  return clone(enc.telegraph)
+  const telegraph = computeTelegraph(enc, registry)
+  enc.telegraph = telegraph
+  return clone(telegraph)
 }
 
-export function beginCollect(enc) {
+export function beginCollect(enc: EncounterState): 'collect' {
   if (enc.phase !== 'telegraph') throw new EncounterError('BAD_PHASE')
   enc.phase = 'collect'
-  return enc.phase
+  return 'collect'
 }
 
-export function submitChoice(enc, actor, turn, action) {
+export function submitChoice(enc: EncounterState, actor: string, turn: number, action: Action): SubmitChoiceResult {
   if (enc.phase !== 'collect') throw new EncounterError('BAD_PHASE')
-  if (!ACTIONS.includes(action)) throw new EncounterError('BAD_ACTION')
+  if (!(ACTIONS as readonly unknown[]).includes(action)) throw new EncounterError('BAD_ACTION')
   if (!Number.isSafeInteger(turn) || turn !== enc.turn) throw new EncounterError('STALE_TURN')
   if (enc.continueRequired) throw new EncounterError('VOTE_REQUIRED')
   const member = requireActiveMember(enc, actor)
@@ -202,7 +210,7 @@ export function submitChoice(enc, actor, turn, action) {
   return { action, duplicate: false }
 }
 
-export function markAbsent(enc, actor) {
+export function markAbsent(enc: EncounterState, actor: string): EncounterMember {
   if (['closed', 'reward', 'retreat', 'dormant'].includes(enc.phase)) {
     throw new EncounterError('BAD_PHASE')
   }
@@ -211,7 +219,7 @@ export function markAbsent(enc, actor) {
   return member
 }
 
-export function markPresent(enc, actor) {
+export function markPresent(enc: EncounterState, actor: string): EncounterMember {
   if (['closed', 'retreat', 'dormant'].includes(enc.phase)) {
     throw new EncounterError('BAD_PHASE')
   }
@@ -225,32 +233,34 @@ export function markPresent(enc, actor) {
   return member
 }
 
-export function announceDeadline(enc, economy, tick, deadlineTick) {
+export function announceDeadline(
+  enc: EncounterState, economy: EncounterEconomy, tick: unknown, deadlineTick: number,
+): DeadlineAnnouncement {
   if (!Number.isSafeInteger(deadlineTick) || deadlineTick < 0) {
     throw new EncounterError('BAD_DEADLINE')
   }
-  let tickIndex
+  let tickIndex: number
   try {
     tickIndex = economy.verifyOperatorTick(tick)
   } catch (err) {
-    throw new EncounterError(err.code || 'INVALID_TICK')
+    throw new EncounterError((err as { code?: string }).code || 'INVALID_TICK')
   }
   if (deadlineTick <= tickIndex) throw new EncounterError('BAD_DEADLINE')
   enc.deadlineTick = deadlineTick
   return { deadlineTick, announcedAt: tickIndex }
 }
 
-export function applyDeadlineGuard(enc, economy, tick) {
+export function applyDeadlineGuard(enc: EncounterState, economy: EncounterEconomy, tick: unknown): DeadlineGuardResult {
   if (enc.deadlineTick === null) throw new EncounterError('NO_DEADLINE')
-  let tickIndex
+  let tickIndex: number
   try {
     tickIndex = economy.verifyOperatorTick(tick)
   } catch (err) {
-    throw new EncounterError(err.code || 'INVALID_TICK')
+    throw new EncounterError((err as { code?: string }).code || 'INVALID_TICK')
   }
   if (tickIndex < enc.deadlineTick) throw new EncounterError('TICK_BEFORE_DEADLINE')
   if (enc.phase !== 'collect') throw new EncounterError('BAD_PHASE')
-  const assigned = []
+  const assigned: string[] = []
   for (const actor of sortedMemberIds(enc)) {
     const m = enc.members[actor]
     if (m.status !== 'active') continue
@@ -265,7 +275,7 @@ export function applyDeadlineGuard(enc, economy, tick) {
   return { tick: tickIndex, assigned }
 }
 
-function checkContinueVotes(enc) {
+function checkContinueVotes(enc: EncounterState): ContinueCheck {
   const actives = activeMembers(enc)
   if (actives.length === 0) {
     enc.continueRequired = false
@@ -296,7 +306,7 @@ function checkContinueVotes(enc) {
   return { continued: false, phase: 'retreat' }
 }
 
-export function voteContinue(enc, actor, yes) {
+export function voteContinue(enc: EncounterState, actor: string, yes: boolean): ContinueCheck {
   if (!enc.continueRequired) throw new EncounterError('VOTE_NOT_REQUIRED')
   const member = requireActiveMember(enc, actor)
   if (member.absent) throw new EncounterError('ABSENT')
@@ -306,7 +316,7 @@ export function voteContinue(enc, actor, yes) {
   return checkContinueVotes(enc)
 }
 
-export function withdraw(enc, actor) {
+export function withdraw(enc: EncounterState, actor: string): WithdrawResult {
   if (!['telegraph', 'collect'].includes(enc.phase)) throw new EncounterError('BAD_PHASE')
   const member = requireActiveMember(enc, actor)
   member.status = 'retreated'
@@ -331,7 +341,7 @@ export function withdraw(enc, actor) {
   return { continued: true, phase: enc.phase, continueRequired: false }
 }
 
-export function exitEncounter(enc, actor) {
+export function exitEncounter(enc: EncounterState, actor: string): ExitResult {
   if (!['telegraph', 'collect', 'resolve'].includes(enc.phase)) {
     throw new EncounterError('BAD_PHASE')
   }
@@ -360,7 +370,7 @@ export function exitEncounter(enc, actor) {
   return { phase: enc.phase, remaining: actives.length }
 }
 
-export function resolveTurn(enc, turn, registry) {
+export function resolveTurn(enc: EncounterState, turn: number, registry: EncounterRegistry): TurnOutcome {
   if (enc.lastResolved && enc.lastResolved.turn === turn) {
     return clone(enc.lastResolved)
   }
@@ -376,7 +386,7 @@ export function resolveTurn(enc, turn, registry) {
     if (m.chosen === null) throw new EncounterError('PENDING_CHOICES')
   }
   enc.phase = 'resolve'
-  const guarded = []
+  const guarded: string[] = []
   // Fixed order: Guard, Mend, Assist, Strikes, enemy action, status decay.
   for (const m of actives) {
     if (m.chosen === 'guard') {
@@ -385,7 +395,7 @@ export function resolveTurn(enc, turn, registry) {
       m.threat += THREAT_GAIN.guard
     }
   }
-  const mends = []
+  const mends: MendResult[] = []
   for (const m of actives) {
     if (m.chosen !== 'mend') continue
     const sortedByHp = activeMembers(enc).slice().sort((a, b) =>
@@ -401,7 +411,7 @@ export function resolveTurn(enc, turn, registry) {
   for (const m of assistMembers) m.threat += THREAT_GAIN.assist
 
   const opponent = opponentOf(enc, registry)
-  const strikes = []
+  const strikes: StrikeResult[] = []
   let damageDealt = 0
   let stageAdvanced = false
   let enemyDefeated = false
@@ -432,13 +442,13 @@ export function resolveTurn(enc, turn, registry) {
       }
     }
   }
-  const memberHp = {}
+  const memberHp: Record<string, number> = {}
   for (const actor of sortedMemberIds(enc)) memberHp[actor] = enc.members[actor].hp
 
-  let outcome
+  let outcome: TurnOutcome
   if (enemyDefeated) {
     for (const m of actives) { m.guarding = false }
-    const choices = {}
+    const choices: Record<string, ChoiceAction | null> = {}
     for (const m of actives) choices[m.actor] = m.chosen
     for (const m of actives) m.chosen = null
     outcome = {
@@ -463,10 +473,10 @@ export function resolveTurn(enc, turn, registry) {
     return outcome
   }
 
-  let enemyAction = null
+  let enemyAction: EnemyAction | null = null
   const tele = enc.telegraph
   if (tele && tele.damage > 0) {
-    let target = enc.members[tele.target]
+    let target: EncounterMember | null | undefined = tele.target === null ? undefined : enc.members[tele.target]
     if (!target || target.status !== 'active') {
       const sorted = activeMembers(enc).slice().sort((a, b) =>
         b.threat - a.threat || (a.actor < b.actor ? -1 : a.actor > b.actor ? 1 : 0))
@@ -493,7 +503,7 @@ export function resolveTurn(enc, turn, registry) {
   for (const actor of sortedMemberIds(enc)) memberHp[actor] = enc.members[actor].hp
   // Status decay: clear guard + choices.
   for (const m of activeMembers(enc)) { m.guarding = false }
-  const choices = {}
+  const choices: Record<string, ChoiceAction | null> = {}
   for (const m of actives) choices[m.actor] = m.chosen
   for (const m of actives) m.chosen = null
   for (const actor of Object.keys(enc.deadlineGuards)) {
@@ -527,11 +537,12 @@ export function resolveTurn(enc, turn, registry) {
   } else {
     enc.turn += 1
     enc.phase = 'telegraph'
-    enc.telegraph = computeTelegraph(enc, registry)
+    const next = computeTelegraph(enc, registry)
+    enc.telegraph = next
     outcome = {
       turn, phase: 'telegraph', won: false, enemyDefeated: false, stageAdvanced,
       damageDealt, strikes, mends, guarded, assistBonus, enemyAction,
-      nextTurn: enc.turn, telegraph: clone(enc.telegraph), memberHp,
+      nextTurn: enc.turn, telegraph: clone(next), memberHp,
       storyGranted: enc.storyGranted, choices,
     }
   }
@@ -539,7 +550,9 @@ export function resolveTurn(enc, turn, registry) {
   return outcome
 }
 
-export function resolvePeaceful(enc, registry, actor, steps) {
+export function resolvePeaceful(
+  enc: EncounterState, registry: EncounterRegistry, actor: string, steps: readonly unknown[],
+): PeacefulDuplicateResult | PeacefulResult {
   const def = registry.encounters[enc.encounterDef]
   if (!Array.isArray(steps) || steps.some((s) => typeof s !== 'string')) {
     throw new EncounterError('BAD_PEACEFUL_STEPS')
@@ -575,7 +588,7 @@ export function resolvePeaceful(enc, registry, actor, steps) {
   }
 }
 
-export function surrenderActor(enc, actor) {
+export function surrenderActor(enc: EncounterState, actor: string): SurrenderResult {
   if (enc.phase === 'closed') return { phase: 'closed', surrendered: false }
   const member = requireMember(enc, actor)
   if (member.status !== 'active') throw new EncounterError('NOT_ACTIVE')
@@ -598,7 +611,7 @@ export function surrenderActor(enc, actor) {
   return { phase: enc.phase, surrendered: true }
 }
 
-export function closeEncounter(enc) {
+export function closeEncounter(enc: EncounterState): CloseResult {
   if (enc.phase === 'closed') return { phase: 'closed', duplicate: true }
   if (!['reward', 'retreat'].includes(enc.phase)) throw new EncounterError('BAD_PHASE')
   enc.phase = 'closed'
@@ -607,7 +620,9 @@ export function closeEncounter(enc) {
   return { phase: 'closed', duplicate: false, won: enc.won, peaceful: enc.peaceful }
 }
 
-export function expectedReward(enc, actor, slot, economy) {
+export function expectedReward(
+  enc: EncounterState, actor: string, slot: string, economy: EncounterEconomy,
+): RewardReceipt {
   if (!enc.won || enc.peaceful || enc.phase !== 'reward') {
     throw new EncounterError('NO_REWARD')
   }
@@ -629,17 +644,19 @@ export function expectedReward(enc, actor, slot, economy) {
   }
 }
 
-export function claimReward(enc, economy, actor, slot, receipt) {
+export function claimReward(
+  enc: EncounterState, economy: EncounterEconomy, actor: string, slot: string, receipt: RewardReceipt,
+): unknown {
   const expected = expectedReward(enc, actor, slot, economy)
   if (!receipt || typeof receipt !== 'object') throw new EncounterError('REWARD_MISMATCH')
   for (const key of ['source', 'receiptId', 'group', 'realm', 'actor', 'asset', 'amount']) {
-    if (receipt[key] !== expected[key]) throw new EncounterError('REWARD_MISMATCH', key)
+    if (receipt[key as keyof RewardReceipt] !== expected[key as keyof RewardReceipt]) throw new EncounterError('REWARD_MISMATCH', key)
   }
-  let grant
+  let grant: unknown
   try {
     grant = economy.grantSourceReward(receipt)
   } catch (err) {
-    throw new EncounterError(err.code || 'ECONOMY_DENIED')
+    throw new EncounterError((err as { code?: string }).code || 'ECONOMY_DENIED')
   }
   const member = enc.members[actor]
   member.rewardedSlots.push(slot)
@@ -647,7 +664,7 @@ export function claimReward(enc, economy, actor, slot, receipt) {
   return grant
 }
 
-export function journalEntry(enc, registry) {
+export function journalEntry(enc: EncounterState, registry: EncounterRegistry): EncounterJournalEntry | null {
   if (!enc.storyGranted) return null
   const def = registry.encounters[enc.encounterDef]
   const text = enc.peaceful
@@ -665,7 +682,7 @@ export function journalEntry(enc, registry) {
   }
 }
 
-export function snapshotFields() {
+export function snapshotFields(): (keyof EncounterSnapshot)[] {
   return [
     'id', 'profileId', 'seed', 'realm', 'site', 'generation', 'contentVersion',
     'encounterDef', 'phase', 'turn', 'enemyStage', 'enemyHp', 'enemyArmor',
@@ -675,25 +692,23 @@ export function snapshotFields() {
   ]
 }
 
-export function snapshotEncounter(enc) {
-  const out = {}
+export function snapshotEncounter(enc: EncounterState): EncounterSnapshot {
+  const out: Record<string, unknown> = {}
   for (const field of snapshotFields()) out[field] = clone(enc[field])
-  return out
+  return out as unknown as EncounterSnapshot
 }
 
-export function restoreEncounter(data) {
-  const enc = clone(data)
-  if (!PHASES.includes(enc.phase)) throw new EncounterError('BAD_PHASE')
+export function restoreEncounter(data: EncounterSnapshot | EncounterState): EncounterState {
+  const enc = clone(data) as EncounterState
+  if (!(PHASES as readonly unknown[]).includes(enc.phase)) throw new EncounterError('BAD_PHASE')
   return enc
 }
 
 export class EncounterBook {
-  constructor() {
-    this.encounters = {}
-    this.activeByActor = {}
-  }
+  encounters: Record<string, EncounterState> = {}
+  activeByActor: Record<string, string> = {}
 
-  start(registry, opts) {
+  start(registry: EncounterRegistry, opts: CreateEncounterOptions): string {
     const enc = createEncounter(registry, opts)
     for (const actor of Object.keys(enc.members)) {
       if (this.activeByActor[actor]) throw new EncounterError('PARALLEL_RUN')
@@ -704,21 +719,21 @@ export class EncounterBook {
     return enc.id
   }
 
-  require(id) {
+  require(id: string): EncounterState {
     const enc = this.encounters[id]
     if (!enc) throw new EncounterError('UNKNOWN_ENCOUNTER')
     return enc
   }
 
-  get(id) {
+  get(id: string): EncounterState | null {
     return this.encounters[id] || null
   }
 
-  activeFor(actor) {
+  activeFor(actor: string): string | null {
     return this.activeByActor[actor] || null
   }
 
-  cleanup(id) {
+  cleanup(id: string): void {
     const enc = this.require(id)
     if (['retreat', 'closed'].includes(enc.phase)) {
       for (const actor of Object.keys(this.activeByActor)) {
@@ -733,84 +748,84 @@ export class EncounterBook {
     }
   }
 
-  enter(id, registry) {
+  enter(id: string, registry: EncounterRegistry): EncounterTelegraph {
     return enterEncounter(this.require(id), registry)
   }
 
-  beginCollect(id) {
+  beginCollect(id: string): 'collect' {
     return beginCollect(this.require(id))
   }
 
-  submitChoice(id, actor, turn, action) {
+  submitChoice(id: string, actor: string, turn: number, action: Action): SubmitChoiceResult {
     return submitChoice(this.require(id), actor, turn, action)
   }
 
-  markAbsent(id, actor) {
+  markAbsent(id: string, actor: string): EncounterMember {
     return markAbsent(this.require(id), actor)
   }
 
-  markPresent(id, actor) {
+  markPresent(id: string, actor: string): EncounterMember {
     return markPresent(this.require(id), actor)
   }
 
-  rejoin(actor, id) {
+  rejoin(actor: string, id: string): RejoinResult {
     if (this.activeByActor[actor] !== id) throw new EncounterError('NOT_ACTIVE')
     const member = this.markPresent(id, actor)
     return { encounterId: id, absent: member.absent, turn: this.require(id).turn }
   }
 
-  announceDeadline(id, economy, tick, deadlineTick) {
+  announceDeadline(id: string, economy: EncounterEconomy, tick: unknown, deadlineTick: number): DeadlineAnnouncement {
     return announceDeadline(this.require(id), economy, tick, deadlineTick)
   }
 
-  applyDeadlineGuard(id, economy, tick) {
+  applyDeadlineGuard(id: string, economy: EncounterEconomy, tick: unknown): DeadlineGuardResult {
     return applyDeadlineGuard(this.require(id), economy, tick)
   }
 
-  voteContinue(id, actor, yes) {
+  voteContinue(id: string, actor: string, yes: boolean): ContinueCheck {
     const enc = this.require(id)
     const out = voteContinue(enc, actor, yes)
     this.cleanup(id)
     return out
   }
 
-  withdraw(id, actor) {
+  withdraw(id: string, actor: string): WithdrawResult {
     const enc = this.require(id)
     const out = withdraw(enc, actor)
     this.cleanup(id)
     return out
   }
 
-  exit(id, actor) {
+  exit(id: string, actor: string): ExitResult {
     const enc = this.require(id)
     const out = exitEncounter(enc, actor)
     this.cleanup(id)
     return out
   }
 
-  resolveTurn(id, turn, registry) {
+  resolveTurn(id: string, turn: number, registry: EncounterRegistry): TurnOutcome {
     const enc = this.require(id)
     const out = resolveTurn(enc, turn, registry)
     this.cleanup(id)
     return out
   }
 
-  resolvePeaceful(id, registry, actor, steps) {
+  resolvePeaceful(id: string, registry: EncounterRegistry, actor: string, steps: readonly unknown[]): PeacefulDuplicateResult | PeacefulResult {
     const enc = this.require(id)
     return resolvePeaceful(enc, registry, actor, steps)
   }
 
-  claimReward(id, economy, actor, slot, receipt) {
+  claimReward(id: string, economy: EncounterEconomy, actor: string, slot: string, receipt: RewardReceipt): unknown {
     return claimReward(this.require(id), economy, actor, slot, receipt)
   }
 
-  surrenderActor(id, actor) {
+  surrenderActor(id: string, actor: string): SurrenderResult {
     const out = surrenderActor(this.require(id), actor)
     this.cleanup(id)
     return out
   }
 
-  travelSurrender(actor, destRealm) {
+  travelSurrender(actor: string, destRealm: string): string | null {
     const id = this.activeByActor[actor]
     if (!id) return null
     const enc = this.require(id)
@@ -820,7 +835,7 @@ export class EncounterBook {
     return id
   }
 
-  close(id) {
+  close(id: string): CloseResult {
     const enc = this.require(id)
     const out = closeEncounter(enc)
     this.cleanup(id)

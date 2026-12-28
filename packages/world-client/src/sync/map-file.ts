@@ -1,6 +1,8 @@
 // Pure validation helpers shared by scripts/freenet/host-map.mjs and tests.
 // Host maps never include presence samples.
-export function validateHostDomain(domain) {
+import type { SignedPacket } from '../types.ts'
+
+export function validateHostDomain(domain: unknown): string {
   if (
     typeof domain !== 'string' ||
     !domain ||
@@ -10,10 +12,10 @@ export function validateHostDomain(domain) {
   ) {
     throw Error('Invalid atlas domain')
   }
-  return domain
+  return domain as string
 }
 
-export function isPresencePacket(packet) {
+export function isPresencePacket(packet: SignedPacket): boolean {
   try {
     const body = JSON.parse(packet.m)
     const action = body[4]
@@ -25,12 +27,13 @@ export function isPresencePacket(packet) {
   }
 }
 
-export function validateHostMap(data, domain) {
+export function validateHostMap(data: unknown, domain: string): SignedPacket[] {
   if (!data || typeof data !== 'object' || Array.isArray(data))
     throw Error('Invalid map file')
-  if (data.domain !== domain) throw Error('Choose a different FW_BACKUP filename')
-  if (!Array.isArray(data.events)) throw Error('Invalid map file')
-  for (const packet of data.events) {
+  const map = data as { domain?: unknown; events?: unknown }
+  if (map.domain !== domain) throw Error('Choose a different FW_BACKUP filename')
+  if (!Array.isArray(map.events)) throw Error('Invalid map file')
+  for (const packet of map.events as Array<Partial<SignedPacket> | null>) {
     if (
       !packet ||
       typeof packet.m !== 'string' ||
@@ -41,9 +44,9 @@ export function validateHostMap(data, domain) {
       throw Error('Malformed signed packet in map file')
     }
   }
-  return data.events
+  return map.events as SignedPacket[]
 }
 
-export function durableHostEvents(events) {
+export function durableHostEvents(events: SignedPacket[]): SignedPacket[] {
   return events.filter((packet) => !isPresencePacket(packet))
 }

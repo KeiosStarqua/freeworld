@@ -19,7 +19,10 @@ export const MAX_TUTORIAL_STEPS = 8
 export const MAX_PEACEFUL_STEPS = 6
 export const NPC_FALLBACK_RADIUS = 6
 
-export const ACTIONS = Object.freeze(['strike', 'guard', 'mend', 'assist', 'retreat'])
+export const ACTIONS = Object.freeze(['strike', 'guard', 'mend', 'assist', 'retreat'] as const)
+export type Action = (typeof ACTIONS)[number]
+/** Actions that can be stored as a member's turn choice (`retreat` withdraws instead). */
+export type ChoiceAction = Exclude<Action, 'retreat'>
 export const ACTION_LABELS = Object.freeze({
   strike: 'Strike',
   guard: 'Guard',
@@ -32,12 +35,16 @@ export const ACTION_KEY_HINTS = Object.freeze({
 })
 export const PHASES = Object.freeze([
   'dormant', 'telegraph', 'collect', 'resolve', 'reward', 'retreat', 'closed',
-])
-export const MEMBER_STATUSES = Object.freeze(['active', 'retreated', 'exited'])
+] as const)
+export type Phase = (typeof PHASES)[number]
+export const MEMBER_STATUSES = Object.freeze(['active', 'retreated', 'exited'] as const)
+export type MemberStatus = (typeof MEMBER_STATUSES)[number]
 export const NATIVE_ASSETS = Object.freeze([
   'wood', 'fiber', 'stone', 'seed', 'grain', 'crystal', 'water',
-])
-export const REWARD_SOURCES = Object.freeze(['loot', 'quest'])
+] as const)
+export type NativeAsset = (typeof NATIVE_ASSETS)[number]
+export const REWARD_SOURCES = Object.freeze(['loot', 'quest'] as const)
+export type RewardSource = (typeof REWARD_SOURCES)[number]
 export const THREAT_GAIN = Object.freeze({
   strike: 3, guard: 1, mend: 1, assist: 1, retreat: 0,
 })
@@ -51,7 +58,10 @@ export const ENCOUNTER_STATE_FIELDS = Object.freeze([
 ])
 
 export class EncounterError extends Error {
-  constructor(code, detail = '') {
+  code: string
+  detail: string
+
+  constructor(code: string, detail: string = '') {
     super(detail ? `${code}: ${detail}` : code)
     this.name = 'EncounterError'
     this.code = code

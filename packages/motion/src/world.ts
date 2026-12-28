@@ -3,10 +3,48 @@ import {
   MAX_HEIGHT_DELTA, MAX_ROUTE_STEPS, ORTH_COST, R, WATER_MULTIPLIER,
   BRIDGE_MULTIPLIER, MotionError, inBounds, tileKey,
 } from './constants.ts'
+import type { Direction, Tile } from './constants.ts'
+
+/** One run-length segment of a route: `count` steps in direction `dir`. */
+export interface RouteRun {
+  dir: Direction
+  count: number
+}
+/** A route is a list of runs, or an object wrapping them. */
+export type Route = readonly RouteRun[] | { readonly runs: readonly RouteRun[] }
+export type OverrideKind = 'bridge' | 'path' | 'ramp' | 'door' | 'solid'
+/** Terrain height in eighths at a tile; <= 0 is water. */
+export type HeightAt = (x: number, z: number) => number
+export interface MotionWorldOptions {
+  seed?: number
+  heightAt: HeightAt
+  overrides?: Record<string, OverrideKind>
+}
+/** Minimal realm shape consumed by `worldFromRealm`. */
+export interface RealmLike {
+  buildings?: Record<string, { x: number; z: number; kind: string }>
+  cleared?: readonly string[]
+}
+export interface PositionHundredths {
+  x: number
+  z: number
+}
+export interface RouteValidation {
+  end: Tile
+  steps: number
+  movementCost: number
+}
+export interface FoundRoute {
+  route: RouteRun[]
+  end: Tile
+  steps: number
+  cost: number
+}
 
 // Run-length route validation/encoding mirrors contracts/legacy-world/src/v2/motion.rs.
-export function validateRuns(runs) {
-  if (!Array.isArray(runs)) throw new MotionError('INVALID_ROUTE_COUNT')
+export function validateRuns(input: unknown): RouteRun[] {
+  if (!Array.isArray(input)) throw new MotionError('INVALID_ROUTE_COUNT')
+  const runs = input as RouteRun[] // element shape is validated in the loop below
   let total = 0
   for (const run of runs) {
     if (!run || !(run.dir in DIRECTION_INDEX)) {
@@ -22,20 +60,20 @@ export function validateRuns(runs) {
   return runs.map((run) => ({ dir: run.dir, count: run.count }))
 }
 
-export function normalizeRoute(route) {
-  const runs = Array.isArray(route) ? route : route?.runs
+export function normalizeRoute(route: Route): RouteRun[] {
+  const runs = Array.isArray(route) ? route : (route as { runs?: unknown })?.runs
   return validateRuns(runs)
 }
 
-export function routeStepCount(route) {
+export function routeStepCount(route: Route): number {
   return normalizeRoute(route).reduce((sum, run) => sum + run.count, 0)
 }
 
-export function expandRoute(route) {
+export function expandRoute(route: Route): Direction[] {
   const runs = normalizeRoute(route)
   // Validate all counts before allocating the expanded direction array.
   const total = runs.reduce((sum, run) => sum + run.count, 0)
-  const out = []
+  const out: Direction[] = []
   if (total > MAX_ROUTE_STEPS) throw new MotionError('ROUTE_TOO_LONG')
   for (const run of runs) {
     for (let i = 0; i < run.count; i++) out.push(run.dir)
@@ -43,10 +81,10 @@ export function expandRoute(route) {
   return out
 }
 
-export function routeFromDirections(directions) {
+export function routeFromDirections(directions: readonly Direction[]): RouteRun[] {
   if (!Array.isArray(directions)) throw new MotionError('INVALID_ROUTE_ENCODING')
   if (directions.length > MAX_ROUTE_STEPS) throw new MotionError('ROUTE_TOO_LONG')
-  const runs = []
+  const runs: RouteRun[] = []
   for (const dir of directions) {
     if (!(dir in DIRECTION_INDEX)) throw new MotionError('INVALID_ROUTE_ENCODING')
     const last = runs[runs.length - 1]
@@ -57,7 +95,7 @@ export function routeFromDirections(directions) {
 }
 
 // Canonical RLE bytes: [direction index, count] per run (2..=128 bytes).
-export function encodeRoute(route) {
+export function encodeRoute(route: Route): Uint8Array {
   const runs = normalizeRoute(route)
   const out = new Uint8Array(runs.length * 2)
   runs.forEach((run, i) => {
@@ -67,12 +105,12 @@ export function encodeRoute(route) {
   return out
 }
 
-export function decodeRoute(bytes) {
+export function decodeRoute(bytes: Uint8Array | ArrayLike<number>): RouteRun[] {
   const data = bytes instanceof Uint8Array ? bytes : Uint8Array.from(bytes)
   if (data.length % 2 !== 0 || data.length > MAX_ROUTE_STEPS * 2) {
     throw new MotionError('INVALID_ROUTE_ENCODING')
   }
-  const runs = []
+  const runs: RouteRun[] = []
   for (let i = 0; i < data.length; i += 2) {
     const dir = DIRECTIONS[data[i]]
     if (!dir) throw new MotionError('INVALID_ROUTE_ENCODING')
@@ -81,7 +119,7 @@ export function decodeRoute(bytes) {
   return validateRuns(runs)
 }
 
-export function buildingOverride(kind) {
+export function buildingOverride(kind: string | undefined): OverrideKind {
   if (kind === 'bridge') return 'bridge'
   if (kind === 'path') return 'path'
   if (kind === 'ramp') return 'ramp'
@@ -90,7 +128,12 @@ export function buildingOverride(kind) {
 }
 
 export class MotionWorld {
-  constructor({ seed = 0, heightAt, overrides = {} } = {}) {
+  seed: number
+  heightAt: HeightAt
+  overrides: Map<string, OverrideKind>
+  cleared: Set<string>
+
+  constructor({ seed = 0, heightAt, overrides = {} }: MotionWorldOptions = {} as MotionWorldOptions) {
     if (typeof heightAt !== 'function') {
       throw new Error('MotionWorld requires heightAt(x, z) returning eighths')
     }
@@ -104,7 +147,7 @@ export class MotionWorld {
     this.cleared = new Set()
   }
 
-  clone() {
+  clone(): MotionWorld {
     const copy = new MotionWorld({
       seed: this.seed,
       heightAt: this.heightAt,
@@ -114,34 +157,34 @@ export class MotionWorld {
     return copy
   }
 
-  setOverride(tile, kind) {
+  setOverride(tile: Tile, kind: OverrideKind): this {
     this.overrides.set(tileKey(tile), kind)
     return this
   }
 
-  overrideAt(tile) {
+  overrideAt(tile: Tile): OverrideKind | undefined {
     return this.overrides.get(tileKey(tile))
   }
 
-  height(tile) {
+  height(tile: Tile): number {
     return this.heightAt(tile.x, tile.z)
   }
 
-  isWater(tile) {
+  isWater(tile: Tile): boolean {
     return this.height(tile) <= 0
   }
 
-  isBlockedCell(tile) {
+  isBlockedCell(tile: Tile): boolean {
     const kind = this.overrideAt(tile)
     return kind === 'solid' || kind === 'door'
   }
 
-  isPassableCell(tile) {
+  isPassableCell(tile: Tile): boolean {
     return inBounds(tile) && !this.isBlockedCell(tile)
   }
 }
 
-export function worldFromRealm(seed, realm, heightAt) {
+export function worldFromRealm(seed: number, realm: RealmLike | null | undefined, heightAt: HeightAt): MotionWorld {
   const world = new MotionWorld({ seed, heightAt })
   if (realm?.buildings) {
     for (const building of Object.values(realm.buildings)) {
@@ -160,7 +203,7 @@ export function worldFromRealm(seed, realm, heightAt) {
   return world
 }
 
-export function validateStep(world, from, dir) {
+export function validateStep(world: MotionWorld, from: Tile, dir: Direction): Tile {
   if (!inBounds(from)) throw new MotionError('OUTSIDE_MAP')
   if (world.isBlockedCell(from)) throw new MotionError('BLOCKED_TILE')
   const delta = DIRECTION_DELTA[dir]
@@ -193,7 +236,7 @@ export function validateStep(world, from, dir) {
   return to
 }
 
-export function stepCost(world, to, dir) {
+export function stepCost(world: MotionWorld, to: Tile, dir: Direction): number {
   const base = DIAGONALS.has(dir) ? DIAG_COST : ORTH_COST
   let multiplier = 1
   if (world.overrideAt(to) === 'bridge') multiplier = BRIDGE_MULTIPLIER
@@ -201,7 +244,7 @@ export function stepCost(world, to, dir) {
   return base * multiplier
 }
 
-export function validateRoute(world, start, route) {
+export function validateRoute(world: MotionWorld, start: Tile, route: Route): RouteValidation {
   if (!inBounds(start)) throw new MotionError('OUTSIDE_MAP')
   const directions = expandRoute(route)
   let current = { x: start.x, z: start.z }
@@ -214,7 +257,7 @@ export function validateRoute(world, start, route) {
   return { end: current, steps: directions.length, movementCost }
 }
 
-export function reachDeltaSq(from, target) {
+export function reachDeltaSq(from: PositionHundredths, target: Tile): number {
   const dx = target.x * 100 - from.x
   const dz = target.z * 100 - from.z
   if (!Number.isSafeInteger(dx) || !Number.isSafeInteger(dz)) {
@@ -223,21 +266,21 @@ export function reachDeltaSq(from, target) {
   return dx * dx + dz * dz
 }
 
-export function checkReach(from, target) {
+export function checkReach(from: PositionHundredths, target: Tile): void {
   // JS mirror uses safe integers; the authoritative Rust path uses i128.
   if (reachDeltaSq(from, target) > 222 * 222) {
     throw new MotionError('OUT_OF_REACH')
   }
 }
 
-export function tileOfPos(pos) {
+export function tileOfPos(pos: PositionHundredths): Tile {
   return {
     x: Math.floor(pos.x / 100),
     z: Math.floor(pos.z / 100),
   }
 }
 
-export function lineCells(from, to) {
+export function lineCells(from: Tile, to: Tile): Tile[] {
   if (from.x === to.x && from.z === to.z) return [{ ...from }]
   const dx = to.x - from.x
   const dz = to.z - from.z
@@ -271,7 +314,7 @@ export function lineCells(from, to) {
   return cells
 }
 
-export function lineBlocked(world, from, to) {
+export function lineBlocked(world: MotionWorld, from: Tile, to: Tile): boolean {
   const cells = lineCells(from, to)
   if (cells.length <= 2) return false
   for (let i = 1; i < cells.length - 1; i++) {
@@ -280,36 +323,42 @@ export function lineBlocked(world, from, to) {
   return false
 }
 
-export function checkLineOfInteraction(world, from, target) {
+export function checkLineOfInteraction(world: MotionWorld, from: PositionHundredths, target: Tile): void {
   if (!inBounds(target)) throw new MotionError('OUTSIDE_MAP')
   const fromTile = tileOfPos(from)
   if (!inBounds(fromTile)) throw new MotionError('OUTSIDE_MAP')
   if (lineBlocked(world, fromTile, target)) throw new MotionError('LINE_BLOCKED')
 }
 
-export function checkReachAndInteraction(world, from, target) {
+export function checkReachAndInteraction(world: MotionWorld, from: PositionHundredths, target: Tile): void {
   if (!inBounds(target)) throw new MotionError('OUTSIDE_MAP')
   checkReach(from, target)
   checkLineOfInteraction(world, from, target)
 }
 
-export function checkInteraction(world, from, target) {
+export function checkInteraction(world: MotionWorld, from: PositionHundredths, target: Tile): void {
   checkReachAndInteraction(world, from, target)
 }
 
 // Octile A*: h = 100*max(dx,dz) + 42*min(dx,dz); ties by (f,h,z,x);
 // expansions capped at tile count (145^2). Returns UNREACHABLE otherwise.
+interface HeapItem {
+  x: number
+  z: number
+  f: number
+  h: number
+}
+
 class MinHeap {
-  constructor() {
-    this.items = []
-  }
-  less(a, b) {
+  items: HeapItem[] = []
+
+  less(a: HeapItem, b: HeapItem): boolean {
     if (a.f !== b.f) return a.f < b.f
     if (a.h !== b.h) return a.h < b.h
     if (a.z !== b.z) return a.z < b.z
     return a.x < b.x
   }
-  push(item) {
+  push(item: HeapItem): void {
     const items = this.items
     items.push(item)
     let i = items.length - 1
@@ -320,7 +369,7 @@ class MinHeap {
       i = p
     }
   }
-  pop() {
+  pop(): HeapItem | null {
     const items = this.items
     if (!items.length) return null
     const top = items[0]
@@ -341,37 +390,37 @@ class MinHeap {
     }
     return top
   }
-  get size() {
+  get size(): number {
     return this.items.length
   }
 }
 
-function octileHeuristic(from, goal) {
+function octileHeuristic(from: Tile, goal: Tile): number {
   const dx = Math.abs(from.x - goal.x)
   const dz = Math.abs(from.z - goal.z)
   return 100 * Math.max(dx, dz) + 42 * Math.min(dx, dz)
 }
 
-export function findRoute(world, start, goal) {
+export function findRoute(world: MotionWorld, start: Tile, goal: Tile): FoundRoute {
   if (!inBounds(start) || !inBounds(goal)) throw new MotionError('OUTSIDE_MAP')
   if (!world.isPassableCell(start) || !world.isPassableCell(goal)) {
     throw new MotionError('BLOCKED_TILE')
   }
   const maxExpansions = (2 * R + 1) * (2 * R + 1)
   const open = new MinHeap()
-  const gScore = new Map()
-  const parent = new Map()
+  const gScore = new Map<string, number>()
+  const parent = new Map<string, { from: Tile; dir: Direction }>()
   const startH = octileHeuristic(start, goal)
   gScore.set(tileKey(start), 0)
   open.push({ x: start.x, z: start.z, f: startH, h: startH })
   let expansions = 0
   while (open.size) {
-    const item = open.pop()
+    const item = open.pop() as HeapItem // size > 0 checked by loop condition
     const key = tileKey(item)
     const gNow = gScore.get(key)
     if (gNow === undefined || item.f !== gNow + item.h) continue
     if (item.x === goal.x && item.z === goal.z) {
-      const dirs = []
+      const dirs: Direction[] = []
       let cursor = { x: goal.x, z: goal.z }
       while (cursor.x !== start.x || cursor.z !== start.z) {
         const step = parent.get(tileKey(cursor))
@@ -392,7 +441,7 @@ export function findRoute(world, start, goal) {
     if (expansions > maxExpansions) throw new MotionError('UNREACHABLE')
     const current = { x: item.x, z: item.z }
     for (const dir of DIRECTIONS) {
-      let next
+      let next: Tile
       try {
         next = validateStep(world, current, dir)
       } catch {
@@ -416,7 +465,7 @@ export function findRoute(world, start, goal) {
   throw new MotionError('UNREACHABLE')
 }
 
-export function spawnExit(world, spawn) {
+export function spawnExit(world: MotionWorld, spawn: Tile): Tile | null {
   for (const dir of DIRECTIONS) {
     try {
       return validateStep(world, spawn, dir)
@@ -425,14 +474,14 @@ export function spawnExit(world, spawn) {
   return null
 }
 
-export function hasSpawnExit(world) {
+export function hasSpawnExit(world: MotionWorld): boolean {
   return spawnExit(world, { x: 0, z: 8 }) !== null
 }
 
-export function portalSpawn(world) {
+export function portalSpawn(world: MotionWorld): Tile {
   const spawn = { x: 0, z: 8 }
   if (world.isPassableCell(spawn) && spawnExit(world, spawn)) return spawn
-  const candidates = []
+  const candidates: { tile: Tile; dist2: number; z: number; x: number }[] = []
   for (let z = -R; z <= R; z++) {
     for (let x = -R; x <= R; x++) {
       const tile = { x, z }
@@ -451,11 +500,11 @@ export function portalSpawn(world) {
   throw new MotionError('NO_SAFE_LANDING')
 }
 
-export function recallLanding(world, home) {
+export function recallLanding(world: MotionWorld, home: Tile | null | undefined): Tile {
   if (!home) throw new MotionError('NO_HOME')
   if (!inBounds(home)) throw new MotionError('OUTSIDE_MAP')
   if (world.isPassableCell(home)) return { x: home.x, z: home.z }
-  const candidates = []
+  const candidates: { tile: Tile; dist2: number; z: number; x: number }[] = []
   for (let dz = -1; dz <= 1; dz++) {
     for (let dx = -1; dx <= 1; dx++) {
       if (dx === 0 && dz === 0) continue

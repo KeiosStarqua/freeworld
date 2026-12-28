@@ -2,7 +2,9 @@
 // adapters only handle stable machine codes. English + Vietnamese are kept in
 // lockstep; missing keys fall back to the key name so tests catch them.
 
-export const LOCALES = Object.freeze(['en', 'vi'])
+export const LOCALES = Object.freeze(['en', 'vi'] as const)
+export type Locale = (typeof LOCALES)[number]
+export type StringParams = Readonly<Record<string, unknown>>
 
 const questTitlesEn = {
   q_first_landing: ['First Landing', 'Gather, craft, build a hut and find the harbor light.'],
@@ -705,6 +707,15 @@ const vi = {
   'progression.events': 'Sự kiện phiên này: {gather} thu gom · {craft} chế tác · {build} xây dựng · {crop} thu hoạch',
 }
 
+type QuestId = keyof typeof questTitlesEn
+type ObjectiveId = keyof typeof objectiveLabels
+type DynamicKey =
+  | `progression.quest.${QuestId}.title`
+  | `progression.quest.${QuestId}.summary`
+  | `progression.objective.${ObjectiveId}`
+/** Every key that exists in the English table (vi mirrors it; see missingKeys). */
+export type StringKey = keyof typeof en | DynamicKey
+
 const questEnFlat = Object.fromEntries(
   Object.entries(questTitlesEn).flatMap(([id, [title, summary]]) => [
     [`progression.quest.${id}.title`, title],
@@ -724,28 +735,34 @@ const objViFlat = Object.fromEntries(
   Object.entries(objectiveLabels).map(([id, [, viLabel]]) => [`progression.objective.${id}`, viLabel]),
 )
 
-export const STRINGS = Object.freeze({
-  en: Object.freeze({ ...en, ...questEnFlat, ...objEnFlat }),
-  vi: Object.freeze({ ...vi, ...questViFlat, ...objViFlat }),
+export const STRINGS: Readonly<Record<Locale, Readonly<Record<string, string>>>> = Object.freeze({
+  en: Object.freeze({ ...en, ...questEnFlat, ...objEnFlat }) as Readonly<Record<string, string>>,
+  vi: Object.freeze({ ...vi, ...questViFlat, ...objViFlat }) as Readonly<Record<string, string>>,
 })
 
 
-export function normalizeLocale(locale) {
-  return LOCALES.includes(locale) ? locale : 'en'
+export function normalizeLocale(locale: unknown): Locale {
+  return (LOCALES as readonly unknown[]).includes(locale) ? (locale as Locale) : 'en'
 }
 
-export function t(locale, key, params = {}) {
+/** Checked translation: `key` must exist in the English table. */
+export function t(locale: unknown, key: StringKey, params: StringParams = {}): string {
+  return tLoose(locale, key, params)
+}
+
+/** Unchecked translation for keys that arrive as data (registry/content JSON). */
+export function tLoose(locale: unknown, key: string, params: StringParams = {}): string {
   const loc = normalizeLocale(locale)
   const table = STRINGS[loc] || STRINGS.en
   const template = table[key] ?? STRINGS.en[key] ?? key
-  return String(template).replace(/\{(\w+)\}/g, (match, name) =>
+  return String(template).replace(/\{(\w+)\}/g, (match, name: string) =>
     Object.hasOwn(params, name) ? String(params[name]) : match,
   )
 }
 
 // Stable machine codes stay separate from localized text. Known v1 engine
 // messages map to codes so the UI never parses localized strings.
-const MESSAGE_TO_CODE = {
+const MESSAGE_TO_CODE: Readonly<Record<string, string>> = {
   'Move closer to this tile first': 'MOVE_CLOSER',
   'Gather more materials first': 'MATERIALS',
   'Already gathered': 'ALREADY_GATHERED',
@@ -767,7 +784,7 @@ const MESSAGE_TO_CODE = {
   'Another tab wrote this traveler. Reload and try again.': 'HELD_TAB',
 }
 
-const CODE_TO_KEY = {
+const CODE_TO_KEY: Readonly<Record<string, StringKey>> = {
   MOVE_CLOSER: 'errors.MOVE_CLOSER',
   OUT_OF_REACH: 'errors.MOVE_CLOSER',
   MATERIALS: 'errors.MATERIALS',
@@ -807,7 +824,7 @@ const CODE_TO_KEY = {
   STORAGE: 'errors.STORAGE',
 }
 
-export function errorCodeFromMessage(message) {
+export function errorCodeFromMessage(message: unknown): string {
   if (typeof message !== 'string') return 'UNKNOWN'
   if (MESSAGE_TO_CODE[message]) return MESSAGE_TO_CODE[message]
   for (const [needle, code] of [
@@ -825,35 +842,37 @@ export function errorCodeFromMessage(message) {
   return 'UNKNOWN'
 }
 
-export function errorCodeOf(error) {
+export function errorCodeOf(error: unknown): string {
   if (error && typeof error === 'object') {
-    if (typeof error.code === 'string' && CODE_TO_KEY[error.code]) return error.code
-    if (typeof error.message === 'string') {
-      const fromMessage = errorCodeFromMessage(error.message)
+    const { code, message } = error as { code?: unknown; message?: unknown }
+    if (typeof code === 'string' && CODE_TO_KEY[code]) return code
+    if (typeof message === 'string') {
+      const fromMessage = errorCodeFromMessage(message)
       if (fromMessage !== 'UNKNOWN') return fromMessage
     }
-    if (typeof error.code === 'string') return error.code
+    if (typeof code === 'string') return code
   }
   if (typeof error === 'string') return errorCodeFromMessage(error)
   return 'UNKNOWN'
 }
 
-export function translateError(locale, error, params = {}) {
+export function translateError(locale: unknown, error: unknown, params: StringParams = {}): string {
   const code = errorCodeOf(error)
   const key = CODE_TO_KEY[code]
+  const err = error as { message?: string; code?: string } | null | undefined
   if (key) {
     const extra =
       code === 'UNKNOWN' || key === 'errors.UNKNOWN'
-        ? { reason: typeof error === 'string' ? error : error?.message || String(error) }
+        ? { reason: typeof error === 'string' ? error : err?.message || String(error) }
         : {}
     return t(locale, key, { ...extra, ...params })
   }
   const reason =
-    typeof error === 'string' ? error : error?.message || error?.code || String(error)
+    typeof error === 'string' ? error : err?.message || err?.code || String(error)
   return t(locale, 'errors.UNKNOWN', { reason, ...params })
 }
 
-export function missingKeys(locale) {
+export function missingKeys(locale: unknown): string[] {
   const loc = normalizeLocale(locale)
   if (loc === 'en') return []
   const base = Object.keys(STRINGS.en)

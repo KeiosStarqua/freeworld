@@ -4,7 +4,30 @@
 // (`contract_summarize_state`, `contract_get_state_delta`,
 // `contract_apply_update`). Tests inject tests/convergence/sync.mjs as an
 // explicitly named mock while v2 contract build remains blocked.
-export function createV1SyncAdapter({ transport }) {
+import type { SignedPacket } from '../types.ts'
+
+export interface V1Transport {
+  read(): Promise<{ packets?: SignedPacket[] }>
+  send(packets: SignedPacket[]): Promise<unknown>
+}
+
+export interface SyncExchangeResult {
+  packets: SignedPacket[]
+  missingSent: number
+  usedFullGet: boolean
+  summaryBytes?: number
+  deltaBytes?: number
+}
+
+export interface V1SyncAdapter {
+  version: 1
+  usesFullGet: true
+  readAll(): Promise<SignedPacket[]>
+  sendPackets(packets: SignedPacket[]): Promise<unknown>
+  exchange(args: { localPackets: SignedPacket[] }): Promise<SyncExchangeResult>
+}
+
+export function createV1SyncAdapter({ transport }: { transport: V1Transport }): V1SyncAdapter {
   return {
     version: 1,
     usesFullGet: true,
@@ -28,6 +51,7 @@ export function createV1SyncAdapter({ transport }) {
 }
 
 export class V2SyncUnavailableError extends Error {
+  code: string
   constructor(message = 'v2 sync contract seam unavailable') {
     super(message)
     this.name = 'V2SyncUnavailableError'
@@ -35,9 +59,40 @@ export class V2SyncUnavailableError extends Error {
   }
 }
 
-export function createV2SyncAdapter({ profile, syncOps }) {
+/** Sync-format v1 operations provided by the Rust contract/WASM seam (or a named mock). */
+export interface V2SyncOps {
+  encodeSummary(profile: unknown, packets: SignedPacket[]): Uint8Array
+  computeDelta(profile: unknown, packets: SignedPacket[], peerSummary: Uint8Array): Uint8Array
+  deltaPackets(profile: unknown, delta: Uint8Array): SignedPacket[]
+  mergePacketSets(a: SignedPacket[], b: SignedPacket[]): SignedPacket[]
+}
+
+export interface V2ExchangeArgs {
+  localPackets: SignedPacket[]
+  readPeerSummary?: () => Promise<Uint8Array> | Uint8Array
+  sendDelta?: (delta: Uint8Array) => Promise<unknown> | unknown
+  readFullState?: () => Promise<SignedPacket[]>
+}
+
+export interface V2SyncAdapter {
+  version: 2
+  usesFullGet: false
+  summary(localPackets: SignedPacket[]): Uint8Array
+  delta(localPackets: SignedPacket[], peerSummaryBytes: Uint8Array): Uint8Array
+  apply(localPackets: SignedPacket[], deltaBytes?: Uint8Array): SignedPacket[]
+  exchange(args: V2ExchangeArgs): Promise<SyncExchangeResult>
+}
+
+export function createV2SyncAdapter({
+  profile,
+  syncOps,
+}: {
+  profile: unknown
+  syncOps: V2SyncOps
+}): V2SyncAdapter {
   if (!profile) throw new V2SyncUnavailableError('profile required')
-  for (const name of ['encodeSummary', 'computeDelta', 'deltaPackets', 'mergePacketSets']) {
+  const required = ['encodeSummary', 'computeDelta', 'deltaPackets', 'mergePacketSets'] as const
+  for (const name of required) {
     if (typeof syncOps?.[name] !== 'function') {
       throw new V2SyncUnavailableError('missing sync op ' + name)
     }
@@ -45,20 +100,20 @@ export function createV2SyncAdapter({ profile, syncOps }) {
   return {
     version: 2,
     usesFullGet: false,
-    summary(localPackets) {
+    summary(localPackets: SignedPacket[]) {
       return syncOps.encodeSummary(profile, localPackets)
     },
-    delta(localPackets, peerSummaryBytes) {
+    delta(localPackets: SignedPacket[], peerSummaryBytes: Uint8Array) {
       return syncOps.computeDelta(profile, localPackets, peerSummaryBytes)
     },
-    apply(localPackets, deltaBytes) {
+    apply(localPackets: SignedPacket[], deltaBytes?: Uint8Array) {
       if (!deltaBytes?.length) return localPackets
       return syncOps.mergePacketSets(
         localPackets,
         syncOps.deltaPackets(profile, deltaBytes),
       )
     },
-    async exchange({ localPackets, readPeerSummary, sendDelta, readFullState }) {
+    async exchange({ localPackets, readPeerSummary, sendDelta, readFullState }: V2ExchangeArgs) {
       if (typeof readPeerSummary !== 'function') {
         if (typeof readFullState !== 'function') {
           throw new V2SyncUnavailableError('no summary or full-state endpoint')

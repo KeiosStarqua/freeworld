@@ -11,9 +11,64 @@
 // connection generation. Startup performs GET -> subscribe -> GET so events
 // between the first GET and the subscription are covered; notifications that
 // arrive during bootstrap are buffered and deduplicated by authenticated ID.
+import type { PacketId, SignedPacket } from '../../protocol-types/src/index.ts'
 import { authenticatedId } from './packet.ts'
 
+/** Packet as handed to `onPackets`: the envelope plus its authenticated ID. */
+export type FreshPacket = SignedPacket & { id: PacketId }
+
+export interface ReadResult {
+  key?: unknown
+  packets?: SignedPacket[]
+}
+
+/** Low-level transport returned by `options.open` (see `openTransport`). */
+export interface RawTransport {
+  read(): Promise<ReadResult>
+  subscribe(): Promise<void>
+  send(payload: unknown): Promise<unknown>
+  close(): void
+}
+
+export interface OpenHandlers {
+  generation: number
+  onNotification(packets: SignedPacket | SignedPacket[] | null | undefined): void
+  onClose(reason?: unknown): void
+}
+
+export interface PacketsMeta {
+  source: 'bootstrap' | 'notification' | 'get'
+  generation: number
+}
+
+export interface DurableTransportOptions {
+  open(handlers: OpenHandlers): Promise<RawTransport>
+  key?: unknown
+  timeoutMs?: number
+  idOf?: (packet: SignedPacket) => Promise<PacketId> | PacketId
+  onPackets?(packets: FreshPacket[], meta: PacketsMeta): unknown
+  onClose?(reason: unknown, generation: number): void
+  onError?(error: unknown): void
+}
+
+export interface TransportStats {
+  generations: number
+  reads: number
+  subscribes: number
+  sends: number
+  notifications: number
+  duplicates: number
+  buffered: number
+  staleCallbacks: number
+  timeouts: number
+}
+
+/** Narrow an unknown thrown value to its optional string `code`. */
+const codeOf = (error: unknown): string | undefined =>
+  (error as { code?: string } | null | undefined)?.code
+
 export class StaleGenerationError extends Error {
+  code: string
   constructor(message = 'stale connection generation') {
     super(message)
     this.name = 'StaleGenerationError'
@@ -22,6 +77,7 @@ export class StaleGenerationError extends Error {
 }
 
 export class TimeoutError extends Error {
+  code: string
   constructor(label = 'request') {
     super(label + ' timeout')
     this.name = 'TimeoutError'
@@ -30,6 +86,7 @@ export class TimeoutError extends Error {
 }
 
 export class TransportClosedError extends Error {
+  code: string
   constructor(message = 'transport closed') {
     super(message)
     this.name = 'TransportClosedError'
@@ -37,10 +94,14 @@ export class TransportClosedError extends Error {
   }
 }
 
-export function withTimeout(promise, ms, label = 'request') {
-  if (!ms || ms <= 0) return Promise.resolve(promise)
-  let timer
-  const timeout = new Promise((_, reject) => {
+export function withTimeout<T>(
+  promise: T | PromiseLike<T>,
+  ms: number | undefined,
+  label = 'request',
+): Promise<Awaited<T>> {
+  if (!ms || ms <= 0) return Promise.resolve(promise) as Promise<Awaited<T>>
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(() => reject(new TimeoutError(label)), ms)
   })
   return Promise.race([Promise.resolve(promise), timeout]).finally(() =>
@@ -49,7 +110,22 @@ export function withTimeout(promise, ms, label = 'request') {
 }
 
 export class DurableTransportClient {
-  constructor(options) {
+  options: DurableTransportOptions
+  timeoutMs: number
+  generation: number
+  transport: RawTransport | null
+  key: unknown
+  fullKey: unknown
+  ready: boolean
+  booting: boolean
+  closed: boolean
+  buffer: SignedPacket[][]
+  seen: Map<string, SignedPacket>
+  callbacks: DurableTransportOptions
+  queue: Promise<unknown>
+  stats: TransportStats
+
+  constructor(options: DurableTransportOptions) {
     if (typeof options?.open !== 'function') {
       throw Error('open transport factory required')
     }
@@ -79,11 +155,11 @@ export class DurableTransportClient {
     }
   }
 
-  isCurrent(gen) {
+  isCurrent(gen: number): boolean {
     return !this.closed && gen === this.generation
   }
 
-  _stale(gen) {
+  _stale(gen: number): boolean {
     if (!this.isCurrent(gen)) {
       this.stats.staleCallbacks++
       return true
@@ -91,7 +167,7 @@ export class DurableTransportClient {
     return false
   }
 
-  async connect() {
+  async connect(): Promise<number> {
     const gen = ++this.generation
     this.stats.generations++
     this.closed = false
@@ -105,12 +181,12 @@ export class DurableTransportClient {
         old.close()
       } catch {}
     }
-    let transport
+    let transport: RawTransport
     try {
       transport = await this.options.open({
         generation: gen,
-        onNotification: (packets) => this._notification(gen, packets),
-        onClose: (reason) => this._closed(gen, reason),
+        onNotification: (packets: SignedPacket | SignedPacket[] | null | undefined) => this._notification(gen, packets),
+        onClose: (reason?: unknown) => this._closed(gen, reason),
       })
     } catch (error) {
       if (gen === this.generation) this.closed = true
@@ -171,12 +247,15 @@ export class DurableTransportClient {
       try {
         transport.close()
       } catch {}
-      if (error?.code === 'TIMEOUT') this.stats.timeouts++
+      if (codeOf(error) === 'TIMEOUT') this.stats.timeouts++
       throw error
     }
   }
 
-  _notification(gen, packets) {
+  _notification(
+    gen: number,
+    packets: SignedPacket | SignedPacket[] | null | undefined,
+  ): void {
     if (!this.isCurrent(gen)) {
       this.stats.staleCallbacks++
       return
@@ -193,7 +272,7 @@ export class DurableTransportClient {
       .catch((error) => this._fail(gen, error))
   }
 
-  _closed(gen, reason) {
+  _closed(gen: number, reason: unknown): void {
     if (!this.isCurrent(gen)) {
       this.stats.staleCallbacks++
       return
@@ -209,11 +288,15 @@ export class DurableTransportClient {
     }
   }
 
-  async _process(gen, packets, source) {
+  async _process(
+    gen: number,
+    packets: SignedPacket[],
+    source: PacketsMeta['source'],
+  ): Promise<FreshPacket[]> {
     if (this._stale(gen)) return []
-    const fresh = []
+    const fresh: FreshPacket[] = []
     for (const packet of packets) {
-      let id
+      let id: PacketId
       try {
         id = await (this.options.idOf ?? authenticatedId)(packet)
       } catch {
@@ -238,21 +321,24 @@ export class DurableTransportClient {
     return fresh
   }
 
-  _fail(gen, error) {
+  _fail(gen: number, error: unknown): void {
     if (this._stale(gen)) return
-    if (error?.code === 'TIMEOUT') this.stats.timeouts++
+    if (codeOf(error) === 'TIMEOUT') this.stats.timeouts++
     try {
       this.callbacks.onError?.(error)
     } catch {}
   }
 
-  async send(payload, options = {}) {
+  async send(
+    payload: unknown,
+    options: { timeoutMs?: number } = {},
+  ): Promise<unknown> {
     const gen = this.generation
     if (this.closed || !this.ready || !this.transport) {
       throw new TransportClosedError()
     }
     this.stats.sends++
-    let result
+    let result: unknown
     try {
       result = await withTimeout(
         this.transport.send(payload),
@@ -260,7 +346,7 @@ export class DurableTransportClient {
         'update',
       )
     } catch (error) {
-      if (error?.code === 'TIMEOUT') {
+      if (codeOf(error) === 'TIMEOUT') {
         this.stats.timeouts++
         await this._fail(gen, error)
       }
@@ -276,7 +362,11 @@ export class DurableTransportClient {
     return result
   }
 
-  async read() {
+  async read(): Promise<{
+    key: unknown
+    packets: SignedPacket[]
+    fresh: FreshPacket[]
+  }> {
     const gen = this.generation
     if (this.closed || !this.transport) throw new TransportClosedError()
     this.stats.reads++
@@ -301,7 +391,7 @@ export class DurableTransportClient {
       )
       return { key: this.key, packets: result?.packets ?? [], fresh }
     } catch (error) {
-      if (error?.code === 'TIMEOUT') this.stats.timeouts++
+      if (codeOf(error) === 'TIMEOUT') this.stats.timeouts++
       if (gen !== this.generation || this.closed) {
         this.stats.staleCallbacks++
         throw new StaleGenerationError()
@@ -310,7 +400,7 @@ export class DurableTransportClient {
     }
   }
 
-  async subscribe() {
+  async subscribe(): Promise<void> {
     const gen = this.generation
     if (this.closed || !this.transport) throw new TransportClosedError()
     this.stats.subscribes++
@@ -332,11 +422,11 @@ export class DurableTransportClient {
     }
   }
 
-  async reconnect() {
+  async reconnect(): Promise<number> {
     return this.connect()
   }
 
-  close() {
+  close(): void {
     this.generation++
     this.closed = true
     this.ready = false
@@ -350,6 +440,8 @@ export class DurableTransportClient {
   }
 }
 
-export function createDurableTransportClient(options) {
+export function createDurableTransportClient(
+  options: DurableTransportOptions,
+): DurableTransportClient {
   return new DurableTransportClient(options)
 }

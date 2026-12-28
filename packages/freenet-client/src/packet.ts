@@ -2,35 +2,44 @@
 // v1 IDs are the first 16 SHA-256 bytes (32 lowercase hex) of the signed `m`;
 // v2 IDs are the full 32 bytes (64 lowercase hex). Both are computed over the
 // exact UTF-8 signed bytes, never over the signature.
+import type {
+  PacketBody,
+  PacketId,
+  SignedPacket,
+} from '../../protocol-types/src/index.ts'
+
 const enc = new TextEncoder()
 
 export const V1_ID_LEN = 32
 export const V2_ID_LEN = 64
 export const SIGNATURE_LEN = 128
 
-export function toBytes(value) {
-  if (typeof value === 'string') return enc.encode(value)
-  if (value instanceof Uint8Array) return value
-  return new Uint8Array(value)
+export function toBytes(value: string | Uint8Array | ArrayBufferLike | ArrayLike<number>): Uint8Array<ArrayBuffer> {
+  if (typeof value === 'string') return enc.encode(value) as Uint8Array<ArrayBuffer>
+  if (value instanceof Uint8Array) return value as Uint8Array<ArrayBuffer>
+  return new Uint8Array(value as ArrayBuffer)
 }
 
-export function bytesToHex(bytes) {
+export function bytesToHex(bytes: ArrayLike<number> & Iterable<number>): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')
 }
 
-export async function sha256Hex(bytes) {
+export async function sha256Hex(bytes: Parameters<typeof toBytes>[0]): Promise<string> {
   const input = toBytes(bytes)
   const digest = await crypto.subtle.digest('SHA-256', input)
   return bytesToHex(new Uint8Array(digest))
 }
 
-export async function sha256BytesPrefix(bytes, byteCount) {
+export async function sha256BytesPrefix(
+  bytes: Parameters<typeof toBytes>[0],
+  byteCount: number,
+): Promise<string> {
   const input = toBytes(bytes)
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', input))
   return bytesToHex(digest.subarray(0, byteCount))
 }
 
-export function parseBody(packet) {
+export function parseBody(packet: SignedPacket): PacketBody {
   if (!packet || typeof packet.m !== 'string' || typeof packet.s !== 'string') {
     throw Error('INVALID_ENVELOPE')
   }
@@ -47,14 +56,14 @@ export function parseBody(packet) {
 
 // v2 body: [2, domain, author, seq, prevAuthor, basis, realm, actionTag, args]
 // v1 body: [domain, author, realm, parent, action]
-export function packetVersion(packet) {
+export function packetVersion(packet: SignedPacket): 1 | 2 {
   const body = parseBody(packet)
   if (body.length === 9 && body[0] === 2) return 2
   if (body.length === 5 && typeof body[0] === 'string') return 1
   throw Error('BAD_BODY')
 }
 
-export function isDurablePacket(packet) {
+export function isDurablePacket(packet: SignedPacket): boolean {
   const version = packetVersion(packet)
   const body = parseBody(packet)
   if (version === 2) return typeof body[7] === 'string' && body[7] !== 'presence'
@@ -62,33 +71,33 @@ export function isDurablePacket(packet) {
   return !(action && typeof action === 'object' && Object.hasOwn(action, 'Here'))
 }
 
-export function packetAuthor(packet) {
+export function packetAuthor(packet: SignedPacket): string {
   const body = parseBody(packet)
-  return packetVersion(packet) === 2 ? body[2] : body[1]
+  return (packetVersion(packet) === 2 ? body[2] : body[1]) as string
 }
 
-export function packetSeq(packet) {
+export function packetSeq(packet: SignedPacket): number | null {
   const body = parseBody(packet)
   if (packetVersion(packet) !== 2) return null
   return Number(body[3])
 }
 
-export async function authenticatedId(packet) {
+export async function authenticatedId(packet: SignedPacket): Promise<PacketId> {
   const version = packetVersion(packet)
   const bytes = enc.encode(packet.m)
   if (version === 2) return sha256Hex(bytes)
   return sha256BytesPrefix(bytes, 16)
 }
 
-export function comparePacketIds(a, b) {
+export function comparePacketIds(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0
 }
 
-export function envelopeBytes(packet) {
+export function envelopeBytes(packet: SignedPacket): number {
   return enc.encode(JSON.stringify({ m: packet.m, s: packet.s })).length
 }
 
-export function isTerminalInputError(code) {
+export function isTerminalInputError(code: unknown): boolean {
   return new Set([
     'TOO_LARGE',
     'BAD_BODY',
@@ -112,12 +121,12 @@ export function isTerminalInputError(code) {
     'TRUNCATED',
     'INVALID_FRAMING',
     'TRAILING_BYTES',
-  ]).has(code)
+  ]).has(code as string)
 }
 
 // Separate generated contexts exist for presence; this helper keeps v1 saves
 // working without reinterpreting old durable packets.
-export function presenceContext(profileOrDomain) {
+export function presenceContext(profileOrDomain: unknown): string {
   const value = String(profileOrDomain)
   return /^[0-9a-f]{64}$/.test(value)
     ? 'freeworld/v2/presence/' + value

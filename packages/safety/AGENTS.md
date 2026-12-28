@@ -6,13 +6,13 @@ Pure, UI-independent local safety helpers for P07: local mute/block preferences,
 
 ## Ownership
 
-- `preferences.js` — local-only mute/block/category filters with optional storage persistence; `replicatedState()` is always `null` and `stripPersonalFields()` keeps prefs out of replicated saves.
-- `visibility.js` — render/search filtering across all surfaces, hidden placeholders preserving `settlementRef`, hide-vs-delete semantics, distinct traveler labels, text-node rendering.
-- `moderation.js` — validation of scoped/versioned moderator decisions and appeals, reason-code tables, scope-aware reversal-chain visibility index (`hiddenSubjects` is atlas-only; nation hides require `isHidden(subjectId, scope)`).
-- `report.js` — local report creation, default-redacted export, secret redaction, atlas map export whitelist.
-- `imports.js` — strict map import size/schema/depth/control-character and packet-shape limits.
-- `text.js` — shared bounded text, NFC, control-character rejection, HTML escaping and text-node helpers.
-- `index.js` — public export surface.
+- `preferences.ts` — local-only mute/block/category filters with optional storage persistence; `replicatedState()` is always `null` and `stripPersonalFields()` keeps prefs out of replicated saves.
+- `visibility.ts` — render/search filtering across all surfaces, hidden placeholders preserving `settlementRef`, hide-vs-delete semantics, distinct traveler labels, text-node rendering.
+- `moderation.ts` — validation of scoped/versioned moderator decisions and appeals, reason-code tables, scope-aware reversal-chain visibility index (`hiddenSubjects` is atlas-only; nation hides require `isHidden(subjectId, scope)`).
+- `report.ts` — local report creation, default-redacted export, secret redaction, atlas map export whitelist.
+- `imports.ts` — strict map import size/schema/depth/control-character and packet-shape limits.
+- `text.ts` — shared bounded text, NFC, control-character rejection, HTML escaping and text-node helpers.
+- `index.ts` — public export surface.
 
 ## Local Contracts
 
@@ -28,6 +28,11 @@ Pure, UI-independent local safety helpers for P07: local mute/block preferences,
 
 - Keep helpers pure and deterministic; tests live under `tests/governance/`.
 - Keep limits consistent with `contracts/legacy-world/src/v2/governance.rs` and `protocols/world/v2/specification.md` bounds.
+
+## Typing
+
+- Strict TypeScript, zero `tsc` errors (`npx tsc -p tsconfig.json 2>&1 | grep '^packages/safety'`). Public types: `ModerationDecision`/`ModerationScope`/`Appeal`/`VisibilityIndex`, `LocalPreferences` (+`PreferencesStorage`), `ProjectedItem`/`HiddenPlaceholder` (discriminated on `hidden`), `LocalReport`, `MapImport`, `TextOptions`.
+- Untrusted inputs are typed `unknown` and narrowed by the validators; erasable syntax only.
 
 ## Verification
 

@@ -18,14 +18,22 @@ export const STEWARD_REFILL_PER_TICK = 100
 export const STEWARD_BURST = 800
 export const SPAWN_X = 0
 export const SPAWN_Z = 8
-export const SPAWN_TILE = Object.freeze({ x: SPAWN_X, z: SPAWN_Z })
+
+export interface Tile {
+  x: number
+  z: number
+}
+
+export type Direction = 'N' | 'E' | 'S' | 'W' | 'NE' | 'SE' | 'SW' | 'NW'
+
+export const SPAWN_TILE: Readonly<Tile> = Object.freeze({ x: SPAWN_X, z: SPAWN_Z })
 
 // Fixed direction order: N, E, S, W, NE, SE, SW, NW. +x east, +z south.
-export const DIRECTIONS = ['N', 'E', 'S', 'W', 'NE', 'SE', 'SW', 'NW']
-export const DIRECTION_INDEX = Object.freeze(
-  Object.fromEntries(DIRECTIONS.map((name, index) => [name, index])),
+export const DIRECTIONS: readonly Direction[] = ['N', 'E', 'S', 'W', 'NE', 'SE', 'SW', 'NW']
+export const DIRECTION_INDEX: Readonly<Record<Direction, number>> = Object.freeze(
+  Object.fromEntries(DIRECTIONS.map((name, index) => [name, index])) as Record<Direction, number>,
 )
-export const DIRECTION_DELTA = Object.freeze({
+export const DIRECTION_DELTA: Readonly<Record<Direction, readonly [number, number]>> = Object.freeze({
   N: [0, -1],
   E: [1, 0],
   S: [0, 1],
@@ -35,21 +43,23 @@ export const DIRECTION_DELTA = Object.freeze({
   SW: [-1, 1],
   NW: [-1, -1],
 })
-export const DIAGONALS = new Set(['NE', 'SE', 'SW', 'NW'])
+export const DIAGONALS: ReadonlySet<string> = new Set(['NE', 'SE', 'SW', 'NW'])
 
 export class MotionError extends Error {
-  constructor(code, detail = '') {
+  code: string
+
+  constructor(code: string, detail = '') {
     super(detail ? `${code}: ${detail}` : code)
     this.name = 'MotionError'
     this.code = code
   }
 }
 
-export function assertInteger(value, code = 'BAD_ARGS') {
+export function assertInteger(value: unknown, code = 'BAD_ARGS'): void {
   if (!Number.isSafeInteger(value)) throw new MotionError(code)
 }
 
-export function inBounds(tile) {
+export function inBounds(tile: Tile): boolean {
   return (
     Number.isInteger(tile.x) &&
     Number.isInteger(tile.z) &&
@@ -60,6 +70,6 @@ export function inBounds(tile) {
   )
 }
 
-export function tileKey(tile) {
+export function tileKey(tile: Tile): string {
   return `${tile.x},${tile.z}`
 }

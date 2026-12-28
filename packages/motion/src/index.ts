@@ -10,3 +10,11 @@ export {
 export {
   MotionPredictor, PREDICTION_SPEED_HUNDREDTHS_PER_SEC, simulatePrediction,
 } from './prediction.ts'
+export type {
+  OpenProfile, StewardedProfile, Profile, Budget, Anchor, PlayerMotionState,
+  MotionState, StewardedState, GameAction, IntentAction, SpatialIntent,
+  GameLike, SpatialValidation, InteractionTag,
+} from './rules.ts'
+export type {
+  CommittedAnchor, AdvanceResult, RetryableIntent, RejectedRecord,
+} from './prediction.ts'

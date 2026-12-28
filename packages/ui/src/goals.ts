@@ -1,15 +1,50 @@
 // Player goal machine: one-screen three-step starter goal plus next-goal
 // choices and FW-041 recovery when another player empties the spawn area.
 
+import type { HistoryEntry } from './corrections.ts'
+import type { StringKey } from './strings.ts'
+
 export const WORLD_RADIUS = 72
 
-export const STARTER_STEPS = Object.freeze([
+export type StarterStepCode = 'gather_wood' | 'craft_planks' | 'build_hut'
+export interface NextGoal {
+  code: 'farming' | 'trading' | 'blueprint' | 'ruin'
+  titleKey: StringKey
+  hintKey: StringKey
+  tab: string
+}
+export interface GoalState {
+  dismissed: boolean
+  nextGoal: NextGoal['code'] | null
+  starter: StarterStepCode
+}
+export interface Point {
+  x: number
+  z: number
+}
+export type ResourceAt = (x: number, z: number) => number
+export interface ResourceTile extends Point {
+  resource: number
+  distance: number
+}
+export type StarterAlternative =
+  | { kind: 'nearby_wood'; tile: ResourceTile; distance: number }
+  | { kind: 'nearest_resource'; resource: 'wood'; tile: ResourceTile; distance: number }
+  | {
+      kind: 'renewable_starter'
+      resource: 'fiber'
+      tile: ResourceTile | null
+      steps: string[]
+      distance: number | null
+    }
+
+export const STARTER_STEPS: readonly StarterStepCode[] = Object.freeze([
   'gather_wood',
   'craft_planks',
   'build_hut',
-])
+] as const)
 
-export const NEXT_GOALS = Object.freeze([
+export const NEXT_GOALS: readonly NextGoal[] = Object.freeze([
   {
     code: 'farming',
     titleKey: 'goals.nextFarming',
@@ -36,7 +71,7 @@ export const NEXT_GOALS = Object.freeze([
   },
 ])
 
-export function createGoalState(overrides = {}) {
+export function createGoalState(overrides: Partial<GoalState> = {}): GoalState {
   return {
     dismissed: false,
     nextGoal: null,
@@ -45,17 +80,17 @@ export function createGoalState(overrides = {}) {
   }
 }
 
-export function chooseNextGoal(state, code) {
+export function chooseNextGoal(state: GoalState, code: string): GoalState {
   if (!NEXT_GOALS.some((g) => g.code === code)) return state
-  return { ...state, nextGoal: code }
+  return { ...state, nextGoal: code as NextGoal['code'] }
 }
 
-export function dismissGoal(state, dismissed = true) {
+export function dismissGoal(state: GoalState, dismissed = true): GoalState {
   return { ...state, dismissed: !!dismissed }
 }
 
-export function gridLookup(grid) {
-  if (typeof grid === 'function') return grid
+export function gridLookup(grid: unknown): ResourceAt {
+  if (typeof grid === 'function') return grid as ResourceAt
   if (!Array.isArray(grid)) return () => 0
   const side = 2 * WORLD_RADIUS + 1
   return (x, z) => {
@@ -67,12 +102,12 @@ export function gridLookup(grid) {
   }
 }
 
-const positionKey = (x, z) => `${x},${z}`
-const parseKey = (key) => {
+const positionKey = (x: number, z: number) => `${x},${z}`
+const parseKey = (key: unknown): Point => {
   const [x, z] = String(key).split(',').map(Number)
   return { x, z }
 }
-const distanceSq = (a, b) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2
+const distanceSq = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.z - b.z) ** 2
 
 export function findNearestResource({
   resourceAt,
@@ -81,13 +116,21 @@ export function findNearestResource({
   from = { x: 0, z: 8 },
   resources = [1, 5],
   radius = WORLD_RADIUS,
-  skip = new Set(),
-} = {}) {
+  skip = new Set<string>(),
+}: {
+  resourceAt?: ResourceAt | null
+  cleared?: Iterable<string>
+  buildings?: Record<string, unknown>
+  from?: Point
+  resources?: number | readonly number[]
+  radius?: number
+  skip?: Iterable<string>
+} = {}): ResourceTile | null {
   const clearedSet = cleared instanceof Set ? cleared : new Set(cleared)
   const skipSet = skip instanceof Set ? skip : new Set(skip)
-  const isWanted = (r) =>
+  const isWanted = (r: number) =>
     Array.isArray(resources) ? resources.includes(r) : resources === r
-  let best = null
+  let best: { x: number; z: number; d2: number; resource: number } | null = null
   const minX = Math.max(-WORLD_RADIUS, from.x - radius)
   const maxX = Math.min(WORLD_RADIUS, from.x + radius)
   const minZ = Math.max(-WORLD_RADIUS, from.z - radius)
@@ -124,7 +167,14 @@ export function findStarterAlternative({
   from = { x: 0, z: 8 },
   nearRadius = 14,
   worldRadius = WORLD_RADIUS,
-} = {}) {
+}: {
+  resourceAt?: ResourceAt | null
+  cleared?: Iterable<string>
+  buildings?: Record<string, unknown>
+  from?: Point
+  nearRadius?: number
+  worldRadius?: number
+} = {}): StarterAlternative {
   const near = findNearestResource({
     resourceAt,
     cleared,
@@ -162,8 +212,20 @@ export function findStarterAlternative({
   }
 }
 
-function historyStats(history = [], pk) {
-  const stats = {
+interface HistoryStats {
+  woodGathered: number
+  fiberGathered: number
+  planksCrafted: number
+  hutsBuilt: number
+  farmBuilt: number
+  tradesPosted: number
+  designsPublished: number
+  millBuilt?: number
+  harvests?: number
+}
+
+function historyStats(history: readonly HistoryEntry[] = [], pk: string | null | undefined): HistoryStats {
+  const stats: HistoryStats = {
     woodGathered: 0,
     fiberGathered: 0,
     planksCrafted: 0,
@@ -207,6 +269,17 @@ export function starterGoalModel({
   resourceAt = null,
   cleared = [],
   nearRadius = 14,
+}: {
+  bag?: Record<string, number>
+  realm?: string
+  homes?: Record<string, unknown>
+  buildings?: Record<string, { kind?: string; by?: string }>
+  history?: readonly HistoryEntry[]
+  pk?: string | null
+  position?: Point
+  resourceAt?: ResourceAt | null
+  cleared?: Iterable<string>
+  nearRadius?: number
 } = {}) {
   const stats = historyStats(history, pk)
   const wood = bag.wood || 0
@@ -226,7 +299,7 @@ export function starterGoalModel({
         ? 'build_hut'
         : 'complete'
   const readyToBuild = plank >= 2 && stone >= 2
-  let alternative = null
+  let alternative: StarterAlternative | null = null
   if (step === 'gather_wood' && resourceAt) {
     alternative = findStarterAlternative({
       resourceAt,
@@ -263,10 +336,10 @@ export function starterGoalModel({
   }
 }
 
-export function parsePositionKey(key) {
+export function parsePositionKey(key: unknown): Point {
   return parseKey(key)
 }
 
-export function distanceBetween(a, b) {
+export function distanceBetween(a: Point, b: Point): number {
   return Math.round(Math.sqrt(distanceSq(a, b)) * 100) / 100
 }

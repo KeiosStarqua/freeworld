@@ -2,6 +2,7 @@
 // transmits automatically; callers must present an explicit local export.
 import { assertExactKeys, isPlainObject, requireText, SafetyError, utf8Bytes } from './text.ts'
 import { CATEGORIES, REASON_CODES } from './moderation.ts'
+import type { ModerationCategory } from './moderation.ts'
 
 export const MAX_REPORT_BYTES = 16384
 const HEX64 = /^[0-9a-f]{64}$/
@@ -17,7 +18,16 @@ const SENSITIVE_PATTERNS = [
   /\b(?:\d{1,3}\.){3}\d{1,3}\b/,
 ]
 
-export function createLocalReport(input) {
+export interface LocalReport {
+  version: 1
+  reporterPk: string
+  category: ModerationCategory
+  reasonCode: string
+  subjectId: string
+  details: string
+}
+
+export function createLocalReport(input: unknown): LocalReport {
   assertExactKeys(
     input,
     ['version', 'reporterPk', 'category', 'reasonCode', 'subjectId', 'details'],
@@ -27,8 +37,9 @@ export function createLocalReport(input) {
   if (typeof input.reporterPk !== 'string' || !HEX64.test(input.reporterPk)) {
     throw new SafetyError('BAD_REPORTER', 'Expected 64-hex reporter public ID')
   }
-  if (!CATEGORIES.includes(input.category)) throw new SafetyError('BAD_CATEGORY', 'Unknown category')
-  if (!REASON_CODES[input.category].includes(input.reasonCode)) {
+  const category = input.category as ModerationCategory
+  if (!CATEGORIES.includes(category)) throw new SafetyError('BAD_CATEGORY', 'Unknown category')
+  if (!(REASON_CODES[category] as readonly unknown[]).includes(input.reasonCode)) {
     throw new SafetyError('BAD_REASON', 'Reason code does not match category')
   }
   const subjectId = requireText(input.subjectId, { maxChars: 128, maxBytes: 256 })
@@ -38,20 +49,20 @@ export function createLocalReport(input) {
   return {
     version: 1,
     reporterPk: input.reporterPk,
-    category: input.category,
-    reasonCode: input.reasonCode,
+    category,
+    reasonCode: input.reasonCode as string,
     subjectId,
     details,
   }
 }
 
-export function redactValue(value) {
+export function redactValue(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(redactValue)
   if (!isPlainObject(value)) {
     if (typeof value === 'string' && SENSITIVE_PATTERNS.some((re) => re.test(value))) return '[redacted]'
     return value
   }
-  const out = {}
+  const out: Record<string, unknown> = {}
   for (const [key, item] of Object.entries(value)) {
     if (SENSITIVE_KEY.test(key)) continue
     if (typeof item === 'string' && SENSITIVE_PATTERNS.some((re) => re.test(item))) continue
@@ -61,7 +72,10 @@ export function redactValue(value) {
 }
 
 // Redacted by default: free-text details, reporter ID and evidence are omitted.
-export function exportReport(report, { redact = true, includeDetails = false } = {}) {
+export function exportReport(
+  report: unknown,
+  { redact = true, includeDetails = false }: { redact?: boolean; includeDetails?: boolean } = {},
+): string {
   const local = createLocalReport(report)
   const payload = redact
     ? {
@@ -85,18 +99,18 @@ export function exportReport(report, { redact = true, includeDetails = false } =
   return json
 }
 
-export function containsSensitiveData(value) {
-  const text = typeof value === 'string' ? value : JSON.stringify(value)
+export function containsSensitiveData(value: unknown): boolean {
+  const text = typeof value === 'string' ? value : (JSON.stringify(value) ?? '')
   return SENSITIVE_PATTERNS.some((re) => re.test(text)) || /"(?:traveler|privateKey|cookie|session|report|telemetry)"\s*:/.test(text)
 }
 
 // Public atlas export is a whitelist: only domain and validated events survive.
-export function sanitizeMapExport(data) {
+export function sanitizeMapExport(data: unknown): string {
   const parsed = typeof data === 'string' ? JSON.parse(data) : data
   if (!isPlainObject(parsed)) throw new SafetyError('BAD_MAP', 'Expected an atlas export object')
   const domain = requireText(parsed.domain, { maxChars: 128, maxBytes: 256 })
   if (!Array.isArray(parsed.events)) throw new SafetyError('BAD_MAP', 'Expected an events array')
-  const events = parsed.events.map((event) => {
+  const events = parsed.events.map((event: unknown) => {
     if (!isPlainObject(event)) throw new SafetyError('BAD_MAP', 'Expected an event object')
     return {
       m: requireText(event.m, { maxChars: 2048, maxBytes: 2048 }),

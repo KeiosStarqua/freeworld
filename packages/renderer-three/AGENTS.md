@@ -6,20 +6,21 @@ P12 rendering optimization and governance helpers: 16 x 16 static chunks, tile d
 
 ## Ownership
 
-- `chunks.js` — pure world/chunk math (`floor((tile + 72) / 16)`) and seam invalidation.
-- `worldDiff.js` — changed tile IDs and stable revisions (no full world JSON stringify).
-- `instanceIndex.js` — key/index lookup with swap-delete and moved-index update.
-- `lod.js` — full/simplified/impostor tiers with 2-tile hysteresis.
-- `scheduler.js` — generator time slicer (`maxSliceMs`) and per-frame allocation budget.
-- `quality.js` — 120-frame quality governor, ordering and manual override.
-- `resources.js` — owned GPU resource disposal tracker.
-- `stats.js` — frame-time ring buffer and nearest-rank percentiles.
-- `accessibility.js` — remappable keymap, reduced motion preference, 44 CSS px touch target helper.
-- `chunkRenderer.js` — Three.js per shape/material/chunk instanced buffers reusing mesh capacity.
+- `chunks.ts` — pure world/chunk math (`floor((tile + 72) / 16)`) and seam invalidation.
+- `worldDiff.ts` — changed tile IDs and stable revisions (no full world JSON stringify).
+- `instanceIndex.ts` — key/index lookup with swap-delete and moved-index update.
+- `lod.ts` — full/simplified/impostor tiers with 2-tile hysteresis.
+- `scheduler.ts` — generator time slicer (`maxSliceMs`) and per-frame allocation budget.
+- `quality.ts` — 120-frame quality governor, ordering and manual override.
+- `resources.ts` — owned GPU resource disposal tracker.
+- `stats.ts` — frame-time ring buffer and nearest-rank percentiles.
+- `accessibility.ts` — remappable keymap, reduced motion preference, 44 CSS px touch target helper.
+- `chunkRenderer.ts` — Three.js per shape/material/chunk instanced buffers reusing mesh capacity.
 
 ## Local Contracts
 
 - Pure modules (`chunks`, `worldDiff`, `instanceIndex`, `lod`, `scheduler`, `quality`, `resources`, `stats`, `accessibility`) must not import Three.js or DOM globals so Node tests can import them.
+- `src/render/*.ts` is strictly typed (zero tsc errors; erasable syntax, explicit class fields). Public shapes are exported interfaces (`QualityLevel`, `QualityChange`, `KeyBindings`, `FrameSummary`, `SliceTask`, `ChunkRendererOptions`, `ChunkRendererStats`, `BatchEntry`, ...). `ChunkBucket` casts art's `geometries`/`materials` tables to `Record<string, ...|undefined>` because unknown buckets throw at runtime.
 - `ChunkRenderer` never disposes shared `geometries`/`materials` from `art.js`; only per-chunk InstancedMesh buffers.
 - LOD/quality/foliage changes must never alter collision, resource availability, selections or gameplay state.
 - No dynamic code evaluation or external assets; bundled by esbuild into the standalone/hosted CSP builds.
