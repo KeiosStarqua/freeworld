@@ -2,11 +2,11 @@
 // Driven by scripts/freenet/test-chat-node.sh: FW_PORT, bin/worldchat.* published.
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { openTransport } from '../../packages/freenet-client/src/network.js'
-import { newIdentity } from '../../packages/wasm-bindings/src/core.js'
+import { openTransport } from '../../packages/freenet-client/src/network.ts'
+import { newIdentity } from '../../packages/wasm-bindings/src/core.ts'
 import {
   ChatChannel, WORLD_ROOM, WorldChatTransport, chatContext, signChat,
-} from '../../packages/chat-client/src/index.js'
+} from '../../packages/chat-client/src/index.ts'
 
 const key = fs.readFileSync('artifacts/keys/worldchat.id', 'utf8').trim()
 const url = 'ws://127.0.0.1:' + process.env.FW_PORT + '/v1/contract/command'

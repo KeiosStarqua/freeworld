@@ -9,7 +9,7 @@ import {
   Reconciler,
   packetCost,
   planBatches,
-} from '../../packages/freenet-client/src/batch.js'
+} from '../../packages/freenet-client/src/batch.ts'
 
 function packet(i) {
   return {

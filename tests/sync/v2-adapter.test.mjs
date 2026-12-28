@@ -13,7 +13,7 @@ import {
   V2SyncUnavailableError,
   createV1SyncAdapter,
   createV2SyncAdapter,
-} from '../../packages/world-client/src/sync/v2-adapter.js'
+} from '../../packages/world-client/src/sync/v2-adapter.ts'
 
 const fixture = JSON.parse(
   fs.readFileSync(path.resolve('tests/fixtures/v2/profile.json'), 'utf8'),

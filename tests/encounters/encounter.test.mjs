@@ -10,13 +10,13 @@ import test from 'node:test'
 import { testIdentity } from '../fixtures/identity.mjs'
 import {
   ACTION_COST, MotionError, MotionWorld, checkInteraction, findRoute,
-} from '../../packages/motion/src/index.js'
+} from '../../packages/motion/src/index.ts'
 import {
   ACCOUNT, accountBalance, assertConservation, ensurePlayer, grantSourceReward,
   mintGenesis, newEconomy, sourceReceiptBody, verifyOperatorTick,
 } from '../economy/economy.mjs'
 import { canonicalJson as codecCanonicalJson } from '../v2/codec.mjs'
-import { projectItem } from '../../packages/safety/src/index.js'
+import { projectItem } from '../../packages/safety/src/index.ts'
 import {
   ASSIST_BONUS, CONTENT_SCHEMA, ENCOUNTER_FORMAT_VERSION, ENCOUNTER_STATE_FIELDS,
   EncounterBook, EncounterError, MAX_PARTY, MEND_HEAL, NATIVE_ASSETS, PLAYER_ATTACK,
@@ -26,7 +26,7 @@ import {
   resolveTurn, rewardId, sha256Hex, simulateFramePolling, snapshotEncounter,
   restoreEncounter, strikeDamage, validateEntryPath, validateNpcInteraction,
   validateRegistry,
-} from '../../packages/encounters/src/index.js'
+} from '../../packages/encounters/src/index.ts'
 
 const WRITE = process.env.P10_WRITE_EVIDENCE === '1'
 const evidenceDir = path.resolve('verification/evidence/P10')

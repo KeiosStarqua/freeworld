@@ -1,7 +1,7 @@
 // Create an isolated contract instance without overwriting the shipped world.
 import fs from 'node:fs'
 import { execFileSync } from 'node:child_process'
-import { createEngine } from '../../packages/wasm-bindings/src/core.js'
+import { createEngine } from '../../packages/wasm-bindings/src/core.ts'
 const [name, seed = '7351', rate = '1', water = '2', land = 'town'] =
   process.argv.slice(2)
 if (!name || !/^[a-z0-9-]{1,24}$/.test(name))

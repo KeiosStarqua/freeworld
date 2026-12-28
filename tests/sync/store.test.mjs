@@ -3,8 +3,8 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { createFakeIndexedDB } from './fake-indexeddb.mjs'
 import { MockContractWorld, v1PacketId } from './mock-world.mjs'
-import { session } from '../../packages/world-client/src/store.js'
-import { restore } from '../../packages/identity/src/passport.js'
+import { session } from '../../packages/world-client/src/store.ts'
+import { restore } from '../../packages/identity/src/passport.ts'
 
 const domain = 'freeworld/v1/archipelago'
 const engineWasm = fs.readFileSync('artifacts/wasm/engine.wasm')
@@ -333,8 +333,8 @@ test('switch identities and duplicate notifications: new acts use new author, hi
   const world = new MockContractWorld()
   const win = makeWindow()
   const { testIdentity } = await import('../fixtures/identity.mjs')
-  const { backup } = await import('../../packages/identity/src/passport.js')
-  const { sign } = await import('../../packages/wasm-bindings/src/core.js')
+  const { backup } = await import('../../packages/identity/src/passport.ts')
+  const { sign } = await import('../../packages/wasm-bindings/src/core.ts')
   const first = await testIdentity('p04/switch/first')
   const second = await testIdentity('p04/switch/second')
   const password = 'switch identity passphrase'
@@ -378,8 +378,8 @@ test('inject a parent after saving an orphan: signed orphan is recovered and app
   const world = new MockContractWorld()
   const win = makeWindow()
   const { testIdentity } = await import('../fixtures/identity.mjs')
-  const { sign } = await import('../../packages/wasm-bindings/src/core.js')
-  const { authenticatedId } = await import('../../packages/freenet-client/src/packet.js')
+  const { sign } = await import('../../packages/wasm-bindings/src/core.ts')
+  const { authenticatedId } = await import('../../packages/freenet-client/src/packet.ts')
   const alice = await testIdentity('p04/orphan/parent')
   const bob = await testIdentity('p04/orphan/child')
   const parent = await sign(alice, domain, 'haven', 'root', { Name: 'Parent' })

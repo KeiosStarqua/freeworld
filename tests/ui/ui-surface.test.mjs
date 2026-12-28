@@ -1,12 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { STRINGS } from '../../packages/ui/src/strings.js'
+import { STRINGS } from '../../packages/ui/src/strings.ts'
 
 const html = fs.readFileSync('apps/web/index.html', 'utf8')
 const css = fs.readFileSync('apps/web/src/styles/world.css', 'utf8')
 const main = fs.readFileSync('apps/web/src/main.js', 'utf8')
-const adapter = fs.readFileSync('packages/ui/src/adapter.js', 'utf8')
+const adapter = fs.readFileSync('packages/ui/src/adapter.ts', 'utf8')
 
 test('HTML/CSS surface carries P12/P13 accessibility hooks and preserves v1 selectors', () => {
   assert.ok(html.includes('tabindex="0"'))

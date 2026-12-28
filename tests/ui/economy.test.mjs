@@ -5,8 +5,8 @@ import {
   inventoryProjection,
   marketPostingState,
   projectListings,
-} from '../../packages/ui/src/economy.js'
-import { createPreferences } from '../../packages/safety/src/index.js'
+} from '../../packages/ui/src/economy.ts'
+import { createPreferences } from '../../packages/safety/src/index.ts'
 
 const pk = 'a'.repeat(64)
 const other = 'b'.repeat(64)

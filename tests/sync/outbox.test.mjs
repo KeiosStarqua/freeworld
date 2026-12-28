@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { Outbox, OutboxTransitionError } from '../../packages/world-client/src/sync/outbox.js'
-import { authenticatedId } from '../../packages/freenet-client/src/packet.js'
+import { Outbox, OutboxTransitionError } from '../../packages/world-client/src/sync/outbox.ts'
+import { authenticatedId } from '../../packages/freenet-client/src/packet.ts'
 
 function memoryStorage() {
   const packets = new Map()

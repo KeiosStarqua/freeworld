@@ -16,7 +16,7 @@ import {
   recallLanding, restOpen, routeFromDirections, routeStepCount, simulatePrediction,
   spendAction, spendMovement, stewarded, stepCost, validateRoute,
   validateSpatialIntent, validateStep, worldFromRealm,
-} from '../../packages/motion/src/index.js'
+} from '../../packages/motion/src/index.ts'
 
 const PK = 'a'.repeat(64)
 const PROFILE = { seed: 7351, yield_rate: 1, grow: 2, commons: false }

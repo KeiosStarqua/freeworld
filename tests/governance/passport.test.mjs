@@ -10,7 +10,7 @@ import { testIdentity } from '../fixtures/identity.mjs'
 import {
   backup, backupReminder, cancelRestore, confirmRestore, restore, stageRestore,
   TRAVELER_SAFETY_NOTICE, validateTravelerFile,
-} from '../../packages/identity/src/passport.js'
+} from '../../packages/identity/src/passport.ts'
 
 const writeEvidence = process.env.P07_WRITE_EVIDENCE === '1'
 const evidenceDir = path.resolve('verification/evidence/P07')

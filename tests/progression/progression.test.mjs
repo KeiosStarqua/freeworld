@@ -17,7 +17,7 @@ import {
 } from '../economy/economy.mjs'
 import {
   EncounterBook, journalEntry as encounterJournalEntry, validateRegistry as validateEncounterRegistry,
-} from '../../packages/encounters/src/index.js'
+} from '../../packages/encounters/src/index.ts'
 import {
   MAX_LEVEL, MAX_XP, PROGRESSION_STATE_FIELDS, ProgressionError,
   advanceSeason, applyEffect, applyEncounterOutcome, cancelProjectStage,

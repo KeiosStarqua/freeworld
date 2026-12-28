@@ -6,18 +6,18 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { session } from '../../packages/world-client/src/store.js'
-import { createActionAdapter } from '../../packages/ui/src/adapter.js'
+import { session } from '../../packages/world-client/src/store.ts'
+import { createActionAdapter } from '../../packages/ui/src/adapter.ts'
 import {
   SelectionGuard,
   confirmIdentity,
   createDraftStore,
   createIdentityGate,
-} from '../../packages/ui/src/machine.js'
+} from '../../packages/ui/src/machine.ts'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { MockContractWorld } from '../sync/mock-world.mjs'
 import { testIdentity } from '../fixtures/identity.mjs'
-import { sign } from '../../packages/wasm-bindings/src/core.js'
+import { sign } from '../../packages/wasm-bindings/src/core.ts'
 
 const domain = 'freeworld/v1/archipelago'
 const wasmBytes = fs.readFileSync('artifacts/wasm/engine.wasm')

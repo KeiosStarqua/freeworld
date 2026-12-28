@@ -16,7 +16,7 @@ import {
 } from '../../tests/fixtures/workloads.mjs'
 import { projectionCounts, projectionDigests, sha256Hex } from '../../tests/fixtures/canonical.mjs'
 import { testIdentity } from '../../tests/fixtures/identity.mjs'
-import { sign } from '../../packages/wasm-bindings/src/core.js'
+import { sign } from '../../packages/wasm-bindings/src/core.ts'
 
 function arg(name, fallback) {
   const i = process.argv.indexOf(`--${name}`)

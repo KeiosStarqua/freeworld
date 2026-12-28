@@ -5,8 +5,8 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { MockContractWorld } from '../sync/mock-world.mjs'
-import { session } from '../../packages/world-client/src/store.js'
-import { LocalChatTransport } from '../../packages/chat-client/src/index.js'
+import { session } from '../../packages/world-client/src/store.ts'
+import { LocalChatTransport } from '../../packages/chat-client/src/index.ts'
 
 const domain = 'freeworld/v1/archipelago'
 const wasmBytes = fs.readFileSync('artifacts/wasm/engine.wasm')

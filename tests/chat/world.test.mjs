@@ -2,13 +2,13 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { newIdentity } from '../../packages/wasm-bindings/src/core.js'
-import { session } from '../../packages/world-client/src/store.js'
+import { newIdentity } from '../../packages/wasm-bindings/src/core.ts'
+import { session } from '../../packages/world-client/src/store.ts'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { MockContractWorld } from '../sync/mock-world.mjs'
 import {
   ChatChannel, ChatError, WORLD_ROOM, WorldChatTransport, chatContext, signChat,
-} from '../../packages/chat-client/src/index.js'
+} from '../../packages/chat-client/src/index.ts'
 
 const ctx = chatContext(WORLD_ROOM)
 const until = async (fn, label = 'condition') => {

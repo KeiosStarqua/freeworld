@@ -1,13 +1,13 @@
-import { session } from '../../../packages/world-client/src/store.js'
-import { createScene } from '../../../packages/renderer-three/src/scene.js'
-import { newIdentity } from '../../../packages/wasm-bindings/src/core.js'
+import { session } from '../../../packages/world-client/src/store.ts'
+import { createScene } from '../../../packages/renderer-three/src/scene.ts'
+import { newIdentity } from '../../../packages/wasm-bindings/src/core.ts'
 import { tabs, icon } from './icons.js'
-import { styles } from '../../../packages/renderer-three/src/art.js'
+import { styles } from '../../../packages/renderer-three/src/art.ts'
 import {
   loadKeymap,
   saveKeymap,
   prefersReducedMotion,
-} from '../../../packages/renderer-three/src/render/accessibility.js'
+} from '../../../packages/renderer-three/src/render/accessibility.ts'
 import {
   CATEGORIES,
   createLocalReport,
@@ -17,15 +17,15 @@ import {
   reasonCodesFor,
   travelerLabel,
   validateMapImport,
-} from '../../../packages/safety/src/index.js'
-import { backupReminder } from '../../../packages/identity/src/passport.js'
-import { ChatError, MAX_CHAT_CHARS, chatReportInput } from '../../../packages/chat-client/src/index.js'
+} from '../../../packages/safety/src/index.ts'
+import { backupReminder } from '../../../packages/identity/src/passport.ts'
+import { ChatError, MAX_CHAT_CHARS, chatReportInput } from '../../../packages/chat-client/src/index.ts'
 import {
   LOCALES,
   normalizeLocale,
   t,
   translateError,
-} from '../../../packages/ui/src/strings.js'
+} from '../../../packages/ui/src/strings.ts'
 import {
   SelectionGuard,
   confirmIdentity,
@@ -35,7 +35,7 @@ import {
   journeyReduce,
   resetProfileScopedUi,
   spendingAllowed,
-} from '../../../packages/ui/src/machine.js'
+} from '../../../packages/ui/src/machine.ts'
 import {
   NEXT_GOALS,
   chooseNextGoal,
@@ -43,25 +43,25 @@ import {
   dismissGoal,
   gridLookup,
   starterGoalModel,
-} from '../../../packages/ui/src/goals.js'
-import { detectCorrections } from '../../../packages/ui/src/corrections.js'
+} from '../../../packages/ui/src/goals.ts'
+import { detectCorrections } from '../../../packages/ui/src/corrections.ts'
 import {
   inventoryProjection,
   marketPostingState,
   projectListings,
   toolSummaries,
-} from '../../../packages/ui/src/economy.js'
+} from '../../../packages/ui/src/economy.ts'
 import {
   firstSessionSteps,
   projectProgression,
-} from '../../../packages/ui/src/progression.js'
+} from '../../../packages/ui/src/progression.ts'
 import {
   EncounterPreview,
   encountersForRealm,
   loadEncounterRegistry,
   npcProjection,
-} from '../../../packages/ui/src/encounters.js'
-import { createActionAdapter } from '../../../packages/ui/src/adapter.js'
+} from '../../../packages/ui/src/encounters.ts'
+import { createActionAdapter } from '../../../packages/ui/src/adapter.ts'
 import seasonsRaw from '../../../content/seasons/registry.json' with { type: 'json' }
 import encountersRaw from '../../../content/encounters/registry.json' with { type: 'json' }
 import reedRaw from '../../../examples/Reed-Landing.json' with { type: 'json' }

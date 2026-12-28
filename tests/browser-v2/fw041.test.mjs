@@ -4,21 +4,21 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { session } from '../../packages/world-client/src/store.js'
-import { createEngine } from '../../packages/wasm-bindings/src/core.js'
-import { createActionAdapter } from '../../packages/ui/src/adapter.js'
+import { session } from '../../packages/world-client/src/store.ts'
+import { createEngine } from '../../packages/wasm-bindings/src/core.ts'
+import { createActionAdapter } from '../../packages/ui/src/adapter.ts'
 import {
   SelectionGuard,
   confirmIdentity,
   createDraftStore,
   createIdentityGate,
-} from '../../packages/ui/src/machine.js'
+} from '../../packages/ui/src/machine.ts'
 import {
   findStarterAlternative,
   gridLookup,
   starterGoalModel,
-} from '../../packages/ui/src/goals.js'
-import { MotionWorld, findRoute } from '../../packages/motion/src/index.js'
+} from '../../packages/ui/src/goals.ts'
+import { MotionWorld, findRoute } from '../../packages/motion/src/index.ts'
 import { createFakeIndexedDB } from '../sync/fake-indexeddb.mjs'
 import { testIdentity } from '../fixtures/identity.mjs'
 

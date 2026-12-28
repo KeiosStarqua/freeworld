@@ -43,7 +43,7 @@ const world = {
 }
 const cacheKey = JSON.stringify([world.cleared, world.buildings, world.notes, [2, 7]])
 const hotspotLines = {
-  'packages/renderer-three/src/scene.js (pre-P12)': [
+  'packages/renderer-three/src/scene.ts (pre-P12)': [
     'set(): JSON.stringify([w.cleared, w.buildings, w.notes, home]) on every view update',
     'set(): populate() rebuilds all nearby scenery synchronously on any world edit',
     'populate(): scans all 145x145 tiles per call, four fresh Batch collectors, one InstancedMesh per shape/material',
@@ -53,7 +53,7 @@ const hotspotLines = {
     'displayPeers(): new T.Vector3 per peer per frame; dispose materials only, no resource registry',
     'draw(): no context-loss handlers; no chunk invalidation counters; no LOD hysteresis',
   ],
-  'packages/renderer-three/src/art.js (pre-P12)': [
+  'packages/renderer-three/src/art.ts (pre-P12)': [
     'Batch.add(): creates a new InstancedMesh every add; no buffer reuse or per-chunk buckets',
     'Batch.put(): allocates a Matrix4 clone + Color per instance',
     'traveller(): allocates a new MeshStandardMaterial per body part',

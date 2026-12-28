@@ -7,9 +7,9 @@ import {
   missingKeys,
   t,
   translateError,
-} from '../../packages/ui/src/strings.js'
-import { eventsFromHistory, levelForXp, projectProgression } from '../../packages/ui/src/progression.js'
-import { EncounterPreview, loadEncounterRegistry } from '../../packages/ui/src/encounters.js'
+} from '../../packages/ui/src/strings.ts'
+import { eventsFromHistory, levelForXp, projectProgression } from '../../packages/ui/src/progression.ts'
+import { EncounterPreview, loadEncounterRegistry } from '../../packages/ui/src/encounters.ts'
 import fs from 'node:fs'
 
 test('English and Vietnamese string tables stay in lockstep with no raw machine codes in UI copy', () => {

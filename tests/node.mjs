@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
-import { connect } from '../packages/freenet-client/src/network.js'
-import { newIdentity, sign, createEngine } from '../packages/wasm-bindings/src/core.js'
+import { connect } from '../packages/freenet-client/src/network.ts'
+import { newIdentity, sign, createEngine } from '../packages/wasm-bindings/src/core.ts'
 const domain = fs.readFileSync('artifacts/genesis/atlas', 'utf8'),
   key = fs.readFileSync('artifacts/keys/key', 'utf8').trim()
 const url = 'ws://127.0.0.1:' + process.env.FW_PORT + '/v1/contract/command'

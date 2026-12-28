@@ -1,7 +1,7 @@
 // Deterministic synthetic workloads for P01. Packets are regenerated from fixed
 // test-only identities and action recipes; no private key material is stored.
 import fs from 'node:fs'
-import { sign } from '../../packages/wasm-bindings/src/core.js'
+import { sign } from '../../packages/wasm-bindings/src/core.ts'
 import { testIdentities, packetId } from './identity.mjs'
 import { sha256Hex } from './canonical.mjs'
 

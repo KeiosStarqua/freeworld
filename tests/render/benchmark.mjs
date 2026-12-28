@@ -13,13 +13,13 @@ import {
   parseChunkId,
   tileKey,
   tileToChunk,
-} from '../../packages/renderer-three/src/render/chunks.js'
-import { WorldDiffTracker } from '../../packages/renderer-three/src/render/worldDiff.js'
-import { ChunkRenderer } from '../../packages/renderer-three/src/render/chunkRenderer.js'
-import { Batch } from '../../packages/renderer-three/src/art.js'
-import { ResourceTracker } from '../../packages/renderer-three/src/render/resources.js'
-import { FrameStats } from '../../packages/renderer-three/src/render/stats.js'
-import { TOUCH_TARGET_MIN_CSS_PX } from '../../packages/renderer-three/src/render/accessibility.js'
+} from '../../packages/renderer-three/src/render/chunks.ts'
+import { WorldDiffTracker } from '../../packages/renderer-three/src/render/worldDiff.ts'
+import { ChunkRenderer } from '../../packages/renderer-three/src/render/chunkRenderer.ts'
+import { Batch } from '../../packages/renderer-three/src/art.ts'
+import { ResourceTracker } from '../../packages/renderer-three/src/render/resources.ts'
+import { FrameStats } from '../../packages/renderer-three/src/render/stats.ts'
+import { TOUCH_TARGET_MIN_CSS_PX } from '../../packages/renderer-three/src/render/accessibility.ts'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const fixture = JSON.parse(

@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
-import { createEngine, newIdentity, sign } from '../packages/wasm-bindings/src/core.js'
-import { backup, restore } from '../packages/identity/src/passport.js'
+import { createEngine, newIdentity, sign } from '../packages/wasm-bindings/src/core.ts'
+import { backup, restore } from '../packages/identity/src/passport.ts'
 const domain = fs.readFileSync('artifacts/genesis/atlas', 'utf8')
 const wasm = fs.readFileSync('artifacts/wasm/engine.wasm')
 const alice = await newIdentity(),

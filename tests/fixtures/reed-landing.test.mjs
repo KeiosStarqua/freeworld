@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import fs from 'node:fs'
-import { createEngine, sign } from '../../packages/wasm-bindings/src/core.js'
+import { createEngine, sign } from '../../packages/wasm-bindings/src/core.ts'
 import { testIdentity, packetId } from './identity.mjs'
 import { projectionCounts, projectionDigests, sha256Hex } from './canonical.mjs'
 import { DOMAIN, generateWorkload, MIX_COUNTS, MIX_PATTERN } from './workloads.mjs'

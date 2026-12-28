@@ -7,12 +7,12 @@ import {
   openDurableStorage,
   v2DatabaseName,
   volatileStorage,
-} from '../../packages/world-client/src/sync/storage.js'
+} from '../../packages/world-client/src/sync/storage.ts'
 import {
   WriterCoordinator,
   WriterUnavailableError,
-} from '../../packages/world-client/src/sync/coordination.js'
-import { authenticatedId } from '../../packages/freenet-client/src/packet.js'
+} from '../../packages/world-client/src/sync/coordination.ts'
+import { authenticatedId } from '../../packages/freenet-client/src/packet.ts'
 
 const packet = {
   m: '["freeworld/v1/weak/x","' + 'a'.repeat(64) + '","haven","root",{"Name":"A"}]',

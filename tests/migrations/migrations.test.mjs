@@ -9,7 +9,7 @@ import path from 'node:path'
 import test from 'node:test'
 import zlib from 'node:zlib'
 import { testIdentity } from '../fixtures/identity.mjs'
-import { sign as signV1 } from '../../packages/wasm-bindings/src/core.js'
+import { sign as signV1 } from '../../packages/wasm-bindings/src/core.ts'
 import {
   canonicalJson, sha256Hex, intentDomain, profileIdOf,
   validateProfile, P09Error,
@@ -55,7 +55,7 @@ import {
 import {
   EncounterBook, validateRegistry as validateEncounterRegistry, snapshotEncounter,
   restoreEncounter, journalEntry as encounterJournalEntry, snapshotFields as encounterSnapshotFields,
-} from '../../packages/encounters/src/index.js'
+} from '../../packages/encounters/src/index.ts'
 import {
   PROGRESSION_STATE_FIELDS, createProgression, validateContent as validateProgressionContent,
   snapshotProgression, restoreProgression, applyEffect, applyEncounterOutcome,

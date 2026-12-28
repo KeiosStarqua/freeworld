@@ -2,7 +2,7 @@
 // browser compositor is started: memory measurements cover this Node process only.
 import fs from 'node:fs'
 import crypto from 'node:crypto'
-import { sign } from '../../packages/wasm-bindings/src/core.js'
+import { sign } from '../../packages/wasm-bindings/src/core.ts'
 import { createInstrumentedEngine } from './instrumented-engine.mjs'
 import { testIdentities } from '../fixtures/identity.mjs'
 

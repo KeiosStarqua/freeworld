@@ -1,6 +1,6 @@
 // Generate a public, optional village from real signed actions with a disposable builder.
 import fs from 'node:fs'
-import { createEngine, newIdentity, sign } from '../../packages/wasm-bindings/src/core.js'
+import { createEngine, newIdentity, sign } from '../../packages/wasm-bindings/src/core.ts'
 const domain = fs.readFileSync('artifacts/genesis/atlas', 'utf8')
 const call = await createEngine(fs.readFileSync('artifacts/wasm/engine.wasm'), domain)
 const builder = await newIdentity()

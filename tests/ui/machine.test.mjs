@@ -11,8 +11,8 @@ import {
   resetIdentityGate,
   resetProfileScopedUi,
   spendingAllowed,
-} from '../../packages/ui/src/machine.js'
-import { createActionAdapter } from '../../packages/ui/src/adapter.js'
+} from '../../packages/ui/src/machine.ts'
+import { createActionAdapter } from '../../packages/ui/src/adapter.ts'
 
 test('journey machine requires profile selection and confirmation before spending', () => {
   let s = createJourneyState({ profileKind: 'solo' })

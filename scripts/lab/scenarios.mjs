@@ -10,8 +10,8 @@ import {
   durablePackets, durableRootV1, isPresencePacket, packetIdV1, parsePacketBody,
   sha256Hex, writeEvidenceJson, ENGINE_WASM, DOMAIN, CONTRACT_KEY,
 } from './cluster.mjs'
-import { connect } from '../../packages/freenet-client/src/network.js'
-import { sign, createEngine } from '../../packages/wasm-bindings/src/core.js'
+import { connect } from '../../packages/freenet-client/src/network.ts'
+import { sign, createEngine } from '../../packages/wasm-bindings/src/core.ts'
 import { testIdentity } from '../../tests/fixtures/identity.mjs'
 import { projectionDigests } from '../../tests/fixtures/canonical.mjs'
 

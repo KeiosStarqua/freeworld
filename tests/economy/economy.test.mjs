@@ -13,7 +13,7 @@ import {
   ACTION_COST, MAX_ACTION_POINTS, MotionError, MotionWorld, OPEN,
   currentPlayer, fullBudget, restOpen, spendAction, spendMovement,
   validateSpatialIntent,
-} from '../../packages/motion/src/index.js'
+} from '../../packages/motion/src/index.ts'
 import { TradeBook } from '../governance/governance.mjs'
 import {
   ACCOUNT, BUILTIN_RECIPES, CONSTRUCTION_COSTS, FARM_BASE_YIELD, FARM_MILL_BONUS,

@@ -3,17 +3,17 @@
 // fsync + atomic rename with one good predecessor.
 import fs from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
-import { connect } from '../../packages/freenet-client/src/network.js'
-import { createEngine } from '../../packages/wasm-bindings/src/core.js'
+import { connect } from '../../packages/freenet-client/src/network.ts'
+import { createEngine } from '../../packages/wasm-bindings/src/core.ts'
 import {
   atomicWriteFile,
   recoverPredecessor,
-} from '../../packages/world-client/src/sync/atomic-file.js'
+} from '../../packages/world-client/src/sync/atomic-file.ts'
 import {
   durableHostEvents,
   validateHostDomain,
   validateHostMap,
-} from '../../packages/world-client/src/sync/map-file.js'
+} from '../../packages/world-client/src/sync/map-file.ts'
 
 const root = (process.env.FW_RELEASE || '.') + '/'
 const domain = validateHostDomain(

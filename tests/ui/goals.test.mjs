@@ -1,15 +1,15 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import { createEngine } from '../../packages/wasm-bindings/src/core.js'
+import { createEngine } from '../../packages/wasm-bindings/src/core.ts'
 import {
   chooseNextGoal,
   createGoalState,
   findStarterAlternative,
   gridLookup,
   starterGoalModel,
-} from '../../packages/ui/src/goals.js'
-import { MotionWorld, findRoute } from '../../packages/motion/src/index.js'
+} from '../../packages/ui/src/goals.ts'
+import { MotionWorld, findRoute } from '../../packages/motion/src/index.ts'
 
 const pk = 'a'.repeat(64)
 

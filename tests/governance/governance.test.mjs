@@ -20,7 +20,7 @@ import {
   filterVisible, projectItem, projectView, reasonCodesFor, redactValue, renderProjectedText,
   sanitizeMapExport, searchItems, stripPersonalFields, travelerLabel, validateMapImport,
   validateModerationDecision, writeTextNode,
-} from '../../packages/safety/src/index.js'
+} from '../../packages/safety/src/index.ts'
 
 const fixtureDir = path.resolve('tests/fixtures/v2')
 const profileFixture = JSON.parse(fs.readFileSync(path.join(fixtureDir, 'profile.json'), 'utf8'))

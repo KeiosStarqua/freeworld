@@ -17,7 +17,7 @@ import {
   SWEEP_INTERVAL_MS,
   signPresence,
   verifyPresence,
-} from '../../packages/world-client/src/sync/presence.js'
+} from '../../packages/world-client/src/sync/presence.ts'
 
 const profileFixture = JSON.parse(
   fs.readFileSync(path.resolve('tests/fixtures/v2/profile.json'), 'utf8'),
