@@ -49,7 +49,7 @@ const npm = Object.entries(pkgLock.packages || {})
 const out = {
   schema: 'freeworld.sbom.inventory.v1',
   note: 'Offline lockfile/notice inventory only; advisory vulnerability audit was not run (offline BLOCKED).',
-  generatedBy: 'scripts/release/sbom.mjs',
+  generatedBy: 'scripts/release/sbom.ts',
   locks: {
     'package-lock.json': sha256('package-lock.json'),
     'Cargo.lock': sha256('Cargo.lock'),

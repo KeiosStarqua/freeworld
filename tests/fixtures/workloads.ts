@@ -2,8 +2,8 @@
 // test-only identities and action recipes; no private key material is stored.
 import fs from 'node:fs'
 import { sign } from '../../packages/wasm-bindings/src/core.ts'
-import { testIdentities, packetId } from './identity.mjs'
-import { sha256Hex } from './canonical.mjs'
+import { testIdentities, packetId } from './identity.ts'
+import { sha256Hex } from './canonical.ts'
 
 export const DOMAIN = fs.readFileSync('artifacts/genesis/atlas', 'utf8')
 export const WORKLOAD_KINDS = ['linear-name', 'branching-8', 'realistic-mix']

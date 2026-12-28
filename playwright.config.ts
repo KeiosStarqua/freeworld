@@ -65,9 +65,9 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Existing static server for artifacts/web; the preload maps its hardcoded 8080
-    // to the free port chosen above (serve.mjs does not read env/args yet).
-    command: 'node --import ./tests/e2e/serve-port.ts scripts/dev/serve.mjs',
+    // Static server reads FW_PORT and FW_WEB_DIR; set FW_WEB_DIR=artifacts/web-vite to
+    // run the same baseline specs against the React build (default: artifacts/web).
+    command: 'node scripts/dev/serve.ts',
     url: baseURL,
     reuseExistingServer: false,
     timeout: 60_000,
@@ -78,6 +78,7 @@ export default defineConfig({
         ),
       ) as Record<string, string>),
       FW_E2E_PORT: String(port),
+      FW_PORT: String(port),
     },
   },
 })

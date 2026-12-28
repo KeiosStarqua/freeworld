@@ -84,7 +84,7 @@ local-gate:
 release:
     bash scripts/release/build-clean.sh
     bash scripts/release/update-checksums.sh
-    node scripts/release/manifest.mjs
+    node scripts/release/manifest.ts
     bash scripts/release/verify-release.sh
 
 # Run the evidence gate for all profiles/tiers (expected NO-GO while blocked).

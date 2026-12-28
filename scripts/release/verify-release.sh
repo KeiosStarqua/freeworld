@@ -15,7 +15,7 @@ rm -f /tmp/fw-root-ck.$$
 if bash tools/verification/local-gate.sh >/tmp/fw-local-gate.$$ 2>&1; then ok "P00 local gate"; else cat /tmp/fw-local-gate.$$; bad "P00 local gate"; fi
 rm -f /tmp/fw-local-gate.$$
 
-if node scripts/release/manifest.mjs --check; then ok "artifacts/manifests/release-manifest.json matches tree"; else bad "artifacts/manifests/release-manifest.json"; fi
+if node scripts/release/manifest.ts --check; then ok "artifacts/manifests/release-manifest.json matches tree"; else bad "artifacts/manifests/release-manifest.json"; fi
 
 node - <<'JS' || fail=1
 const fs=require('fs')

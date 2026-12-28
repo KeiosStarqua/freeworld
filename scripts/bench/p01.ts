@@ -1,6 +1,6 @@
 // P01 reproduction, workload, timing, negative-control and budget harness.
 // Usage (heavy; run through pueue):
-//   node scripts/bench/p01.mjs --out verification/evidence/P01
+//   node scripts/bench/p01.ts --out verification/evidence/P01
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'

@@ -7,7 +7,7 @@ import {
   durablePackets, durableRootV1, isPresencePacket, packetIdV1,
   readProcessTree, dirBytes, readNetnsLoopbackBytes, sha256Hex,
   writeEvidenceJson, ENGINE_WASM, DOMAIN, CONTRACT_KEY,
-} from './cluster.mjs'
+} from './cluster.ts'
 import { connect } from '../../packages/freenet-client/src/network.ts'
 import { sign } from '../../packages/wasm-bindings/src/core.ts'
 import { testIdentity } from '../../tests/fixtures/identity.ts'

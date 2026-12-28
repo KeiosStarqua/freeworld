@@ -2,14 +2,14 @@
 // peer-link state transfer) and FW-043 (60 s partition race, one settlement,
 // equal roots within 60 s, three stable samples, restart from disk, fresh
 // replacement without file transfer).
-// Run via: scripts/lab/netns.sh node scripts/lab/scenarios.mjs --out verification/reports/perf --evidence verification/evidence/P14
+// Run via: scripts/lab/netns.sh node scripts/lab/scenarios.ts --out verification/reports/perf --evidence verification/evidence/P14
 import fs from 'node:fs'
 import path from 'node:path'
 import {
   LabCluster, assertIsolatedNetns, hardwareProfile, sanitizeError, sleep,
   durablePackets, durableRootV1, isPresencePacket, packetIdV1, parsePacketBody,
   sha256Hex, writeEvidenceJson, ENGINE_WASM, DOMAIN, CONTRACT_KEY,
-} from './cluster.mjs'
+} from './cluster.ts'
 import { connect } from '../../packages/freenet-client/src/network.ts'
 import { sign, createEngine } from '../../packages/wasm-bindings/src/core.ts'
 import { testIdentity } from '../../tests/fixtures/identity.ts'
@@ -217,7 +217,7 @@ async function runFw042() {
     const fetchResults = {}
     for (const name of ['B', 'C']) {
       const node = cluster.nodes.get(name)
-      const beforeBytes = (await import('./cluster.mjs')).dirBytes(node.dir)
+      const beforeBytes = (await import('./cluster.ts')).dirBytes(node.dir)
       const t0 = nowMs()
       const peerClient = await openClient(node, name)
       const engine = await makeEngine()
@@ -799,7 +799,7 @@ async function runFw043() {
     const stoppedB2 = await cluster.stopNode('B')
     const dDirBefore = path.join(cluster.workDir, 'D')
     const dPreexistingFiles = fs.existsSync(dDirBefore)
-      ? (await import('./cluster.mjs')).dirBytes(dDirBefore).files
+      ? (await import('./cluster.ts')).dirBytes(dDirBefore).files
       : 0
     const dHadNoContractData = !fs.existsSync(path.join(dDirBefore, 'data')) ||
       fs.readdirSync(path.join(dDirBefore, 'data')).filter((x) => x !== 'secrets').length === 0

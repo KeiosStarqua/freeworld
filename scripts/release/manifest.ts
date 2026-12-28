@@ -37,7 +37,7 @@ const sourceFiles = [
   ...walk('contracts/world-chat'),
   ...walk('content'),
   ...walk('examples'),
-  'scripts/build/build.mjs',
+  'scripts/build/build.ts',
   'scripts/build/compile.sh',
   'scripts/build/compile-chat.sh',
   'package.json',
@@ -199,10 +199,10 @@ const manifest = {
     freenet: '1.0.0 (7907b3fce619)',
     fdev: '0.3.344',
     commands: [
-      'npm run build (scripts/build/build.mjs, offline esbuild)',
+      'npm run build (scripts/build/build.ts, offline esbuild)',
       'scripts/release/build-clean.sh (two clean directories)',
       'scripts/release/update-checksums.sh',
-      'node scripts/release/manifest.mjs',
+      'node scripts/release/manifest.ts',
     ],
     reproducibility:
       'two clean JS builds matched byte-for-byte and matched repo artifacts/web/FreeWorld.html (verification/evidence/P16/build-clean.txt); contract/browser WASM are preserved v1 baseline and were not rebuilt',

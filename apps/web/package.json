@@ -4,9 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node ../../scripts/dev/serve.mjs",
-    "build": "node ../../scripts/build/build.mjs",
-    "build:vite": "node ../../scripts/build/build-vite.mjs",
+    "dev": "node ../../scripts/dev/serve.ts",
+    "build": "node ../../scripts/build/build.ts",
+    "build:vite": "node ../../scripts/build/build-vite.ts",
     "dev:vite": "vite --config vite.config.ts"
   },
   "dependencies": {

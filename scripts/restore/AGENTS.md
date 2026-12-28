@@ -23,7 +23,7 @@ P09 restore/archive CLI for SnapshotV2 archives and Stewarded certified bundles.
 ## Verification
 
 - `node --test tests/migrations/migrations.test.ts`
-- `node scripts/restore/restore-v2.mjs status <dir>`
+- `node scripts/restore/restore-v2.ts status <dir>`
 
 ## Child DOX Index
 

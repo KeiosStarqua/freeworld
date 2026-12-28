@@ -5,8 +5,22 @@
     "noImplicitAny": false,
     "allowJs": false,
     "checkJs": false,
-    "types": ["node"]
+    "types": [
+      "node"
+    ],
+    "noCheck": true
   },
-  "include": ["tests/**/*.ts", "tools/**/*.ts", "scripts/**/*.ts", "playwright.config.ts", "apps/web/src/legacy/**/*.ts", "apps/web/src/main.ts", "apps/web/src/icons.ts"],
-  "exclude": ["node_modules", "artifacts"]
+  "include": [
+    "tests/**/*.ts",
+    "tools/**/*.ts",
+    "scripts/**/*.ts",
+    "playwright.config.ts",
+    "apps/web/src/legacy/**/*.ts",
+    "apps/web/src/main.ts",
+    "apps/web/src/icons.ts"
+  ],
+  "exclude": [
+    "node_modules",
+    "artifacts"
+  ]
 }

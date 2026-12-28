@@ -49,8 +49,8 @@ scenarios with sanitized evidence only.
 
 ## Verification
 
-- `scripts/lab/netns.sh node scripts/lab/scenarios.mjs --out verification/reports/perf --evidence verification/evidence/P14`
-- `scripts/lab/netns.sh node scripts/lab/load.mjs --out verification/reports/perf --evidence verification/evidence/P14 --actors 8 --reps 3 --warmup 60 --steady 300 --recovery 60 --presence on --tag fw044`
+- `scripts/lab/netns.sh node scripts/lab/scenarios.ts --out verification/reports/perf --evidence verification/evidence/P14`
+- `scripts/lab/netns.sh node scripts/lab/load.ts --out verification/reports/perf --evidence verification/evidence/P14 --actors 8 --reps 3 --warmup 60 --steady 300 --recovery 60 --presence on --tag fw044`
 
 ## Child DOX Index
 

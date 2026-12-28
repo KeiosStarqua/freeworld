@@ -23,7 +23,7 @@ P01 benchmark orchestration and bounded local-node integration wrapper.
 
 ## Verification
 
-- `node scripts/bench/p01.mjs --out verification/evidence/P01` (pueue for full run) — exit 0; inspect `summary.json` and `analysis.md`.
+- `node scripts/bench/p01.ts --out verification/evidence/P01` (pueue for full run) — exit 0; inspect `summary.json` and `analysis.md`.
 - `bash scripts/bench/node-integration.sh` — exit 0 with local node test and fdev merge check.
 
 ## Child DOX Index

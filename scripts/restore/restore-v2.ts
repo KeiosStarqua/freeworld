@@ -55,7 +55,7 @@ function commonExpectations(opts) {
 
 function usage() {
   return {
-    usage: 'node scripts/restore/restore-v2.mjs <verify|restore|status|recover|rollback|verify-bundle|restore-bundle> ...',
+    usage: 'node scripts/restore/restore-v2.ts <verify|restore|status|recover|rollback|verify-bundle|restore-bundle> ...',
     commands: {
       verify: '<archive> [--profile <profile.json>] [--profile-id <hex>] [--atlas-key <key>]',
       restore: '<archive> --out <dir> [--profile <profile.json>] [--profile-id <hex>] [--atlas-key <key>]',

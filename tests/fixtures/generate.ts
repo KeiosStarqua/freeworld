@@ -1,6 +1,6 @@
 // CLI: regenerate a deterministic workload from fixed test vectors.
 // Usage: node tests/fixtures/generate.mjs <kind> <size> [--packets]
-import { generateWorkload, WORKLOAD_KINDS } from './workloads.mjs'
+import { generateWorkload, WORKLOAD_KINDS } from './workloads.ts'
 
 const [kind, sizeArg, flag] = process.argv.slice(2)
 if (!WORKLOAD_KINDS.includes(kind) || !sizeArg) {
