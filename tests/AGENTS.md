@@ -43,9 +43,9 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `npm test` — v1 rule tests (11 pass).
 - `npm run test:node` — local node integration suite (requires node; not run in P16).
 - Full Node suite: `node --test $(find tests -name '*.test.mjs' | sort)` — 190 pass / 0 fail baseline on Node v22.23.4 (P15 remediation; P16 rerun evidence in `verification/evidence/P16/all-node-tests.txt`).
-- `node --test tests/fixtures/reed-landing.test.mjs` — P01 fixtures, FW-002 and FW-003 negative control.
+- `node --test tests/fixtures/reed-landing.test.ts` — P01 fixtures, FW-002 and FW-003 negative control.
 - `node --test tests/regression/*.test.mjs` — P15 remediation regressions/controls (all pass; 15 tests).
-- `node --test tests/lab/model.test.mjs` — P14 offline model suite.
+- `node --test tests/lab/model.test.ts` — P14 offline model suite.
 - `node --test tests/architecture/*.test.mjs` — monorepo boundary graph and dependency-cruiser error-severity checks.
 - `pnpm test:e2e` — Playwright browser baseline against `artifacts/web/` (run through pueue; browser cleanup required).
 - `node scripts/bench/p01.mjs --out verification/evidence/P01` — P01 benchmark/budget evidence (run via pueue).

@@ -18,7 +18,7 @@ persistence) and FW-041 (depleted starter world alternative trace).
 
 ## Local Contracts
 
-- Synthetic identities via `tests/fixtures/identity.mjs`; no live Freenet node,
+- Synthetic identities via `tests/fixtures/identity.ts`; no live Freenet node,
   no network, no browser launch, no real player data.
 - Evidence gates write under `verification/evidence/P13/` only when
   `P13_WRITE_EVIDENCE=1`.
@@ -33,7 +33,7 @@ persistence) and FW-041 (depleted starter world alternative trace).
 
 ## Verification
 
-- `P13_WRITE_EVIDENCE=1 node --test tests/browser-v2/fw040.test.mjs tests/browser-v2/fw041.test.mjs`
+- `P13_WRITE_EVIDENCE=1 node --test tests/browser-v2/fw040.test.ts tests/browser-v2/fw041.test.ts`
 
 ## Child DOX Index
 

@@ -36,7 +36,7 @@ Pure, UI-independent local safety helpers for P07: local mute/block preferences,
 
 ## Verification
 
-- `node --test tests/governance/governance.test.mjs` — FW-022/FW-023, permission matrix, moderation, visibility, redaction, imports.
+- `node --test tests/governance/governance.test.ts` — FW-022/FW-023, permission matrix, moderation, visibility, redaction, imports.
 
 ## Child DOX Index
 

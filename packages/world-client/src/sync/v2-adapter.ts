@@ -2,7 +2,7 @@
 // adapter is a thin seam over P03 sync format version 1 operations; in
 // production those operations come from the Rust contract/WASM seam
 // (`contract_summarize_state`, `contract_get_state_delta`,
-// `contract_apply_update`). Tests inject tests/convergence/sync.mjs as an
+// `contract_apply_update`). Tests inject tests/convergence/sync.ts as an
 // explicitly named mock while v2 contract build remains blocked.
 import type { SignedPacket } from '../types.ts'
 

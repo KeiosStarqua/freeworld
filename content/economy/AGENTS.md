@@ -22,7 +22,7 @@ Player-facing economy balance data for P08: stable asset IDs, asset classes, bou
 
 ## Verification
 
-- `node --test tests/economy/economy.test.mjs` asserts `content/economy/trade.json` matches the JS mirror constants and runs FW-025..FW-027 plus conservation checks.
+- `node --test tests/economy/economy.test.ts` asserts `content/economy/trade.json` matches the JS mirror constants and runs FW-025..FW-027 plus conservation checks.
 - Rust `contracts/legacy-world/src/v2/economy.rs` tests are checked in; local cargo/rustc builds are prohibited, so Rust native/WASM status is BLOCKED until a permitted build.
 
 ## Child DOX Index

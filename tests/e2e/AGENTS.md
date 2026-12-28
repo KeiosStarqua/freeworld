@@ -6,7 +6,7 @@ Playwright browser baseline for FreeWorld. The specs run against the built `arti
 
 ## Ownership
 
-- `../../playwright.config.ts` — Playwright config: dynamic free port (never 7509/7510), Chromium channel with SwiftShader args, single worker, failure artifacts under `tests/e2e/.output/`, starts the existing `scripts/dev/serve.mjs` via `node --import ./tests/e2e/serve-port.mjs`.
+- `../../playwright.config.ts` — Playwright config: dynamic free port (never 7509/7510), Chromium channel with SwiftShader args, single worker, failure artifacts under `tests/e2e/.output/`, starts the existing `scripts/dev/serve.mjs` via `node --import ./tests/e2e/serve-port.ts`.
 - `serve-port.mjs` — preload that maps `serve.mjs`'s hardcoded port 8080 to `FW_E2E_PORT`; remove when `scripts/dev/serve.mjs` accepts `FW_PORT`/`PORT`.
 - `selectors.ts` — the selector / `data-testid` contract and baseline visible-text constants shared by specs and the React rewrite.
 - `baseline.spec.ts` — the behaviour baseline specs.
@@ -30,7 +30,7 @@ Playwright browser baseline for FreeWorld. The specs run against the built `arti
 ## Verification
 
 - `pnpm test:e2e` (or `npx playwright test` / `just test-e2e`) — full baseline suite.
-- `pnpm check:arch` / `node --test tests/architecture/depcruise.test.mjs` — static import-boundary checks that complement these runtime specs.
+- `pnpm check:arch` / `node --test tests/architecture/depcruise.test.ts` — static import-boundary checks that complement these runtime specs.
 
 ## Child DOX Index
 

@@ -30,8 +30,8 @@ Owns deterministic game projection (`game.rs`), packet log and validation (`lib.
 - `justrust test --features contract` — native Rust rule tests (`contracts/legacy-world/src/tests.rs`, `contracts/legacy-world/src/v2/tests.rs`, `contracts/legacy-world/src/v2/convergence_tests.rs` and embedded module tests when tooling is available); **BLOCKED** here.
 - `bash scripts/build/compile.sh` — builds both WASM targets and regenerates `artifacts/keys/key` (needs wasm32 target and `fdev`); **BLOCKED** here.
 - `npm test` — Node-run v1 browser WASM rule tests.
-- `node --test tests/v2/protocol.test.mjs` — P02 JS signing bridge + reference mirror fixtures.
-- `node --test tests/convergence/convergence.test.mjs` — P03 JS mirror incremental/sync convergence tests.
+- `node --test tests/v2/protocol.test.ts` — P02 JS signing bridge + reference mirror fixtures.
+- `node --test tests/convergence/convergence.test.ts` — P03 JS mirror incremental/sync convergence tests.
 - `node scripts/release/manifest.mjs --check` — confirms manifest v1 artifact digests/exports/atlas identity.
 
 ## Child DOX Index

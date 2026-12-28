@@ -13,7 +13,7 @@ P07 acceptance and safety verification: permission matrix, invitations/membershi
 ## Local Contracts
 
 - The JS mirror is verification scaffolding only; Rust remains production authority. `contracts/legacy-world/src/v2/governance.rs` Rust tests are checked in but uncompiled while local Rust builds are blocked.
-- Synthetic identities only (`tests/fixtures/identity.mjs`); no live network/publication, no browser launch required.
+- Synthetic identities only (`tests/fixtures/identity.ts`); no live network/publication, no browser launch required.
 - Evidence writes are gated by `P07_WRITE_EVIDENCE=1` and go to `verification/evidence/P07/`.
 
 ## Work Guidance
@@ -23,8 +23,8 @@ P07 acceptance and safety verification: permission matrix, invitations/membershi
 
 ## Verification
 
-- `P07_WRITE_EVIDENCE=1 node --test tests/governance/governance.test.mjs tests/governance/passport.test.mjs`
-- `node --test tests/rules.test.mjs` (v1 traveler compatibility regression)
+- `P07_WRITE_EVIDENCE=1 node --test tests/governance/governance.test.ts tests/governance/passport.test.ts`
+- `node --test tests/rules.test.ts` (v1 traveler compatibility regression)
 
 ## Child DOX Index
 

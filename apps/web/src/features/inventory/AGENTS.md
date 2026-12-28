@@ -1,0 +1,37 @@
+# apps/web/src/features/inventory/
+
+## Purpose
+
+Pack and Craft side-panel features ported from the legacy `view.js` `Pack`/`Craft` cases. They render inventory/economy state and call runtime commands only; no game rules live in React.
+
+## Ownership
+
+- `index.ts` — public surface: `PackPanel`, `CraftPanel` (both take no props).
+- `PackPanel.tsx` — legacy Pack tab: inventory counts (predicted/confirmed), parked items, tools, movement/action cost, available action, session phase, sync section, own traveler row, nearby travelers (via `../social/index.ts` `PeerSafetyRow`).
+- `CraftPanel.tsx` — legacy Craft tab: field recipes from `store.book.craft`, community designs from `view.game.designs`.
+- `ConsentBlock.tsx`, `SyncSection.tsx` — internal parity components for legacy `consentBlock` / `syncSection` (not exported from `index.ts`).
+- `DESIGN_STYLES` in `CraftPanel.tsx` mirrors `packages/renderer-three/src/art.ts` style names because features may not import `renderer-three`; move it to a runtime label export if design styles change.
+
+## Local Contracts
+
+- Components read `useRuntime()` / `useRuntimeStore((s) => s)` from `app/runtime.tsx` and selectors from `@freeworld/game-runtime`; they never import world-client, wasm-bindings or renderer-three.
+- State-changing UI calls `runtime.commands.*` only (`openPanel`, `craft`, `confirmConsent`, `reconcile`, `togglePresence`) and surfaces errors with `runtime.notice(runtime.errText(err))`.
+- Labels use `runtime.tr(...)` keys from `packages/ui/src/strings.ts`; the inventory heading must stay `Your inventory` (`economy.inventory`) for e2e `TEXT.inventoryHeading`.
+- Legacy hardcoded copy with no string key ("Your pack is empty…", "Field recipes", "Community designs", "Your traveler", "Nearby travelers") is kept verbatim until keys exist in `strings.ts`.
+- Markup keeps legacy classes (`row`, `buttons`, `pair`, `alt`) so `world.css` inside `#page` and e2e text matching stay identical.
+
+## Work Guidance
+
+- Keep `Row`/`Buttons` markup aligned with `world.css`; use Phosphor icons if adding icons.
+- Craft submits through `commands.craft(recipe)` (same action as legacy `doAction({ Craft })`); never validate materials in React.
+- No `dangerouslySetInnerHTML`; React escapes item/design/player text.
+
+## Verification
+
+- `npx tsc -p tsconfig.json 2>&1 | grep '^apps/web/src/features/inventory'` → 0 errors.
+- `pnpm run check:arch` — no new errors from this folder.
+- e2e Pack opens the panel and `side-panel-body` contains `Your inventory`.
+
+## Child DOX Index
+
+No child documents.

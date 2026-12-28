@@ -18,7 +18,7 @@ reconciliation to the last committed anchor. Durable authority remains Rust.
 
 - Durable authority remains Rust (`contracts/legacy-world/src/v2/motion.rs`); this folder only predicts and validates client intent, never grants balances, items or elapsed-time credit.
 - Never move an authoritative avatar because a Here presence packet changed. Rejection reconciles prediction to the last committed anchor; retry requires a new explicit action.
-- No edits to `packages/renderer-three/src/scene.ts`/`apps/web/src/main.js` from P06; P13 wires `MotionPredictor` and `validateSpatialIntent` through its UI action adapter.
+- No edits to `packages/renderer-three/src/scene.ts`/`apps/web/src/main.ts` from P06; P13 wires `MotionPredictor` and `validateSpatialIntent` through its UI action adapter.
 - P05-disabled Stewarded controls report explicit `STEWARDED_UNSUPPORTED`; Open remains usable.
 
 - Strict TypeScript, erasable syntax only (no enum/namespace/parameter properties; class fields are declared explicitly). Public shapes are exported interfaces/types: `Tile`, `Direction` (constants); `Route`, `RouteRun`, `OverrideKind`, `HeightAt`, `MotionWorldOptions`, `RealmLike`, `RouteValidation`, `FoundRoute` (world); `Profile`, `Budget`, `Anchor`, `PlayerMotionState`, `MotionState`, `SpatialIntent`, `IntentAction`, `GameLike`, `SpatialValidation` (rules); `CommittedAnchor`, `AdvanceResult`, `RetryableIntent` (prediction). `index.ts` re-exports all values and these types.
@@ -26,8 +26,8 @@ reconciliation to the last committed anchor. Durable authority remains Rust.
 
 ## Verification
 
-- `node --test tests/motion/motion.test.mjs` — Node JS mirror acceptance tests FW-018..FW-021 plus collision/A*/prediction/data-volume checks.
-- `P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.mjs` — regenerates sanitized `verification/evidence/P06/` artifacts.
+- `node --test tests/motion/motion.test.ts` — Node JS mirror acceptance tests FW-018..FW-021 plus collision/A*/prediction/data-volume checks.
+- `P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.ts` — regenerates sanitized `verification/evidence/P06/` artifacts.
 - Rust `contracts/legacy-world/src/v2/motion.rs` tests are checked in but BLOCKED without a permitted build in this environment.
 
 ## Child DOX Index

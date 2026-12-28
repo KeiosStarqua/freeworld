@@ -1,0 +1,302 @@
+import { useRef } from 'react'
+import type { ChangeEvent, ReactNode } from 'react'
+import { selectors, type GameRuntime } from '@freeworld/game-runtime'
+import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
+
+function runCommand(runtime: GameRuntime, fn: () => unknown): void {
+  try {
+    Promise.resolve(fn()).catch((error: unknown) => runtime.notice(runtime.errText(error)))
+  } catch (error) {
+    runtime.notice(runtime.errText(error))
+  }
+}
+
+function Row({
+  title,
+  detail,
+  action,
+}: {
+  title: ReactNode
+  detail?: ReactNode
+  action?: ReactNode
+}) {
+  return (
+    <div className="row">
+      <div>
+        <b>{title}</b>
+        <small>{detail}</small>
+      </div>
+      {action}
+    </div>
+  )
+}
+
+function failureText(failure: unknown): string {
+  if (failure && typeof failure === 'object') {
+    const record = failure as Record<string, unknown>
+    return String(record.code || record.lastError || record.state || record.id)
+  }
+  return String(failure)
+}
+
+// Legacy Worlds panel: realm overview, map export/import preview+confirm, archive and sync.
+export function WorldsPanel() {
+  const runtime = useRuntime()
+  const state = useRuntimeStore((s) => s)
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  if (!state.view) return null
+
+  const game = state.view.game
+  const realm = state.realm
+  const session = state.session
+  const shared = session.shared
+  const summary = selectors.selectViewSummary(state)
+  const pendingImport = state.adapter.pendingImport
+  const preview = pendingImport?.preview
+  const sync = selectors.selectSync(state)
+
+  const onMapFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    try {
+      const file = event.target.files?.[0]
+      if (!file) return
+      if (file.size > 8000000) {
+        const error = Object.assign(new Error('Map too large'), { code: 'MAP_TOO_LARGE' })
+        throw error
+      }
+      await runtime.commands.stageImport(await file.text())
+    } catch (error) {
+      runtime.notice(runtime.errText(error))
+    }
+  }
+
+  return (
+    <>
+      <h2>Atlas · {session.mode}</h2>
+      <small>World contract · {session.key}</small>
+      <p>
+        {shared
+          ? 'This shared session publishes signed actions and approximate positions to your Freenet node.'
+          : 'Solo save on this device. To play multiplayer, host a local node with bash play-freenet.sh, then open the URL it prints in two browser profiles.'}
+      </p>
+      <div className="buttons">
+        <button
+          type="button"
+          className="alt"
+          onClick={() => runtime.commands.openPanel('Workshop')}
+        >
+          Create a world
+        </button>
+        <button
+          type="button"
+          className="alt"
+          onClick={() => runtime.commands.openPanel('Build')}
+        >
+          Build a portal
+        </button>
+      </div>
+      {realm !== 'haven' ? (
+        <div className="buttons">
+          <button
+            type="button"
+            onClick={() => runCommand(runtime, () => runtime.commands.doAction('Return'))}
+          >
+            Return to Haven
+          </button>
+        </div>
+      ) : null}
+      <p>
+        Build a portal, then select it and press E. Each world has its own terrain, laws and market.
+        Your pack travels with you.
+      </p>
+      <p>
+        <small>
+          {runtime.tr('worlds.mapPreview')}:{' '}
+          {runtime.tr('worlds.worldCount', {
+            realms: summary.realms.length,
+            history: summary.history,
+            buildings: summary.buildings,
+          })}
+        </small>
+      </p>
+      {Object.entries(game.realms).map(([id, realmRecord]) => {
+        if (!realmRecord) return null
+        return (
+          <Row
+            key={id}
+            title={`${realmRecord.name}${id === realm ? ' · Here' : ''}`}
+            detail={
+              <>
+                {`Seed ${realmRecord.seed} · Yield ×${realmRecord.yield_rate} · ${realmRecord.grow} waterings · ${
+                  realmRecord.commons ? 'Common land' : 'Villages'
+                }`}
+                <br />
+                {id.slice(0, 8)}
+              </>
+            }
+          />
+        )
+      })}
+      <h2>Share a map</h2>
+      <p>
+        Export signed history without keys or live positions. Merging keeps both histories.
+        Conflicting actions can change which claims succeed.
+      </p>
+      <div className="buttons">
+        <button
+          type="button"
+          onClick={() => runCommand(runtime, () => runtime.commands.exportMap())}
+        >
+          {runtime.tr('worlds.mapExport')}
+        </button>
+        <button
+          type="button"
+          className="alt"
+          onClick={() => fileRef.current?.click()}
+        >
+          {runtime.tr('worlds.mapImport')}
+        </button>
+      </div>
+      <input
+        ref={fileRef}
+        id="file"
+        type="file"
+        accept=".json"
+        hidden
+        aria-label={runtime.tr('worlds.mapImport')}
+        onChange={(event) => void onMapFile(event)}
+      />
+      {pendingImport && preview ? (
+        <>
+          <h2>{runtime.tr('worlds.importPreview')}</h2>
+          <p>
+            <small>
+              {runtime.tr('worlds.importPreviewSummary', {
+                events: preview.eventCount,
+                durable: preview.durableCount,
+                presence: preview.presenceExcluded,
+                applied: preview.estimatedChanges?.appliedDelta ?? 0,
+                rejected: preview.estimatedChanges?.rejectedDelta ?? 0,
+              })}
+            </small>
+          </p>
+          <div className="buttons">
+            <button
+              type="button"
+              onClick={() =>
+                runCommand(runtime, async () => {
+                  await runtime.commands.confirmImport()
+                })
+              }
+            >
+              {runtime.tr('worlds.confirmMerge')}
+            </button>
+            <button
+              type="button"
+              className="alt"
+              onClick={() => runCommand(runtime, () => runtime.commands.cancelImport())}
+            >
+              {runtime.tr('worlds.cancel')}
+            </button>
+          </div>
+        </>
+      ) : null}
+      <h2>{runtime.tr('worlds.archiveTitle')}</h2>
+      <p>
+        <small>{runtime.tr('worlds.archiveNote')}</small>
+      </p>
+      <p>
+        <small>{runtime.tr('worlds.independent')}</small>
+      </p>
+      <div className="buttons">
+        <button
+          type="button"
+          onClick={() => runCommand(runtime, () => runtime.commands.exportArchive())}
+        >
+          {runtime.tr('worlds.exportArchive')}
+        </button>
+        <button
+          type="button"
+          className="alt"
+          onClick={() => runtime.commands.openPanel('Traveler')}
+        >
+          {runtime.tr('worlds.restoreTraveler')}
+        </button>
+      </div>
+      <h2>{runtime.tr('sync.title')}</h2>
+      <Row
+        title={runtime.tr('sync.mode')}
+        detail={`${state.profileKind} · ${shared ? 'shared atlas' : 'solo'} · ${session.key.slice(0, 10)}`}
+      />
+      <Row
+        title={runtime.tr('sync.saveState')}
+        detail={
+          session.temporary
+            ? runtime.tr('state.temporary')
+            : runtime.tr('state.durable')
+        }
+        action={
+          session.temporary ? (
+            <button
+              type="button"
+              onClick={() => runtime.commands.openPanel('Traveler')}
+            >
+              {runtime.tr('sync.backup')}
+            </button>
+          ) : undefined
+        }
+      />
+      <Row
+        title={runtime.tr('sync.outbox')}
+        detail={
+          sync.pending
+            ? runtime.tr('state.pendingSync', { n: sync.pending })
+            : runtime.tr('sync.none')
+        }
+        action={
+          shared ? (
+            <button
+              type="button"
+              className="alt"
+              onClick={() => runCommand(runtime, () => runtime.commands.reconcile())}
+            >
+              {runtime.tr('sync.reconcile')}
+            </button>
+          ) : undefined
+        }
+      />
+      {sync.failures.length ? (
+        <Row
+          title={runtime.tr('sync.failures')}
+          detail={sync.failures.slice(0, 12).map(failureText).join(' · ')}
+        />
+      ) : null}
+      {sync.presence.available && shared ? (
+        <>
+          <Row
+            title={runtime.tr('sync.presence')}
+            detail={
+              sync.presence.enabled
+                ? runtime.tr('sync.presenceOn')
+                : runtime.tr('sync.presenceOff')
+            }
+            action={
+              <button
+                type="button"
+                className="alt"
+                onClick={() => runtime.commands.togglePresence()}
+              >
+                {sync.presence.enabled
+                  ? runtime.tr('sync.presenceOptOut')
+                  : runtime.tr('sync.presenceOptIn')}
+              </button>
+            }
+          />
+          <p>
+            <small>{runtime.tr('sync.presenceDisclosure')}</small>
+          </p>
+        </>
+      ) : null}
+    </>
+  )
+}

@@ -29,8 +29,8 @@ races, restarts and capacity harnesses. The real-node lab lives in
 
 ## Verification
 
-- `node --test tests/lab/model.test.mjs`
-- `P14_WRITE_EVIDENCE=1 node --test tests/lab/model.test.mjs`
+- `node --test tests/lab/model.test.ts`
+- `P14_WRITE_EVIDENCE=1 node --test tests/lab/model.test.ts`
 
 ## Child DOX Index
 

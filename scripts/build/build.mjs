@@ -14,7 +14,7 @@ const chatKey = fs.existsSync(chatKeyPath) ? read(chatKeyPath).trim() : ''
 if (chatKey && !/^[1-9A-HJ-NP-Za-km-z]{42,45}$/.test(chatKey))
   throw Error('Invalid world-chat key')
 const { outputFiles } = await build({
-  entryPoints: [repoRoot + 'apps/web/src/main.js'],
+  entryPoints: [repoRoot + 'apps/web/src/main.ts'],
   bundle: true,
   write: false,
   format: 'iife',

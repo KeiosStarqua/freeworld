@@ -16,7 +16,7 @@ mirror used while Rust native/WASM compilation is blocked.
 ## Local Contracts
 
 - The JS mirror is verification scaffolding, never production authority; durable effects remain Rust-owned. Any schema/root change must update Rust and JS together and bump the fixture version in `protocols/world/v2/specification.md`.
-- Synthetic label-derived test identities only (`tests/fixtures/identity.mjs`); never store private keys, live secrets, node data or real traces.
+- Synthetic label-derived test identities only (`tests/fixtures/identity.ts`); never store private keys, live secrets, node data or real traces.
 - No network, publication, local node or binary artifact edits; tests use Node built-ins and pre-existing packages only.
 
 ## Work Guidance
@@ -26,8 +26,8 @@ mirror used while Rust native/WASM compilation is blocked.
 
 ## Verification
 
-- `P02_WRITE_EVIDENCE=1 node --test tests/v2/protocol.test.mjs` — 9 tests, expected pass 9.
-- `node tests/v2/make-fixtures.mjs` — reproduces the pinned 21 vectors and normalization vector.
+- `P02_WRITE_EVIDENCE=1 node --test tests/v2/protocol.test.ts` — 9 tests, expected pass 9.
+- `node tests/v2/make-fixtures.ts` — reproduces the pinned 21 vectors and normalization vector.
 
 ## Child DOX Index
 

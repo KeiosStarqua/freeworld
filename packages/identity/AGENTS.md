@@ -18,7 +18,7 @@ Traveler identity files: encrypted public/private key backup and restore.
 
 ## Verification
 
-- `node --test tests/rules.test.mjs tests/governance/passport.test.mjs tests/regression/review-controls.test.mjs` (included in `pnpm test:all`).
+- `node --test tests/rules.test.ts tests/governance/passport.test.ts tests/regression/review-controls.test.ts` (included in `pnpm test:all`).
 - `npx tsc -p tsconfig.json 2>&1 | grep '^packages/identity'` must be empty.
 
 ## Typing

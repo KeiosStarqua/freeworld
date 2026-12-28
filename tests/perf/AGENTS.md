@@ -24,7 +24,7 @@ P01 timing, stream/presence and proposed-budget harnesses for the browser WASM r
 
 ## Verification
 
-- `node tests/perf/stream.mjs --out verification/evidence/P01/stream.ndjson --summary verification/evidence/P01/stream-summary.json`
+- `node tests/perf/stream.ts --out verification/evidence/P01/stream.ndjson --summary verification/evidence/P01/stream-summary.json`
 - `node scripts/bench/p01.mjs --out verification/evidence/P01` (via pueue for full runs)
 
 ## Child DOX Index

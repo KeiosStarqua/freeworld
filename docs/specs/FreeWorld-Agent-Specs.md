@@ -42,7 +42,7 @@ You are the implementation lead for FreeWorld. Work in the supplied FreeWorld/ s
 | `contracts/legacy-world/src/contract.rs`, `summarize_state` | Mỗi gói thêm 16 byte vào summary. 100.000 gói tương ứng 1.600.000 byte cho riêng summary | P03 |
 | `packages/world-client/src/store.js`, `commit` | Quyết định lưu dựa vào tip, độ dài lịch sử và rejected. Gói đang đợi cha có thể không làm đổi ba giá trị này | P04 |
 | `packages/world-client/src/store.js`, `reconcile` | Đọc lại toàn bộ trạng thái mỗi 16 giây, gửi lại theo nhóm 40 gói | P04, P14 |
-| `apps/web/src/main.js`, `packages/renderer-three/src/scene.js` | Khoảng cách 2,22 ô, tốc độ và hồi nhà do client xử lý. `Here` không xác nhận quyền hành động | P06 |
+| `apps/web/src/main.ts`, `packages/renderer-three/src/scene.js` | Khoảng cách 2,22 ô, tốc độ và hồi nhà do client xử lý. `Here` không xác nhận quyền hành động | P06 |
 | `contracts/legacy-world/src/game.rs` | Túi đồ chung đi qua realm sản lượng 1–4. Luật thành viên cho phép tự gia nhập. Tưới cây được tính theo thao tác | P07, P08 |
 | `scripts/freenet/host-map.mjs` | Có thể hợp lịch sử cũ trong backup vào file mới. Phải xử lý biên phiên bản trước khi có pruning | P09 |
 | `packages/renderer-three/src/scene.js`, `set` | So sánh JSON của địa hình thay đổi rồi tạo lại nhóm cây và công trình | P12 |
@@ -185,7 +185,7 @@ Deliver docs/decisions, a module ownership table, the dependency ledger, integra
 **Primary ownership** — tests/fixtures, tests/perf, scripts/bench, baseline evidence  
 **Required evidence** — FW-002, FW-003
 
-Reproduce the baseline and turn undocumented assumptions into fixtures before anyone optimizes the code. Inspect tests/rules.test.mjs, tests/node.mjs, tests/browser.py, contracts/legacy-world/src/terrain.rs and scripts/freenet/test-node.sh. Capture the original v1 tool output and report differences from the supplied evidence. Do not regenerate v1 artifacts until you have preserved them.
+Reproduce the baseline and turn undocumented assumptions into fixtures before anyone optimizes the code. Inspect tests/rules.test.ts, tests/node.ts, tests/browser.py, contracts/legacy-world/src/terrain.rs and scripts/freenet/test-node.sh. Capture the original v1 tool output and report differences from the supplied evidence. Do not regenerate v1 artifacts until you have preserved them.
 
 ### Algorithm and workloads
 
@@ -375,7 +375,7 @@ Inject a crash before commit, after commit before reply and after publish. Test 
 **Primary ownership** — contracts/legacy-world/src/v2/motion.rs, src/motion, tests/motion  
 **Required evidence** — FW-018, FW-019, FW-020, FW-021
 
-Make movement a deterministic input to actions. Read world bounds and slopes in contracts/legacy-world/src/terrain.rs, walk and goHome in packages/renderer-three/src/scene.js and the UI distance gate in apps/web/src/main.js. Preserve smooth camera prediction. Never move an authoritative avatar because a Here packet changed.
+Make movement a deterministic input to actions. Read world bounds and slopes in contracts/legacy-world/src/terrain.rs, walk and goHome in packages/renderer-three/src/scene.js and the UI distance gate in apps/web/src/main.ts. Preserve smooth camera prediction. Never move an authoritative avatar because a Here packet changed.
 
 ### Route algorithm
 
@@ -598,10 +598,10 @@ Proposed p95 frame budgets are 20 ms at 1080p desktop and 33.3 ms at mobile low 
 ## P13 · Playable integration and save UX
 
 **Inputs** — P04, P09, P11, P12 (+ P05 in Stewarded)  
-**Primary ownership** — apps/web/src/main.js, apps/web/index.html, apps/web/src/styles/world.css, src/ui, tests/browser-v2  
+**Primary ownership** — apps/web/src/main.ts, apps/web/index.html, apps/web/src/styles/world.css, src/ui, tests/browser-v2  
 **Required evidence** — FW-040, FW-041
 
-Integrate the P04–P12 modules into a coherent game. Inspect apps/web/src/main.js prompt, doAction, render, open, update and the standalone build. Coordinate central entry points with P00. Use explicit state machines and one UI action adapter. Keep English and Vietnamese strings outside reducer logic, including translated errors.
+Integrate the P04–P12 modules into a coherent game. Inspect apps/web/src/main.ts prompt, doAction, render, open, update and the standalone build. Coordinate central entry points with P00. Use explicit state machines and one UI action adapter. Keep English and Vietnamese strings outside reducer logic, including translated errors.
 
 ### Player journey
 
@@ -631,7 +631,7 @@ Run standalone and actual signed-container tests. Prove from fresh profiles that
 **Primary ownership** — tests/lab, scripts/lab, verification/reports/perf  
 **Required evidence** — FW-042, FW-043, FW-044, FW-045
 
-Build an authorized private network lab and capacity harness. Read scripts/freenet/node.sh, scripts/freenet/test-node.sh, tests/node.mjs and scripts/freenet/host-map.mjs. The existing local test uses two SDK connections to one node. That proves a different property from peer replication.
+Build an authorized private network lab and capacity harness. Read scripts/freenet/node.sh, scripts/freenet/test-node.sh, tests/node.ts and scripts/freenet/host-map.mjs. The existing local test uses two SDK connections to one node. That proves a different property from peer replication.
 
 ### Lab and workload
 

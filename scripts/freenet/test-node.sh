@@ -13,7 +13,7 @@ for i in {1..60}; do
 done
 kill -0 "$pid"
 bash scripts/freenet/publish-state.sh
-timeout 70 node tests/node.mjs
+timeout 70 node tests/node.ts
 FW_BACKUP="$FW_NODE_DIR/verified.json" timeout 30 node scripts/freenet/host-map.mjs --once
 node -e 'const a=require(process.env.FW_NODE_DIR+"/verified.json");require("node:assert").equal(a.events.length,8)'
 fdev verify-merge --wasm artifacts/wasm/contract.wasm --params artifacts/genesis/atlas --state artifacts/genesis/genesis.json --state "$FW_NODE_DIR/one" --state "$FW_NODE_DIR/two" --state "$FW_NODE_DIR/three" --transition "$FW_NODE_DIR/two" "$FW_NODE_DIR/three" --transition "$FW_NODE_DIR/one" "$FW_NODE_DIR/two"

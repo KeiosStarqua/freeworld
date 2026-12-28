@@ -13,4 +13,4 @@ for i in {1..60}; do
   sleep 0.25
 done
 fdev -p "$FW_PORT" publish --timeout 45 --code artifacts/wasm/worldchat.wasm --parameters artifacts/genesis/worldchat.params --subscribe contract --state artifacts/genesis/worldchat.genesis.json
-timeout 90 node tests/chat/world-node.mjs
+timeout 90 node tests/chat/world-node.ts

@@ -6,16 +6,16 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { execFileSync, spawnSync } from 'node:child_process'
-import { createInstrumentedEngine } from '../../tests/perf/instrumented-engine.mjs'
-import { nearestRank, STREAM_ACTORS } from '../../tests/perf/stream.mjs'
+import { createInstrumentedEngine } from '../../tests/perf/instrumented-engine.ts'
+import { nearestRank, STREAM_ACTORS } from '../../tests/perf/stream.ts'
 import {
   DOMAIN,
   WORKLOAD_KINDS,
   WORKLOAD_SIZES,
   generateWorkload,
-} from '../../tests/fixtures/workloads.mjs'
-import { projectionCounts, projectionDigests, sha256Hex } from '../../tests/fixtures/canonical.mjs'
-import { testIdentity } from '../../tests/fixtures/identity.mjs'
+} from '../../tests/fixtures/workloads.ts'
+import { projectionCounts, projectionDigests, sha256Hex } from '../../tests/fixtures/canonical.ts'
+import { testIdentity } from '../../tests/fixtures/identity.ts'
 import { sign } from '../../packages/wasm-bindings/src/core.ts'
 
 function arg(name, fallback) {
@@ -562,7 +562,7 @@ if (RUN_STREAM) {
   const res = spawnSync(
     process.execPath,
     [
-      'tests/perf/stream.mjs',
+      'tests/perf/stream.ts',
       '--out',
       streamOut,
       '--summary',

@@ -29,7 +29,7 @@ Status: tooling/Node smoke only; live migration and browser restore **UNTESTED**
 Commands (run only on disposable copies; never on live production saves):
 
 ```bash
-node tools/migrate/migrate.mjs --help        # dry-run / verify / cutover (--confirm-cutover)
+node tools/migrate/migrate.ts --help        # dry-run / verify / cutover (--confirm-cutover)
 node scripts/restore/restore-v2.mjs --help   # archive verify / restore / status
 ```
 

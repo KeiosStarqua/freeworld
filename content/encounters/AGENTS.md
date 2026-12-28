@@ -17,7 +17,7 @@ Bounded plain-data content definitions for P10 NPCs, original opponents, biomes,
 
 ## Verification
 
-- `node --test tests/encounters/encounter.test.mjs` validates the registry and rejects malformed content.
+- `node --test tests/encounters/encounter.test.ts` validates the registry and rejects malformed content.
 - Rust parsing/validation tests live in `contracts/legacy-world/src/v2/encounter.rs` (BLOCKED without permitted Rust build).
 
 ## Child DOX Index

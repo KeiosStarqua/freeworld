@@ -7,11 +7,11 @@ import path from 'node:path'
 import {
   decodeArchive, readArchiveFile, verifySnapshot, snapshotFromParts,
   verifyStewardedBundle, createCoveredLedger, encodeArchive, P09Error,
-} from '../../tools/migrate/snapshot-format.mjs'
+} from '../../tools/migrate/snapshot-format.ts'
 import {
   activateSnapshot, statusStore, recoverStore, rollbackToPredecessor,
   writeFileAtomic, ROLLBACK_REPORT_SCHEMA,
-} from '../../tools/migrate/archive-store.mjs'
+} from '../../tools/migrate/archive-store.ts'
 
 function parseArgs(argv) {
   const [command, ...rest] = argv

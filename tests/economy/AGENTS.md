@@ -18,15 +18,15 @@ P08 verification for conservation accounting, farming cycles, bounded recipes, i
 
 ## Work Guidance
 
-- Run with `node --test tests/economy/economy.test.mjs`, or under pueue when generating the 10,000-trace evidence:
-  `pueue add --group default --working-directory "$PWD" -- env P08_WRITE_EVIDENCE=1 node --test tests/economy/economy.test.mjs`.
+- Run with `node --test tests/economy/economy.test.ts`, or under pueue when generating the 10,000-trace evidence:
+  `pueue add --group default --working-directory "$PWD" -- env P08_WRITE_EVIDENCE=1 node --test tests/economy/economy.test.ts`.
 - The 10,000-trace test records the seed list and any shrunk failing trace; a non-empty failure set must fail the test.
 
 ## Verification
 
-- `node --test tests/economy/economy.test.mjs` — P08 JS suite.
-- `P08_WRITE_EVIDENCE=1 node --test tests/economy/economy.test.mjs` — regenerates `verification/evidence/P08/` JSON/log artifacts.
-- Existing regressions: `node --test tests/rules.test.mjs`, `node --test tests/v2/protocol.test.mjs`, `(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)`.
+- `node --test tests/economy/economy.test.ts` — P08 JS suite.
+- `P08_WRITE_EVIDENCE=1 node --test tests/economy/economy.test.ts` — regenerates `verification/evidence/P08/` JSON/log artifacts.
+- Existing regressions: `node --test tests/rules.test.ts`, `node --test tests/v2/protocol.test.ts`, `(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)`.
 
 ## Child DOX Index
 

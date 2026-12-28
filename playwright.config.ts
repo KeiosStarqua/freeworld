@@ -67,7 +67,7 @@ export default defineConfig({
   webServer: {
     // Existing static server for artifacts/web; the preload maps its hardcoded 8080
     // to the free port chosen above (serve.mjs does not read env/args yet).
-    command: 'node --import ./tests/e2e/serve-port.mjs scripts/dev/serve.mjs',
+    command: 'node --import ./tests/e2e/serve-port.ts scripts/dev/serve.mjs',
     url: baseURL,
     reuseExistingServer: false,
     timeout: 60_000,

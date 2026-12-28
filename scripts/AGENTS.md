@@ -6,13 +6,13 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 
 ## Ownership
 
-- `build/build.mjs` — bundles `apps/web/src/main.js` with esbuild into `artifacts/web/` and the standalone `artifacts/web/FreeWorld.html`.
+- `build/build.mjs` — bundles `apps/web/src/main.ts` with esbuild into `artifacts/web/` and the standalone `artifacts/web/FreeWorld.html`.
 - `build/build-vite.mjs` — parallel Vite build of the React/TS shell (`apps/web/app.html`) with the same artifact set/constants/license banner into `artifacts/web-vite/` (split + single-file pass, deterministic, `FW_RELEASE` aware); legacy pipeline untouched until cutover (`docs/architecture/vite-shell.md`).
 - `build/compile.sh` — builds browser and contract WASM targets for `contracts/legacy-world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
 - `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
 - `dev/serve.mjs` — local HTTP server (`pnpm start`) serving `artifacts/web/`.
 - `dev/example.mjs` — example script.
-- `freenet/test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.mjs`).
+- `freenet/test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.ts`).
 - `freenet/atlas.mjs`, `freenet/host-map.mjs` — atlas and map hosting/creation helpers.
 - `freenet/node.sh`, `freenet/publish.sh`, `freenet/publish-state.sh`, `freenet/test-node.sh` — local/network Freenet node lifecycle and integration test driver (publish scripts also publish/verify the world-chat contract when `artifacts/wasm/worldchat.wasm` exists).
 - `setup/install-tools-linux.sh` — downloads and SHA-256-verifies pinned Freenet 1.0.0 tools into `.tools/`.

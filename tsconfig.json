@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.base.json",
   "include": ["packages/*/src/**/*", "apps/web/src/**/*", "apps/web/*.ts", "apps/web/globals.d.ts"],
-  "exclude": ["node_modules", "artifacts"]
+  "exclude": ["node_modules", "artifacts", "apps/web/src/legacy", "apps/web/src/main.ts"]
 }

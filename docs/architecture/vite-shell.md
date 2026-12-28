@@ -5,7 +5,7 @@ Status: scaffolding · Branch `feat/react-ts-vite` · Date 2026-12-29
 ## Purpose
 
 `apps/web` gets a parallel React 19 + TypeScript + Vite application shell while the
-legacy esbuild pipeline (`apps/web/index.html`, `apps/web/src/main.js`,
+legacy esbuild pipeline (`apps/web/index.html`, `apps/web/src/main.ts`,
 `scripts/build/build.mjs` -> `artifacts/web/`) keeps running untouched. The shell builds to
 `artifacts/web-vite/` with the same artifact set and build-time inputs as legacy; it is not
 published and does not replace `artifacts/web/` until the cutover.
@@ -68,18 +68,18 @@ that directory but is not the Vite entry.
 `file://`. Routes live in the fragment: `#/`, `#/worlds`, `#/character`, `#/settings`,
 `#/play/<worldId>`.
 
-Legacy URL usage (grepped `apps/web/src/main.js` and `packages/*/src`):
+Legacy URL usage (grepped `apps/web/src/main.ts` and `packages/*/src`):
 
 - No `location.hash` usage exists in legacy `main.js` or any package; there are no old
   fragment routes to migrate or redirect. The new shell owns the fragment.
-- Legacy query flags are read in `apps/web/src/main.js`:
+- Legacy query flags are read in `apps/web/src/main.ts`:
   `location.search` -> `fwtest`, `denyStorage`, `lang` (lines 131-134) and `sample`
   (line 3071). The hash router does not consume `location.search`, so `?lang=...`,
   `?fwtest`, `?denyStorage=1`, `?sample=reed` remain available to the runtime when the
   shell is wired in; new code reads them from `location.search`, not the fragment.
 - Legacy hosted-page detection checks
   `location.pathname.startsWith('/v1/contract/web/') && ['http:', 'https:'].includes(location.protocol)`
-  (`apps/web/src/main.js` lines 2487-2488). Hash history keeps `location.pathname` unchanged,
+  (`apps/web/src/main.ts` lines 2487-2488). Hash history keeps `location.pathname` unchanged,
   so this check still works under Freenet; on `file://` the pathname check is false and the
   standalone page behaves as solo/local.
 

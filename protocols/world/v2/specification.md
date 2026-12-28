@@ -307,8 +307,8 @@ Rust modules: `contracts/legacy-world/src/v2/{codec,profile,reference,nfc}.rs`, 
 | types/errors | `codec::{Packet, Intent, V2Action, CodecError}`, `reference::{Outcome, RejectCode, ProtocolState, ReplayError, AdmissionFailure, Change}` | Simple public types shared by dependents; P03 may add incremental indexes/caches without changing these semantics |
 
 JS test/signing bridge names mirror these as `encodeIntent`, `decodeVerified`,
-`referenceReplay`, `plan`, `commit`, `stateRoots` in `tests/v2/codec.mjs` and
-`tests/v2/reference.mjs`; production authority remains Rust.
+`referenceReplay`, `plan`, `commit`, `stateRoots` in `tests/v2/codec.ts` and
+`tests/v2/reference.ts`; production authority remains Rust.
 
 ## P03 incremental replay, summaries and deltas (additive, sync format version 1)
 
@@ -418,7 +418,7 @@ by P03; wiring v2 into the contract requires P00 integration and a permitted
 build (BLOCKED in this environment).
 
 JS mirror and vectors: `tests/convergence/{index,sync}.mjs`,
-`tests/convergence/convergence.test.mjs` and
+`tests/convergence/convergence.test.ts` and
 `tests/fixtures/v2/p03-sync-vectors.json` (pinned framing bytes for
 `make-sync-vectors.mjs`). Node/JS verification is test scaffolding only; Rust
 native/WASM tests and builds remain required before release.
@@ -449,10 +449,10 @@ Fixtures live under `tests/fixtures/v2/`:
   schemas + a seq2 non-root vector), synthetic label-derived test-only Ed25519
   identity (no private key stored), plus the decomposed `Cafe\u0301` -> `Café`
   normalization vector ID `f2a32b589e0040b9bcd1d6ee64a2d249438f6b04b2209ae6ee9812fbcd15b8db`.
-- Reproduce with `node tests/v2/make-fixtures.mjs`.
+- Reproduce with `node tests/v2/make-fixtures.ts`.
 
 P02 verification scope: vectors and replay fixtures were verified on the Node
-JS signing bridge (`node --test tests/v2/protocol.test.mjs`). Rust native tests
+JS signing bridge (`node --test tests/v2/protocol.test.ts`). Rust native tests
 are checked in (`contracts/legacy-world/src/v2/tests.rs`) for the same fixture values, but local
 Cargo/rustc compilation and WASM rebuilds were prohibited/unavailable in this
 environment and remain **BLOCKED** for P02; no shipped WASM/artifact was edited

@@ -25,8 +25,8 @@ P12 Node-only tests and harnesses for chunk invalidation, world diff revisions, 
 ## Verification
 
 - `node --test tests/render/*.test.mjs`
-- `node tests/render/baseline-profile.mjs --out verification/evidence/P12`
-- `node tests/render/benchmark.mjs --out verification/evidence/P12` (via pueue)
+- `node tests/render/baseline-profile.ts --out verification/evidence/P12`
+- `node tests/render/benchmark.ts --out verification/evidence/P12` (via pueue)
 
 ## Child DOX Index
 

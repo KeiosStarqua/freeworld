@@ -30,7 +30,7 @@ P04 Node verification for durable synchronization, outbox recovery, presence, ma
 ## Verification
 
 - `P04_WRITE_EVIDENCE=1 node --test tests/sync/*.test.mjs` — 31 tests, expected all pass.
-- `node --test tests/rules.test.mjs`, `node --test tests/v2/protocol.test.mjs`, `node --test tests/convergence/convergence.test.mjs` — regression checks.
+- `node --test tests/rules.test.ts`, `node --test tests/v2/protocol.test.ts`, `node --test tests/convergence/convergence.test.ts` — regression checks.
 
 ## Child DOX Index
 

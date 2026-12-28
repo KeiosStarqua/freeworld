@@ -22,15 +22,15 @@ native/WASM compilation is blocked.
 
 ## Work Guidance
 
-- Run via pueue when long; use `env P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.mjs` (pueue strips shell quotes, so pass env/args directly rather than `bash -c`).
+- Run via pueue when long; use `env P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.ts` (pueue strips shell quotes, so pass env/args directly rather than `bash -c`).
 - Compare every incremental/prefix/restore result to `referenceReplay`/`stateRoots` from `tests/v2/`.
 - Keep equal-state delta at zero bytes and every merge law tested; never add blind prefix pruning.
 
 ## Verification
 
-- `node --test tests/convergence/convergence.test.mjs` — 10 tests including FW-008..FW-010, 1,000 fixed fault schedules and fixture framing vectors.
-- `P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.mjs` — regenerates `verification/evidence/P03/` summaries/NDJSON.
-- `node tests/convergence/make-sync-vectors.mjs` — regenerates the pinned framing fixture.
+- `node --test tests/convergence/convergence.test.ts` — 10 tests including FW-008..FW-010, 1,000 fixed fault schedules and fixture framing vectors.
+- `P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.ts` — regenerates `verification/evidence/P03/` summaries/NDJSON.
+- `node tests/convergence/make-sync-vectors.ts` — regenerates the pinned framing fixture.
 
 ## Child DOX Index
 

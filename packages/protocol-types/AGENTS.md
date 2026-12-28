@@ -30,7 +30,7 @@ Pure, type-only protocol shapes shared by TypeScript packages: signed packet env
 ## Verification
 
 - `npx tsc -p tsconfig.json 2>&1 | grep '^packages/protocol-types/'` must be empty.
-- `node --test tests/chat/*.test.mjs tests/sync/*.test.mjs tests/rules.test.mjs tests/v2/*.test.mjs` covers consumer round-trips.
+- `node --test tests/chat/*.test.mjs tests/sync/*.test.mjs tests/rules.test.ts tests/v2/*.test.mjs` covers consumer round-trips.
 
 ## Child DOX Index
 

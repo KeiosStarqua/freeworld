@@ -10,9 +10,9 @@ import {
 } from './cluster.mjs'
 import { connect } from '../../packages/freenet-client/src/network.ts'
 import { sign } from '../../packages/wasm-bindings/src/core.ts'
-import { testIdentity } from '../../tests/fixtures/identity.mjs'
-import { createInstrumentedEngine } from '../../tests/perf/instrumented-engine.mjs'
-import { projectionDigests } from '../../tests/fixtures/canonical.mjs'
+import { testIdentity } from '../../tests/fixtures/identity.ts'
+import { createInstrumentedEngine } from '../../tests/perf/instrumented-engine.ts'
+import { projectionDigests } from '../../tests/fixtures/canonical.ts'
 
 const args = process.argv.slice(2)
 function arg(name, fallback) {
@@ -1484,7 +1484,7 @@ async function main() {
   }
   result.known_limitations = [
     'Node harness measures client logic/WASM but not browser compositor/WebGL FPS (no Playwright/Chromium launched).',
-    'Compiled v2 contract WASM is unavailable (no Rust toolchain); real-peer traffic uses the preserved v1 atlas contract/WASM. V2 Open/Stewarded semantics are covered only by tests/lab/model.test.mjs JS mirror.',
+    'Compiled v2 contract WASM is unavailable (no Rust toolchain); real-peer traffic uses the preserved v1 atlas contract/WASM. V2 Open/Stewarded semantics are covered only by tests/lab/model.test.ts JS mirror.',
     'Presence in v1 contract state is latest-sample-per-actor; presence observation counts reflect samples observed before supersession, not all historical presence packets.',
     'Loopback netns has no WAN latency/loss; canary WAN pilot FW-045 is not authorized/run.',
     'CPU/RSS/disk sampling each second; disk size includes node config/data/logs and secrets metadata, not copied anywhere.',

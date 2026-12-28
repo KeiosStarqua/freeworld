@@ -19,11 +19,11 @@ Freenet-facing client primitives, kept free of durable game rules: low-level std
 
 ## Verification
 
-- `node --test tests/sync/transport.test.mjs tests/sync/batch.test.mjs tests/chat/world.test.mjs tests/node.mjs` (Node tests via `pnpm test:all`; live node via `pnpm test:node`).
+- `node --test tests/sync/transport.test.ts tests/sync/batch.test.ts tests/chat/world.test.ts tests/node.ts` (Node tests via `pnpm test:all`; live node via `pnpm test:node`).
 
 ## Work Guidance
 
-- Keep `network.ts` free of game rules; update `tests/node.mjs` and integration scripts if transport behavior changes.
+- Keep `network.ts` free of game rules; update `tests/node.ts` and integration scripts if transport behavior changes.
 
 ## Typing
 

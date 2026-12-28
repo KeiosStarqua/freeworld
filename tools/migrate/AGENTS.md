@@ -29,10 +29,10 @@ P09 runnable Node tooling for SnapshotV2 archives, legacy v1 map migration and r
 
 ## Verification
 
-- `node --test tests/migrations/migrations.test.mjs`
-- `P09_WRITE_EVIDENCE=1 node --test tests/migrations/migrations.test.mjs` — regenerates `verification/evidence/P09/` artifacts.
-- `node tests/migrations/make-fixtures.mjs` — regenerates the pinned P09 snapshot vector.
-- `node tools/migrate/migrate.mjs dry-run --legacy examples/Reed-Landing.json`
+- `node --test tests/migrations/migrations.test.ts`
+- `P09_WRITE_EVIDENCE=1 node --test tests/migrations/migrations.test.ts` — regenerates `verification/evidence/P09/` artifacts.
+- `node tests/migrations/make-fixtures.ts` — regenerates the pinned P09 snapshot vector.
+- `node tools/migrate/migrate.ts dry-run --legacy examples/Reed-Landing.json`
 
 ## Child DOX Index
 

@@ -27,7 +27,7 @@ projections and the local encounter preview controller.
 
 ## Local Contracts
 
-- No DOM or Three.js access in these modules; `apps/web/src/main.js` renders them.
+- No DOM or Three.js access in these modules; `apps/web/src/main.ts` renders them.
 - Stable machine codes (`LISTING_CLOSED`, `STALE_TARGET`, `CONSENT_REQUIRED`,
   etc.) stay separate from localized text in `strings.ts`.
 - `main.ts` routes player actions through `createActionAdapter`; buttons may not
@@ -53,7 +53,7 @@ projections and the local encounter preview controller.
 ## Verification
 
 - `node --test tests/ui/*.test.mjs`
-- `node --test tests/browser-v2/fw040.test.mjs tests/browser-v2/fw041.test.mjs`
+- `node --test tests/browser-v2/fw040.test.ts tests/browser-v2/fw041.test.ts`
 
 ## Child DOX Index
 

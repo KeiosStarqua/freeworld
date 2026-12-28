@@ -31,7 +31,7 @@ Companion docs: `docs/architecture/monorepo.md` (package graph, contract compati
 
 ### Import rules (enforced by `.dependency-cruiser.cjs`)
 
-Errors (fail `pnpm check:arch` and `tests/architecture/depcruise.test.mjs`):
+Errors (fail `pnpm check:arch` and `tests/architecture/depcruise.test.ts`):
 
 - `shared/` never imports `features/`, `widgets/`, `screens/`, `routes/` or `app/`.
 - `features/` never imports `widgets/`, `screens/`, `routes/` or `app/`.
@@ -70,7 +70,7 @@ Current warn list (21 violations at 2026-12-29; baseline for the future error fl
 - `packages/world-client/src/sync/verify.ts` → `freenet-client/src/packet.ts`
 
 `web-no-package-internals`:
-- `apps/web/src/legacy/view.js` → `packages/renderer-three/src/art.ts`
+- `apps/web/src/legacy/view.ts` → `packages/renderer-three/src/art.ts`
 
 New packages (`packages/protocol-types`, `packages/game-runtime`) and `apps/web/src/features/*` are
 covered by the same path-based rules as soon as their directories exist.
@@ -123,7 +123,7 @@ Screenshots/traces are Playwright failure artifacts under `tests/e2e/.output/` (
   `noDangerouslySetInnerHtml` error. Commands: `pnpm lint`, `pnpm format:check`.
   Existing legacy files have not been mass-reformatted; see the report/`biome` output for
   per-directory counts.
-- dependency-cruiser: `pnpm check:arch` (`err-long`) and `node --test tests/architecture/depcruise.test.mjs`.
+- dependency-cruiser: `pnpm check:arch` (`err-long`) and `node --test tests/architecture/depcruise.test.ts`.
 - Playwright: `pnpm test:e2e` / `just test-e2e`; uses `scripts/dev/serve.mjs` on a dynamic free
   port (never 7509/7510) with Chromium + SwiftShader WebGL.
 - Typecheck: `pnpm typecheck`; just recipes: `just typecheck`, `just lint`, `just check-arch`,

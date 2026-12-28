@@ -18,7 +18,7 @@ Browser WebAssembly bridge and signing helpers used by the client, tools and tes
 
 ## Verification
 
-- `node --test tests/rules.test.mjs tests/v2/protocol.test.mjs` and `pnpm build`.
+- `node --test tests/rules.test.ts tests/v2/protocol.test.ts` and `pnpm build`.
 
 ## Typing
 

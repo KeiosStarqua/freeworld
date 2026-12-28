@@ -12,8 +12,8 @@ import {
 } from './cluster.mjs'
 import { connect } from '../../packages/freenet-client/src/network.ts'
 import { sign, createEngine } from '../../packages/wasm-bindings/src/core.ts'
-import { testIdentity } from '../../tests/fixtures/identity.mjs'
-import { projectionDigests } from '../../tests/fixtures/canonical.mjs'
+import { testIdentity } from '../../tests/fixtures/identity.ts'
+import { projectionDigests } from '../../tests/fixtures/canonical.ts'
 
 const args = process.argv.slice(2)
 function arg(name, fallback) {

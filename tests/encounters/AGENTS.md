@@ -6,7 +6,7 @@ P10 verification for cooperative encounters, NPCs, FW-032, FW-033, content valid
 
 ## Ownership
 
-- `encounter.test.mjs` — Node `node --test` suite (11 tests) exercising `packages/encounters/src/` with `tests/economy/economy.mjs`, `packages/motion/src/`, `packages/safety/src/` and synthetic identities; writes sanitized evidence under `verification/evidence/P10/` only when `P10_WRITE_EVIDENCE=1`.
+- `encounter.test.mjs` — Node `node --test` suite (11 tests) exercising `packages/encounters/src/` with `tests/economy/economy.ts`, `packages/motion/src/`, `packages/safety/src/` and synthetic identities; writes sanitized evidence under `verification/evidence/P10/` only when `P10_WRITE_EVIDENCE=1`.
 - `golden-vectors.json` — pinned balance/ID golden vectors (`freeworld.encounters.golden.v1`) for fixed seed 7351, profile `b`×64, content version `encounters-2026-12-27.1`; regenerate with the test's canon when balance/content changes.
 
 ## Local Contracts
@@ -17,14 +17,14 @@ P10 verification for cooperative encounters, NPCs, FW-032, FW-033, content valid
 
 ## Work Guidance
 
-- Run `node --test tests/encounters/encounter.test.mjs` or via pueue when regenerating evidence:
-  `pueue add --group default --working-directory "$PWD" -- env P10_WRITE_EVIDENCE=1 node --test tests/encounters/encounter.test.mjs`.
+- Run `node --test tests/encounters/encounter.test.ts` or via pueue when regenerating evidence:
+  `pueue add --group default --working-directory "$PWD" -- env P10_WRITE_EVIDENCE=1 node --test tests/encounters/encounter.test.ts`.
 - Assert exact guard/strike formulas, duplicate winning-turn idempotency, single reward receipt, absent/rejoin/exit no-reward/no-loss traces.
 
 ## Verification
 
-- `node --test tests/encounters/encounter.test.mjs` — expected 11 pass.
-- Regressions: `node --test tests/v2/protocol.test.mjs`, `node --test tests/rules.test.mjs`, `node --test tests/fixtures/reed-landing.test.mjs`, `(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)`.
+- `node --test tests/encounters/encounter.test.ts` — expected 11 pass.
+- Regressions: `node --test tests/v2/protocol.test.ts`, `node --test tests/rules.test.ts`, `node --test tests/fixtures/reed-landing.test.ts`, `(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)`.
 
 ## Child DOX Index
 

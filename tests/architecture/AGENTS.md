@@ -11,7 +11,7 @@ Executable checks for monorepo dependency boundaries (ADR 0011): package depende
 
 ## Verification
 
-- `node --test tests/architecture/boundaries.test.mjs tests/architecture/depcruise.test.mjs` (also part of `npm run test:all`).
+- `node --test tests/architecture/boundaries.test.ts tests/architecture/depcruise.test.ts` (also part of `npm run test:all`).
 - `pnpm check:arch` — dependency-cruiser `err-long` report.
 
 ## Child DOX Index

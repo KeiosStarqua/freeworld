@@ -3,7 +3,7 @@
 ## Purpose
 
 P06 movement, reach, collision and action-cost verification on the Node JS
-mirror (`packages/motion/src/` + test-only `tests/v2/reference.mjs` game mirror) while
+mirror (`packages/motion/src/` + test-only `tests/v2/reference.ts` game mirror) while
 Rust native/WASM compilation is blocked.
 
 ## Ownership
@@ -18,14 +18,14 @@ Rust native/WASM compilation is blocked.
 
 ## Work Guidance
 
-- Run with `node --test tests/motion/motion.test.mjs` or via pueue:
-  `pueue add --group default --working-directory "$PWD" -- env P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.mjs`.
+- Run with `node --test tests/motion/motion.test.ts` or via pueue:
+  `pueue add --group default --working-directory "$PWD" -- env P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.ts`.
 - Assert exact 222/223 vector, deterministic tie breaks, and atomic no-effect on rejection.
 
 ## Verification
 
-- `node --test tests/motion/motion.test.mjs` — expected pass 13 tests.
-- `P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.mjs` — regenerates `verification/evidence/P06/` JSON artifacts.
+- `node --test tests/motion/motion.test.ts` — expected pass 13 tests.
+- `P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.ts` — regenerates `verification/evidence/P06/` JSON artifacts.
 - Rust `contracts/legacy-world/src/v2/motion.rs` tests remain BLOCKED without a permitted build.
 
 ## Child DOX Index

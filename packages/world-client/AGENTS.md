@@ -29,8 +29,8 @@ Browser durable world client: saved world state (`store.ts`), sync/outbox/storag
 ## Verification
 
 - Typecheck: `npx tsc -p tsconfig.json 2>&1 | grep '^packages/world-client/'` must be empty.
-- `node --test tests/sync/*.test.mjs tests/migrations/*.test.mjs tests/convergence/*.test.mjs tests/rules.test.mjs tests/browser-v2/*.test.mjs` (timing-sensitive presence test assumes an unloaded host).
-- `node --test tests/chat/store.test.mjs tests/chat/world.test.mjs tests/regression/*.test.mjs` for session/chat/regression coverage.
+- `node --test tests/sync/*.test.mjs tests/migrations/*.test.mjs tests/convergence/*.test.mjs tests/rules.test.ts tests/browser-v2/*.test.mjs` (timing-sensitive presence test assumes an unloaded host).
+- `node --test tests/chat/store.test.ts tests/chat/world.test.ts tests/regression/*.test.mjs` for session/chat/regression coverage.
 - `P04_WRITE_EVIDENCE=1 node --test tests/sync/*.test.mjs` regenerates sanitized `verification/evidence/P04/` artifacts.
 
 ## Child DOX Index

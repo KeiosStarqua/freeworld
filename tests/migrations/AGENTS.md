@@ -19,14 +19,14 @@ P09 Node tests and JS mirror checks for FW-028..FW-031: legacy v1 migration, arc
 
 ## Work Guidance
 
-- `node --test tests/migrations/migrations.test.mjs` is fast (<2 s); evidence generation uses `P09_WRITE_EVIDENCE=1`.
+- `node --test tests/migrations/migrations.test.ts` is fast (<2 s); evidence generation uses `P09_WRITE_EVIDENCE=1`.
 - Do not claim Rust native/WASM compile/tests in this environment; they remain BLOCKED until a permitted toolchain runs.
 
 ## Verification
 
-- `node --test tests/migrations/migrations.test.mjs` — 7 tests expected pass (includes P10/P11 populated re-run writing `verification/evidence/P09/p10-p11-rerun.json`).
-- `P09_WRITE_EVIDENCE=1 node --test tests/migrations/migrations.test.mjs` — writes evidence JSON.
-- `node tests/migrations/make-fixtures.mjs` — reproduces pinned snapshot vector.
+- `node --test tests/migrations/migrations.test.ts` — 7 tests expected pass (includes P10/P11 populated re-run writing `verification/evidence/P09/p10-p11-rerun.json`).
+- `P09_WRITE_EVIDENCE=1 node --test tests/migrations/migrations.test.ts` — writes evidence JSON.
+- `node tests/migrations/make-fixtures.ts` — reproduces pinned snapshot vector.
 
 ## Child DOX Index
 

@@ -3,13 +3,13 @@
 Status: Accepted · Owner: React/TS rewrite · Date: 2026-12-29
 
 `packages/game-runtime` extracts the non-DOM game runtime out of the old
-imperative `apps/web/src/main.js`. It is framework-agnostic TypeScript:
+imperative `apps/web/src/main.ts`. It is framework-agnostic TypeScript:
 no React, TanStack, Radix, Three.js, DOM queries or app imports. The browser
 app injects every browser capability and the renderer through `ports`;
 React components read the zustand vanilla store with selectors and call
 `runtime.commands.*`.
 
-The old DOM view still runs from `apps/web/src/legacy/view.js` and calls the
+The old DOM view still runs from `apps/web/src/legacy/view.ts` and calls the
 same runtime. React feature agents replace the legacy view section by section.
 
 ## Public API
@@ -39,7 +39,7 @@ runtime.dispose()        // closes session, clears timers, disposes renderer
 ### Ports (`RuntimePorts`)
 
 All browser/network/renderer dependencies are optional injected ports. In
-Node tests pass fakes; in the browser `apps/web/src/legacy/view.js` wires the
+Node tests pass fakes; in the browser `apps/web/src/legacy/view.ts` wires the
 DOM implementations.
 
 | Port | Shape | Purpose |
@@ -235,7 +235,7 @@ export function Hud({ runtime }: { runtime: GameRuntime }) {
 `useStore(runtime.store, selector)` (or `useStore(store, s => s.hud)`) is the
 only bridge: feature components never call engine/store packages directly.
 
-## Legacy `apps/web/src/main.js` → runtime → React feature map
+## Legacy `apps/web/src/main.ts` → runtime → React feature map
 
 | Legacy section in main.js (approx. lines) | Runtime API | Target React feature folder |
 | --- | --- | --- |
@@ -272,9 +272,9 @@ only bridge: feature components never call engine/store packages directly.
 
 ## Legacy DOM view
 
-`apps/web/src/main.js` is the esbuild entry (`scripts/build/build.mjs`) and now
-only mounts the legacy view from `apps/web/src/legacy/view.js` (DOM helpers in
-`apps/web/src/legacy/dom.js`). The legacy view owns DOM queries, HTML escaping,
+`apps/web/src/main.ts` is the esbuild entry (`scripts/build/build.mjs`) and now
+only mounts the legacy view from `apps/web/src/legacy/view.ts` (DOM helpers in
+`apps/web/src/legacy/dom.ts`). The legacy view owns DOM queries, HTML escaping,
 toasts/live regions, audio, file inputs, canvas pointer/keyboard listeners,
 downloads and the start chooser markup. Every piece of state, projection and
 gameplay/network/safety/chat logic comes from the runtime above.
@@ -282,7 +282,7 @@ gameplay/network/safety/chat logic comes from the runtime above.
 ## Verification
 
 - `npx tsc -p tsconfig.json 2>&1 | grep '^packages/game-runtime'` → 0 errors.
-- `node --test tests/runtime/*.test.mjs tests/ui/*.test.mjs tests/rules.test.mjs`
+- `node --test tests/runtime/*.test.mjs tests/ui/*.test.mjs tests/rules.test.ts`
 - `npm run build` (esbuild legacy bundle) succeeds.
-- `tests/runtime/game-runtime.test.mjs` boots the runtime headless with a fake
+- `tests/runtime/game-runtime.test.ts` boots the runtime headless with a fake
   session/ports/renderer and checks store/selectors/commands/start-dispose.
