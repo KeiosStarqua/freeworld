@@ -170,3 +170,4 @@ Original FreeWorld files are offered under the MIT license. Third-party componen
 - Website: `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` — open `/v1/contract/web/8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR/` on your own network-mode node (signing key name `freeworld-network-4JHzcwwiyor9`).
 - Atlas: `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`; World channel contract: `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`.
 - Published from the local node on port 7509; cross-machine replication is not yet verified from a second node.
+- Republished the monorepo-reorganized client and both contracts (same website/atlas/World-channel IDs) to the network node on 2026-12-29.
