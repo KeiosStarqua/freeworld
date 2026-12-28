@@ -13,6 +13,10 @@ esac
 key=$(cat "$release/bin/key")
 actual=$(fdev get-contract-id --code "$release/bin/contract.wasm" --parameters "$release/bin/atlas")
 [[ "$actual" == "$key" ]] && grep -qF "$key" "$release/dist/world.js" || { echo "Mismatched UI or contract. Rebuild first."; exit 1; }
+if [[ -f "$release/bin/worldchat.wasm" ]]; then
+  chat=$(fdev get-contract-id --code "$release/bin/worldchat.wasm" --parameters "$release/bin/worldchat.params")
+  [[ "$chat" == "$(cat "$release/bin/worldchat.id")" ]] && grep -qF "$chat" "$release/dist/world.js" || { echo "Mismatched World channel contract. Run scripts/compile-chat.sh and rebuild."; exit 1; }
+fi
 if [[ "$release" == "." ]]; then
   [[ -f release-manifest.json ]] || { echo "Missing release-manifest.json. Assemble and verify release first."; exit 1; }
   if [[ -f SHA256SUMS ]] && ! sha256sum -c SHA256SUMS --quiet; then

@@ -5,6 +5,11 @@ const root = (process.env.FW_RELEASE || '.') + '/'
 const key = read(root + 'bin/key').trim()
 if (!/^[1-9A-HJ-NP-Za-km-z]{42,45}$/.test(key))
   throw Error('Invalid Freenet key')
+// Optional: world-chat contract id (scripts/compile-chat.sh). Empty = no World channel.
+const chatKeyPath = root + 'bin/worldchat.id'
+const chatKey = fs.existsSync(chatKeyPath) ? read(chatKeyPath).trim() : ''
+if (chatKey && !/^[1-9A-HJ-NP-Za-km-z]{42,45}$/.test(chatKey))
+  throw Error('Invalid world-chat key')
 const { outputFiles } = await build({
   entryPoints: ['src/main.js'],
   bundle: true,
@@ -16,6 +21,7 @@ const { outputFiles } = await build({
   define: {
     FW_DOMAIN: JSON.stringify(read(root + 'bin/atlas')),
     FW_KEY: JSON.stringify(key),
+    FW_CHAT_KEY: JSON.stringify(chatKey),
     FW_WASM: JSON.stringify(
       fs.readFileSync(root + 'bin/engine.wasm').toString('base64'),
     ),

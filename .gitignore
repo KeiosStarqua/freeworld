@@ -26,3 +26,4 @@
 /host-map/
 *.pass
 *.passphrase
+/worldchat/target/
