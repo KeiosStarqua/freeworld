@@ -7,6 +7,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 ## Ownership
 
 - `build/build.mjs` — bundles `apps/web/src/main.js` with esbuild into `artifacts/web/` and the standalone `artifacts/web/FreeWorld.html`.
+- `build/build-vite.mjs` — parallel Vite build of the React/TS shell (`apps/web/app.html`) with the same artifact set/constants/license banner into `artifacts/web-vite/` (split + single-file pass, deterministic, `FW_RELEASE` aware); legacy pipeline untouched until cutover (`docs/architecture/vite-shell.md`).
 - `build/compile.sh` — builds browser and contract WASM targets for `contracts/legacy-world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
 - `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
 - `dev/serve.mjs` — local HTTP server (`pnpm start`) serving `artifacts/web/`.
@@ -25,6 +26,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 
 - Scripts assume the repo root as working directory and use `.tools/` on `PATH`.
 - `build/build.mjs` bakes `artifacts/keys/worldchat.id` as `FW_CHAT_KEY` when present (empty = no World channel); it requires valid `artifacts/keys/key`, `artifacts/genesis/atlas`, `artifacts/wasm/engine.wasm`; it writes generated files (`artifacts/web/*`, `artifacts/web/FreeWorld.html`).
+- `build/build-vite.mjs` enforces the same key validation, `define` constants, license/NOTICES banner, `</script` escaping, external `ws`, es2022 target and determinism; it only writes `artifacts/web-vite/`.
 - `freenet/publish.sh --network` deliberately targets a network node on port 7509 and makes the site/atlas publicly discoverable; do not run it unless publication is intended and explicitly approved.
 - Local play uses `FW_PORT` (default 7510) and must never reuse 7509.
 - Release scripts are offline-only: they never publish, call network, or invoke cargo/rustc; `gate-all.sh` exits non-zero for NO-GO.
@@ -37,7 +39,8 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 
 ## Verification
 
-- `pnpm build` — bundle step.
+- `pnpm build` — bundle step (legacy esbuild).
+- `npm run build:vite` — Vite shell build; two runs must be byte-identical (see `docs/architecture/vite-shell.md`).
 - `bash scripts/freenet/test-node.sh` — local node integration test (requires `freenet`/`fdev` in `.tools/` or PATH).
 - `node scripts/bench/p01.mjs --out verification/evidence/P01` — P01 benchmark harness (heavy; pueue).
 - `bash scripts/bench/node-integration.sh` — bounded local node integration wrapper.

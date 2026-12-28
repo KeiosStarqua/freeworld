@@ -28,6 +28,23 @@ test:
 test-all:
     pnpm test:all
 
+# Type-check the workspace (tsc).
+typecheck:
+    pnpm typecheck
+
+# Lint with Biome and check formatting.
+lint:
+    pnpm lint
+    pnpm format:check
+
+# Check dependency-cruiser architecture rules.
+check-arch:
+    pnpm check:arch
+
+# Run the Playwright browser e2e suite against artifacts/web.
+test-e2e:
+    pnpm test:e2e
+
 # Run the World-chat contract Rust tests (through pueue rust group per repo rules).
 # legacy-world v2 Rust tests remain uncompiled/BLOCKED per P16 docs.
 test-contracts:

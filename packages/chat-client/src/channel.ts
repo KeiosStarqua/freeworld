@@ -5,13 +5,73 @@ import {
   signChat,
   verifyChat,
 } from './message.ts'
-import { ChatHistory, InboundLimiter, SendThrottle } from './limits.ts'
+import {
+  ChatHistory,
+  InboundLimiter,
+  SendThrottle,
+} from './limits.ts'
+import type { ChatPreferences } from './limits.ts'
 import { LocalChatTransport } from './transport.ts'
+import type {
+  ChatStatusListener,
+  ChatTransport,
+  ChatTransportMeta,
+} from './transport.ts'
+import type {
+  ChatMessage,
+  SigningIdentity,
+  VerifiedChat,
+} from '../../protocol-types/src/index.ts'
+
+const errorCode = (error: unknown): string | undefined =>
+  (error as { code?: string } | null | undefined)?.code
+
+export interface ChatChannelStats {
+  sent: number
+  received: number
+  rejected: number
+  dropped: number
+}
+
+export type ChatReceiveResult =
+  | { accepted: false; reason: string }
+  | { accepted: true; entry: ChatMessage }
+
+export interface ChatSendResult {
+  entry: ChatMessage
+  delivered: true
+}
+
+export interface ChatChannelOptions {
+  context: string
+  identity: SigningIdentity
+  transport?: ChatTransport
+  prefs?: ChatPreferences | null
+  now?: () => number
+  history?: ChatHistory
+  throttle?: SendThrottle
+  inbound?: InboundLimiter
+}
 
 // Chat channel: sign -> publish for own messages, verify -> filter -> bound
 // -> history for incoming ones. Local-only preferences are consulted but never
 // written; history lives in memory only.
 export class ChatChannel {
+  context: string
+  identity: SigningIdentity
+  transport: ChatTransport
+  prefs: ChatPreferences | null
+  now: () => number
+  history: ChatHistory
+  throttle: SendThrottle
+  inbound: InboundLimiter
+  ownSeq: number
+  queue: Promise<unknown>
+  lastSeq: Map<string, number>
+  listeners: Set<(entry: ChatMessage) => void>
+  stats: ChatChannelStats
+  unsubscribe: (() => unknown) | undefined
+
   constructor({
     context,
     identity,
@@ -21,7 +81,7 @@ export class ChatChannel {
     history = new ChatHistory(),
     throttle = new SendThrottle({ now }),
     inbound = new InboundLimiter({ now }),
-  }) {
+  }: ChatChannelOptions) {
     this.context = context
     this.identity = identity
     this.transport = transport
@@ -40,29 +100,29 @@ export class ChatChannel {
     })
   }
 
-  get kind() {
+  get kind(): string {
     return this.transport?.kind ?? 'none'
   }
 
   // 'ready' for transports without a connection lifecycle.
-  get status() {
+  get status(): string {
     return this.transport?.status ?? 'ready'
   }
 
-  onStatus(listener) {
+  onStatus(listener: ChatStatusListener): () => unknown {
     return this.transport?.onStatus?.(listener) ?? (() => {})
   }
 
-  onMessage(listener) {
+  onMessage(listener: (entry: ChatMessage) => void): () => boolean {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
   }
 
-  setPreferences(prefs) {
+  setPreferences(prefs: ChatPreferences | null): void {
     this.prefs = prefs
   }
 
-  async send(text, { name } = {}) {
+  async send(text: unknown, { name }: { name?: string | null } = {}): Promise<ChatSendResult> {
     const clean = normalizeChatText(text)
     if (this.transport.canPublish && !this.transport.canPublish()) throw new ChatError('OFFLINE')
     const cleanName = normalizeChatName(name, this.identity.pk)
@@ -95,19 +155,19 @@ export class ChatChannel {
   // inbound flood guard (they are old, not a burst) and never count as unread.
   // Serialised so concurrent signature checks cannot reorder a batch (which
   // would trip the per-author stale-seq guard on room history).
-  receive(packet, meta = {}) {
+  receive(packet: unknown, meta: ChatTransportMeta = {}): Promise<ChatReceiveResult> {
     const run = this.queue.then(() => this._receive(packet, meta))
     this.queue = run.catch(() => {})
     return run
   }
 
-  async _receive(packet, meta) {
-    let sample
+  async _receive(packet: unknown, meta: ChatTransportMeta): Promise<ChatReceiveResult> {
+    let sample: VerifiedChat
     try {
       sample = await verifyChat(packet, this.context)
     } catch (error) {
       this.stats.rejected++
-      return { accepted: false, reason: error?.code || 'BAD_CHAT' }
+      return { accepted: false, reason: errorCode(error) || 'BAD_CHAT' }
     }
     if (this.history.has(sample.id)) return { accepted: false, reason: 'duplicate' }
     if (sample.author === this.identity.pk) {
@@ -141,11 +201,11 @@ export class ChatChannel {
     return { accepted: true, entry }
   }
 
-  messages() {
+  messages(): ChatMessage[] {
     return this.history.view(this.prefs)
   }
 
-  _entry(sample, own) {
+  _entry(sample: VerifiedChat, own: boolean): ChatMessage {
     return {
       id: sample.id,
       author: sample.author,
@@ -157,7 +217,7 @@ export class ChatChannel {
     }
   }
 
-  _emit(entry) {
+  _emit(entry: ChatMessage): void {
     for (const listener of [...this.listeners]) {
       try {
         listener(entry)
@@ -165,7 +225,7 @@ export class ChatChannel {
     }
   }
 
-  close() {
+  close(): void {
     this.unsubscribe?.()
     this.listeners.clear()
     this.history.clear()

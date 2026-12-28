@@ -2,16 +2,18 @@
 // Bounds/domain/header checks run before signature verification; nothing is
 // admitted to durable storage or local state until this succeeds.
 import { authenticatedId, sha256Hex, toBytes } from '../../../freenet-client/src/packet.ts'
+import type { SignedPacket, VerifiedPacket } from '../types.ts'
 
 export class PacketVerifyError extends Error {
-  constructor(code, detail = '') {
+  code: string
+  constructor(code: string, detail = '') {
     super(detail ? `${code}: ${detail}` : code)
     this.name = 'PacketVerifyError'
     this.code = code
   }
 }
 
-function fail(code) {
+function fail(code: string): never {
   throw new PacketVerifyError(code)
 }
 
@@ -23,22 +25,40 @@ const ACTION_TAGS = [
   'name', 'gather', 'craft', 'build', 'remove', 'tend', 'reap', 'home', 'nation',
   'join', 'law', 'leave', 'offer', 'buy', 'cancel', 'realm', 'travel', 'return',
   'design', 'note',
-]
+] as const
 
-function byteLength(value) {
+type ActionTag = (typeof ACTION_TAGS)[number]
+type CanonicalAction = { tag: ActionTag; [key: string]: unknown }
+
+interface ParsedPacket {
+  version: 1 | 2
+  body: unknown[]
+  author: string
+  realm: string
+  domain: string
+  presence: boolean
+}
+
+export interface VerifyPacketOptions {
+  context?: string
+  domain?: string | null
+  profile?: unknown
+}
+
+function byteLength(value: string): number {
   return toBytes(value).length
 }
 
-function hexToBytes(hex) {
+function hexToBytes(hex: string): Uint8Array<ArrayBuffer> {
   const out = new Uint8Array(hex.length / 2)
   for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16)
   return out
 }
 
-async function verifyEd25519(author, signature, message) {
+async function verifyEd25519(author: string, signature: string, message: string): Promise<void> {
   if (!HEX64.test(author)) fail('BAD_AUTHOR')
   if (!HEX128.test(signature)) fail('BAD_SIGNATURE')
-  let key
+  let key: CryptoKey | undefined
   try {
     key = await crypto.subtle.importKey(
       'raw',
@@ -54,7 +74,7 @@ async function verifyEd25519(author, signature, message) {
   try {
     ok = await crypto.subtle.verify(
       'Ed25519',
-      key,
+      key as CryptoKey,
       hexToBytes(signature),
       toBytes(message),
     )
@@ -64,10 +84,10 @@ async function verifyEd25519(author, signature, message) {
   if (!ok) fail('BAD_SIGNATURE')
 }
 
-function encodeJsonString(value) {
+function encodeJsonString(value: string): string {
   let out = '"'
   for (const ch of value) {
-    const cp = ch.codePointAt(0)
+    const cp = ch.codePointAt(0) as number
     if (cp >= 0xd800 && cp <= 0xdfff) fail('BAD_BODY')
     if (ch === '"') out += '\\"'
     else if (ch === '\\') out += '\\\\'
@@ -82,7 +102,7 @@ function encodeJsonString(value) {
   return out + '"'
 }
 
-export function canonicalJson(value) {
+export function canonicalJson(value: unknown): string {
   if (value === null) return 'null'
   if (value === true) return 'true'
   if (value === false) return 'false'
@@ -93,15 +113,16 @@ export function canonicalJson(value) {
   }
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`
   if (value && typeof value === 'object') {
-    const keys = Object.keys(value).sort()
+    const record = value as Record<string, unknown>
+    const keys = Object.keys(record).sort()
     return `{${keys
-      .map((key) => `${encodeJsonString(key)}:${canonicalJson(value[key])}`)
+      .map((key) => `${encodeJsonString(key)}:${canonicalJson(record[key])}`)
       .join(',')}}`
   }
   fail('BAD_BODY')
 }
 
-function isRealm(s) {
+function isRealm(s: unknown): s is string {
   return (
     typeof s === 'string' &&
     s.length >= 1 &&
@@ -110,15 +131,15 @@ function isRealm(s) {
   )
 }
 
-function isItemRef(s) {
+function isItemRef(s: unknown): s is string {
   return isRealm(s)
 }
 
-function isMaterial(s) {
+function isMaterial(s: unknown): s is string {
   return typeof s === 'string' && /^[a-z0-9][a-z0-9-]{0,31}$/.test(s)
 }
 
-function allowedText(s, max) {
+function allowedText(s: unknown, max: number): boolean {
   if (typeof s !== 'string') return false
   if (s.trim().length === 0) return false
   const chars = [...s]
@@ -126,7 +147,7 @@ function allowedText(s, max) {
   return chars.every((ch) => /[\p{L}\p{N}]/u.test(ch) || " ,.'!?-+&()".includes(ch))
 }
 
-function canonicalText(value, max, optional) {
+function canonicalText(value: unknown, max: number, optional: boolean): string {
   if (typeof value !== 'string') fail('BAD_ARGS')
   const normalized = value.normalize('NFC')
   const ok = optional
@@ -136,121 +157,129 @@ function canonicalText(value, max, optional) {
   return normalized
 }
 
-function checkString(value, predicate) {
+function checkString(value: unknown, predicate: (s: string) => boolean): string {
   if (typeof value !== 'string' || !predicate(value)) fail('BAD_ARGS')
   return value
 }
 
-function argString(args, i) {
-  if (typeof args[i] !== 'string') fail('BAD_ARGS')
-  return args[i]
-}
-
-function argI32(args, i) {
+function argString(args: unknown[], i: number): string {
   const v = args[i]
-  if (!Number.isInteger(v) || v < -2147483648 || v > 2147483647) fail('BAD_ARGS')
+  if (typeof v !== 'string') fail('BAD_ARGS')
   return v
 }
 
-function argU32(args, i) {
+function argI32(args: unknown[], i: number): number {
   const v = args[i]
-  if (!Number.isInteger(v) || v < 0 || v > 0xffffffff) fail('BAD_ARGS')
+  if (!Number.isInteger(v) || (v as number) < -2147483648 || (v as number) > 2147483647) fail('BAD_ARGS')
+  return v as number
+}
+
+function argU32(args: unknown[], i: number): number {
+  const v = args[i]
+  if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 0xffffffff) fail('BAD_ARGS')
+  return v as number
+}
+
+function argU8(args: unknown[], i: number): number {
+  const v = args[i]
+  if (!Number.isInteger(v) || (v as number) < 0 || (v as number) > 255) fail('BAD_ARGS')
+  return v as number
+}
+
+function argBool(args: unknown[], i: number): boolean {
+  const v = args[i]
+  if (typeof v !== 'boolean') fail('BAD_ARGS')
   return v
 }
 
-function argU8(args, i) {
-  const v = args[i]
-  if (!Number.isInteger(v) || v < 0 || v > 255) fail('BAD_ARGS')
-  return v
-}
-
-function argBool(args, i) {
-  if (typeof args[i] !== 'boolean') fail('BAD_ARGS')
-  return args[i]
-}
-
-function canonicalAction(action) {
-  if (!action || typeof action !== 'object' || !ACTION_TAGS.includes(action.tag)) {
+function canonicalAction(action: unknown): CanonicalAction {
+  if (
+    !action ||
+    typeof action !== 'object' ||
+    !(ACTION_TAGS as readonly unknown[]).includes((action as { tag?: unknown }).tag)
+  ) {
     fail('BAD_ACTION')
   }
-  switch (action.tag) {
+  const a = action as Record<string, unknown>
+  const tag = a.tag as ActionTag
+  switch (tag) {
     case 'name':
-      return { tag: 'name', text: canonicalText(action.text, 20, false) }
+      return { tag: 'name', text: canonicalText(a.text, 20, false) }
     case 'gather':
-      return { tag: 'gather', x: action.x, z: action.z }
+      return { tag: 'gather', x: a.x, z: a.z }
     case 'craft':
-      return { tag: 'craft', item: checkString(action.item, isItemRef) }
+      return { tag: 'craft', item: checkString(a.item, isItemRef) }
     case 'build':
       return {
         tag: 'build',
-        x: action.x,
-        z: action.z,
-        kind: checkString(action.kind, isItemRef),
-        label: canonicalText(action.label, 64, true),
+        x: a.x,
+        z: a.z,
+        kind: checkString(a.kind, isItemRef),
+        label: canonicalText(a.label, 64, true),
       }
     case 'remove':
-      return { tag: 'remove', x: action.x, z: action.z }
+      return { tag: 'remove', x: a.x, z: a.z }
     case 'tend':
-      return { tag: 'tend', x: action.x, z: action.z }
+      return { tag: 'tend', x: a.x, z: a.z }
     case 'reap':
-      return { tag: 'reap', x: action.x, z: action.z }
+      return { tag: 'reap', x: a.x, z: a.z }
     case 'home':
-      return { tag: 'home', x: action.x, z: action.z }
+      return { tag: 'home', x: a.x, z: a.z }
     case 'nation':
-      return { tag: 'nation', name: canonicalText(action.name, 24, false) }
+      return { tag: 'nation', name: canonicalText(a.name, 24, false) }
     case 'join':
-      return { tag: 'join', owner: checkString(action.owner, (s) => HEX64.test(s)) }
+      return { tag: 'join', owner: checkString(a.owner, (s) => HEX64.test(s)) }
     case 'law':
-      return { tag: 'law', closed: action.closed }
+      return { tag: 'law', closed: a.closed }
     case 'leave':
       return { tag: 'leave' }
     case 'offer':
       return {
         tag: 'offer',
-        give: checkString(action.give, isItemRef),
-        n: action.n,
-        want: checkString(action.want, isItemRef),
-        count: action.count,
-        title: canonicalText(action.title, 48, true),
+        give: checkString(a.give, isItemRef),
+        n: a.n,
+        want: checkString(a.want, isItemRef),
+        count: a.count,
+        title: canonicalText(a.title, 48, true),
       }
     case 'buy':
-      return { tag: 'buy', order: checkString(action.order, (s) => HEX64.test(s)) }
+      return { tag: 'buy', order: checkString(a.order, (s) => HEX64.test(s)) }
     case 'cancel':
-      return { tag: 'cancel', order: checkString(action.order, (s) => HEX64.test(s)) }
+      return { tag: 'cancel', order: checkString(a.order, (s) => HEX64.test(s)) }
     case 'realm':
       return {
         tag: 'realm',
-        name: canonicalText(action.name, 28, false),
-        seed: action.seed,
-        yield_rate: action.yield_rate,
-        grow: action.grow,
-        commons: action.commons,
+        name: canonicalText(a.name, 28, false),
+        seed: a.seed,
+        yield_rate: a.yield_rate,
+        grow: a.grow,
+        commons: a.commons,
       }
     case 'travel':
-      return { tag: 'travel', x: action.x, z: action.z }
+      return { tag: 'travel', x: a.x, z: a.z }
     case 'return':
       return { tag: 'return' }
     case 'design':
       return {
         tag: 'design',
-        name: canonicalText(action.name, 22, false),
-        style: action.style,
-        material: checkString(action.material, isMaterial),
-        amount: action.amount,
+        name: canonicalText(a.name, 22, false),
+        style: a.style,
+        material: checkString(a.material, isMaterial),
+        amount: a.amount,
       }
     case 'note':
       return {
         tag: 'note',
-        x: action.x,
-        z: action.z,
-        text: canonicalText(action.text, 80, false),
+        x: a.x,
+        z: a.z,
+        text: canonicalText(a.text, 80, false),
       }
     default:
       fail('BAD_ACTION')
   }
 }
 
-function actionArgs(action) {
+function actionArgs(action: CanonicalAction): unknown[] {
   switch (action.tag) {
     case 'name':
       return [action.text]
@@ -292,9 +321,9 @@ function actionArgs(action) {
   }
 }
 
-function parseAction(tag, args) {
+function parseAction(tag: string, args: unknown[]): CanonicalAction {
   if (!Array.isArray(args)) fail('BAD_ARGS')
-  const exact = (n) => {
+  const exact = (n: number) => {
     if (args.length !== n) fail('BAD_ARGS')
   }
   switch (tag) {
@@ -378,53 +407,58 @@ function parseAction(tag, args) {
         text: argString(args, 2),
       })
     default:
-      if (ACTION_TAGS.includes(tag)) fail('BAD_ARGS')
+      if ((ACTION_TAGS as readonly string[]).includes(tag)) fail('BAD_ARGS')
       fail('BAD_ACTION')
   }
 }
 
-function parseOptionalId(value, code) {
+function parseOptionalId(value: unknown, code: string): string | null {
   if (value === null) return null
   if (typeof value === 'string' && HEX64.test(value)) return value
   fail(code)
 }
 
-function parseSeqValue(value) {
+function parseSeqValue(value: unknown): number {
   if (typeof value !== 'string' || !/^[1-9][0-9]{0,9}$/.test(value)) fail('BAD_SEQ')
   const seq = Number(value)
   if (!Number.isSafeInteger(seq) || seq < 1 || seq > 4294967295) fail('BAD_SEQ')
   return seq
 }
 
-async function profileIdOf(profile) {
+async function profileIdOf(profile: unknown): Promise<string> {
   if (!profile || typeof profile !== 'object') fail('BAD_PROFILE')
-  if (profile.rules_version !== 'freeworld-rules/v2') fail('BAD_PROFILE')
-  if (profile.terrain_version !== 1) fail('BAD_PROFILE')
-  if (!['open', 'stewarded'].includes(profile.profile_type)) fail('BAD_PROFILE')
+  const p = profile as Record<string, unknown>
+  if (p.rules_version !== 'freeworld-rules/v2') fail('BAD_PROFILE')
+  if (p.terrain_version !== 1) fail('BAD_PROFILE')
+  if (!['open', 'stewarded'].includes(p.profile_type as string)) fail('BAD_PROFILE')
   if (
-    typeof profile.atlas_namespace !== 'string' ||
-    !/^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?$/.test(profile.atlas_namespace)
+    typeof p.atlas_namespace !== 'string' ||
+    !/^[a-z0-9](?:[a-z0-9-]{0,22}[a-z0-9])?$/.test(p.atlas_namespace)
   ) {
     fail('BAD_PROFILE')
   }
-  for (const key of ['seed', 'yield_rate', 'grow']) {
-    if (!Number.isInteger(profile[key]) || profile[key] < 0) fail('BAD_PROFILE')
+  for (const key of ['seed', 'yield_rate', 'grow'] as const) {
+    const v = p[key]
+    if (typeof v !== 'number' || !Number.isInteger(v) || v < 0) fail('BAD_PROFILE')
   }
-  if (profile.seed > 0xffffffff) fail('BAD_PROFILE')
-  if (profile.yield_rate < 1 || profile.yield_rate > 4) fail('BAD_PROFILE')
-  if (profile.grow < 1 || profile.grow > 6) fail('BAD_PROFILE')
-  if (typeof profile.commons !== 'boolean') fail('BAD_PROFILE')
+  const seed = p.seed as number
+  const yieldRate = p.yield_rate as number
+  const grow = p.grow as number
+  if (seed > 0xffffffff) fail('BAD_PROFILE')
+  if (yieldRate < 1 || yieldRate > 4) fail('BAD_PROFILE')
+  if (grow < 1 || grow > 6) fail('BAD_PROFILE')
+  if (typeof p.commons !== 'boolean') fail('BAD_PROFILE')
   const genesis = canonicalJson([
     'freeworld-genesis',
     2,
-    profile.rules_version,
-    profile.atlas_namespace,
-    profile.terrain_version,
-    profile.profile_type,
-    profile.seed,
-    profile.yield_rate,
-    profile.grow,
-    profile.commons,
+    p.rules_version,
+    p.atlas_namespace,
+    p.terrain_version,
+    p.profile_type,
+    seed,
+    yieldRate,
+    grow,
+    p.commons,
   ])
   const genesisDigest = await sha256Hex(toBytes(genesis))
   return sha256Hex(
@@ -432,31 +466,31 @@ async function profileIdOf(profile) {
       canonicalJson([
         'freeworld-profile',
         2,
-        profile.rules_version,
-        profile.atlas_namespace,
-        profile.terrain_version,
-        profile.profile_type,
-        profile.seed,
-        profile.yield_rate,
-        profile.grow,
-        profile.commons,
+        p.rules_version,
+        p.atlas_namespace,
+        p.terrain_version,
+        p.profile_type,
+        seed,
+        yieldRate,
+        grow,
+        p.commons,
         genesisDigest,
       ]),
     ),
   )
 }
 
-function validateV1(packet, expectedDomain) {
+function validateV1(packet: SignedPacket, expectedDomain: string | null): ParsedPacket {
   if (byteLength(packet.m) > 768) fail('TOO_LARGE')
   if (!HEX128.test(packet.s)) fail('INVALID_SIGNATURE')
-  let body
+  let body: unknown
   try {
     body = JSON.parse(packet.m)
   } catch {
     fail('BAD_BODY')
   }
   if (!Array.isArray(body) || body.length !== 5) fail('BAD_BODY')
-  const [domain, author, realm, parent, action] = body
+  const [domain, author, realm, parent, action]: unknown[] = body
   if (
     typeof domain !== 'string' ||
     domain.length > 64 ||
@@ -475,7 +509,7 @@ function validateV1(packet, expectedDomain) {
     Object.hasOwn(action, 'Here')
   if (isHere) {
     if (Object.keys(action).length !== 1) fail('BAD_ACTION')
-    const here = action.Here
+    const here = (action as Record<string, unknown>).Here
     if (
       !Array.isArray(here) ||
       here.length !== 3 ||
@@ -483,7 +517,7 @@ function validateV1(packet, expectedDomain) {
     ) {
       fail('BAD_ACTION')
     }
-    const [x, z, yaw] = here
+    const [x, z, yaw] = here as number[]
     if (
       x < -7200 ||
       x > 7200 ||
@@ -501,82 +535,103 @@ function validateV1(packet, expectedDomain) {
   return { version: 1, body, author, realm, domain, presence: isHere }
 }
 
-function validateV2(packet, expectedDomain, context) {
+function validateV2(
+  packet: SignedPacket,
+  expectedDomain: string | null,
+  context: string,
+): ParsedPacket {
   if (byteLength(packet.m) > 2048) fail('TOO_LARGE')
   if (byteLength(JSON.stringify({ m: packet.m, s: packet.s })) > 4096) fail('TOO_LARGE')
   if (!HEX128.test(packet.s)) fail('BAD_SIGNATURE')
-  let body
+  let body: unknown
   try {
     body = JSON.parse(packet.m)
   } catch {
     fail('BAD_BODY')
   }
   if (!Array.isArray(body) || body.length !== 9) fail('BAD_BODY')
-  if (!Number.isInteger(body[0]) || body[0] !== 2) fail('BAD_BODY')
-  if (typeof body[1] !== 'string') fail('BAD_BODY')
+  const [
+    version,
+    domain,
+    author,
+    seqRaw,
+    prevAuthorRaw,
+    basisRaw,
+    realmRaw,
+    actionTag,
+    actionArgsRaw,
+  ]: unknown[] = body
+  if (!Number.isInteger(version) || version !== 2) fail('BAD_BODY')
+  if (typeof domain !== 'string') fail('BAD_BODY')
   if (expectedDomain) {
-    if (body[1] !== expectedDomain) fail('BAD_DOMAIN')
+    if (domain !== expectedDomain) fail('BAD_DOMAIN')
   } else {
     const prefix = `freeworld/v2/${context}/`
-    if (!body[1].startsWith(prefix)) fail('BAD_DOMAIN')
+    if (!domain.startsWith(prefix)) fail('BAD_DOMAIN')
   }
-  if (!V2_CONTEXT_DOMAIN.test(body[1])) fail('BAD_DOMAIN')
-  if (typeof body[2] !== 'string' || !HEX64.test(body[2])) fail('BAD_AUTHOR')
-  const seq = parseSeqValue(body[3])
-  const prevAuthor = parseOptionalId(body[4], 'BAD_PREV_AUTHOR')
-  const basis = parseOptionalId(body[5], 'BAD_BASIS')
+  if (!V2_CONTEXT_DOMAIN.test(domain)) fail('BAD_DOMAIN')
+  if (typeof author !== 'string' || !HEX64.test(author)) fail('BAD_AUTHOR')
+  const seq = parseSeqValue(seqRaw)
+  const prevAuthor = parseOptionalId(prevAuthorRaw, 'BAD_PREV_AUTHOR')
+  const basis = parseOptionalId(basisRaw, 'BAD_BASIS')
   if (prevAuthor === null && seq !== 1) fail('BAD_PREV_AUTHOR')
   if (prevAuthor !== null && seq < 2) fail('BAD_PREV_AUTHOR')
   if (basis === null && seq !== 1) fail('BAD_BASIS')
-  if (!isRealm(body[6])) fail('BAD_REALM')
-  if (typeof body[7] !== 'string') fail('BAD_ACTION')
-  if (!Array.isArray(body[8])) fail('BAD_ARGS')
-  const action = parseAction(body[7], body[8])
+  if (!isRealm(realmRaw)) fail('BAD_REALM')
+  const realm = realmRaw
+  if (typeof actionTag !== 'string') fail('BAD_ACTION')
+  if (!Array.isArray(actionArgsRaw)) fail('BAD_ARGS')
+  const action = parseAction(actionTag, actionArgsRaw)
   const canonical = canonicalJson([
     2,
-    body[1],
-    body[2],
+    domain,
+    author,
     String(seq),
     prevAuthor,
     basis,
-    body[6],
+    realm,
     action.tag,
     actionArgs(action),
   ])
   if (byteLength(canonical) > 2048) fail('TOO_LARGE')
   if (canonical !== packet.m) fail('NON_CANONICAL')
-  return { version: 2, body, author: body[2], realm: body[6], domain: body[1], presence: false }
+  return { version: 2, body, author, realm, domain, presence: false }
 }
 
-export async function verifyPacket(packet, options = {}) {
+export async function verifyPacket(
+  packet: unknown,
+  options: VerifyPacketOptions = {},
+): Promise<VerifiedPacket> {
   if (
     !packet ||
     typeof packet !== 'object' ||
-    typeof packet.m !== 'string' ||
-    typeof packet.s !== 'string'
+    typeof (packet as { m?: unknown }).m !== 'string' ||
+    typeof (packet as { s?: unknown }).s !== 'string'
   ) {
     fail('INVALID_ENVELOPE')
   }
+  const signed = packet as SignedPacket
   const context = options.context ?? 'intent'
   let expectedDomain = options.domain ?? null
   if (!expectedDomain && options.profile) {
     const id = await profileIdOf(options.profile)
     expectedDomain = `freeworld/v2/${context}/${id}`
   }
-  let parsed
+  let parsed: ParsedPacket | undefined
   try {
-    const body = JSON.parse(packet.m)
+    const body: unknown = JSON.parse(signed.m)
     if (Array.isArray(body) && body.length === 9 && body[0] === 2) {
-      parsed = validateV2(packet, expectedDomain, context)
+      parsed = validateV2(signed, expectedDomain, context)
     } else {
-      parsed = validateV1(packet, expectedDomain)
+      parsed = validateV1(signed, expectedDomain)
     }
   } catch (error) {
     if (error instanceof PacketVerifyError) throw error
     fail('BAD_BODY')
   }
-  await verifyEd25519(parsed.author, packet.s, packet.m)
-  const id = await authenticatedId(packet)
+  if (!parsed) fail('BAD_BODY')
+  await verifyEd25519(parsed.author, signed.s, signed.m)
+  const id = await authenticatedId(signed)
   return { ...parsed, id }
 }
 

@@ -15,6 +15,7 @@ import {
 } from '../../freenet-client/src/packet.ts'
 import { verifyPacket } from './sync/verify.ts'
 import { DurableTransportClient, withTimeout } from '../../freenet-client/src/transport.ts'
+import type { OpenHandlers, RawTransport } from '../../freenet-client/src/transport.ts'
 import {
   openDurableStorage,
   openV1Legacy,
@@ -23,6 +24,7 @@ import {
 import { createWriterCoordinator } from './sync/coordination.ts'
 import { Outbox } from './sync/outbox.ts'
 import { BatchSender, JitterBackoff, Reconciler } from '../../freenet-client/src/batch.ts'
+import type { SendOutcome } from '../../freenet-client/src/batch.ts'
 import {
   LocalPresenceTransport,
   PresenceBook,
@@ -40,13 +42,81 @@ import {
 } from '../../chat-client/src/index.ts'
 import { prepareMapImport } from './sync/map-import.ts'
 import { createV1SyncAdapter } from './sync/v2-adapter.ts'
+import type {
+  ChatChannelLike,
+  ChatTransportLike,
+  DurableStorage,
+  Engine,
+  EngineOp,
+  EngineParams,
+  EngineState,
+  HeartbeatOptions,
+  HeartbeatResult,
+  Identity,
+  ImportOptions,
+  ImportResult,
+  LegacySave,
+  OutboxRecord,
+  PresenceTransport,
+  PreparedImport,
+  ReceiveOptions,
+  ReconcileStats,
+  ReducerStatus,
+  SessionReconcileResult,
+  RestoreCommitOptions,
+  RestoreCommitResult,
+  RestoreStageOptions,
+  SessionNotice,
+  SessionOptions,
+  SessionPresenceOptions,
+  SessionState,
+  SessionStats,
+  SessionUpdate,
+  SignedPacket,
+  StagedRestore,
+  TraceEvent,
+  V1Action,
+  WorldView,
+  WriterStats,
+} from './types.ts'
 
-function readGlobal(name) {
-  if (typeof globalThis[name] !== 'undefined') return globalThis[name]
+type CodedError = { code?: string; message?: string; name?: string } | null | undefined
+type PacketEntry = { id: string; packet: SignedPacket }
+
+const stageRestoreFn = passportStageRestore as unknown as (
+  file: string,
+  password: string,
+  options?: {
+    currentPk?: string | null
+    outstandingClaims?: string[]
+    volatileStorage?: boolean
+    filename?: string | null
+    mimeType?: string | null
+  },
+) => Promise<StagedRestore>
+const confirmRestoreFn = passportConfirmRestore as unknown as (
+  staged: StagedRestore,
+  options?: {
+    confirmed?: boolean
+    pauseOutbox?: () => Promise<void>
+    resumeOutbox?: () => Promise<void>
+    commitIdentity?: (identity: Identity) => Promise<void>
+  },
+) => Promise<RestoreCommitResult>
+const cancelRestoreFn = passportCancelRestore as unknown as (staged: StagedRestore) => boolean
+const backupFn = backup as unknown as (identity: Identity, password: string) => Promise<string>
+
+function readGlobal<T = unknown>(name: string): T | undefined {
+  const globals = globalThis as Record<string, unknown>
+  if (typeof globals[name] !== 'undefined') return globals[name] as T
   return undefined
 }
 
-function isPresencePacket(packet) {
+function hasUnref(timer: unknown): timer is { unref(): void } {
+  return Boolean(timer) && typeof (timer as { unref?: unknown }).unref === 'function'
+}
+
+function isPresencePacket(packet: SignedPacket): boolean {
   try {
     return !isDurablePacket(packet)
   } catch {
@@ -54,16 +124,53 @@ function isPresencePacket(packet) {
   }
 }
 
-export async function session(update, notice, options = {}) {
+export interface WorldSession {
+  readonly engine: Engine
+  readonly pk: string
+  readonly temporary: boolean
+  readonly stats: SessionStats
+  readonly outbox: Outbox
+  readonly presence: PresenceChannel
+  readonly chat: ChatChannelLike
+  readonly worldChat: ChatChannelLike | null
+  readonly reconcileStats: ReconcileStats
+  readonly writerStats: WriterStats
+  readonly failures: OutboxRecord[]
+  readonly storage: DurableStorage
+  readonly shared: boolean
+  readonly key: string
+  readonly domain: string
+  readonly state: SessionState
+  readonly mode: string
+  backup(password: string): Promise<string>
+  restore(): Promise<never>
+  stageRestore(file: string, password: string, options?: RestoreStageOptions): Promise<StagedRestore>
+  commitRestore(staged: StagedRestore, options?: RestoreCommitOptions): Promise<RestoreCommitResult>
+  cancelRestore(staged: StagedRestore): boolean
+  act(action: V1Action): Promise<unknown>
+  heartbeat(position: readonly number[], yaw: number, extra?: HeartbeatOptions): Promise<HeartbeatResult>
+  flush(): Promise<void>
+  reconcile(trigger?: string, opts?: { force?: boolean }): Promise<SessionReconcileResult>
+  close(): void
+  export(): string
+  previewImport(text: unknown, options?: ImportOptions): Promise<PreparedImport>
+  import(text: unknown, options?: ImportOptions): Promise<ImportResult>
+}
+
+export async function session(
+  update?: SessionUpdate | null,
+  notice?: SessionNotice | null,
+  options: SessionOptions = {},
+): Promise<WorldSession> {
   const domain =
     options.domain ??
-    (typeof FW_DOMAIN !== 'undefined' ? FW_DOMAIN : readGlobal('FW_DOMAIN'))
+    (typeof FW_DOMAIN !== 'undefined' ? FW_DOMAIN : readGlobal<string>('FW_DOMAIN'))
   const key =
     options.key ??
-    (typeof FW_KEY !== 'undefined' ? FW_KEY : readGlobal('FW_KEY'))
+    (typeof FW_KEY !== 'undefined' ? FW_KEY : readGlobal<string>('FW_KEY'))
   const wasmB64 =
     options.wasm ??
-    (typeof FW_WASM !== 'undefined' ? FW_WASM : readGlobal('FW_WASM'))
+    (typeof FW_WASM !== 'undefined' ? FW_WASM : readGlobal<string>('FW_WASM'))
   const wasmBytes =
     options.wasmBytes ??
     (wasmB64
@@ -89,8 +196,8 @@ export async function session(update, notice, options = {}) {
     '//' +
     locationObj.host +
     '/v1/contract/command'
-  const trace = options.trace ?? []
-  const stats = {
+  const trace: TraceEvent[] = options.trace ?? []
+  const stats: SessionStats = {
     durableReplays: 0,
     durableResets: 0,
     presenceUpdates: 0,
@@ -103,15 +210,15 @@ export async function session(update, notice, options = {}) {
 
   // v1 legacy saves are never opened or written by default (decisions 0007/0008).
   const legacyOptIn = options.importLegacy === true || options.skipLegacy === false
-  const legacy = legacyOptIn
+  const legacy: LegacySave = legacyOptIn
     ? await openV1Legacy({
         indexedDB: options.indexedDB,
         space,
       })
     : { available: false, identity: null, events: [], close() {} }
-  const profileScope =
+  const profileScope: string =
     options.profileId ?? options.storageScope ?? space
-  const durable =
+  const durable: DurableStorage =
     options.storage ??
     (await openDurableStorage({
       indexedDB: options.indexedDB,
@@ -119,22 +226,22 @@ export async function session(update, notice, options = {}) {
       name: options.storageName ?? v2DatabaseName(profileScope),
       forceDeny: options.denyStorage === true,
     }))
-  let identityPersistError = null
-  let storedIdentity = null
+  let identityPersistError: string | null = null
+  let storedIdentity: Identity | null = null
   if (durable.available) {
     try {
       storedIdentity = await durable.getIdentity()
     } catch {}
   }
-  let identity =
+  const initialIdentity =
     options.identity ?? storedIdentity ?? (legacyOptIn ? legacy.identity : null)
-  const importedFromLegacy = !options.identity && !storedIdentity && Boolean(identity)
-  if (!identity) identity = await newIdentity()
+  const importedFromLegacy = !options.identity && !storedIdentity && Boolean(initialIdentity)
+  let identity: Identity = initialIdentity ?? (await newIdentity())
   if (durable.available && !options.identity && (!storedIdentity || importedFromLegacy)) {
     try {
       await durable.putIdentity(identity)
     } catch (error) {
-      identityPersistError = error?.message || 'identity'
+      identityPersistError = (error as CodedError)?.message || 'identity'
     }
   }
   if (identityPersistError) stats.identityPersistError = identityPersistError
@@ -146,19 +253,19 @@ export async function session(update, notice, options = {}) {
     )
   }
 
-  const engine = await createEngine(wasmBytes, domain)
-  const engineCall = (op, params = {}) => {
+  const engine = (await createEngine(wasmBytes as unknown as BufferSource, domain)) as unknown as Engine
+  const engineCall = (op: EngineOp, params: EngineParams = {}): EngineState => {
     if (op === 'merge') stats.durableReplays++
     if (op === 'reset') stats.durableResets++
-    return engine(op, params)
+    return engine(op, params) as EngineState
   }
 
-  const packetById = new Map()
-  const durablePackets = []
-  const legacyPresenceQueue = []
-  const authoritativeIds = new Set()
-  const storedEntries = new Map()
-  async function collectStored(packets) {
+  const packetById = new Map<string, PacketEntry>()
+  const durablePackets: SignedPacket[] = []
+  const legacyPresenceQueue: SignedPacket[] = []
+  const authoritativeIds = new Set<string>()
+  const storedEntries = new Map<string, PacketEntry>()
+  async function collectStored(packets: SignedPacket[] | undefined): Promise<void> {
     for (const packet of packets ?? []) {
       let info
       try {
@@ -183,10 +290,10 @@ export async function session(update, notice, options = {}) {
   const storedPackets = durable.available ? await durable.getPackets() : []
   await collectStored(storedPackets)
   if (legacyOptIn) await collectStored(legacy.events ?? [])
-  let state
+  let state: EngineState
   {
     const entries = [...storedEntries.values()]
-    let accepted = entries
+    let accepted: PacketEntry[] = entries
     if (entries.length) {
       try {
         state = engineCall('reset', { events: entries.map((entry) => entry.packet) })
@@ -212,8 +319,8 @@ export async function session(update, notice, options = {}) {
   const outbox = new Outbox({ storage: durable.available ? durable : null, now, trace })
   await outbox.load()
 
-  const presenceOptions = options.presence ?? {}
-  const presenceTransport =
+  const presenceOptions: SessionPresenceOptions = options.presence ?? {}
+  const presenceTransport: PresenceTransport =
     presenceOptions.transport ?? new LocalPresenceTransport()
   const book =
     presenceOptions.book ??
@@ -242,46 +349,46 @@ export async function session(update, notice, options = {}) {
       options.chat?.transport ??
       (shared ? defaultChatTransport(options.profileId ?? domain) : new LocalChatTransport()),
     now,
-  })
+  }) as unknown as ChatChannelLike
   // World channel: a public room in its own contract (FW_CHAT_KEY, published
   // beside the game contract). Only shared sessions connect; solo has none.
   const worldKey =
     options.chat?.worldKey ??
-    (typeof FW_CHAT_KEY !== 'undefined' ? FW_CHAT_KEY : readGlobal('FW_CHAT_KEY'))
-  const worldTransport =
+    (typeof FW_CHAT_KEY !== 'undefined' ? FW_CHAT_KEY : readGlobal<string>('FW_CHAT_KEY'))
+  const worldTransport: ChatTransportLike | null =
     options.chat?.worldTransport ??
     (shared && worldKey
-      ? new WorldChatTransport({
+      ? (new WorldChatTransport({
           key: worldKey,
           timeoutMs: options.timeoutMs ?? 15000,
-          open: (handlers) =>
+          open: (handlers: OpenHandlers) =>
             (options.chat?.openWorld ?? options.openTransport ?? openTransport)(
               wsUrl,
               worldKey,
               handlers,
               { timeoutMs: options.timeoutMs ?? 15000 },
-            ),
-        })
+            ) as Promise<RawTransport>,
+        }) as unknown as ChatTransportLike)
       : null)
   const worldChat = worldTransport
-    ? new ChatChannel({
+    ? (new ChatChannel({
         context: chatContext(WORLD_ROOM),
         identity,
         transport: worldTransport,
         now,
-      })
+      }) as unknown as ChatChannelLike)
     : null
   worldTransport?.start?.()
   let lastPresenceSignature = ''
-  function presenceView() {
-    const merged = { ...state.view.visitors }
+  function presenceView(): Record<string, unknown> {
+    const merged: Record<string, unknown> = { ...state.view.visitors }
     for (const [author, entry] of Object.entries(presence.view())) merged[author] = entry
     return merged
   }
-  function currentView() {
+  function currentView(): WorldView {
     return { ...state.view, visitors: presenceView() }
   }
-  function refreshPresenceView() {
+  function refreshPresenceView(): boolean {
     const view = presenceView()
     const sig = JSON.stringify(view)
     if (sig === lastPresenceSignature) return false
@@ -289,21 +396,24 @@ export async function session(update, notice, options = {}) {
     update?.(currentView())
     return true
   }
-  async function applyLegacyPresence(packet, { fresh, nowMs = now() } = {}) {
+  async function applyLegacyPresence(
+    packet: SignedPacket,
+    { fresh, nowMs = now() }: { fresh?: boolean; nowMs?: number } = {},
+  ): Promise<boolean> {
     try {
       const info = await verifyPacket(packet, { domain })
       if (info.version !== 1 || !info.presence) return false
       const body = info.body
-      const author = body[1]
-      const realm = body[2]
-      const [x, z, yaw] = body[4].Here
+      const author = body[1] as string
+      const realm = body[2] as string
+      const [x, z, yaw] = (body[4] as { Here: [number, number, number] }).Here
       const seqNum = Number(body[3])
       book.applySample(
         {
           author,
           seq: String(seqNum),
           seqNum,
-          id: body[3] + ':' + packet.s.slice(0, 16),
+          id: (body[3] as string) + ':' + packet.s.slice(0, 16),
           realm,
           x,
           z,
@@ -326,10 +436,10 @@ export async function session(update, notice, options = {}) {
   for (const packet of legacyPresenceQueue)
     await applyLegacyPresence(packet, { fresh: false })
 
-  function outcomesFromState() {
+  function outcomesFromState(): Map<string, ReducerStatus> {
     const rejected = state.view?.rejected ?? {}
     const applied = new Set((state.view?.game?.history ?? []).map((h) => h[0]))
-    const out = new Map()
+    const out = new Map<string, ReducerStatus>()
     for (const id of packetById.keys()) {
       out.set(id, rejected[id] ? 'Rejected' : applied.has(id) ? 'Applied' : 'Pending')
     }
@@ -337,7 +447,9 @@ export async function session(update, notice, options = {}) {
   }
   let previousOutcomes = outcomesFromState()
 
-  async function afterStateChange({ persistJournal = true } = {}) {
+  async function afterStateChange(
+    { persistJournal = true }: { persistJournal?: boolean } = {},
+  ): Promise<void> {
     const outcomes = outcomesFromState()
     if (persistJournal) {
       await outbox.recordOutcomeChanges(previousOutcomes, outcomes)
@@ -351,9 +463,9 @@ export async function session(update, notice, options = {}) {
     previousOutcomes = outcomes
   }
 
-  let channel
+  let channel: BroadcastChannel | undefined
   try {
-    const Channel = options.BroadcastChannel ?? readGlobal('BroadcastChannel')
+    const Channel = options.BroadcastChannel ?? readGlobal<typeof BroadcastChannel>('BroadcastChannel')
     if (Channel) channel = new Channel('fw-sync-' + space)
   } catch {}
   if (channel) {
@@ -362,41 +474,50 @@ export async function session(update, notice, options = {}) {
     }
   }
 
-  let queue = Promise.resolve()
+  let queue: Promise<unknown> = Promise.resolve()
   let mode = shared ? 'Connecting' : 'Solo'
-  let wire = null
+  let wire: DurableTransportClient | null = null
   let epoch = 0
-  let reconnectTimer = null
-  let healthTimer = null
-  let sweepTimer = null
-  let sendQueue = Promise.resolve()
+  let reconnectTimer: ReturnType<typeof setTimeout> | null = null
+  let healthTimer: ReturnType<typeof setInterval> | null = null
+  let sweepTimer: ReturnType<typeof setInterval> | null = null
+  let sendQueue: Promise<unknown> = Promise.resolve()
   let closed = false
   let outboxPaused = false
-  let lastReadPackets = null
-  let lastSendFailure = null
+  let lastReadPackets: SignedPacket[] | null = null
+  let lastSendFailure: unknown = null
   const backoff = new JitterBackoff({
     jitter: options.jitter ?? Math.random,
   })
   let reconnectAttempt = 0
 
-  function markTemporary(reason) {
+  function markTemporary(reason: string | undefined): void {
     stats.temporaryReason = reason || stats.temporaryReason || 'storage'
   }
 
-  async function receivePackets(packets, opts = {}) {
+  async function receivePackets(
+    packets: unknown,
+    opts: ReceiveOptions = {},
+  ): Promise<WorldView | []> {
     if (!Array.isArray(packets) || !packets.length) return []
     const source = opts.source ?? 'notification'
     const authoritative =
       opts.authoritative ??
       ['get', 'notification', 'bootstrap'].includes(source)
-    const fresh = []
-    const freshIds = new Set()
+    const fresh: PacketEntry[] = []
+    const freshIds = new Set<string>()
     let knownAuthoritative = false
     let presenceActivity = false
     for (const incoming of packets) {
-      if (!incoming || typeof incoming.m !== 'string' || typeof incoming.s !== 'string')
+      const candidate = incoming as { m?: unknown; s?: unknown } | null | undefined
+      if (
+        !candidate ||
+        typeof candidate.m !== 'string' ||
+        typeof candidate.s !== 'string'
+      ) {
         continue
-      const packet = { m: incoming.m, s: incoming.s }
+      }
+      const packet: SignedPacket = { m: candidate.m, s: candidate.s }
       let info
       try {
         info = await verifyPacket(packet, { domain })
@@ -438,7 +559,7 @@ export async function session(update, notice, options = {}) {
       }
       return []
     }
-    let accepted = []
+    let accepted: PacketEntry[] = []
     try {
       state = engineCall('merge', { events: fresh.map((f) => f.packet) })
       accepted = fresh
@@ -471,7 +592,7 @@ export async function session(update, notice, options = {}) {
           })),
         })
       } catch (error) {
-        markTemporary(error?.message)
+        markTemporary((error as CodedError)?.message)
         noticeFn('Storage write failed. Export your map now.')
       }
     }
@@ -481,20 +602,20 @@ export async function session(update, notice, options = {}) {
     return state.view
   }
 
-  function trackSend(promise) {
+  function trackSend(promise: Promise<unknown>): Promise<unknown> {
     sendQueue = sendQueue.then(() => promise).catch(() => {})
     return sendQueue
   }
 
   const batchSender = new BatchSender({
-    send: async (packets) => {
+    send: async (packets: SignedPacket[]) => {
       if (!wire || wire.closed || !wire.ready) {
-        const error = Error('transport not connected')
+        const error = Error('transport not connected') as Error & { code?: string }
         error.code = 'NOT_CONNECTED'
         throw error
       }
       if (wire.generation !== transportGeneration) {
-        const error = Error('stale socket write')
+        const error = Error('stale socket write') as Error & { code?: string }
         error.code = 'STALE_GENERATION'
         throw error
       }
@@ -507,7 +628,7 @@ export async function session(update, notice, options = {}) {
   })
   let transportGeneration = 0
 
-  async function dispatchOutbox(records) {
+  async function dispatchOutbox(records: OutboxRecord[]): Promise<SendOutcome[]> {
     if (outboxPaused) return []
     const sendable = records.filter(
       (r) =>
@@ -522,8 +643,8 @@ export async function session(update, notice, options = {}) {
         await outbox.markSent(record.id)
       }
     }
-    const byEnvelope = new Map()
-    const packets = []
+    const byEnvelope = new Map<string, OutboxRecord>()
+    const packets: SignedPacket[] = []
     for (const record of sendable) {
       const recordNow = outbox.records.get(record.id)
       if (!recordNow || recordNow.unknown) continue
@@ -569,7 +690,10 @@ export async function session(update, notice, options = {}) {
     healthIntervalMs: options.healthIntervalMs ?? 30000,
   })
 
-  async function reconcile(trigger = 'manual', opts = {}) {
+  async function reconcile(
+    trigger = 'manual',
+    opts: { force?: boolean } = {},
+  ): Promise<SessionReconcileResult> {
     if (outboxPaused) return { skipped: true, paused: true }
     if (!shared || !wire || wire.closed || !wire.ready) return { skipped: true }
     const gen = wire.generation
@@ -580,7 +704,7 @@ export async function session(update, notice, options = {}) {
     // retried with the exact same signed bytes if still missing.
     const unknown = [...outbox.records.values()].filter((r) => r.unknown)
     if (unknown.length) {
-      const remote =
+      const remote: SignedPacket[] =
         lastReadPackets ??
         (Array.isArray(result.packets) ? result.packets : [])
       const reconciled = await outbox.reconcileUnknown({
@@ -600,20 +724,20 @@ export async function session(update, notice, options = {}) {
     return result
   }
 
-  function scheduleReconnect() {
+  function scheduleReconnect(): void {
     if (closed || !shared) return
-    clearTimeout(reconnectTimer)
+    clearTimeout(reconnectTimer ?? undefined)
     const delay = backoff.delayMs(reconnectAttempt++)
     reconnectTimer = setTimeout(() => {
       if (!closed) link()
     }, delay)
-    if (options.unrefTimers && typeof reconnectTimer?.unref === 'function')
+    if (options.unrefTimers && hasUnref(reconnectTimer))
       reconnectTimer.unref()
   }
 
-  function offline(error) {
+  function offline(error?: unknown): void {
     if (!shared || closed) return
-    if (error) console.warn(error.message || error)
+    if (error) console.warn((error as CodedError)?.message || error)
     epoch++
     const old = wire
     wire = null
@@ -625,7 +749,7 @@ export async function session(update, notice, options = {}) {
     scheduleReconnect()
   }
 
-  async function link() {
+  async function link(): Promise<void> {
     if (!shared || closed) return
     const myEpoch = ++epoch
     try {
@@ -633,7 +757,7 @@ export async function session(update, notice, options = {}) {
       const openFn = options.openTransport ?? openTransport
       const client = new DurableTransportClient({
         open: (handlers) =>
-          openFn(url, key, handlers, { timeoutMs: options.timeoutMs ?? 15000 }),
+          openFn(url, key!, handlers, { timeoutMs: options.timeoutMs ?? 15000 }) as Promise<RawTransport>,
         key,
         timeoutMs: options.timeoutMs ?? 15000,
         onPackets: async (packets, meta) => {
@@ -648,7 +772,7 @@ export async function session(update, notice, options = {}) {
           if (myEpoch === epoch && wire === client) offline()
         },
         onError: (error) => {
-          console.warn(error?.message || error)
+          console.warn((error as CodedError)?.message || error)
         },
       })
       wire = client
@@ -673,13 +797,13 @@ export async function session(update, notice, options = {}) {
     }
   }
 
-  async function act(action) {
+  async function act(action: V1Action): Promise<unknown> {
     const promise = queue.then(async () => {
-      const run = async () => {
+      const run = async (): Promise<unknown> => {
         const realm = state.view.game.players[identity.pk]?.realm || 'haven'
-        const p = await sign(identity, domain, realm, state.view.tip, action)
+        const p = await sign(identity, domain!, realm, state.view.tip, action)
         const id = await authenticatedId(p)
-        let savedRecord = null
+        let savedRecord: OutboxRecord | null = null
         if (durable.available) {
           const head = await durable.getHead(identity.pk)
           const expectedHead = head
@@ -688,7 +812,7 @@ export async function session(update, notice, options = {}) {
           const nextSeq = (head?.seq ?? 0) + 1
           const draft = outbox.draft({ packet: p, author: identity.pk, seq: nextSeq })
           draft.id = id
-          const saved = { ...draft, state: 'SavedLocal' }
+          const saved: OutboxRecord = { ...draft, id, state: 'SavedLocal' }
           try {
             await durable.commitIntent({
               packet: p,
@@ -709,10 +833,10 @@ export async function session(update, notice, options = {}) {
             trace.push({
               kind: 'writer_conflict',
               id,
-              code: error?.code || 'COMMIT_FAILED',
+              code: (error as CodedError)?.code || 'COMMIT_FAILED',
               at: now(),
             })
-            if (error?.name === 'HeadConflictError') {
+            if ((error as CodedError)?.name === 'HeadConflictError') {
               throw Error('Another tab wrote this traveler. Reload and try again.')
             }
             throw error
@@ -729,6 +853,7 @@ export async function session(update, notice, options = {}) {
           draft.id = id
           savedRecord = await outbox.trackSaved({
             ...draft,
+            id,
             state: 'SavedLocal',
             volatile: true,
           })
@@ -760,12 +885,17 @@ export async function session(update, notice, options = {}) {
 
   const writer = createWriterCoordinator({
     scope: profileScope + ':' + (options.authorScope ?? 'atlas'),
-    navigator: options.navigator ?? readGlobal('navigator'),
+    navigator: options.navigator ?? readGlobal<unknown>('navigator'),
     storage: durable,
     requireLock: options.requireLock,
   })
 
-  async function heartbeat([x, z], yaw, extra = {}) {
+  async function heartbeat(
+    position: readonly number[],
+    yaw: number,
+    extra: HeartbeatOptions = {},
+  ): Promise<HeartbeatResult> {
+    const [x, z] = position
     if (!shared) return { skipped: 'solo' }
     if (!presence.resumed) {
       try {
@@ -790,18 +920,17 @@ export async function session(update, notice, options = {}) {
     return result
   }
 
-  function startPresenceSweep() {
+  function startPresenceSweep(): void {
     if (sweepTimer) return
     const intervalFn = options.setIntervalFn ?? setInterval
     sweepTimer = intervalFn(() => {
       const removed = presence.sweep(now())
       if (removed.length) refreshPresenceView()
-    }, presenceOptions.sweepIntervalMs ?? SWEEP_INTERVAL_MS)
-    if (options.unrefTimers && typeof sweepTimer?.unref === 'function')
-      sweepTimer.unref()
+    }, presenceOptions.sweepIntervalMs ?? SWEEP_INTERVAL_MS) as ReturnType<typeof setInterval>
+    if (options.unrefTimers && hasUnref(sweepTimer)) sweepTimer.unref()
   }
 
-  function onFocus() {
+  function onFocus(): void {
     reconcile('focus').catch(() => {})
   }
   if (windowObj?.addEventListener) {
@@ -833,21 +962,27 @@ export async function session(update, notice, options = {}) {
     const intervalFn = options.setIntervalFn ?? setInterval
     healthTimer = intervalFn(() => {
       reconcile('health').catch(() => {})
-    }, healthInterval)
-    if (options.unrefTimers && typeof healthTimer?.unref === 'function')
-      healthTimer.unref()
+    }, healthInterval) as ReturnType<typeof setInterval>
+    if (options.unrefTimers && hasUnref(healthTimer)) healthTimer.unref()
     startPresenceSweep()
   }
 
-  async function previewImportImpl(text, importOptions = {}) {
-    const previewEngine = await createEngine(wasmBytes, domain)
+  async function previewImportImpl(
+    text: unknown,
+    importOptions: ImportOptions = {},
+  ): Promise<PreparedImport> {
+    const previewEngine = (await createEngine(
+      wasmBytes as unknown as BufferSource,
+      domain!,
+    )) as unknown as Engine
     return prepareMapImport(text, {
       domain,
       maxBytes: importOptions.maxBytes,
       baselineEvents: state.events.filter((p) => !isPresencePacket(p)),
       baselineHistory: state.view.game.history.length,
       baselineRejected: Object.keys(state.view.rejected).length,
-      engine: (op, params) => previewEngine(op, params),
+      engine: ((op: EngineOp, params?: EngineParams) =>
+        previewEngine(op, params) as EngineState) as Engine,
       shared,
       confirmed: importOptions.confirmed ?? false,
       storage: durable.available ? durable : null,
@@ -856,9 +991,9 @@ export async function session(update, notice, options = {}) {
     })
   }
 
-  function close() {
+  function close(): void {
     closed = true
-    clearTimeout(reconnectTimer)
+    clearTimeout(reconnectTimer ?? undefined)
     if (healthTimer) (options.clearIntervalFn ?? clearInterval)(healthTimer)
     if (sweepTimer) (options.clearIntervalFn ?? clearInterval)(sweepTimer)
     healthTimer = null
@@ -881,7 +1016,7 @@ export async function session(update, notice, options = {}) {
     } catch {}
   }
 
-  return {
+  const sessionState: WorldSession = {
     engine,
     get pk() {
       return identity.pk
@@ -916,14 +1051,14 @@ export async function session(update, notice, options = {}) {
     get storage() {
       return durable
     },
-    backup: (password) => backup(identity, password),
-    async restore() {
+    backup: (password) => backupFn(identity, password),
+    async restore(): Promise<never> {
       throw Error(
         'Restore must be staged and explicitly confirmed via stageRestore/commitRestore',
       )
     },
     async stageRestore(file, password, restoreOptions = {}) {
-      return passportStageRestore(file, password, {
+      return stageRestoreFn(file, password, {
         currentPk: identity.pk,
         outstandingClaims: outbox.outstanding().map((r) => r.id),
         volatileStorage: temporary || !durable.available,
@@ -932,7 +1067,7 @@ export async function session(update, notice, options = {}) {
       })
     },
     async commitRestore(staged, { confirmed = false } = {}) {
-      return passportConfirmRestore(staged, {
+      return confirmRestoreFn(staged, {
         confirmed,
         pauseOutbox: async () => {
           outboxPaused = true
@@ -949,7 +1084,7 @@ export async function session(update, notice, options = {}) {
             try {
               await durable.putIdentity(incoming)
             } catch (error) {
-              markTemporary(error?.message || 'identity')
+              markTemporary((error as CodedError)?.message || 'identity')
               throw error
             }
           }
@@ -963,7 +1098,7 @@ export async function session(update, notice, options = {}) {
         },
       })
     },
-    cancelRestore: (staged) => passportCancelRestore(staged),
+    cancelRestore: (staged) => cancelRestoreFn(staged),
     act,
     heartbeat,
     flush: async () => {
@@ -1024,4 +1159,5 @@ export async function session(update, notice, options = {}) {
       return { committed: true, count: commit.packets.length }
     },
   }
+  return sessionState
 }

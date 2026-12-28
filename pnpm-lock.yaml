@@ -251,6 +251,9 @@ importers:
       '@freeworld/freenet-client':
         specifier: workspace:*
         version: link:../../packages/freenet-client
+      '@freeworld/game-runtime':
+        specifier: workspace:*
+        version: link:../../packages/game-runtime
       '@freeworld/identity':
         specifier: workspace:*
         version: link:../../packages/identity
@@ -282,6 +285,30 @@ importers:
       '@freenetorg/freenet-stdlib':
         specifier: ^0.4.0
         version: 0.4.0
+
+  packages/game-runtime:
+    dependencies:
+      '@freeworld/chat-client':
+        specifier: workspace:*
+        version: link:../chat-client
+      '@freeworld/identity':
+        specifier: workspace:*
+        version: link:../identity
+      '@freeworld/safety':
+        specifier: workspace:*
+        version: link:../safety
+      '@freeworld/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@freeworld/wasm-bindings':
+        specifier: workspace:*
+        version: link:../wasm-bindings
+      '@freeworld/world-client':
+        specifier: workspace:*
+        version: link:../world-client
+      zustand:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/react@19.3.4)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
 
   packages/identity: {}
 

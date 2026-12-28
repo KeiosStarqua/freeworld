@@ -6,7 +6,7 @@ export * from './art.ts'
 
 /**
  * Typed factory for the imperative Three.js renderer. Wraps `createScene`
- * unchanged; `dispose()` removes the canvas it created, if any.
+ * unchanged; `dispose()` releases its resources and removes the canvas it created.
  */
 export function createWorldRenderer(options: WorldRendererOptions): WorldRenderer {
   const { container, runtime, onChange } = options

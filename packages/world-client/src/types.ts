@@ -39,6 +39,32 @@ export interface WorldProfile {
   commons: boolean
 }
 
+// ---- V1 actions (signed input) --------------------------------------------
+
+/** v1 action, mirroring the Rust `game::Action` enum as externally tagged JSON. */
+export type V1Action =
+  | { Name: string }
+  | { Gather: [number, number] }
+  | { Craft: string }
+  | { Build: [number, number, string, string] }
+  | { Remove: [number, number] }
+  | { Tend: [number, number] }
+  | { Reap: [number, number] }
+  | { Home: [number, number] }
+  | { Nation: string }
+  | { Join: string }
+  | { Law: boolean }
+  | 'Leave'
+  | { Offer: [string, number, string, number, string] }
+  | { Buy: string }
+  | { Cancel: string }
+  | { Realm: [string, number, number, number, boolean] }
+  | { Travel: [number, number] }
+  | 'Return'
+  | { Design: [string, number, string, number] }
+  | { Note: [number, number, string] }
+  | { Here: [number, number, number] }
+
 // ---- Engine (Rust/WASM rules) ---------------------------------------------
 
 /** One applied history row: `[packetId, ...engine-defined fields]`. */
@@ -71,15 +97,28 @@ export interface EngineState {
   [key: string]: unknown
 }
 
-export type EngineOp = 'merge' | 'reset' | (string & {})
+/** Operations of the shipped engine ABI. */
+export type EngineOp = 'grid' | 'book' | 'merge' | 'try' | 'reset'
 
 export interface EngineParams {
+  seed?: number
   events?: SignedPacket[]
   [key: string]: unknown
 }
 
+export interface EngineResultMap {
+  grid: unknown
+  book: { craft: unknown; build: unknown }
+  merge: EngineState
+  try: EngineState
+  reset: EngineState
+}
+
 /** Callable rules engine (`createEngine` result). Throws on rejected input. */
-export type Engine = (op: EngineOp, params?: EngineParams) => EngineState
+export type Engine = <Op extends EngineOp>(
+  op: Op,
+  params?: EngineParams,
+) => EngineResultMap[Op]
 
 // ---- Storage ---------------------------------------------------------------
 
@@ -236,6 +275,8 @@ export interface ReceiveOptions {
 // ---- Presence --------------------------------------------------------------
 
 export interface PresenceSample {
+  version?: 1
+  context?: string
   author: string
   seq: string
   seqNum?: number
@@ -252,11 +293,83 @@ export interface PresenceEntry extends PresenceSample {
   lastFreshAt: number | null
 }
 
+export type PresenceApplyResult =
+  | { accepted: true; sample: PresenceEntry }
+  | { accepted: false; reason: string }
+
+export interface PresenceBookLike {
+  staleAfterMs: number
+  now: () => number
+  entries: Map<string, PresenceEntry>
+  stats: { accepted: number; staleSamples: number; sweeps: number; expired: number }
+  applySample(
+    sample: PresenceSample,
+    options?: { fresh?: boolean; now?: number },
+  ): PresenceApplyResult
+  ingest(
+    packet: unknown,
+    context: string,
+    options?: { fresh?: boolean; now?: number },
+  ): Promise<PresenceApplyResult>
+  sweep(now?: number): string[]
+  maxFor(author: string): { seq: number; id: string } | null
+  nextSequence(author: string): number
+  view(options?: { includeHidden?: boolean }): Record<string, unknown>
+}
+
 export interface PresenceTransport {
-  publish(packet: SignedPacket): Promise<unknown>
+  publish(packet: SignedPacket): Promise<unknown> | unknown
   subscribe?(listener: (packet: SignedPacket) => void): (() => unknown) | void
   readSnapshot?(): Promise<SignedPacket[]>
   readAuthorMax(context: string, author: string): Promise<{ seq: number; id: string } | null>
+}
+
+// ---- Chat ------------------------------------------------------------------
+
+export interface ChatTransportLike {
+  kind?: string
+  status?: string
+  canPublish?(): boolean
+  publish(packet: SignedPacket): Promise<unknown> | unknown
+  subscribe?(listener: (packet: SignedPacket, meta?: { history?: boolean }) => void): (() => unknown) | undefined
+  close?(): void
+  onStatus?(listener: (status: string, error: unknown) => void): (() => unknown) | undefined
+  start?(): unknown
+}
+
+export interface ChatMessageEntry {
+  id: string
+  author: string
+  name: string
+  text: string
+  seq: number
+  at: number
+  own: boolean
+  history?: boolean
+}
+
+export interface ChatHistoryLike {
+  items: ChatMessageEntry[]
+  readonly size: number
+  has(id: string): boolean
+  add(entry: ChatMessageEntry): boolean
+  view(prefs?: unknown): ChatMessageEntry[]
+  clear(): void
+}
+
+export interface ChatChannelLike {
+  identity: Identity
+  readonly kind: string
+  readonly status: string
+  transport?: unknown
+  history: ChatHistoryLike
+  onStatus(listener: (status: string, error?: unknown) => void): () => unknown
+  onMessage(listener: (entry: ChatMessageEntry) => void): () => unknown
+  setPreferences(prefs: unknown): void
+  send(text: string, options?: { name?: string }): Promise<unknown>
+  receive(packet: unknown, meta?: unknown): Promise<unknown>
+  messages(): ChatMessageEntry[]
+  close(): void
 }
 
 // ---- Session public API ----------------------------------------------------
@@ -268,6 +381,10 @@ export type SessionUpdate = (view: SessionView) => void
 export type SessionNotice = (message: string) => void
 
 export type SessionMode = string
+
+export interface SessionState extends EngineState {
+  view: SessionView
+}
 
 export interface SessionStats {
   durableReplays: number
@@ -284,21 +401,46 @@ export interface SessionStats {
 
 export interface SessionPresenceOptions {
   transport?: PresenceTransport
-  book?: unknown
+  book?: PresenceBookLike
   context?: string
   publicPilot?: boolean
   actorCapacityPolicy?: boolean
   enabled?: boolean
   optedOut?: boolean
   sweepIntervalMs?: number
+  now?: () => number
+  setIntervalFn?: (fn: () => void, ms: number) => ReturnType<typeof setInterval>
+  clearIntervalFn?: (timer: ReturnType<typeof setInterval>) => void
 }
 
-export interface SessionChatOptions {
-  transport?: unknown
-  worldKey?: string
-  worldTransport?: unknown
-  openWorld?: (...args: unknown[]) => unknown
+/** Handlers passed to a session transport opener (subset of freenet-client handlers). */
+export interface SessionTransportHandlers {
+  generation?: number
+  onNotification?(packets: SignedPacket | SignedPacket[] | null | undefined): void
+  onClose?(reason?: unknown): void
+  onError?(error: unknown): void
 }
+
+export type OpenWorldFunction = (
+  url: string,
+  key: string,
+  handlers: SessionTransportHandlers,
+  options?: { timeoutMs?: number },
+) => unknown
+
+export interface SessionChatOptions {
+  transport?: ChatTransportLike
+  worldKey?: string
+  worldTransport?: ChatTransportLike | null
+  openWorld?: OpenWorldFunction
+}
+
+export type OpenTransportFunction = (
+  url: string | URL,
+  keyString: string,
+  handlers?: SessionTransportHandlers,
+  options?: { timeoutMs?: number },
+) => unknown
 
 /** Options for `session()`. Everything is injectable so tests run headless. */
 export interface SessionOptions {
@@ -324,7 +466,7 @@ export interface SessionOptions {
   chat?: SessionChatOptions
   setIntervalFn?: (fn: () => void, ms: number) => ReturnType<typeof setInterval>
   clearIntervalFn?: (timer: ReturnType<typeof setInterval>) => void
-  BroadcastChannel?: typeof BroadcastChannel
+  BroadcastChannel?: typeof BroadcastChannel | false | null
   jitter?: () => number
   maxBatchBytes?: number
   maxBatchCost?: number
@@ -332,7 +474,7 @@ export interface SessionOptions {
   minGetIntervalMs?: number
   healthIntervalMs?: number
   timeoutMs?: number
-  openTransport?: (...args: unknown[]) => unknown
+  openTransport?: OpenTransportFunction
   unrefTimers?: boolean
   authorScope?: string
   navigator?: unknown
@@ -347,6 +489,13 @@ export interface TraceEvent {
 }
 
 export interface StagedRestore {
+  staged?: boolean
+  committed?: boolean
+  currentPk?: string | null
+  newPk?: string
+  outstandingClaims?: string[]
+  confirmationRequired?: boolean
+  backupReminder?: string | null
   [key: string]: unknown
 }
 
@@ -359,8 +508,24 @@ export interface RestoreStageOptions {
   mimeType?: string | null
 }
 
+export type RestoreCommitResult =
+  | {
+      committed: false
+      reason: string
+      currentPk: string | null
+      newPk: string
+      outstandingClaims: string[]
+    }
+  | {
+      committed: true
+      pk: string
+      outstandingClaims: string[]
+      backupReminder: string | null
+    }
+
 export interface ImportOptions {
   maxBytes?: number
+  maxEvents?: number
   confirmed?: boolean
   confirmation?: string
 }
@@ -375,12 +540,20 @@ export interface MapImportPreview {
   durable: SignedPacket[]
 }
 
+export interface PreparedImport {
+  preview: MapImportPreview
+  commit(): Promise<
+    | { committed: false; duplicate: true }
+    | { committed: true; packets: StoredPacket[]; outbox: OutboxRecord[] }
+  >
+}
+
 export type ImportResult =
   | { committed: true; count: number }
   | { committed: false; duplicate: true }
   | { committed: false; code: string; reason: string; preview: MapImportPreview }
 
-export interface ReconcileResult {
+export interface SessionReconcileResult {
   skipped?: boolean
   paused?: boolean
   trigger?: string

@@ -1,0 +1,19 @@
+{
+  "name": "@freeworld/game-runtime",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@freeworld/chat-client": "workspace:*",
+    "@freeworld/identity": "workspace:*",
+    "@freeworld/safety": "workspace:*",
+    "@freeworld/ui": "workspace:*",
+    "@freeworld/wasm-bindings": "workspace:*",
+    "@freeworld/world-client": "workspace:*",
+    "zustand": "^5.1.1"
+  }
+}

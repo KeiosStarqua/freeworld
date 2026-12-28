@@ -47,7 +47,9 @@ import { FrameStats } from './render/stats.ts'
 import {
   Keymap,
   prefersReducedMotion,
+  type KeymapJSON,
 } from './render/accessibility.ts'
+import { ListenerRegistry } from './render/lifecycle.ts'
 
 const R = 72,
   N = 145,
@@ -79,6 +81,10 @@ type Proxy = [number, number, T.Box3]
 type Walker = T.Group // userData.walk is a TravellerWalk (set by traveller())
 const materialOf = (o: T.Object3D): T.Material | T.Material[] | undefined =>
   (o as T.Mesh).material
+const disposeMaterial = (material: T.Material | T.Material[] | undefined): void => {
+  if (Array.isArray(material)) material.forEach((m) => m.dispose())
+  else material?.dispose()
+}
 
 export function createScene(
   canvas: HTMLCanvasElement,
@@ -106,10 +112,12 @@ export function createScene(
     typeof matchMedia === 'function'
       ? matchMedia('(prefers-reduced-motion: reduce)')
       : null
+  const listeners = new ListenerRegistry()
+  const onMotionChange = () => {
+    reducedMotion = !!motionQuery?.matches
+  }
   if (motionQuery?.addEventListener)
-    motionQuery.addEventListener('change', () => {
-      reducedMotion = !!motionQuery.matches
-    })
+    listeners.on(motionQuery, 'change', onMotionChange)
   const hero = traveller()
   scene.add(hero)
   const sky = new T.Mesh(
@@ -265,6 +273,7 @@ export function createScene(
     contextRestores = 0,
     started = false,
     wasStarted = false,
+    disposed = false,
     frameCulling = { visible: 0, culled: 0 },
     statsCounters: Record<string, number> = {
       presenceUpdates: 0,
@@ -761,7 +770,7 @@ export function createScene(
     renderer.setSize(innerWidth, innerHeight, false)
   }
   resize()
-  window.addEventListener('resize', resize)
+  listeners.on(window, 'resize', resize)
   function applyQualityLevel(result: ReturnType<QualityGovernor['setManual']>) {
     if (!result) return
     const cfg = quality.config
@@ -790,26 +799,29 @@ export function createScene(
   const ray = new T.Raycaster(),
     ndc = new T.Vector2()
   let drag: { x: number; y: number; len: number; id: number } | null = null
-  canvas.addEventListener('pointerdown', (e) => {
-    canvas.setPointerCapture(e.pointerId)
-    drag = { x: e.clientX, y: e.clientY, len: 0, id: e.pointerId }
+  listeners.on(canvas, 'pointerdown', (e) => {
+    const ev = e as PointerEvent
+    canvas.setPointerCapture(ev.pointerId)
+    drag = { x: ev.clientX, y: ev.clientY, len: 0, id: ev.pointerId }
   })
-  canvas.addEventListener('pointermove', (e) => {
-    if (drag?.id !== e.pointerId) return
-    const x = e.clientX - drag.x,
-      y = e.clientY - drag.y
+  listeners.on(canvas, 'pointermove', (e) => {
+    const ev = e as PointerEvent
+    if (drag?.id !== ev.pointerId) return
+    const x = ev.clientX - drag.x,
+      y = ev.clientY - drag.y
     drag.len += Math.abs(x) + Math.abs(y)
-    drag.x = e.clientX
-    drag.y = e.clientY
+    drag.x = ev.clientX
+    drag.y = ev.clientY
     turn -= x * 0.006
     tilt = clamp(tilt + y * 0.005, 0.14, 1.25)
   })
-  canvas.addEventListener('pointerup', (e) => {
-    if (drag?.id !== e.pointerId) return
+  listeners.on(canvas, 'pointerup', (e) => {
+    const ev = e as PointerEvent
+    if (drag?.id !== ev.pointerId) return
     if (drag.len < 7) {
       ndc.set(
-        (e.clientX / innerWidth) * 2 - 1,
-        1 - (e.clientY / innerHeight) * 2,
+        (ev.clientX / innerWidth) * 2 - 1,
+        1 - (ev.clientY / innerHeight) * 2,
       )
       ray.setFromCamera(ndc, camera)
       const hit = ray.intersectObjects([land!, sea])[0]?.point
@@ -852,11 +864,12 @@ export function createScene(
     }
     drag = null
   })
-  canvas.addEventListener('pointercancel', () => (drag = null))
-  canvas.addEventListener(
+  listeners.on(canvas, 'pointercancel', () => (drag = null))
+  listeners.on(
+    canvas,
     'wheel',
     (e) => {
-      dist = clamp(dist + 0.004 * e.deltaY, 3.2, 13)
+      dist = clamp(dist + 0.004 * (e as WheelEvent).deltaY, 3.2, 13)
     },
     { passive: true },
   )
@@ -866,17 +879,18 @@ export function createScene(
     if (action === 'jump' && !e.repeat && lift <= 0) vy = 4.3
     keys[action] = true
   }
-  window.addEventListener('keyup', (e) => {
-    const action = keymap.actionForCode(e.code)
+  listeners.on(window, 'keyup', (e) => {
+    const code = (e as KeyboardEvent).code
+    const action = keymap.actionForCode(code)
     if (action) delete keys[action]
-    else delete keys[e.code]
+    else delete keys[code]
   })
   const stop = () => {
     keys = {}
     path = null
     stick.x = stick.z = 0
   }
-  window.addEventListener('blur', stop)
+  listeners.on(window, 'blur', stop)
   function walk(dt: number, t: number) {
     const held = (a: string) => +!!keys[a]
     let u = held('strafeRight') - held('strafeLeft') + stick.x,
@@ -1149,8 +1163,8 @@ export function createScene(
       renderer.setAnimationLoop(draw)
     }
   }
-  canvas.addEventListener('webglcontextlost', onContextLost, false)
-  canvas.addEventListener('webglcontextrestored', onContextRestored, false)
+  listeners.on(canvas, 'webglcontextlost', onContextLost, false)
+  listeners.on(canvas, 'webglcontextrestored', onContextRestored, false)
   let last = 0,
     mapTime = 0,
     frame = 0
@@ -1253,6 +1267,7 @@ export function createScene(
   return {
     set,
     start: () => {
+      if (disposed) return
       started = true
       renderer.setAnimationLoop(draw)
     },
@@ -1312,12 +1327,19 @@ export function createScene(
     },
     setKeymap: (next) => {
       if (next instanceof Keymap) keymap = next
-      else if (next && typeof next === 'object')
+      else if (next && typeof next === 'object') {
+        const candidate = next as {
+          bindings?: KeymapJSON['bindings']
+          toJSON?: () => KeymapJSON
+        }
         keymap = Keymap.fromJSON(
-          'bindings' in next
+          candidate.bindings
             ? next
-            : { bindings: next as Record<string, readonly string[]> },
+            : candidate.toJSON
+              ? candidate.toJSON()
+              : { bindings: next as Record<string, readonly string[]> },
         )
+      }
       keys = {}
       return keymap.toJSON()
     },
@@ -1328,18 +1350,40 @@ export function createScene(
     },
     setSun: (offset) => {
       if (Array.isArray(offset) && offset.length === 3 && offset.every(Number.isFinite))
-        sunOffset = offset.slice()
-      else if (offset && [offset.x, offset.y, offset.z].every(Number.isFinite))
-        sunOffset = [offset.x, offset.y, offset.z]
+        sunOffset = [offset[0], offset[1], offset[2]]
+      else if (!Array.isArray(offset) && offset) {
+        const point = offset as { x: number; y: number; z: number }
+        if ([point.x, point.y, point.z].every(Number.isFinite))
+          sunOffset = [point.x, point.y, point.z]
+      }
       markShadowDirty()
-      return sunOffset.slice()
+      return [sunOffset[0], sunOffset[1], sunOffset[2]]
     },
-    getSun: () => sunOffset.slice(),
+    getSun: () => [sunOffset[0], sunOffset[1], sunOffset[2]],
     dispose: () => {
-      window.removeEventListener('resize', resize)
+      if (disposed) return
+      disposed = true
       renderer.setAnimationLoop(null)
+      listeners.dispose()
+      scheduler.clear()
       disposeRealmGraphics()
       realmResources.disposeAll()
+      light.shadow.map?.dispose()
+      light.shadow.map = null
+      sky.geometry.dispose()
+      disposeMaterial(sky.material)
+      sea.geometry.dispose()
+      disposeMaterial(sea.material)
+      mark.geometry.dispose()
+      disposeMaterial(mark.material)
+      arrow.geometry.dispose()
+      disposeMaterial(arrow.material)
+      hero.traverse((o) => disposeMaterial(materialOf(o)))
+      scene.traverse((o) => {
+        const mesh = o as T.InstancedMesh
+        if (mesh.isInstancedMesh) mesh.dispose()
+      })
+      renderer.dispose()
     },
   }
 }

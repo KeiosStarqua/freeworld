@@ -15,7 +15,9 @@ P12 rendering optimization and governance helpers: 16 x 16 static chunks, tile d
 - `resources.ts` — owned GPU resource disposal tracker.
 - `stats.ts` — frame-time ring buffer and nearest-rank percentiles.
 - `accessibility.ts` — remappable keymap, reduced motion preference, 44 CSS px touch target helper.
+- `lifecycle.ts` — `ListenerRegistry` tracking DOM listeners so `dispose()` removes them once.
 - `chunkRenderer.ts` — Three.js per shape/material/chunk instanced buffers reusing mesh capacity.
+- `types.ts` — public renderer handle/options/events/quality/accessibility interfaces; `index.ts` exports the typed `createWorldRenderer` wrapper around `createScene`.
 
 ## Local Contracts
 
@@ -28,12 +30,13 @@ P12 rendering optimization and governance helpers: 16 x 16 static chunks, tile d
 ## Work Guidance
 
 - Keep scene public API compatible (`createScene` return methods); additive methods (`stats`, `setQuality`, `getQuality`, `setKeymap`, `getKeymap`, `setReducedMotion`, `setSun`, `getSun`, `dispose`) are safe.
+- `dispose()` is idempotent: stops RAF, removes every listener through `ListenerRegistry`, cancels scheduler work, disposes scene-owned GPU resources and calls `renderer.dispose()`; `createWorldRenderer` also removes the canvas it created.
 - Shared UI files (`apps/web/src/main.js`, `apps/web/index.html`, `apps/web/src/styles/world.css`) are P13-owned; put integration changes in `verification/reports/P12-ui.patch`/report, not here.
 - Rebuild generated outputs only through the owning pipeline; do not hand-edit `artifacts/web/` or `artifacts/web/FreeWorld.html`.
 
 ## Verification
 
-- `node --test tests/render/render.test.mjs` — pure module, ChunkRenderer reuse/disposal, art Batch compatibility tests.
+- `node --test tests/render/*.test.mjs` — pure module, ChunkRenderer reuse/disposal, art Batch compatibility and listener/dispose lifecycle tests.
 - `node tests/render/benchmark.mjs --out verification/evidence/P12` — FW-037/038 Node harness (browser/GPU/physical-mobile metrics remain UNTESTED/BLOCKED without runners).
 
 ## Child DOX Index

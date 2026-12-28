@@ -382,7 +382,13 @@ export async function openV1Legacy({
     try {
       openReq = idb.open(name, 1)
     } catch (error) {
-      resolve({ available: false, volatile: true, identity: null, events: [], reason: error?.name })
+      resolve({
+        available: false,
+        volatile: true,
+        identity: null,
+        events: [],
+        reason: (error as { name?: string } | null | undefined)?.name,
+      })
       return
     }
     openReq.onupgradeneeded = () => {

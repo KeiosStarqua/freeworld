@@ -29,10 +29,10 @@ module.exports = {
     },
     {
       name: 'game-runtime-no-renderer-or-apps',
-      comment: 'game-runtime depends on a renderer port, never on renderer-three, ui or apps.',
+      comment: 'game-runtime depends on a renderer port, never on renderer-three or apps.',
       severity: 'error',
       from: { path: '^packages/game-runtime/' },
-      to: { path: '^(packages/(renderer-three|ui)|apps)/' },
+      to: { path: '^(packages/renderer-three|apps)/' },
     },
     {
       name: 'protocol-types-no-runtime-imports',

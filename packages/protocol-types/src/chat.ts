@@ -12,7 +12,7 @@ export type ChatBody = [
 
 /** A validated chat body in object form. */
 export interface ChatSample {
-  version: number
+  version: 1
   context: string
   author: AuthorKey
   seq: string

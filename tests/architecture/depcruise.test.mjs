@@ -7,7 +7,15 @@ import test from 'node:test'
 test('dependency-cruiser: no error-severity architecture violations', () => {
   const run = spawnSync(
     'npx',
-    ['depcruise', 'packages', 'apps', '--config', '.dependency-cruiser.cjs', '--output-type', 'json'],
+    [
+      'depcruise',
+      'packages',
+      'apps',
+      '--config',
+      '.dependency-cruiser.cjs',
+      '--output-type',
+      'json',
+    ],
     { cwd: process.cwd(), encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
   )
   // depcruise exits non-zero when error-severity violations exist; the JSON is still on stdout.

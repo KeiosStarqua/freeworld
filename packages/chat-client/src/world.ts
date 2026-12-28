@@ -4,30 +4,77 @@
 // GET -> subscribe -> gap GET client. There is no offline queue: while not
 // connected publish() throws OFFLINE and the player keeps their text.
 import { DurableTransportClient } from '../../freenet-client/src/transport.ts'
+import type { DurableTransportOptions } from '../../freenet-client/src/transport.ts'
 import { JitterBackoff } from '../../freenet-client/src/batch.ts'
 import { sha256Hex, toBytes } from '../../freenet-client/src/packet.ts'
 import { ChatError } from './message.ts'
+import type {
+  ChatPacketListener,
+  ChatStatusListener,
+  ChatTransport,
+} from './transport.ts'
+import type { SignedPacket } from '../../protocol-types/src/index.ts'
 
 export const WORLD_ROOM = 'world'
-export const WORLD_STATES = Object.freeze(['idle', 'connecting', 'connected', 'offline'])
+export type WorldChatState = 'idle' | 'connecting' | 'connected' | 'offline'
+export const WORLD_STATES: readonly WorldChatState[] = Object.freeze([
+  'idle',
+  'connecting',
+  'connected',
+  'offline',
+])
 
-const chatId = (packet) => {
-  if (!packet || typeof packet.m !== 'string' || typeof packet.s !== 'string') {
+const chatId = (packet: unknown): Promise<string> => {
+  const record = packet as { m?: unknown; s?: unknown } | null | undefined
+  if (!record || typeof record.m !== 'string' || typeof record.s !== 'string') {
     throw new ChatError('BAD_BODY')
   }
-  return sha256Hex(toBytes(packet.m))
+  return sha256Hex(toBytes(record.m))
 }
 
-export class WorldChatTransport {
+const reasonOf = (error: unknown): string => {
+  const e = error as { code?: string; message?: string } | null | undefined
+  return e?.code || e?.message || 'offline'
+}
+
+export interface WorldChatTransportOptions {
+  open: DurableTransportOptions['open']
+  key?: unknown
+  timeoutMs?: number
+  backoff?: { delayMs(attempt: number): number }
+  setTimeoutFn?: (fn: () => void, ms: number) => unknown
+  clearTimeoutFn?: (id: unknown) => void
+  ClientCtor?: typeof DurableTransportClient
+}
+
+export class WorldChatTransport implements ChatTransport {
+  kind: string
+  status: WorldChatState
+  error: string | null
+  open: DurableTransportOptions['open']
+  key: unknown
+  timeoutMs: number
+  backoff: { delayMs(attempt: number): number }
+  setTimeoutFn: (fn: () => void, ms: number) => unknown
+  clearTimeoutFn: (id: unknown) => void
+  ClientCtor: typeof DurableTransportClient
+  listeners: Set<ChatPacketListener>
+  statusListeners: Set<ChatStatusListener>
+  client: DurableTransportClient | null
+  timer: unknown
+  attempt: number
+  closed: boolean
+  starting: boolean
+
   constructor({
     open,
     key,
     timeoutMs = 15000,
     backoff = new JitterBackoff(),
     setTimeoutFn = (fn, ms) => globalThis.setTimeout(fn, ms),
-    clearTimeoutFn = (id) => globalThis.clearTimeout(id),
+    clearTimeoutFn = (id) => globalThis.clearTimeout(id as ReturnType<typeof setTimeout>),
     ClientCtor = DurableTransportClient,
-  }) {
+  }: WorldChatTransportOptions) {
     if (typeof open !== 'function') throw new Error('open transport factory required')
     this.kind = 'world'
     this.status = 'idle'
@@ -48,21 +95,21 @@ export class WorldChatTransport {
     this.starting = false
   }
 
-  canPublish() {
+  canPublish(): boolean {
     return this.status === 'connected'
   }
 
-  subscribe(listener) {
+  subscribe(listener: ChatPacketListener): () => boolean {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
   }
 
-  onStatus(listener) {
+  onStatus(listener: ChatStatusListener): () => boolean {
     this.statusListeners.add(listener)
     return () => this.statusListeners.delete(listener)
   }
 
-  _set(status, error = null) {
+  _set(status: WorldChatState, error: string | null = null): void {
     if (this.status === status && this.error === error) return
     this.status = status
     this.error = error
@@ -75,11 +122,12 @@ export class WorldChatTransport {
 
   // Idempotent; resolves once the first attempt has finished (connected or
   // scheduled for retry). Never rejects.
-  async start() {
+  async start(): Promise<void> {
     if (this.closed || this.starting || this.client) return
     this.starting = true
     this._set('connecting')
-    const client = new this.ClientCtor({
+    let client: DurableTransportClient | null = null
+    client = new this.ClientCtor({
       open: (handlers) => this.open(handlers),
       key: this.key,
       timeoutMs: this.timeoutMs,
@@ -112,29 +160,29 @@ export class WorldChatTransport {
     }
   }
 
-  _lost(error) {
+  _lost(error: unknown): void {
     const old = this.client
     this.client = null
     try {
       old?.close()
     } catch {}
     if (this.closed) return
-    this._set('offline', error?.code || error?.message || 'offline')
+    this._set('offline', reasonOf(error))
     this.clearTimeoutFn(this.timer)
     this.timer = this.setTimeoutFn(() => {
       this.timer = null
       this.start()
     }, this.backoff.delayMs(this.attempt++))
-    this.timer?.unref?.()
+    ;(this.timer as { unref?: () => void } | null)?.unref?.()
   }
 
-  async publish(packet) {
+  async publish(packet: SignedPacket): Promise<void> {
     const client = this.client
     if (!client || this.status !== 'connected') throw new ChatError('OFFLINE')
     await client.send([{ m: packet.m, s: packet.s }])
   }
 
-  close() {
+  close(): void {
     this.closed = true
     this.clearTimeoutFn(this.timer)
     this.timer = null

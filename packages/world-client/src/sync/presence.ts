@@ -3,6 +3,15 @@
 // economic logic. Public pilots stay disabled until an actor capacity policy
 // exists (decision 0005); a local-only fallback is provided.
 import { bytesToHex, comparePacketIds, sha256Hex, toBytes } from '../../../freenet-client/src/packet.ts'
+import type {
+  Identity,
+  PresenceApplyResult,
+  PresenceBookLike,
+  PresenceEntry,
+  PresenceSample,
+  PresenceTransport,
+  SignedPacket,
+} from '../types.ts'
 
 export const PRESENCE_VERSION = 1
 export const STALE_AFTER_MS = 15000
@@ -13,14 +22,15 @@ export const MAX_PRESENCE_BODY_BYTES = 512
 export const FACING_STEP = 5
 
 export class PresenceError extends Error {
-  constructor(code) {
+  code: string
+  constructor(code: string) {
     super(code)
     this.name = 'PresenceError'
     this.code = code
   }
 }
 
-export function quantizePosition(x, z) {
+export function quantizePosition(x: unknown, z: unknown): [number, number] {
   const qx = Math.round(Number(x) * 100)
   const qz = Math.round(Number(z) * 100)
   if (
@@ -34,18 +44,18 @@ export function quantizePosition(x, z) {
   return [qx, qz]
 }
 
-export function quantizeFacing(degrees) {
+export function quantizeFacing(degrees: unknown): number {
   const n = Number(degrees)
   if (!Number.isFinite(n)) throw new PresenceError('BAD_FACING')
   const quantized = ((Math.round(n / FACING_STEP) * FACING_STEP) % 360 + 360) % 360
   return quantized
 }
 
-export function isValidRealm(realm) {
+export function isValidRealm(realm: unknown): realm is string {
   return typeof realm === 'string' && /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/.test(realm)
 }
 
-export function isCanonicalSeq(seq) {
+export function isCanonicalSeq(seq: unknown): seq is string {
   return (
     typeof seq === 'string' &&
     /^[1-9][0-9]*$/.test(seq) &&
@@ -53,7 +63,16 @@ export function isCanonicalSeq(seq) {
   )
 }
 
-export function presenceBody(context, author, seq, realm, x, z, facing, visible) {
+export function presenceBody(
+  context: string,
+  author: string,
+  seq: string | number,
+  realm: string,
+  x: number,
+  z: number,
+  facing: number,
+  visible: boolean,
+): string {
   return JSON.stringify([
     PRESENCE_VERSION,
     context,
@@ -67,18 +86,34 @@ export function presenceBody(context, author, seq, realm, x, z, facing, visible)
   ])
 }
 
-export function validatePresenceBody(m, expectedContext, expectedAuthor) {
+export interface PresenceBody {
+  version: 1
+  context: string
+  author: string
+  seq: string
+  realm: string
+  x: number
+  z: number
+  facing: number
+  visible: boolean
+}
+
+export function validatePresenceBody(
+  m: unknown,
+  expectedContext: string,
+  expectedAuthor?: string,
+): PresenceBody {
   if (typeof m !== 'string' || toBytes(m).length > MAX_PRESENCE_BODY_BYTES) {
     throw new PresenceError('TOO_LARGE')
   }
-  let body
+  let body: unknown
   try {
     body = JSON.parse(m)
   } catch {
     throw new PresenceError('BAD_BODY')
   }
   if (!Array.isArray(body) || body.length !== 9) throw new PresenceError('BAD_BODY')
-  const [version, context, author, seq, realm, x, z, facing, visible] = body
+  const [version, context, author, seq, realm, x, z, facing, visible]: unknown[] = body
   if (version !== PRESENCE_VERSION) throw new PresenceError('BAD_VERSION')
   if (typeof context !== 'string' || context !== expectedContext) {
     throw new PresenceError('BAD_CONTEXT')
@@ -90,6 +125,8 @@ export function validatePresenceBody(m, expectedContext, expectedAuthor) {
   if (!isCanonicalSeq(seq)) throw new PresenceError('BAD_SEQ')
   if (!isValidRealm(realm)) throw new PresenceError('BAD_REALM')
   if (
+    typeof x !== 'number' ||
+    typeof z !== 'number' ||
     !Number.isInteger(x) ||
     !Number.isInteger(z) ||
     Math.abs(x) > MAX_POSITION_HUNDREDTHS ||
@@ -98,6 +135,7 @@ export function validatePresenceBody(m, expectedContext, expectedAuthor) {
     throw new PresenceError('BAD_POSITION')
   }
   if (
+    typeof facing !== 'number' ||
     !Number.isInteger(facing) ||
     facing < 0 ||
     facing >= 360 ||
@@ -121,11 +159,25 @@ export function validatePresenceBody(m, expectedContext, expectedAuthor) {
   ) {
     throw new PresenceError('NON_CANONICAL')
   }
-  return { version, context, author, seq, realm, x, z, facing, visible }
+  return { version: PRESENCE_VERSION, context, author, seq, realm, x, z, facing, visible }
 }
 
-export async function signPresence(identity, context, fields) {
-  if (!isValidRealm(fields.realm)) throw new PresenceError('BAD_REALM')
+export interface SignPresenceFields {
+  seq: number | string
+  realm: string
+  x: unknown
+  z: unknown
+  facing?: unknown
+  visible?: unknown
+}
+
+export async function signPresence(
+  identity: Identity,
+  context: string,
+  fields: SignPresenceFields,
+): Promise<SignedPacket> {
+  const realm = fields.realm
+  if (!isValidRealm(realm)) throw new PresenceError('BAD_REALM')
   const seq = Number(fields.seq)
   if (!Number.isInteger(seq) || seq < 1 || seq > MAX_SEQ) {
     throw new PresenceError('BAD_SEQ')
@@ -137,7 +189,7 @@ export async function signPresence(identity, context, fields) {
     context,
     identity.pk,
     seq,
-    fields.realm,
+    realm,
     qx,
     qz,
     facing,
@@ -151,19 +203,31 @@ export async function signPresence(identity, context, fields) {
   return { m, s: bytesToHex(new Uint8Array(signature)) }
 }
 
-export async function verifyPresence(packet, context) {
-  if (!packet || typeof packet.m !== 'string' || typeof packet.s !== 'string') {
+export interface VerifiedPresence extends PresenceBody {
+  seqNum: number
+  id: string
+}
+
+export async function verifyPresence(
+  packet: unknown,
+  context: string,
+): Promise<VerifiedPresence> {
+  if (!packet) {
     throw new PresenceError('BAD_BODY')
   }
-  if (!/^[0-9a-f]{128}$/.test(packet.s)) throw new PresenceError('BAD_SIGNATURE')
-  const sample = validatePresenceBody(packet.m, context)
-  if (sample.author && packet.m.length && !packet.m.includes(sample.author)) {
+  const { m, s } = packet as { m?: unknown; s?: unknown }
+  if (typeof m !== 'string' || typeof s !== 'string') {
+    throw new PresenceError('BAD_BODY')
+  }
+  if (!/^[0-9a-f]{128}$/.test(s)) throw new PresenceError('BAD_SIGNATURE')
+  const sample = validatePresenceBody(m, context)
+  if (sample.author && m.length && !m.includes(sample.author)) {
     throw new PresenceError('BAD_AUTHOR')
   }
   const raw = Uint8Array.from(
-    sample.author.match(/.{2}/g).map((h) => parseInt(h, 16)),
+    (sample.author.match(/.{2}/g) ?? []).map((h) => parseInt(h, 16)),
   )
-  let key
+  let key: CryptoKey | undefined
   try {
     key = await crypto.subtle.importKey(
       'raw',
@@ -176,37 +240,55 @@ export async function verifyPresence(packet, context) {
     throw new PresenceError('BAD_AUTHOR')
   }
   const sig = Uint8Array.from(
-    packet.s.match(/.{2}/g).map((h) => parseInt(h, 16)),
+    (s.match(/.{2}/g) ?? []).map((h) => parseInt(h, 16)),
   )
   let ok = false
   try {
-    ok = await crypto.subtle.verify('Ed25519', key, sig, toBytes(packet.m))
+    ok = await crypto.subtle.verify('Ed25519', key, sig, toBytes(m))
   } catch {
     ok = false
   }
   if (!ok) throw new PresenceError('BAD_SIGNATURE')
-  const id = await sha256Hex(toBytes(packet.m))
+  const id = await sha256Hex(toBytes(m))
   return { ...sample, seqNum: Number(sample.seq), id }
 }
 
 // Canonical ordering: integer sequence ascending, then packet ID byte order
 // (lowercase hex string comparison matches byte order).
-export function compareSeqId(aSeq, aId, bSeq, bId) {
+export function compareSeqId(
+  aSeq: unknown,
+  aId: string,
+  bSeq: unknown,
+  bId: string,
+): number {
   const as = Number(aSeq)
   const bs = Number(bSeq)
   if (as !== bs) return as < bs ? -1 : 1
   return comparePacketIds(aId, bId)
 }
 
-export class PresenceBook {
-  constructor({ staleAfterMs = STALE_AFTER_MS, now = () => Date.now() } = {}) {
+export interface PresenceBookOptions {
+  staleAfterMs?: number
+  now?: () => number
+}
+
+export class PresenceBook implements PresenceBookLike {
+  staleAfterMs: number
+  now: () => number
+  entries: Map<string, PresenceEntry>
+  stats: { accepted: number; staleSamples: number; sweeps: number; expired: number }
+
+  constructor({ staleAfterMs = STALE_AFTER_MS, now = () => Date.now() }: PresenceBookOptions = {}) {
     this.staleAfterMs = staleAfterMs
     this.now = now
     this.entries = new Map()
     this.stats = { accepted: 0, staleSamples: 0, sweeps: 0, expired: 0 }
   }
 
-  applySample(sample, { fresh = false, now = this.now() } = {}) {
+  applySample(
+    sample: PresenceSample,
+    { fresh = false, now = this.now() }: { fresh?: boolean; now?: number } = {},
+  ): PresenceApplyResult {
     const existing = this.entries.get(sample.author)
     if (existing) {
       const order = compareSeqId(
@@ -222,7 +304,7 @@ export class PresenceBook {
     }
     // A GET/snapshot sample is never treated as fresh activity.
     const lastFreshAt = fresh ? now : null
-    const next = {
+    const next: PresenceEntry = {
       author: sample.author,
       seq: String(sample.seq),
       seqNum: sample.seqNum ?? Number(sample.seq),
@@ -239,14 +321,18 @@ export class PresenceBook {
     return { accepted: true, sample: next }
   }
 
-  async ingest(packet, context, { fresh = true, now = this.now() } = {}) {
+  async ingest(
+    packet: unknown,
+    context: string,
+    { fresh = true, now = this.now() }: { fresh?: boolean; now?: number } = {},
+  ): Promise<PresenceApplyResult> {
     const sample = await verifyPresence(packet, context)
     return this.applySample(sample, { fresh, now })
   }
 
-  sweep(now = this.now()) {
+  sweep(now = this.now()): string[] {
     this.stats.sweeps++
-    const removed = []
+    const removed: string[] = []
     for (const [author, entry] of [...this.entries]) {
       const stale =
         entry.lastFreshAt === null ||
@@ -260,19 +346,19 @@ export class PresenceBook {
     return removed
   }
 
-  maxFor(author) {
+  maxFor(author: string): { seq: number; id: string } | null {
     const entry = this.entries.get(author)
     if (!entry) return null
     return { seq: entry.seqNum, id: entry.id }
   }
 
-  nextSequence(author) {
+  nextSequence(author: string): number {
     const max = this.maxFor(author)
     return max ? Math.min(MAX_SEQ, max.seq + 1) : 1
   }
 
-  view({ includeHidden = false } = {}) {
-    const out = {}
+  view({ includeHidden = false }: { includeHidden?: boolean } = {}): Record<string, unknown> {
+    const out: Record<string, unknown> = {}
     for (const [author, entry] of this.entries) {
       if (!includeHidden && !entry.visible) continue
       out[author] = [
@@ -287,12 +373,15 @@ export class PresenceBook {
   }
 }
 
-export class LocalPresenceTransport {
+export class LocalPresenceTransport implements PresenceTransport {
+  packets: Map<string, SignedPacket>
+  listeners: Set<(packet: SignedPacket) => void>
+
   constructor() {
     this.packets = new Map()
     this.listeners = new Set()
   }
-  async publish(packet) {
+  async publish(packet: SignedPacket): Promise<{ id: string }> {
     const id = await sha256Hex(toBytes(packet.m))
     this.packets.set(id, packet)
     for (const listener of this.listeners) {
@@ -302,15 +391,18 @@ export class LocalPresenceTransport {
     }
     return { id }
   }
-  subscribe(listener) {
+  subscribe(listener: (packet: SignedPacket) => void): () => boolean {
     this.listeners.add(listener)
     return () => this.listeners.delete(listener)
   }
-  async readSnapshot() {
+  async readSnapshot(): Promise<SignedPacket[]> {
     return [...this.packets.values()]
   }
-  async readAuthorMax(context, author) {
-    let best = null
+  async readAuthorMax(
+    context: string,
+    author: string,
+  ): Promise<{ seq: number; id: string } | null> {
+    let best: { seq: number; id: string } | null = null
     for (const packet of this.packets.values()) {
       try {
         const sample = await verifyPresence(packet, context)
@@ -324,8 +416,48 @@ export class LocalPresenceTransport {
   }
 }
 
+export interface PresenceChannelOptions {
+  context: string
+  identity: Identity
+  transport?: PresenceTransport
+  book?: PresenceBookLike
+  now?: () => number
+  publicPilot?: boolean
+  actorCapacityPolicy?: boolean
+  enabled?: boolean
+  optedOut?: boolean
+  sweepIntervalMs?: number
+  setIntervalFn?: (fn: () => void, ms: number) => ReturnType<typeof setInterval>
+  clearIntervalFn?: (timer: ReturnType<typeof setInterval>) => void
+}
+
+export interface PresencePublishResult {
+  skipped?: string
+  seq?: number
+  id?: string
+  packet?: SignedPacket
+}
+
 export class PresenceChannel {
-  constructor(options) {
+  context: string
+  identity: Identity
+  transport: PresenceTransport
+  book: PresenceBookLike
+  now: () => number
+  publicPilot: boolean
+  actorCapacityPolicy: boolean
+  policyDisabled: boolean
+  optedOut: boolean
+  resumed: boolean
+  ownSeq: number
+  lastPublished: { seq: number; id: string; persistedDisclosure: string } | null
+  sweepTimer: ReturnType<typeof setInterval> | null
+  setIntervalFn: (fn: () => void, ms: number) => ReturnType<typeof setInterval>
+  clearIntervalFn: (timer: ReturnType<typeof setInterval>) => void
+  sweepIntervalMs: number
+  stats: { published: number; rejected: number; reconnectReads: number; sweepTicks: number }
+
+  constructor(options: PresenceChannelOptions) {
     this.context = options.context
     this.identity = options.identity
     this.transport = options.transport ?? new LocalPresenceTransport()
@@ -345,13 +477,13 @@ export class PresenceChannel {
     this.stats = { published: 0, rejected: 0, reconnectReads: 0, sweepTicks: 0 }
   }
 
-  get enabled() {
+  get enabled(): boolean {
     if (this.policyDisabled || this.optedOut) return false
     if (this.publicPilot && !this.actorCapacityPolicy) return false
     return true
   }
 
-  get publishReason() {
+  get publishReason(): string | null {
     if (this.policyDisabled) return 'policy_disabled'
     if (this.optedOut) return 'opted_out'
     if (this.publicPilot && !this.actorCapacityPolicy) return 'public_pilot_disabled'
@@ -359,7 +491,7 @@ export class PresenceChannel {
     return null
   }
 
-  get disclosure() {
+  get disclosure(): string {
     return (
       'Presence is a separate signed channel. Your last published sample may ' +
       'remain visible in that channel until it is overwritten or expires; ' +
@@ -367,7 +499,7 @@ export class PresenceChannel {
     )
   }
 
-  async resume() {
+  async resume(): Promise<number> {
     const max = await this.transport.readAuthorMax(this.context, this.identity.pk)
     this.stats.reconnectReads++
     if (max) this.ownSeq = Math.max(this.ownSeq, max.seq)
@@ -386,7 +518,19 @@ export class PresenceChannel {
     return this.ownSeq
   }
 
-  async publish({ realm, x, z, yaw, visible = true }) {
+  async publish({
+    realm,
+    x,
+    z,
+    yaw,
+    visible = true,
+  }: {
+    realm: string
+    x: number
+    z: number
+    yaw: number
+    visible?: boolean
+  }): Promise<PresencePublishResult> {
     const reason = this.publishReason
     if (reason) return { skipped: reason }
     if (this.ownSeq >= MAX_SEQ) return { skipped: 'seq_exhausted' }
@@ -411,7 +555,10 @@ export class PresenceChannel {
     return { seq: this.ownSeq, id: sample.id, packet }
   }
 
-  async receive(packet, { fresh = true, now = this.now() } = {}) {
+  async receive(
+    packet: unknown,
+    { fresh = true, now = this.now() }: { fresh?: boolean; now?: number } = {},
+  ): Promise<PresenceApplyResult> {
     try {
       const result = await this.book.ingest(packet, this.context, {
         fresh,
@@ -421,41 +568,44 @@ export class PresenceChannel {
       return result
     } catch (error) {
       this.stats.rejected++
-      return { accepted: false, reason: error?.code || 'BAD_PRESENCE' }
+      return {
+        accepted: false,
+        reason: (error as { code?: string } | null | undefined)?.code || 'BAD_PRESENCE',
+      }
     }
   }
 
-  sweep(now = this.now()) {
+  sweep(now = this.now()): string[] {
     this.stats.sweepTicks++
     return this.book.sweep(now)
   }
 
-  startSweep() {
+  startSweep(): void {
     if (this.sweepTimer) return
     this.sweepTimer = this.setIntervalFn(() => this.sweep(this.now()), this.sweepIntervalMs)
   }
 
-  stopSweep() {
+  stopSweep(): void {
     if (!this.sweepTimer) return
     this.clearIntervalFn(this.sweepTimer)
     this.sweepTimer = null
   }
 
-  optOut() {
+  optOut(): string {
     this.optedOut = true
     this.book.entries.delete(this.identity.pk)
     return this.disclosure
   }
 
-  optIn() {
+  optIn(): void {
     this.optedOut = false
   }
 
-  view() {
+  view(): Record<string, unknown> {
     return this.book.view()
   }
 
-  close() {
+  close(): void {
     this.stopSweep()
   }
 }

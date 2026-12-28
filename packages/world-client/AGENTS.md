@@ -2,30 +2,35 @@
 
 ## Purpose
 
-Browser durable world client: saved world state (`store.js`), sync/outbox/storage/presence/map-import adapters and the v2 browser sync seam. Transport/packet/batch primitives live in `packages/freenet-client/`; durable authority remains Rust.
+Browser durable world client: saved world state (`store.ts`), sync/outbox/storage/presence/map-import adapters and the v2 browser sync seam. Transport/packet/batch primitives live in `packages/freenet-client/`; durable authority remains Rust.
 
 ## Ownership
 
-- `src/store.js` — `session` app state, `freeworld-v2-*` saves, outbox/sync integration, staged traveler restore, explicit-confirmation map import, legacy v1 read-only opt-in, replay against the shared rules engine.
-- `src/sync/` — P04 storage/outbox/coordination/presence/map-import/v2-adapter/projection/verify helpers + `atomic-file.js`/`map-file.js` for Node host-map tooling.
-- Transport (`DurableTransportClient`), packet, and batch primitives are owned by `packages/freenet-client/` and re-exported through `src/sync/index.js` for compatibility.
+- `src/store.ts` — `session` app state, `freeworld-v2-*` saves, outbox/sync integration, staged traveler restore, explicit-confirmation map import, legacy v1 read-only opt-in, replay against the shared rules engine. Exports the public `WorldSession` interface.
+- `src/types.ts` — local public/session/store/sync types (re-exported from `src/index.ts`); `TODO(protocol-types)` tracks convergence with `packages/protocol-types` once that package is final.
+- `src/sync/` — P04 storage/outbox/coordination/presence/map-import/v2-adapter/projection/verify helpers + `atomic-file.ts`/`map-file.ts` for Node host-map tooling. `presence.ts` exports `PresenceBook`, `PresenceChannel`, `LocalPresenceTransport` and their options/result types.
+- Transport (`DurableTransportClient`), packet, and batch primitives are owned by `packages/freenet-client/` and re-exported through `src/sync/index.ts` for compatibility.
 
 ## Local Contracts
 
 - Shared rules remain Rust-owned; JS mirrors are verification scaffolding only. Storage namespace stays `freeworld-v2-*`; legacy v1 reads require explicit opt-in.
 - Verify untrusted incoming packets before mutating durable/local state; rejected/unauthenticated packets never enter saves or outbox.
-- Node-only helpers (`atomic-file.js`) must never be imported by browser bundles.
+- Node-only helpers (`atomic-file.ts`) must never be imported by browser bundles.
 - Evidence writes are gated (`P04_WRITE_EVIDENCE=1`) and go under `verification/evidence/P04/`.
+- `src/types.ts` is intentionally local until `packages/protocol-types` is settled; do not import `protocol-types` from this package yet (TODO converge shapes then).
+- Public interfaces consumers (`packages/game-runtime` etc.) import from this package's entry: `WorldSession` (`store.ts`), `SessionOptions`/`DurableStorage`/`Identity`/`StagedRestore`/`MapImportPreview` (`types.ts`), and sync classes/types (`sync/*` via `sync/index.ts`).
 
 ## Work Guidance
 
-- Keep JS mirrors byte-aligned with `contracts/legacy-world/src/v2/*.rs` and fixtures; do not weaken tests or hand-edit generated evidence.
+- Keep TS mirrors byte-aligned with `contracts/legacy-world/src/v2/*.rs` and fixtures; do not weaken tests or hand-edit generated evidence.
+- Erasable TypeScript only (Node 22 strips types natively; relative imports keep `.ts`), strict mode, no `any`/`@ts-expect-error` without a one-line reason.
 - Rust presence rules live in `contracts/legacy-world/src/presence.rs`; do not claim Rust compile/native/WASM checks here.
 
 ## Verification
 
-- `node --test tests/sync/*.test.mjs tests/chat/store.test.mjs tests/regression/*.test.mjs` (included in `pnpm test:all`).
-- `node --check packages/world-client/src/*.js packages/world-client/src/sync/*.js` and `pnpm build`.
+- Typecheck: `npx tsc -p tsconfig.json 2>&1 | grep '^packages/world-client/'` must be empty.
+- `node --test tests/sync/*.test.mjs tests/migrations/*.test.mjs tests/convergence/*.test.mjs tests/rules.test.mjs tests/browser-v2/*.test.mjs` (timing-sensitive presence test assumes an unloaded host).
+- `node --test tests/chat/store.test.mjs tests/chat/world.test.mjs tests/regression/*.test.mjs` for session/chat/regression coverage.
 - `P04_WRITE_EVIDENCE=1 node --test tests/sync/*.test.mjs` regenerates sanitized `verification/evidence/P04/` artifacts.
 
 ## Child DOX Index

@@ -1,6 +1,8 @@
 // Private, password-protected identity files. These never enter the public map.
 // v1 format compatibility: PBKDF2-SHA-256 (600000 iterations), AES-256-GCM key
 // wrapping, AAD "FreeWorld traveler v1", Ed25519 key. Never log key material.
+import type { SigningIdentity } from '../../protocol-types/src/index.ts'
+
 const { subtle } = crypto
 const text = new TextEncoder()
 const aad = text.encode('FreeWorld traveler v1')
@@ -13,12 +15,66 @@ const IV_BYTES = 12
 const MIN_WRAPPED_BYTES = 17
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
 
-const base64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
-function bytes(s, label = 'traveler file') {
+export interface TravelerFileOptions {
+  filename?: unknown
+  mimeType?: unknown
+}
+
+export interface ValidatedTravelerFile {
+  salt: Uint8Array<ArrayBuffer>
+  iv: Uint8Array<ArrayBuffer>
+  data: Uint8Array<ArrayBuffer>
+}
+
+export interface StageRestoreOptions extends TravelerFileOptions {
+  currentPk?: string | null
+  outstandingClaims?: unknown
+  volatileStorage?: boolean
+}
+
+export interface StagedRestore {
+  staged: true
+  committed: boolean
+  currentPk: string | null
+  newPk: string
+  outstandingClaims: string[]
+  confirmationRequired: true
+  backupReminder: string | null
+}
+
+export interface ConfirmRestoreOptions {
+  confirmed?: boolean
+  pauseOutbox?: () => unknown
+  resumeOutbox?: () => unknown
+  commitIdentity?: (incoming: SigningIdentity) => unknown
+}
+
+export type ConfirmRestoreResult =
+  | {
+      committed: false
+      reason: 'CONFIRMATION_REQUIRED'
+      currentPk: string | null
+      newPk: string
+      outstandingClaims: string[]
+    }
+  | {
+      committed: true
+      pk: string
+      outstandingClaims: string[]
+      backupReminder: string | null
+    }
+
+const messageOf = (error: unknown): string | undefined =>
+  (error as { message?: string } | null | undefined)?.message
+
+const base64 = (buf: ArrayBuffer | Uint8Array): string =>
+  btoa(String.fromCharCode(...new Uint8Array(buf)))
+
+function bytes(s: unknown, label = 'traveler file'): Uint8Array<ArrayBuffer> {
   if (typeof s !== 'string' || s.length === 0 || s.length % 4 !== 0 || !BASE64.test(s)) {
     throw Error(`Invalid ${label}`)
   }
-  let out
+  let out: Uint8Array<ArrayBuffer>
   try {
     out = Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
   } catch {
@@ -28,7 +84,7 @@ function bytes(s, label = 'traveler file') {
   return out
 }
 
-function decodeBase64Url(value) {
+function decodeBase64Url(value: unknown): Uint8Array<ArrayBuffer> {
   if (typeof value !== 'string' || !/^[A-Za-z0-9_-]+$/.test(value)) {
     throw Error('Invalid traveler key')
   }
@@ -37,9 +93,9 @@ function decodeBase64Url(value) {
   return raw
 }
 
-const hex = (raw) => Array.from(raw, (x) => x.toString(16).padStart(2, '0')).join('')
+const hex = (raw: Uint8Array): string => Array.from(raw, (x) => x.toString(16).padStart(2, '0')).join('')
 
-async function wrappingKey(password, salt) {
+async function wrappingKey(password: unknown, salt: Uint8Array<ArrayBuffer>): Promise<CryptoKey> {
   if (typeof password !== 'string' || password.length < 12)
     throw Error('Use a passphrase of at least 12 characters.')
   const material = await subtle.importKey(
@@ -59,7 +115,10 @@ async function wrappingKey(password, salt) {
 }
 
 // Validate type/size/schema/parameters before any expensive crypto operation.
-export function validateTravelerFile(file, { filename = null, mimeType = null } = {}) {
+export function validateTravelerFile(
+  file: unknown,
+  { filename = null, mimeType = null }: TravelerFileOptions = {},
+): ValidatedTravelerFile {
   if (typeof file !== 'string' || file.length === 0) {
     throw Error('Choose a valid traveler file')
   }
@@ -74,7 +133,7 @@ export function validateTravelerFile(file, { filename = null, mimeType = null } 
   if (mimeType && !['application/json', 'text/plain', 'application/octet-stream', ''].includes(String(mimeType))) {
     throw Error('Choose a traveler file, not another file type.')
   }
-  let packet
+  let packet: unknown
   try {
     packet = JSON.parse(file)
   } catch {
@@ -83,21 +142,22 @@ export function validateTravelerFile(file, { filename = null, mimeType = null } 
   if (!packet || typeof packet !== 'object' || Array.isArray(packet)) {
     throw Error('Unrecognized traveler file')
   }
-  const keys = Object.keys(packet).sort()
+  const record = packet as Record<string, unknown>
+  const keys = Object.keys(record).sort()
   if (keys.length !== 4 || keys[0] !== 'data' || keys[1] !== 'iv' || keys[2] !== 'salt' || keys[3] !== 'v') {
     throw Error('Unrecognized traveler file')
   }
-  if (packet.v !== TRAVELER_VERSION) throw Error('Unrecognized traveler file')
-  const salt = bytes(packet.salt, 'traveler salt')
-  const iv = bytes(packet.iv, 'traveler IV')
-  const data = bytes(packet.data, 'traveler data')
+  if (record.v !== TRAVELER_VERSION) throw Error('Unrecognized traveler file')
+  const salt = bytes(record.salt, 'traveler salt')
+  const iv = bytes(record.iv, 'traveler IV')
+  const data = bytes(record.data, 'traveler data')
   if (salt.length !== SALT_BYTES) throw Error('Invalid traveler salt')
   if (iv.length !== IV_BYTES) throw Error('Invalid traveler IV')
   if (data.length < MIN_WRAPPED_BYTES) throw Error('Truncated traveler file')
   return { salt, iv, data }
 }
 
-async function verifyKeyFunctionality(key) {
+async function verifyKeyFunctionality(key: CryptoKey): Promise<string> {
   const jwk = await subtle.exportKey('jwk', key)
   if (!jwk || jwk.kty !== 'OKP' || jwk.crv !== 'Ed25519' || typeof jwk.x !== 'string') {
     throw Error('Invalid traveler key')
@@ -112,7 +172,10 @@ async function verifyKeyFunctionality(key) {
   return hex(rawX)
 }
 
-export async function backup(identity, password) {
+export async function backup(
+  identity: Pick<SigningIdentity, 'key'> | null | undefined,
+  password: unknown,
+): Promise<string> {
   if (!identity || !identity.key) throw Error('No traveler identity to save')
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES)),
     iv = crypto.getRandomValues(new Uint8Array(IV_BYTES))
@@ -132,9 +195,13 @@ export async function backup(identity, password) {
   return file
 }
 
-export async function restore(file, password, options = {}) {
+export async function restore(
+  file: unknown,
+  password: unknown,
+  options: TravelerFileOptions = {},
+): Promise<SigningIdentity> {
   const { salt, iv, data } = validateTravelerFile(file, options)
-  let key
+  let key: CryptoKey
   try {
     if (typeof password !== 'string' || password.length < 12) {
       throw Error('Use a passphrase of at least 12 characters.')
@@ -149,11 +216,11 @@ export async function restore(file, password, options = {}) {
       ['sign'],
     )
   } catch (error) {
-    if (error?.message === 'Use a passphrase of at least 12 characters.') throw error
+    if (messageOf(error) === 'Use a passphrase of at least 12 characters.') throw error
     // Do not leak crypto details or file contents in the error.
     throw Error('Wrong passphrase or damaged traveler file')
   }
-  let pk
+  let pk: string
   try {
     pk = await verifyKeyFunctionality(key)
   } catch {
@@ -162,9 +229,14 @@ export async function restore(file, password, options = {}) {
   return { pk, key }
 }
 
-const pendingRestores = new WeakMap()
+interface PendingRestore {
+  incoming: SigningIdentity
+  claims: string[]
+}
 
-function normalizeClaims(claims) {
+const pendingRestores = new WeakMap<StagedRestore, PendingRestore>()
+
+function normalizeClaims(claims: unknown): string[] {
   if (claims === undefined || claims === null) return []
   if (!Array.isArray(claims)) throw Error('Outstanding claims must be a list')
   return claims.slice(0, 1000).map((claim) => {
@@ -178,7 +250,7 @@ function normalizeClaims(claims) {
 
 // Remind whenever storage may be volatile/temporary, whether or not a backup
 // already exists; the caller decides how to surface the message.
-export function backupReminder({ volatileStorage = false } = {}) {
+export function backupReminder({ volatileStorage = false }: { volatileStorage?: boolean } = {}): string | null {
   return volatileStorage
     ? 'Storage is temporary or volatile. Save your traveler file before leaving.'
     : null
@@ -186,7 +258,11 @@ export function backupReminder({ volatileStorage = false } = {}) {
 
 // Stage a restore without touching the active identity or outbox. Key material
 // stays in module-private state so stage metadata can be shown/serialized safely.
-export async function stageRestore(file, password, options = {}) {
+export async function stageRestore(
+  file: unknown,
+  password: unknown,
+  options: StageRestoreOptions = {},
+): Promise<StagedRestore> {
   const {
     currentPk = null,
     outstandingClaims = [],
@@ -196,7 +272,7 @@ export async function stageRestore(file, password, options = {}) {
   } = options
   const claims = normalizeClaims(outstandingClaims)
   const incoming = await restore(file, password, { filename, mimeType })
-  const staged = {
+  const staged: StagedRestore = {
     staged: true,
     committed: false,
     currentPk,
@@ -212,7 +288,10 @@ export async function stageRestore(file, password, options = {}) {
 // Commit only after explicit confirmation. The caller's commitIdentity must be
 // an atomic persistence swap; the old outbox is paused first and resumed if the
 // commit fails, leaving the previous identity and queued signatures in place.
-export async function confirmRestore(staged, { confirmed = false, pauseOutbox, resumeOutbox, commitIdentity } = {}) {
+export async function confirmRestore(
+  staged: StagedRestore,
+  { confirmed = false, pauseOutbox, resumeOutbox, commitIdentity }: ConfirmRestoreOptions = {},
+): Promise<ConfirmRestoreResult> {
   const payload = pendingRestores.get(staged)
   if (!payload) throw Error('Unknown or expired restore stage')
   if (staged.committed) throw Error('Restore already committed')
@@ -256,7 +335,7 @@ export async function confirmRestore(staged, { confirmed = false, pauseOutbox, r
   }
 }
 
-export function cancelRestore(staged) {
+export function cancelRestore(staged: StagedRestore): boolean {
   if (!staged || !pendingRestores.has(staged)) return false
   pendingRestores.delete(staged)
   return true

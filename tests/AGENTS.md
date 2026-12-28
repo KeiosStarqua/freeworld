@@ -17,17 +17,19 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `motion/`, `governance/`, `economy/`, `migrations/`, `encounters/`, `progression/` — P06–P11 JS mirror/client tests and fixtures (`*/AGENTS.md`).
 - `render/` — P12 chunk/LOD/quality/accessibility render tests (`render/AGENTS.md`).
 - `ui/`, `browser-v2/` — P13 UI surface/projection/machine/economy/goals and FW-040/041 Node traces (`ui/AGENTS.md`, `browser-v2/AGENTS.md`).
+- `runtime/` — headless `@freeworld/game-runtime` boot/store/selectors/commands/ports tests (`runtime/AGENTS.md`).
 - `chat/` — ephemeral chat limits/throttle/escaping/bad-packet/mute-block/store tests, World client fake-socket tests and the live-node script (`chat/AGENTS.md`).
 - `lab/` — P14 offline model tests for shuffled/partitioned v2 batches (`lab/AGENTS.md`).
 - `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
-- `architecture/` — monorepo dependency-boundary checks (`architecture/AGENTS.md`).
+- `architecture/` — monorepo dependency-boundary checks (`architecture/AGENTS.md`): legacy graph checks plus dependency-cruiser rules.
+- `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract (`e2e/AGENTS.md`).
 
 ## Local Contracts
 
 - Tests exercise the shipped rules engine deterministically; do not weaken or delete tests to make a change pass.
 - Node tests use `artifacts/wasm/engine.wasm` (preserved v1 baseline in this environment); Rust v2 modules are uncompiled and JS mirrors are test scaffolding, not Rust authority. Rebuild via `npm run compile` after changing `contracts/legacy-world/src/` only when a permitted Rust build is available.
 - Integration tests rely on `FW_NODE_DIR`/`FW_PORT` and exported map state written by `scripts/freenet/test-node.sh`; never use public network/real identities.
-- Browser-v2/UI Node tests use mock contracts/storage; browser Playwright/WebGL/IndexedDB/WebCrypto runtime remains UNTESTED until actually run.
+- Browser-v2/UI Node tests use mock contracts/storage; browser Playwright/WebGL/IndexedDB/WebCrypto runtime is covered by `tests/e2e/` (Chromium + SwiftShader).
 - Test fixtures/benchmarks must use synthetic identities/keys only, deterministic seeds, and no live network/publication.
 
 ## Work Guidance
@@ -44,6 +46,8 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `node --test tests/fixtures/reed-landing.test.mjs` — P01 fixtures, FW-002 and FW-003 negative control.
 - `node --test tests/regression/*.test.mjs` — P15 remediation regressions/controls (all pass; 15 tests).
 - `node --test tests/lab/model.test.mjs` — P14 offline model suite.
+- `node --test tests/architecture/*.test.mjs` — monorepo boundary graph and dependency-cruiser error-severity checks.
+- `pnpm test:e2e` — Playwright browser baseline against `artifacts/web/` (run through pueue; browser cleanup required).
 - `node scripts/bench/p01.mjs --out verification/evidence/P01` — P01 benchmark/budget evidence (run via pueue).
 
 ## Child DOX Index
@@ -61,7 +65,10 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `progression/AGENTS.md` — P11 XP/quest/season/community tests.
 - `render/AGENTS.md` — P12 renderer/LOD/quality/accessibility tests.
 - `ui/AGENTS.md` — P13 UI projection/surface/goals/economy tests.
+- `runtime/AGENTS.md` — headless game-runtime boot, selectors and commands tests.
 - `browser-v2/AGENTS.md` — P13 FW-040/041 Node/browser-v2 test scripts.
 - `chat/AGENTS.md` — chat message, channel, transport and store-integration tests.
 - `lab/AGENTS.md` — P14 offline model tests.
 - `regression/AGENTS.md` — P15 security review regressions and controls.
+- `architecture/AGENTS.md` — monorepo dependency-boundary checks and dependency-cruiser rules.
+- `e2e/AGENTS.md` — Playwright browser e2e baseline, selector/testid contract and harness.

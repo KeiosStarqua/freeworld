@@ -8,6 +8,7 @@ Status: Accepted · Owner: P00/P16 · Date: 2026-12-29 · ADR: `docs/decisions/0
 freeworld/
 ├── apps/web/                 playable browser client (main.js, index.html, styles, icons)
 ├── packages/
+│   ├── protocol-types/       type-only shared protocol shapes (no runtime code)
 │   ├── freenet-client/       Freenet transport/network, packet, transport, batch primitives
 │   ├── world-client/         store.js + sync/ (outbox, storage, presence, map import, adapters)
 │   ├── renderer-three/       Three.js scene, procedural art, render quality/LOD helpers
@@ -17,6 +18,7 @@ freeworld/
 │   ├── safety/               local preferences, visibility, moderation, reports, import validation
 │   ├── encounters/           client encounter helpers/content/engine mirror
 │   ├── ui/                   action adapter, string tables, UI projections
+│   ├── game-runtime/         framework-agnostic session, zustand store, selectors, commands, ports
 │   └── wasm-bindings/        WebAssembly bridge + Web Crypto signing helpers
 ├── contracts/
 │   ├── legacy-world/         existing rules engine + browser/contract ABIs (package freeworld)
@@ -53,21 +55,28 @@ freeworld/
 7. `artifacts/` is never source of truth; regenerate via `scripts/build/`.
 8. Protocol schemas are specified once in `protocols/`; Rust and JS mirrors must
    stay byte-aligned with the frozen fixtures.
+9. `packages/game-runtime` is framework-agnostic: no React/TanStack/Radix, no
+   DOM queries and no direct `renderer-three` import (the renderer, storage,
+   clock, crypto, websocket and location are injected ports). It composes the
+   pure `@freeworld/ui` action adapter/projections, `zustand/vanilla` and
+   `@freeworld/world-client` `session()`; see `docs/architecture/game-runtime.md`.
 
 ## Package ownership
 
 | Package | Owns | Depends on |
 | --- | --- | --- |
-| `@freeworld/wasm-bindings` | `core.js` WASM ABI + Ed25519 sign/newIdentity | none |
-| `@freeworld/identity` | `passport.js` traveler files | none |
+| `@freeworld/protocol-types` | type-only protocol definitions: signed packet, IDs, v1/v2 action shapes, presence, chat, engine JSON ABI | none |
+| `@freeworld/wasm-bindings` | `core.ts` WASM ABI + Ed25519 sign/newIdentity | protocol-types |
+| `@freeworld/identity` | `passport.ts` traveler files | protocol-types |
 | `@freeworld/safety` | local prefs, visibility, moderation, reports, imports, text | none |
-| `@freeworld/freenet-client` | `network.js`, `packet.js`, `transport.js`, `batch.js` | none |
+| `@freeworld/freenet-client` | `network.ts`, `packet.ts`, `transport.ts`, `batch.ts` | protocol-types |
 | `@freeworld/world-client` | `store.js`, `sync/*` | freenet-client, wasm-bindings, identity, chat-client, safety |
 | `@freeworld/renderer-three` | `scene.js`, `art.js`, `render/*` | three |
 | `@freeworld/motion` | movement/reach/prediction mirror | none |
 | `@freeworld/encounters` | encounter constants/content/engine/client mirror | safety, motion |
-| `@freeworld/chat-client` | chat message/limits/transport/channel/world client | freenet-client, safety |
+| `@freeworld/chat-client` | chat message/limits/transport/channel/world client | freenet-client, protocol-types, safety |
 | `@freeworld/ui` | machine/strings/corrections/economy/progression/encounters/action adapter | safety, encounters, content data |
+| `@freeworld/game-runtime` | framework-agnostic session lifecycle, zustand vanilla store, pure selectors, typed commands, runtime ports | zustand, ui, safety, identity, chat-client, wasm-bindings, world-client |
 | `@freeworld/web` | app shell, HUD, start chooser, menu wiring, bundled build | all packages |
 
 ## Rust workspace
@@ -97,6 +106,9 @@ WASM artifact was rebuilt. Verified byte-identical preserved artifacts:
 
 - Build outputs (`artifacts/web/*`, `artifacts/web/FreeWorld.html`) are produced
   by `scripts/build/build.mjs` and verified by `scripts/release/build-clean.sh`.
+- The parallel Vite/React/TS shell (`apps/web/src/main.tsx`) builds the same artifact set
+  into `artifacts/web-vite/` via `scripts/build/build-vite.mjs`; it is not published until
+  cutover (see `docs/architecture/vite-shell.md`).
 - `SHA256SUMS` (root) and `artifacts/manifests/release-manifest.json` are
   regenerated after the move; the manifest source digest/source paths now point
   at the new layout while artifact digests for WASM/atlas stay unchanged.

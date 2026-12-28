@@ -28,3 +28,9 @@ node_modules/
 *.pass
 *.passphrase
 /worldchat/target/
+# Playwright artifacts (never committed)
+/tests/e2e/.output/
+/tests/e2e/screenshots/
+/test-results/
+/playwright-report/
+/blob-report/

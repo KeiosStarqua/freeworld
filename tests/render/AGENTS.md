@@ -7,6 +7,7 @@ P12 Node-only tests and harnesses for chunk invalidation, world diff revisions, 
 ## Ownership
 
 - `render.test.mjs` — `node:test` coverage for `packages/renderer-three/src/render/**`, art `Batch` compatibility and scene source guardrails.
+- `lifecycle.test.mjs` — `ListenerRegistry` removal/idempotency, renderer `dispose()` guardrails and `createWorldRenderer` export/host validation.
 - `baseline-profile.mjs` — reproducible pre-change source/fixture renderer profile (`verification/evidence/P12/baseline-profile.json`).
 - `benchmark.mjs` — FW-037 presence/edit invalidation counters, FW-038 20-realm resource-lifecycle simulation, FW-039 UNTESTED record.
 
@@ -23,7 +24,7 @@ P12 Node-only tests and harnesses for chunk invalidation, world diff revisions, 
 
 ## Verification
 
-- `node --test tests/render/render.test.mjs`
+- `node --test tests/render/*.test.mjs`
 - `node tests/render/baseline-profile.mjs --out verification/evidence/P12`
 - `node tests/render/benchmark.mjs --out verification/evidence/P12` (via pueue)
 

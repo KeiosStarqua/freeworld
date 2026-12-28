@@ -39,8 +39,12 @@ export default defineConfig({
       autoCodeSplitting: false,
       routesDirectory: path.join(here, 'src/routes'),
       generatedRouteTree: path.join(here, 'src/app/routeTree.gen.ts'),
-      // Repo rule: no `// @ts-nocheck`. Generated tree type-checks with the `as any` casts.
-      routeTreeFileHeader: ['/* eslint-disable */', '// noinspection JSUnusedGlobalSymbols'],
+      // Repo rule: no `// @ts-nocheck`.
+      routeTreeFileHeader: [
+        '/* eslint-disable */',
+        '// noinspection JSUnusedGlobalSymbols',
+        '// `as any` casts are generator boilerplate wiring route nodes into the typed tree.',
+      ],
     }),
     react(),
     tailwindcss(),

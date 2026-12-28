@@ -7,6 +7,7 @@
       "packages/**/*.{ts,tsx,js,jsx,mjs,json}",
       "tests/**/*.{ts,tsx,js,mjs}",
       "scripts/**/*.{mjs,ts}",
+      "playwright.config.ts",
       "!**/node_modules",
       "!**/dist",
       "!**/target",

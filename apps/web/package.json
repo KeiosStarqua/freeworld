@@ -19,6 +19,7 @@
     "@freeworld/chat-client": "workspace:*",
     "@freeworld/safety": "workspace:*",
     "@freeworld/encounters": "workspace:*",
-    "@freeworld/ui": "workspace:*"
+    "@freeworld/ui": "workspace:*",
+    "@freeworld/game-runtime": "workspace:*"
   }
 }

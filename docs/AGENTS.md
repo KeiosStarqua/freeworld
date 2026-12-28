@@ -8,6 +8,8 @@ ledger, build manifest and operational runbooks.
 ## Ownership
 
 - `architecture/monorepo.md` — monorepo layout, package/contract dependency rules, contract compatibility and generated-artifact ownership.
+- `architecture/vite-shell.md` — parallel Vite/React/TS application shell (`artifacts/web-vite/`): build parity, hash routing, legacy URL-flag migration notes and cutover status.
+- `architecture/frontend.md` — target React/TS frontend architecture: layer map, import rules, state-ownership table, e2e selector/testid contract and quality tooling.
 - `decisions/` — accepted decision records (`0001`–`0011`); changes require a new record.
 - `module-ownership.md` — module ownership, central files and shared-seam/integration status (historical P00–P16 map; current paths updated).
 - `dependency-ledger.md` — immutable input references, task dependencies, interface handoffs, tool inventory.

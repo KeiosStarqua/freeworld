@@ -12,12 +12,13 @@ Generated/generated-or-historical outputs used by the client build, publication 
 - `genesis/atlas` — atlas domain bytes; `genesis/genesis.json` — initial legacy contract state; `genesis/worldchat.params`, `genesis/worldchat.genesis.json` — World-channel signing context and empty genesis ring.
 - `keys/key` — public legacy contract ID derived by `fdev` from `wasm/contract.wasm` + `genesis/atlas` (not a secret key); `keys/worldchat.id` — World-channel instance ID baked into the bundle as `FW_CHAT_KEY`.
 - `web/index.html`, `web/world.css`, `web/world.js`, `web/FreeWorld.html` — built web client outputs (`scripts/build/build.mjs`).
+- `web-vite/index.html`, `web-vite/world.css`, `web-vite/world.js`, `web-vite/FreeWorld.html` — parallel Vite React/TS shell build outputs (`scripts/build/build-vite.mjs`); not published/release-manifested until cutover.
 - `manifests/release-manifest.json` — generated release manifest (`scripts/release/manifest.mjs`).
 - `release/FreeWorld-Agent-Pack/` — frozen historical agent-pack snapshot (excluded from checksums/release workflow).
 
 ## Local Contracts
 
-- Treat as generated outputs: regenerate with `bash scripts/build/compile.sh` / `bash scripts/build/compile-chat.sh` / `npm run build`; only edit `genesis/atlas` intentionally (changing it creates a new game domain).
+- Treat as generated outputs: regenerate with `bash scripts/build/compile.sh` / `bash scripts/build/compile-chat.sh` / `npm run build`; only edit `genesis/atlas` intentionally (changing it creates a new game domain). Regenerate `web-vite/` only with `npm run build:vite` (same inputs/constants; deterministic).
 - Do not hand-edit `keys/key`, `wasm/*.wasm`, `genesis/worldchat.*` or `keys/worldchat.id`; compile scripts never overwrite the other contract's artifacts.
 - These files are bundled/served from `artifacts/web/`; stale artifacts break client/contract consistency.
 - Preserved v1 WASM digests must remain unchanged until a reviewed rebuild/migration: contract `afa0034f…`, engine `a35ccf8c…`, worldchat `b0666122…`.

@@ -8,29 +8,29 @@ projections and the local encounter preview controller.
 
 ## Ownership
 
-- `strings.js` — English + Vietnamese player copy, stable error codes and
+- `strings.ts` — English + Vietnamese player copy, stable error codes and
   `translateError`; all display text stays out of reducers.
-- `machine.js` — journey/identity state machines, selection epoch guard, draft
+- `machine.ts` — journey/identity state machines, selection epoch guard, draft
   store and profile-scoped reset helper.
-- `adapter.js` — one action entry point for game actions, purchases, retries,
+- `adapter.ts` — one action entry point for game actions, purchases, retries,
   map import/export, staged restore and local preview actions; ports are
   injected so Node tests need no DOM.
-- `goals.js` — three-step starter goal, nearest-resource/renewable alternative
+- `goals.ts` — three-step starter goal, nearest-resource/renewable alternative
   planner (FW-041) and next-goal choices.
-- `corrections.js` — old/new outcome comparison by stable action/listing ID.
-- `economy.js` — P08 inventory projection (confirmed vs predicted, parked
+- `corrections.ts` — old/new outcome comparison by stable action/listing ID.
+- `economy.ts` — P08 inventory projection (confirmed vs predicted, parked
   items), listing visibility and stable-ID purchase state.
-- `progression.js` — P11 level/quest/season/community UI projection from the
+- `progression.ts` — P11 level/quest/season/community UI projection from the
   frozen `content/seasons/registry.json`; durable authority remains Rust/P00.
-- `encounters.js` — P10 local preview controller wrapping `packages/encounters/src/**`;
+- `encounters.ts` — P10 local preview controller wrapping `packages/encounters/src/**`;
   never signs rewards or mutates durable state.
 
 ## Local Contracts
 
 - No DOM or Three.js access in these modules; `apps/web/src/main.js` renders them.
 - Stable machine codes (`LISTING_CLOSED`, `STALE_TARGET`, `CONSENT_REQUIRED`,
-  etc.) stay separate from localized text in `strings.js`.
-- `main.js` routes player actions through `createActionAdapter`; buttons may not
+  etc.) stay separate from localized text in `strings.ts`.
+- `main.ts` routes player actions through `createActionAdapter`; buttons may not
   call `store.act` directly.
 - Durable v2 authority (P08/P10/P11/P12 Rust/WASM) is not compiled in this
   environment; UI panels label P10/P11/P08 surfaces as previews and disable
@@ -43,6 +43,12 @@ projections and the local encounter preview controller.
   empty.
 - Keep JSON imports (`with { type: 'json' }`) so esbuild and Node agree.
 - Record any behavior change in `verification/reports/P13.md`.
+
+## Typing
+
+- Strict TypeScript, zero `tsc` errors (`npx tsc -p tsconfig.json 2>&1 | grep '^packages/ui'`); erasable syntax only, no React/DOM code here.
+- `strings.ts` exports `StringKey` (keys of the `en` table) so `t(locale, key, params)` is key-checked; use `tLoose` only for dynamic keys.
+- `machine.ts` exports `JourneyState`/`JourneyEvent` (discriminated on `type`), `IdentityGate`, `SelectionToken`; `adapter.ts` exports the injected port/store/context interfaces (`AdapterStore`, `AdapterPorts`, `AdapterContext`) and result types (`ActResult`, `FailResult`).
 
 ## Verification
 

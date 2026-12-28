@@ -6,11 +6,13 @@ Playable FreeWorld browser application. It wires the client packages into a sing
 
 ## Ownership
 
-- `index.html` — application shell markup.
-- `src/main.js` — app state, menus, chat dock wiring, start chooser/profile disclosure, gameplay interactions, HUD, safety/economy/progression/encounter panel integration.
-- `src/icons.js` — inline icons.
-- `src/styles/world.css` — styles.
-- It consumes packages: `@freeworld/world-client` (store/sync), `@freeworld/freenet-client` (network), `@freeworld/renderer-three` (scene/art/render), `@freeworld/wasm-bindings` (WASM/signing), `@freeworld/identity` (passport), `@freeworld/motion`, `@freeworld/chat-client`, `@freeworld/safety`, `@freeworld/encounters`, `@freeworld/ui`.
+- `index.html` — legacy application shell markup (esbuild pipeline, untouched while the Vite shell migrates).
+- `src/main.js` — legacy esbuild entry; mounts the imperative DOM view (`src/legacy/**`). Game state, projections, gameplay/network/safety/chat logic live in `@freeworld/game-runtime` (`packages/game-runtime`).
+- `src/legacy/dom.js` — legacy DOM/HTML helpers; `src/legacy/view.js` — DOM rendering, form inputs, canvas/pointer/keyboard listeners and runtime port injection. It only calls `runtime.commands.*` and reads `runtime.store`/selectors.
+- `src/icons.js` — legacy inline icons.
+- `src/styles/world.css` — shared styles; also imported by the Vite shell's `src/styles/tailwind.css`.
+- Vite shell (parallel migration, outputs `artifacts/web-vite/`): `app.html` (Vite entry), `vite.config.ts`, `globals.d.ts`, `src/main.tsx`, `src/app/` (`bootstrap.ts`, `providers.tsx`, `router.ts`, generated `routeTree.gen.ts`), `src/routes/` (TanStack file routes), `src/screens/` (placeholder screens), `src/styles/tailwind.css` (Tailwind 4 + tokens ported from `world.css`, `world.css` imported unchanged).
+- It consumes packages: `@freeworld/game-runtime` (framework-agnostic session/store/commands), `@freeworld/world-client` (store/sync), `@freeworld/freenet-client` (network), `@freeworld/renderer-three` (scene/art/render; injected into the runtime as a port), `@freeworld/wasm-bindings` (WASM/signing), `@freeworld/identity` (passport), `@freeworld/motion`, `@freeworld/chat-client`, `@freeworld/safety`, `@freeworld/encounters`, `@freeworld/ui`.
 
 ## Local Contracts
 
@@ -26,14 +28,18 @@ Playable FreeWorld browser application. It wires the client packages into a sing
 ## Work Guidance
 
 - Keep UI aligned with Apple HIG principles and use Phosphor icons only.
-- The client is plain ES modules bundled by esbuild; there is no TypeScript/React layer.
+- Legacy client: plain ES modules bundled by esbuild (`src/main.js` -> `src/legacy/view.js`). Do not touch the legacy pipeline while migrating; keep it green. Browser APIs and the Three.js renderer are wired as `RuntimePorts` in `legacy/view.js`; never add DOM queries or rules to `packages/game-runtime`. See `docs/architecture/game-runtime.md` for the runtime API and legacy→React feature map.
+- `tests/ui/ui-surface.test.mjs` reads `apps/web/src/main.js` for integration markers and dynamic element ids (`big`, `restore`, `passphrase`); keep the small compatibility comment block in `main.js` or the test fails.
+- Vite shell: React 19 + TS + Vite + TanStack Router hash history (`createHashHistory()`, no server rewrites, works from `file://` and Freenet `/v1/contract/web/<key>/`), `autoCodeSplitting: false`. Tokens live in `src/styles/tailwind.css` `@theme`; keep `world.css` importable. Generated `src/app/routeTree.gen.ts` is written by router-plugin without `@ts-nocheck` (configured via `routeTreeFileHeader`).
 - Update labels here and in `packages/ui/src/strings.js` whenever a resource or action changes in `contracts/legacy-world/src/`.
-- Rebuild after edits: `pnpm build` (bundles `apps/web/src/main.js` with `artifacts/wasm/engine.wasm`, `artifacts/keys/key`, `artifacts/genesis/atlas` into `artifacts/web/` and `artifacts/web/FreeWorld.html`).
+- Rebuild after edits: `pnpm build` (legacy esbuild -> `artifacts/web/` and `artifacts/web/FreeWorld.html`). For the Vite shell: `npm run build:vite` -> `artifacts/web-vite/{index.html,world.js,world.css,FreeWorld.html}` (same constants/key validation/banner/escaping as legacy; deterministic; supports `FW_RELEASE`). `npm run dev:vite` serves `/` as a redirect to `/app.html`; app.html is the Vite entry because legacy `index.html` stays present.
 - Never add Node-only imports to browser code; `packages/world-client/src/sync/atomic-file.js` is Node/host-map only.
+- Legacy URL flags (`fwtest`, `denyStorage`, `lang`, `sample`) live in `location.search` in `src/main.js`; there is no legacy `location.hash` usage. New shell routes use the hash fragment, so do not put state in raw hash segments; see `docs/architecture/vite-shell.md`.
 
 ## Verification
 
 - `pnpm build` — esbuild bundle must succeed.
+- `npm run build:vite` — Vite shell build succeeds; two runs byte-identical; `npx tsc -p tsconfig.json` reports 0 errors under `apps/web/`. Hash routes verified from `file://` and static Freenet-path URL in headless Chromium.
 - `bash scripts/release/build-clean.sh` — two clean builds must match repo artifacts.
 - `pnpm start` — local static server at http://127.0.0.1:8080/ serving `artifacts/web/`.
 - `pnpm test:all` — full Node/JS mirror suite; `pnpm test` — v1 rules.
