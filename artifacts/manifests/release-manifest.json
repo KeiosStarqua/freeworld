@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "98d1af74de794e9ee888b5923dd4c30695432a08a22c9e0e86dc65d0b45b9d8d",
+  "sourceDigest": "ce507cc0b8c43450bad9646dc4d05a68995fe25d97acb6eeba5557e8f7de616d",
   "profiles": {
     "open": {
       "default": true,
@@ -62,20 +62,20 @@
   },
   "artifacts": {
     "artifacts/web/FreeWorld.html": {
-      "sha256": "0e249f156294a4962678e35ca1aed38ce1b3a6eeda0fdc36210c3e3f1147fd63",
-      "bytes": 1875664
+      "sha256": "60dbef3958556c10fb8812c78a2b6c22a27c87644ef85cafd8bf5580551649ba",
+      "bytes": 2295415
     },
     "artifacts/web/index.html": {
-      "sha256": "00ba4f7f203bb923669ee20dfd684ae72f528ad0a3676086e5ac11f5ce7c6c62",
-      "bytes": 3654
+      "sha256": "dcbdb9cfb3c7b16415c468fd600958e7a7e0abbf693e2788a071426f1e9843fb",
+      "bytes": 370
     },
     "artifacts/web/world.css": {
-      "sha256": "f7885974c2e372f98f5dd0ecec9785874d567a1dafc4a1cdea57d73d2f594f80",
-      "bytes": 18420
+      "sha256": "caea9534b8c248f1f486411a83ca8f9f0bb2fe601afafa32d6f175b5715c9a52",
+      "bytes": 24569
     },
     "artifacts/web/world.js": {
-      "sha256": "cbd1a24cadf34eacac4dc0ee25f4e6c574fea1e54df3a1703a0f88a3d8539cb1",
-      "bytes": 1853640
+      "sha256": "1f5ea9c2fd96c02f419bea7e37d507f04bc5933bbcba8b561eef9ff9a943b55f",
+      "bytes": 2270472
     },
     "artifacts/genesis/atlas": {
       "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
@@ -111,13 +111,13 @@
       "sha256": "859c077805568e43b9564b4e573291c0b292c0a1d38caa3f1094218cbfe94568",
       "bytes": 34768
     },
-    "package-lock.json": {
-      "sha256": "b61acdc0de152196077c5edb37c0c59e3304d15e4789bfa9ab4b63c58068ea87",
-      "bytes": 19732
+    "pnpm-lock.yaml": {
+      "sha256": "af46cc1e73af442169e7799548065c5a7fe444d95f37cd125d732dd0c5031f1a",
+      "bytes": 193340
     },
     "package.json": {
-      "sha256": "4ebe452fa0cc915c9f3fa06587844a43361eba8af4b661994777e1b8eb515b85",
-      "bytes": 1207
+      "sha256": "ef4f576d707b35443cb1710eb0899e7391c7e4810a5bf2f1a2a59f324eda4839",
+      "bytes": 2260
     },
     "Cargo.toml": {
       "sha256": "41b956f7d28a70ed5b183dd22cef585f9e8e48d615f727ba5958a1f79ebcaddd",
@@ -135,7 +135,7 @@
     "domain": "freeworld/v1/archipelago"
   },
   "dependencies": {
-    "npmLockPackages": 56,
+    "npmLockPackages": 15,
     "cargoLockPackages": 148,
     "noticesCratesListed": 128,
     "cargoPackagesMissingNotice": [
@@ -171,10 +171,10 @@
     "freenet": "1.0.0 (7907b3fce619)",
     "fdev": "0.3.344",
     "commands": [
-      "npm run build (scripts/build/build.mjs, offline esbuild)",
+      "npm run build (scripts/build/build.ts, offline esbuild)",
       "scripts/release/build-clean.sh (two clean directories)",
       "scripts/release/update-checksums.sh",
-      "node scripts/release/manifest.mjs"
+      "node scripts/release/manifest.ts"
     ],
     "reproducibility": "two clean JS builds matched byte-for-byte and matched repo artifacts/web/FreeWorld.html (verification/evidence/P16/build-clean.txt); contract/browser WASM are preserved v1 baseline and were not rebuilt",
     "rustCompile": "BLOCKED (cargo/rustc/justrust not permitted in this environment)"

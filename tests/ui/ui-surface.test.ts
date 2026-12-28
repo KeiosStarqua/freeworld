@@ -3,20 +3,26 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { STRINGS } from '../../packages/ui/src/strings.ts'
 
-const html = fs.readFileSync('apps/web/index.html', 'utf8')
+const readTree = (dir: string): string =>
+  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const p = `${dir}/${e.name}`
+    return e.isDirectory() ? [readTree(p)] : /\.(ts|tsx)$/.test(e.name) ? [fs.readFileSync(p, 'utf8')] : []
+  }).join('\n')
+const html = fs.readFileSync('apps/web/app.html', 'utf8') + '\n' + readTree('apps/web/src')
 const css = fs.readFileSync('apps/web/src/styles/world.css', 'utf8')
-const main = fs.readFileSync('apps/web/src/main.ts', 'utf8')
+const main = fs.readFileSync('packages/game-runtime/src/runtime.ts', 'utf8')
+const shell = fs.readFileSync('apps/web/src/app/runtime.tsx', 'utf8')
 const adapter = fs.readFileSync('packages/ui/src/adapter.ts', 'utf8')
 
 test('HTML/CSS surface carries P12/P13 accessibility hooks and preserves v1 selectors', () => {
-  assert.ok(html.includes('tabindex="0"'))
+  assert.ok(html.includes('tabIndex={0}') || html.includes('tabindex="0"'))
   assert.ok(html.includes('aria-live="polite"'))
   assert.ok(!/user-scalable=no|maximum-scale=1/.test(html))
-  assert.ok(html.includes('id="start"'))
-  assert.ok(html.includes('id="correction"'))
-  assert.ok(html.includes('id="live"'))
+  assert.ok(html.includes('start-chooser') || html.includes('id="start"'))
+  assert.ok(html.includes('correction') || html.includes("'correction'"))
+  assert.ok(html.includes("'live'") || html.includes('id="live"'))
   for (const id of ['hud', 'act', 'bar', 'panel', 'passport', 'welcome', 'big', 'restore', 'passphrase'])
-    assert.ok(html.includes('id="' + id + '"') || main.includes("'" + id + "'"), id)
+    assert.ok(html.includes('id="' + id + '"') || main.includes("'" + id + "'") || html.includes("\"" + id + "\""), id)
   assert.match(css, /prefers-reduced-motion:\s*reduce/)
   assert.match(css, /max-width:\s*420px/)
   assert.match(css, /max-height:\s*490px/)

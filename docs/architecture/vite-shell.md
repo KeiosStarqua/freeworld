@@ -1,13 +1,14 @@
 # Vite application shell (migration)
 
-Status: scaffolding · Branch `feat/react-ts-vite` · Date 2026-12-29
+Status: Accepted — **cut over**: `pnpm build` runs Vite into `artifacts/web/`; legacy esbuild/imperative view removed.
+Old status: scaffolding · Branch `feat/react-ts-vite` · Date 2026-12-29
 
 ## Purpose
 
 `apps/web` gets a parallel React 19 + TypeScript + Vite application shell while the
 legacy esbuild pipeline (`apps/web/index.html`, `apps/web/src/main.ts`,
 `scripts/build/build.ts` -> `artifacts/web/`) keeps running untouched. The shell builds to
-`artifacts/web-vite/` with the same artifact set and build-time inputs as legacy; it is not
+`artifacts/web/` with the same artifact set and build-time inputs as legacy; it is not
 published and does not replace `artifacts/web/` until the cutover.
 
 ## Stack and layout
@@ -34,9 +35,9 @@ published and does not replace `artifacts/web/` until the cutover.
 
 `npm run build:vite` runs two Vite passes that share `apps/web/vite.config.ts`:
 
-1. split pass: `index.html`, `world.js`, `world.css` in `artifacts/web-vite/`;
+1. split pass: `index.html`, `world.js`, `world.css` in `artifacts/web/`;
 2. single-file pass with `fw-escape-script-close` + `vite-plugin-singlefile`:
-   `artifacts/web-vite/FreeWorld.html` (inline `<style>` + `<script>`).
+   `artifacts/web/FreeWorld.html` (inline `<style>` + `<script>`).
 
 Matches legacy `scripts/build/build.ts`:
 
@@ -54,7 +55,7 @@ Matches legacy `scripts/build/build.ts`:
 
 Build is deterministic: two consecutive builds are byte-identical, and a build with
 `FW_RELEASE` pointing at a copy of `artifacts/{keys,genesis,wasm}` matches the in-tree
-build's hashes. `world.css` in `artifacts/web-vite/` contains Tailwind output plus the
+build's hashes. `world.css` in `artifacts/web/` contains Tailwind output plus the
 unchanged legacy `world.css` rules.
 
 Dev: `npm run dev:vite` (or `pnpm dev:vite`) serves `apps/web` and redirects `/` to
@@ -102,6 +103,6 @@ params (`?query`), never more raw fragment segments — the fragment belongs to 
 
 - Shell screens are placeholders; `packages/game-runtime` and existing client packages are
   not yet wired into `main.tsx` (bootstrap hook only).
-- `artifacts/web-vite/` is not in checksums/release manifest and is not deployed.
+- `artifacts/web/` is not in checksums/release manifest and is not deployed.
 - Cutover will switch `scripts/build/build.ts`/release docs and `apps/web` entry, then remove
   the legacy `main.js`/`index.html` path; until then keep both pipelines green.

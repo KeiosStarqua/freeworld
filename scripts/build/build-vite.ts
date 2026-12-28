@@ -1,5 +1,5 @@
-// Vite build of the React/TS shell. Emits the same artifact set as build.mjs, into
-// artifacts/web-vite/ (never artifacts/web/ until the migration cuts over):
+// Vite build of the React/TS shell. Emits the same artifact set as the legacy build, into
+// artifacts/web/:
 //   index.html + world.js + world.css (split) and FreeWorld.html (single standalone file).
 // Two passes share apps/web/vite.config.ts: a split pass, and a vite-plugin-singlefile pass.
 import fs from 'node:fs'
@@ -12,7 +12,7 @@ import { viteSingleFile } from 'vite-plugin-singlefile'
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..') + '/'
 const root = process.env.FW_RELEASE ? process.env.FW_RELEASE + '/' : repoRoot
 const configFile = repoRoot + 'apps/web/vite.config.ts'
-const outDir = root + 'artifacts/web-vite'
+const outDir = root + 'artifacts/web'
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'fw-vite-'))
 
 // Same `</script` escaping the esbuild build applies before inlining JS into HTML.
@@ -60,7 +60,7 @@ try {
     if (!['app.html', 'world.js', 'world.css'].includes(d))
       fs.cpSync(path.join(split, d), path.join(outDir, d), { recursive: true })
   }
-  console.log('Built artifacts/web-vite and standalone artifacts/web-vite/FreeWorld.html')
+  console.log('Built artifacts/web and standalone artifacts/web/FreeWorld.html')
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true })
 }

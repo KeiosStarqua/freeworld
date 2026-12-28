@@ -1,326 +1,110 @@
 {
   "schema": "freeworld.sbom.inventory.v1",
   "note": "Offline lockfile/notice inventory only; advisory vulnerability audit was not run (offline BLOCKED).",
-  "generatedBy": "scripts/release/sbom.mjs",
+  "generatedBy": "scripts/release/sbom.ts",
   "locks": {
-    "package-lock.json": "22c74802b7ac0cd55e9813b11146798ab361eb33312fc902d79b0d872dfd9d3e",
-    "Cargo.lock": "75647d80f8157f64a2571d8ba1eaccd743fb8ce4d763a7f13abfb166d8113738",
+    "pnpm-lock.yaml": "af46cc1e73af442169e7799548065c5a7fe444d95f37cd125d732dd0c5031f1a",
+    "Cargo.lock": "859c077805568e43b9564b4e573291c0b292c0a1d38caa3f1094218cbfe94568",
     "third_party/NOTICES.txt": "889a9078681c31ed09dd8b3d62ab183d6bb4c9231a284d51860d95672dbf745a"
   },
   "npm": {
-    "lockfileVersion": 3,
-    "packageCount": 34,
+    "lockfileVersion": "9.0",
+    "packageCount": 15,
     "packages": [
       {
-        "path": "node_modules/@esbuild/aix-ppc64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.28.2.tgz",
-        "integrity": "sha512-XExcO+dvLKvVtNTibSTBej1NCAbaGhWn9Ww1ZPx80qsahhPFe/8jgWP0IchNe0F3HwkU7n8ejhH8bjonqht8mQ==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.android-arm64",
+        "version": "12.9.0",
+        "integrity": "sha512-/53fHFwP1mBYQjli6h3LBZsocAMjrEY6hCDiomIwdLIFbtxHrWucPg/s8ozOG3K6Qt8yEA78v7fCcNrgZKTlEQ==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/android-arm",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.28.2.tgz",
-        "integrity": "sha512-kXXoiPVVGQcnIYGOeaovwOURpniDBpSq4A03qkQ+BMQqtGG6HYap3xne9C1O1yo4TR3qxlCX5IqqmX6fFo2Lqg==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.android-x64",
+        "version": "12.9.0",
+        "integrity": "sha512-QI+Md3q3Df0WbDGpqciRw9ge0r7CGbxSlP3HcyIf34/YdZsbmUTl416oWOe3RrkZpVVVCA20f8B9esYrITpArA==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/android-arm64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.28.2.tgz",
-        "integrity": "sha512-5YfKeeI8qWfBZIX+u2xZC3Zlb3Os/gLS2sbEKM+I4ZOcsWmHS2WLysCcQZDAFRslDUU5Oiq44gf6PYN1vGwG5A==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.darwin-arm64",
+        "version": "12.9.0",
+        "integrity": "sha512-mWr7fGPYJ12GuvU/q0SyJfj7X/9Eqa5dA6cc+yUUAKRdYEcqW4lQcsDd1ArfxJNSDYooz9X+UhFeVxKO9e/xDA==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/android-x64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.28.2.tgz",
-        "integrity": "sha512-O387ite7SzUyCcy3JQX4P4bLtEA7bLLkx+esve5JHnyYfNTxcVpXZo9jhdB0lTKN44gztELTdU7nS8Nr16Fs1Q==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.darwin-x64",
+        "version": "12.9.0",
+        "integrity": "sha512-fr4ns4FyMLptdYbWqW3yc/yvbfQP7D1RBCFUJpSPr7tOzd3JxZvl+Tkvg65kEAGU5wXI6vl3eCOofumEj/n3Gw==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/darwin-arm64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.28.2.tgz",
-        "integrity": "sha512-n4KqkOQrraxHJcgjM1RvwbigfQKIKJVpM7xp+KsxiyUSrRdIXnt73VhrPAx0fV44hgfmIVKjxMN9J1t5jySVkw==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.freebsd-x64",
+        "version": "12.9.0",
+        "integrity": "sha512-4+hZPeJzSSw1oOrfUg+v4QylHv6qKhdgcCnKt9ooryE79p1Z9oyozVJ5em+g6ajbvv6jlH+epnht8/s9Cp5M3Q==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/darwin-x64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.28.2.tgz",
-        "integrity": "sha512-uq6suIWYP37qzGddBKPw5QEQPi6HiLGsO7UmkpfyaYNQ3D+rN6w6WfwH+nuqcGXWvawGwxOEroO4YGnFh95azw==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.linux-arm64-musl",
+        "version": "12.9.0",
+        "integrity": "sha512-+mHQSbA6M6W71PyV0IxYu2T43lZA8rAhlw4Gy7EMlyiv8H2GWJAXtUXl2huw7tnsar2AhCRlPn/ZvUv+/mIBkA==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/freebsd-arm64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.28.2.tgz",
-        "integrity": "sha512-n+I0BTSRIoy+d6RPKnEVwql5UwBJolytvY4mAOIEJorKlqgPII8ix6slVVrfZ5Tnj7glIZvloylbB/EJPMWEXw==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.linux-arm64",
+        "version": "12.9.0",
+        "integrity": "sha512-U1mBoG27+J/HuWYtVZOQrvbiKnTlDsDVzyroKQqHsJaTHTXi0H5Y+fU1GjUyMcNG5r/EXtbhp9iAwQt64uXTxQ==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/freebsd-x64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.28.2.tgz",
-        "integrity": "sha512-78XJTJkvPs0kz2w61301PJjXl4g7q3JqiYMZ/M/yVI73EHBrCRTgkhu9oqG7vPqq+a/yadEW8aD+agKlk5xrmg==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.linux-ppc64",
+        "version": "12.9.0",
+        "integrity": "sha512-P5bgei3i6wjlKq6s4PNg/0cvik354upY2wW3YGSfweYTABnAZP2zGzgMc0eO5SHTz934Cbya8Z0YFRdw6MfmCg==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/linux-arm",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.28.2.tgz",
-        "integrity": "sha512-XlDnu2q5yoqems+xay6wSAcg9DDD7K9RLKZEBOMZm3ckNpJBvOX20tSfby8KfrrhINDyv9V2YVZKY/SpoGJI8w==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.linux-riscv64",
+        "version": "12.9.0",
+        "integrity": "sha512-oNx2uOo2gVrRckEvz7V+FKeq9HOF0rKNHcCyxRRHSXEXpmP6ZMMgJ+iU/m/zfSGp6bAcC5mvAE270FhAeIeKhA==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/linux-arm64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.28.2.tgz",
-        "integrity": "sha512-pW4AC0P3it8c7do9MVM4p51FzHzdM/TZrerurgRcHJ2WTa1VQ1CIq18xncfpBJw4ojkiZZrKW2yIBWBP92j6Ug==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.linux-s390x",
+        "version": "12.9.0",
+        "integrity": "sha512-OChHS7hOlqdBMtZqjIB1QoZGNfzLPSsvTa2kYanf3qso5Q+KgnROQ+uV4a0wRGC6sdshSA63+Ui8MCylRy6iwA==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/linux-ia32",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.28.2.tgz",
-        "integrity": "sha512-CYbnj78HsIeA+DhgUKgFCfvNsTHFhMMrinUrMZpDXJXKN8T3XViTZ/+wtHeVxEWY8ewSzTFN+nRmSwO2tZaLUQ==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.linux-x64-musl",
+        "version": "12.9.0",
+        "integrity": "sha512-ubZPsDMXS+LEnPa7wZD18E+KTpOAZPt+ms/khfIROt+6Cp0A2kayQA8aIsvV7+jGZD0xoknvaGN/P3v9OisZUg==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/linux-loong64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.28.2.tgz",
-        "integrity": "sha512-buwkd8nsph4R+ajRvw0qM5Hja/TXQow3ptzWO2EbG/cqcIkHloRrdlBtQlshyYGTNFvfkfJ5tpPLVkY4DtsPfQ==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.linux-x64",
+        "version": "12.9.0",
+        "integrity": "sha512-ElANYUwQuMfWqMJR4m5L5h9zKjvGKcA8hi2put4J1DMx2smVaNGkGnxkgeIYgMjmF7UFxlZDcL4jItkScgsW4A==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/linux-mips64el",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.28.2.tgz",
-        "integrity": "sha512-ZVykbDyk7519VwiNb9Lcj9m8XM6v5V9uKPvrEMkkEedVewf+0itkhahp4HDpgERXhwLRpWFypsGbG/J8s0QjJA==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.win32-arm64",
+        "version": "12.9.0",
+        "integrity": "sha512-cqnBKZg5e9fFghmYtgJLyZOAsS1EyLeDVJ0qNsjR7hcc+dq1mWRiDo0erqdj2PGoYaVogyF9WejZSJoKvlfXDw==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/linux-ppc64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.28.2.tgz",
-        "integrity": "sha512-CAXl+Dtd9UUuJd8pKKdwh6MLm3MUMiqMPmhZ3tTSXPqfyQ3vDl6R5hZdZ/kYojK4ofXtdfSv1tFq8XzWx3heNQ==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "@pnpm/exe.win32-x64",
+        "version": "12.9.0",
+        "integrity": "sha512-khqst6QGgHdKs2lEmz0N75qN/EoOcEywNQlRPfBrBrq1SytHra6ro/xViueJkVvDOz9gEO8oYcXTdZeAjErjMg==",
+        "license": null
       },
       {
-        "path": "node_modules/@esbuild/linux-riscv64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.28.2.tgz",
-        "integrity": "sha512-GeXCej4IQtU1B+QlDV8W/RRvbzI3O/Stss+/bCXv4lZls5WGRtu2a+3JkA3i4qIUlMXpcHebWpF8AkJhATowuA==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/linux-s390x",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.28.2.tgz",
-        "integrity": "sha512-3H1weTYZPxt/WOhByszQZybS9w5lKzUn1FDMsgEChbHWQwHYQQRfBxgCcZvPhjHfKyJjIievvMmEUawJrdY9Dg==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/linux-x64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
-        "integrity": "sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/netbsd-arm64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/netbsd-arm64/-/netbsd-arm64-0.28.2.tgz",
-        "integrity": "sha512-sSATRjPeDBg3pdgHoQfoYBob11Kk1FGa9lui5RIHZCoCkJa9QKlvl3/vKz2usCmYYjs7ymJR/2Nnsqe+Hjt5nw==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/netbsd-x64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.28.2.tgz",
-        "integrity": "sha512-lqnzCV+mM0gIADaKihiCg6ifgfU2L3h5E33rNQBN1Y4MaVGnzryzmvvf7UHxprpQdE8hpqLolJ9Rl+SkIRDpyw==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/openbsd-arm64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/openbsd-arm64/-/openbsd-arm64-0.28.2.tgz",
-        "integrity": "sha512-AL2qJILH7lNjrDmCQDvdxMfAUIv8KMNZOvrwAQ8i8//ntL9FflhOyMJ8OZSMBb8/AWXe3/5v5S20y3zCoZWKoQ==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/openbsd-x64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.28.2.tgz",
-        "integrity": "sha512-QtiuPytchRyC4rwUKhexJdQKvDuZ6hWloi3igqPQNUJCS1/v9EiO3UTOXR6A3FoMo4fnAKbWJdqaIwhOzh8qEw==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/openharmony-arm64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/openharmony-arm64/-/openharmony-arm64-0.28.2.tgz",
-        "integrity": "sha512-WkhYDmpTjLvGlScA1rwjRUmhl4k8oXR3cIbtqWmELgU/dFeHHlEllxDvdWcNJV9rbzCexB5vz8gtNewWLgCT7Q==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/sunos-x64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.28.2.tgz",
-        "integrity": "sha512-GPMSkTOtMnv2U2F8gxe4Io6qmVs+YKyp832Etqqxr0hFngmXQ3rzwytelm3GIn7T4VviRUlf3sOgBOiTdvaf7g==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/win32-arm64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.28.2.tgz",
-        "integrity": "sha512-PIhhEkE9uPBleRBrQEJpUn7MBnibZzbGzYWPmY3x+YoVg/95zbjB4CxPPOQ8l5tYYM4mMaCthF8/1DIfBQQyWQ==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/win32-ia32",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.28.2.tgz",
-        "integrity": "sha512-YmJbfTlvU7Sdn9BB+4PRES4oB6pxgS37MAONj+hBr/cpXS1aBPKXxNnDbu+QCWPj0o9dgyxeq79g6c5P8KeuYA==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@esbuild/win32-x64",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.28.2.tgz",
-        "integrity": "sha512-5ebpxr3nWMzrL/rnUI755Jkuee0bHL/Gq0WTF9lvcpv73wAp5eu8MfBUgWK9bhWvZjj7yX8etf/8tI8Ney695g==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
-      },
-      {
-        "path": "node_modules/@freenetorg/freenet-stdlib",
-        "version": "0.4.0",
-        "resolved": "https://registry.npmjs.org/@freenetorg/freenet-stdlib/-/freenet-stdlib-0.4.0.tgz",
-        "integrity": "sha512-Q3KzyRB4mHIreA/sN5aoTVq5uUT0x+LHpFhK8j2Zn1au8n7paMCC+QjRP9zBQhaAZFE+QhJJyCPbf4qzGskwiw==",
-        "license": "MIT+APACHE-2.0",
-        "optional": false,
-        "dev": false
-      },
-      {
-        "path": "node_modules/base-x",
-        "version": "5.0.1",
-        "resolved": "https://registry.npmjs.org/base-x/-/base-x-5.0.1.tgz",
-        "integrity": "sha512-M7uio8Zt++eg3jPj+rHMfCC+IuygQHHCOU+IYsVtik6FWjuYpVt/+MRKcgsAMHh8mMFAwnB+Bs+mTrFiXjMzKg==",
-        "license": "MIT",
-        "optional": false,
-        "dev": false
-      },
-      {
-        "path": "node_modules/bs58",
-        "version": "6.0.0",
-        "resolved": "https://registry.npmjs.org/bs58/-/bs58-6.0.0.tgz",
-        "integrity": "sha512-PD0wEnEYg6ijszw/u8s+iI3H17cTymlrwkKhDhPZq+Sokl3AU4htyBFTjAeNAlCCmg0f53g6ih3jATyCKftTfw==",
-        "license": "MIT",
-        "optional": false,
-        "dev": false
-      },
-      {
-        "path": "node_modules/esbuild",
-        "version": "0.28.2",
-        "resolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
-        "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
-        "license": "MIT",
-        "optional": false,
-        "dev": false
-      },
-      {
-        "path": "node_modules/flatbuffers",
-        "version": "25.9.23",
-        "resolved": "https://registry.npmjs.org/flatbuffers/-/flatbuffers-25.9.23.tgz",
-        "integrity": "sha512-MI1qs7Lo4Syw0EOzUl0xjs2lsoeqFku44KpngfIduHBYvzm8h2+7K8YMQh1JtVVVrUvhLpNwqVi4DERegUJhPQ==",
-        "license": "Apache-2.0",
-        "optional": false,
-        "dev": false
-      },
-      {
-        "path": "node_modules/prettier",
-        "version": "3.10.3",
-        "resolved": "https://registry.npmjs.org/prettier/-/prettier-3.10.3.tgz",
-        "integrity": "sha512-BTnIlluKDaNehpeqxmLdnGWzqQymkp9A7bk0oPcKBeXaTGreVa0Kc/Wmu/T1baKNCbxvDPBVCaRP4ZGCfL16QA==",
-        "license": "MIT",
-        "optional": false,
-        "dev": true
-      },
-      {
-        "path": "node_modules/three",
-        "version": "0.188.0",
-        "resolved": "https://registry.npmjs.org/three/-/three-0.188.0.tgz",
-        "integrity": "sha512-GaivmqgAanchd5Jcw3qV2BY6HwWjkJsYDIuG7MHFNAiVFqrJJjgUtZR+wfCNNIfoWb7pFGcI5nywzfeyvCamYg==",
-        "license": "MIT",
-        "optional": false,
-        "dev": false
-      },
-      {
-        "path": "node_modules/ws",
-        "version": "8.23.4",
-        "resolved": "https://registry.npmjs.org/ws/-/ws-8.23.4.tgz",
-        "integrity": "sha512-fCvBW950sCPQdxt9hnxMvBNfEuoVX+yoX47AfFV1lrNkH2UVa51ek9M44MbNYqJ8yL6akB3JNdzSYGjeDv3DMw==",
-        "license": "MIT",
-        "optional": true,
-        "dev": false
+        "name": "pnpm",
+        "version": "12.9.0",
+        "integrity": "sha512-j2TvoLeSmGypiuVoeRvNdyKAfidMTwwdmFPGIRZJXFhBGduYdioqU0OxaE02G5rib90W1VFmbXY1NG0/roMN3Q==",
+        "license": null
       }
     ]
   },
   "cargo": {
-    "packageCount": 147,
+    "packageCount": 148,
     "missingNotices": [
       "android_system_properties-0.1.7",
       "core-foundation-sys-0.8.7",
@@ -704,6 +488,14 @@
       },
       {
         "name": "freeworld",
+        "version": "0.1.0",
+        "source": null,
+        "checksum": null,
+        "noticeListed": true,
+        "noticeLicense": null
+      },
+      {
+        "name": "freeworld-worldchat",
         "version": "0.1.0",
         "source": null,
         "checksum": null,

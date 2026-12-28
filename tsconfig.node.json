@@ -14,10 +14,7 @@
     "tests/**/*.ts",
     "tools/**/*.ts",
     "scripts/**/*.ts",
-    "playwright.config.ts",
-    "apps/web/src/legacy/**/*.ts",
-    "apps/web/src/main.ts",
-    "apps/web/src/icons.ts"
+    "playwright.config.ts"
   ],
   "exclude": [
     "node_modules",

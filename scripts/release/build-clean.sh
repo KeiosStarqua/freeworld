@@ -11,8 +11,8 @@ for n in 1 2; do
   mkdir -p "$d/scripts/build" "$d/artifacts"
   cp -a "$ROOT/apps" "$ROOT/packages" "$ROOT/content" "$ROOT/examples" "$ROOT/third_party" "$d/"
   cp -a "$ROOT/artifacts/genesis" "$ROOT/artifacts/keys" "$ROOT/artifacts/wasm" "$d/artifacts/"
-  cp -a "$ROOT/LICENSE" "$ROOT/package.json" "$ROOT/package-lock.json" "$d/"
-  cp -a "$ROOT/scripts/build/build.ts" "$d/scripts/build/build.ts"
+  cp -a "$ROOT/LICENSE" "$ROOT/package.json" "$ROOT/pnpm-lock.yaml" "$ROOT/pnpm-workspace.yaml" "$ROOT/tsconfig.json" "$ROOT/tsconfig.base.json" "$d/"
+  cp -a "$ROOT/scripts/build/build.ts" "$ROOT/scripts/build/build-vite.ts" "$d/scripts/build/"
   ln -s "$ROOT/node_modules" "$d/node_modules"
   (cd "$d" && node scripts/build/build.ts) > "$OUT/build$n.log" 2>&1
   (cd "$d" && sha256sum artifacts/web/index.html artifacts/web/world.css artifacts/web/world.js artifacts/web/FreeWorld.html) > "$OUT/build$n.sha256"

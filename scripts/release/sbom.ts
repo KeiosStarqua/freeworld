@@ -10,7 +10,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const abs = (p) => path.join(root, p)
 const sha256 = (p) =>
   crypto.createHash('sha256').update(fs.readFileSync(abs(p))).digest('hex')
-const pkgLock = JSON.parse(fs.readFileSync(abs('package-lock.json'), 'utf8'))
+const pnpmLock = fs.readFileSync(abs('pnpm-lock.yaml'), 'utf8')
 const notices = fs.readFileSync(abs('third_party/NOTICES.txt'), 'utf8')
 const noticeCrates = new Map()
 for (const m of notices.matchAll(
@@ -35,28 +35,27 @@ for (const block of cargoLock.split('[[package]]').slice(1)) {
     noticeLicense: noticeCrates.get(`${name}-${version}`) || null,
   })
 }
-const npm = Object.entries(pkgLock.packages || {})
-  .filter(([p]) => p !== '')
-  .map(([p, v]) => ({
-    path: p,
-    version: v.version || null,
-    resolved: v.resolved || null,
-    integrity: v.integrity || null,
-    license: v.license || null,
-    optional: !!v.optional,
-    dev: !!v.dev,
-  }))
+const pnpmBlock = /^packages:\n([\s\S]*?)^snapshots:/m.exec(pnpmLock)?.[1] || ''
+const npm = [...pnpmBlock.matchAll(/^\s+'?(.+?)'?:\n\s+resolution: \{integrity: (\S+)\}/gm)].map((m) => {
+  const at = m[1].lastIndexOf('@')
+  return {
+    name: at > 0 ? m[1].slice(0, at) : m[1],
+    version: at > 0 ? m[1].slice(at + 1) : null,
+    integrity: m[2],
+    license: null,
+  }
+})
 const out = {
   schema: 'freeworld.sbom.inventory.v1',
   note: 'Offline lockfile/notice inventory only; advisory vulnerability audit was not run (offline BLOCKED).',
   generatedBy: 'scripts/release/sbom.ts',
   locks: {
-    'package-lock.json': sha256('package-lock.json'),
+    'pnpm-lock.yaml': sha256('pnpm-lock.yaml'),
     'Cargo.lock': sha256('Cargo.lock'),
     'third_party/NOTICES.txt': sha256('third_party/NOTICES.txt'),
   },
   npm: {
-    lockfileVersion: pkgLock.lockfileVersion,
+    lockfileVersion: /^lockfileVersion: '([^']+)'/m.exec(pnpmLock)?.[1] ?? null,
     packageCount: npm.length,
     packages: npm,
   },

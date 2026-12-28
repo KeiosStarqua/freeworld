@@ -41,7 +41,7 @@ const sourceFiles = [
   'scripts/build/compile.sh',
   'scripts/build/compile-chat.sh',
   'package.json',
-  'package-lock.json',
+  'pnpm-lock.yaml',
   'Cargo.toml',
   'Cargo.lock',
   'LICENSE',
@@ -108,8 +108,14 @@ const cargoPackages = [
   noticeListed:
     m[3] === undefined ? true : noticeCrates.has(`${m[1]}-${m[2]}`),
 }))
-const packageLock = JSON.parse(fs.readFileSync(abs('package-lock.json'), 'utf8'))
-const npmPackages = Object.entries(packageLock.packages || {})
+const pnpmLock = fs.readFileSync(abs('pnpm-lock.yaml'), 'utf8')
+const pnpmBlock = /^packages:\n([\s\S]*?)^snapshots:/m.exec(pnpmLock)?.[1] || ''
+const pnpmEntries: [string, { version: string | null; integrity: string | null }][] = []
+for (const m of pnpmBlock.matchAll(/^\s+'?(.+?)'?:\n\s+resolution: \{integrity: (\S+)\}/gm)) {
+  const at = m[1].lastIndexOf('@')
+  pnpmEntries.push([m[1], { version: at > 0 ? m[1].slice(at + 1) : null, integrity: m[2] }])
+}
+const npmPackages = pnpmEntries
   .filter(([p]) => p !== '')
   .map(([p, v]) => ({
     path: p,
@@ -168,7 +174,7 @@ const manifest = {
   artifacts,
   locks: {
     'Cargo.lock': fileDigest('Cargo.lock'),
-    'package-lock.json': fileDigest('package-lock.json'),
+    'pnpm-lock.yaml': fileDigest('pnpm-lock.yaml'),
     'package.json': fileDigest('package.json'),
     'Cargo.toml': fileDigest('Cargo.toml'),
   },
