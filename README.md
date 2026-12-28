@@ -52,6 +52,10 @@ node/WAN/independent security evidence is still BLOCKED or UNTESTED.
 - Shared play sends signed actions and coarse positions to the selected Freenet network; other players in the same realm appear as avatars and as live named markers in **Map**. The last signed position can remain in contract state even after the avatar is hidden. Use a pseudonym. Wait for **Freenet** in the HUD before closing. During disconnection a temporary session can lose unsent actions on reload. Export a map to recover these.
 - Solo and hosted sessions are separate. A map import in a shared session explicitly publishes imported actions to that atlas. Map files from another atlas domain are rejected.
 
+### Chat
+
+Press **T** (or Enter with the world focused) or use the speech-bubble button at the bottom left. The panel has two tabs. **World** is a public room shared by everyone on the network: it lives in its own Freenet contract (`worldchat/`), keeps the latest 200 signed messages and is published to your node by `bash play-freenet.sh` / `scripts/publish.sh` when `bin/worldchat.*` exist (build them with `bash scripts/compile-chat.sh`). **This device** reaches other tabs of the same browser. Messages are limited to 200 characters, throttled to one per second (5 per 10 s), signed with your traveler key and verified before they appear. World messages are public and cannot be deleted, so do not post anything private. If the node is unreachable World says *Not connected*, retries in the background and does not queue messages. In a solo session chat shows *connect to a node to chat with others*. Each line has Mute, Block and Report: mute/block are local preferences and Report creates a local, redacted report you can export from Profile. Chat never enters the map, traveler file or any save; only the last 100 lines stay in memory.
+
 ## Run a real local node
 
 Linux x86-64 users can use the optional installer below. It downloads the pinned Freenet 1.0.0 Linux musl release archives from the project's GitHub release, checks their SHA-256 digests and installs the two executables inside this project's .tools directory. It does not need root. If you already have freenet and fdev on PATH, skip the installer.
@@ -135,6 +139,8 @@ Use a new name for each separate release. Allowed settings are a lowercase alpha
 | rules/contract.rs, rules/browser.rs | Freenet contract and browser WASM interfaces |
 | src/art.js, src/scene.js | Original 3D models, controls, movement and map rendering |
 | src/main.js, src/world.css, src/icons.js | Interface, crafting, workshop and menus |
+| src/chat/ | Ephemeral signed chat: validation, throttle, bounded history, local report helper, World channel client |
+| worldchat/ | Separate Rust/WASM public-room contract for the World channel (bounded signed recent messages); outputs `bin/worldchat.*` |
 | src/network.js, src/store.js | Freenet SDK, persistence, subscription, reconciliation and presence |
 | src/core.js, src/passport.js | Web Crypto signing, traveler files and WASM bridge |
 | src/sync, src/safety, src/motion, src/render, src/encounters, src/ui | P04/P06/P07/P10/P12/P13 client modules (sync, safety, motion, quality/a11y rendering, encounters, UI projection) |

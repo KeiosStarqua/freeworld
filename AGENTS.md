@@ -84,6 +84,13 @@ Default section order:
 - Read `README.md`, `ARCHITECTURE.md`, and `VERIFICATION.md` before changing gameplay or trust rules; the determinism and projection rules in `ARCHITECTURE.md` are non-negotiable.
 - Keep docs current: update README / ARCHITECTURE / VERIFICATION and the owning AGENTS.md when behavior, commands, or contracts change.
 
+### Auto deploy (Keios, 2026-12-29)
+
+- Agents must auto deploy to Freenet for Keios. Standing approval: when a feature or fix is finished and verified, the agent deploys it to the Freenet network node without asking, and does it promptly. This includes network publication (`FW_PORT=7509 bash scripts/publish.sh --network`) and publishing/verifying the world-chat contract when `bin/worldchat.*` exist.
+- Deploy only after build and tests pass; rebuild artifacts and regenerate `SHA256SUMS`/`release-manifest.json` (`update-checksums.sh` then `manifest.mjs`, `verify-release.sh` must pass) so `publish.sh` integrity checks succeed. The P16 tier gate (`gate-all.sh`) is evidence inventory, not a deploy blocker, now that Keios has authorized deployment. If the node is unreachable or a build/verify/publish step fails, stop and report instead of forcing it.
+- Commit and push first (atomic commits), then deploy, then report the printed website/atlas/world-chat identifiers and what was verified live. Update README/VERIFICATION with the published identifiers.
+- This overrides the "explicit approval" wording in `scripts/AGENTS.md` and `README.md` for Keios's sessions; keep throwaway-identity testing before any first-time publication of a new contract.
+
 ### Architecture Principles
 
 Code follows **Clean Architecture**: dependencies point inward (entities → use cases → adapters → frameworks). Business rules never depend on UI, DB, or framework details.
@@ -120,6 +127,7 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 
 ## Child DOX Index
 
+- `worldchat/AGENTS.md` — separate World-channel Rust/WASM contract (bounded signed public room); outputs `bin/worldchat.*`.
 - `rules/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
 - `src/AGENTS.md` — Browser client: UI, Three.js scene, local store, passport identity, and network layer; bundles into `dist/` and `FreeWorld.html`.
 - `scripts/AGENTS.md` — Build, compile, host, publish, and local-node tooling.
