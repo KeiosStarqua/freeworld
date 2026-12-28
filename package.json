@@ -19,7 +19,14 @@
     "verify": "bash scripts/release/verify-release.sh",
     "gate": "bash scripts/release/gate-all.sh",
     "local-gate": "bash tools/verification/local-gate.sh",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "biome lint .",
+    "format:check": "biome format .",
+    "check:arch": "depcruise packages apps --config .dependency-cruiser.cjs --output-type err-long",
+    "test:e2e": "playwright test",
+    "test:e2e:update": "playwright test --update-snapshots",
+    "build:vite": "node scripts/build/build-vite.mjs",
+    "dev:vite": "vite --config apps/web/vite.config.ts"
   },
   "keywords": [],
   "author": "",
@@ -39,6 +46,7 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.12",
     "@phosphor-icons/react": "^2.1.10",
+    "@playwright/test": "^1.66.1",
     "@tailwindcss/vite": "^4.3.5",
     "@tanstack/router-plugin": "^1.170.3",
     "@types/node": "^26.6.12",

@@ -1,0 +1,71 @@
+@import 'tailwindcss';
+/* Legacy class/ID styles stay importable while screens migrate. Unlayered, so they win over
+   Tailwind layers; remove pieces as each screen is rewritten with utilities. */
+@import './world.css';
+
+/* Design tokens ported from world.css (it hardcodes these values; no :root variables existed). */
+@theme {
+  --color-sea: #9ad9de;
+  --color-ink: #fff8de;
+  --color-ink-strong: #fffcf1;
+  --color-ink-soft: #fff9e6;
+  --color-ink-warm: #fff4d3;
+  --color-ink-dim: #accbc1;
+  --color-ink-faint: #9eb5a9;
+  --color-gold: #ffd279;
+  --color-gold-bright: #ffda87;
+  --color-gold-strong: #ffd38a;
+  --color-gold-soft: #f2d58d;
+  --color-gold-pale: #ffe0a1;
+  --color-gold-deep: #edc56f;
+  --color-gold-muted: #f0d69b;
+  --color-parchment: #e9dabc;
+  --color-sand: #fff5db;
+  --color-sand-light: #fffcf1;
+  --color-sand-line: #d8c69a;
+  --color-brown: #865324;
+  --color-focus: #ffce6a;
+  --color-panel: #132f31;
+  --color-panel-edge: #0f2b2b;
+  --color-panel-deep: #0b2022;
+  --color-forest: #184039;
+  --color-forest-deep: #193834;
+  --color-moss: #2f725b;
+  --color-moss-light: #2f6f60;
+  --color-moss-deep: #256250;
+  --color-sage: #526953;
+  --color-danger: #e0613f;
+  --color-shadow: #092a333b;
+  --color-hairline: #fff2bd33;
+  --font-sans: 'Trebuchet MS', Arial, sans-serif;
+  --font-serif: Georgia, serif;
+  --radius-chip: 9px;
+  --radius-control: 12px;
+  --radius-card: 18px;
+}
+
+.fw-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  background: var(--color-forest);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  user-select: auto;
+}
+.fw-title {
+  font: bold 27px var(--font-serif);
+  letter-spacing: -1px;
+  color: var(--color-gold);
+}
+.fw-link {
+  padding: 0.5rem 1.25rem;
+  border-radius: var(--radius-control);
+  background: var(--color-panel);
+  border: 1px solid var(--color-panel-edge);
+  color: var(--color-ink);
+}

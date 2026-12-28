@@ -1,0 +1,99 @@
+// Vite application shell config (React + TanStack Router hash history + Tailwind 4).
+// Build-time constants mirror scripts/build/build.mjs (esbuild) exactly; the build itself is
+// driven by scripts/build/build-vite.mjs which adds the single-file pass.
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import tailwindcss from '@tailwindcss/vite'
+import { tanstackRouter } from '@tanstack/router-plugin/vite'
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+const here = path.dirname(fileURLToPath(import.meta.url))
+const repoRoot = path.resolve(here, '../..') + '/'
+// FW_RELEASE overrides where artifacts/ inputs are read from (clean-build verification).
+const root = process.env.FW_RELEASE ? process.env.FW_RELEASE + '/' : repoRoot
+const read = (p: string) => fs.readFileSync(p, 'utf8')
+const KEY_RE = /^[1-9A-HJ-NP-Za-km-z]{42,45}$/
+
+const key = read(root + 'artifacts/keys/key').trim()
+if (!KEY_RE.test(key)) throw Error('Invalid Freenet key')
+// Optional world-chat contract id; empty = no World channel.
+const chatKeyPath = root + 'artifacts/keys/worldchat.id'
+const chatKey = fs.existsSync(chatKeyPath) ? read(chatKeyPath).trim() : ''
+if (chatKey && !KEY_RE.test(chatKey)) throw Error('Invalid world-chat key')
+
+const notices = (
+  read(repoRoot + 'LICENSE') +
+  '\n' +
+  read(repoRoot + 'third_party/NOTICES.txt')
+).replaceAll('*/', '* /')
+
+export default defineConfig({
+  root: here,
+  base: './',
+  plugins: [
+    // Must come before react(). Hash history + no route splitting keep the output one chunk.
+    tanstackRouter({
+      target: 'react',
+      autoCodeSplitting: false,
+      routesDirectory: path.join(here, 'src/routes'),
+      generatedRouteTree: path.join(here, 'src/app/routeTree.gen.ts'),
+      // Repo rule: no `// @ts-nocheck`. Generated tree type-checks with the `as any` casts.
+      routeTreeFileHeader: ['/* eslint-disable */', '// noinspection JSUnusedGlobalSymbols'],
+    }),
+    react(),
+    tailwindcss(),
+    {
+      // Dev server only: app.html is the Vite shell entry (legacy index.html stays untouched).
+      name: 'fw-dev-entry',
+      configureServer(server) {
+        server.middlewares.use((req, res, next) => {
+          if (req.url === '/') {
+            res.statusCode = 302
+            res.setHeader('Location', '/app.html')
+            res.end()
+            return
+          }
+          next()
+        })
+      },
+    },
+    {
+      // Appended after minification (rolldown drops `footer` here) so the license/NOTICES
+      // block lands at the end of world.js exactly like the esbuild build.
+      name: 'fw-notices',
+      enforce: 'post',
+      generateBundle(_o, bundle) {
+        for (const f of Object.values(bundle))
+          if (f.type === 'chunk' && f.isEntry) f.code += '\n/*! ' + notices + ' */\n'
+      },
+    },
+  ],
+  define: {
+    FW_DOMAIN: JSON.stringify(read(root + 'artifacts/genesis/atlas')),
+    FW_KEY: JSON.stringify(key),
+    FW_CHAT_KEY: JSON.stringify(chatKey),
+    FW_WASM: JSON.stringify(fs.readFileSync(root + 'artifacts/wasm/engine.wasm').toString('base64')),
+  },
+  build: {
+    target: 'es2022',
+    minify: true,
+    sourcemap: false,
+    modulePreload: false,
+    cssCodeSplit: false,
+    assetsInlineLimit: Number.MAX_SAFE_INTEGER,
+    reportCompressedSize: false,
+    rollupOptions: {
+      input: path.join(here, 'app.html'),
+      external: ['ws'],
+      output: {
+        format: 'iife',
+        entryFileNames: 'world.js',
+        chunkFileNames: 'world-[name].js',
+        assetFileNames: (info) =>
+          info.names.some((n) => n.endsWith('.css')) ? 'world.css' : 'assets/[name][extname]',
+      },
+    },
+  },
+})
