@@ -6,6 +6,7 @@ P12 rendering optimization and governance helpers: 16 x 16 static chunks, tile d
 
 ## Ownership
 
+- `src/streamModels.ts` bakes procedural parts into vertex-colored models. Cache the nine generator templates across chunks. Realm buildings share geometry by kind and growth until buildings or designs change. Ground cover belongs to its chunk and ignores picking. Select instanced trees at the trunk.
 - `src/streamRenderer.ts` — `createStreamRenderer`: infinite streamed chunk renderer for World Storage v1 (`streamWorld.ts` builders), radius 2 load / radius 3 keep, camera/pointer movement, map drawing and `WorldRenderer` API. `createWorldRenderer` picks it when `options.stream` is provided; legacy fixed-grid `scene.ts` otherwise.
 
 - `chunks.ts` — pure world/chunk math (`floor((tile + 72) / 16)`) and seam invalidation.

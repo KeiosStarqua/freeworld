@@ -61,3 +61,57 @@ test('streamed chunk builds 33x33 terrain mesh and instanced entities from gener
   const p2 = mesh2.geometry.getAttribute('position').getY(0)
   assert.equal(p2, p1 + 1)
 })
+
+test('all nine streamed templates use shared multicolor geometry and deduplicate IDs', () => {
+  const entities = Array.from({ length: 9 }, (_, i) => ({
+    template: i + 1,
+    id: String(i),
+    x: i * 8,
+    y: 0,
+    z: 0,
+    rot: 0,
+    scale: 1024,
+  }))
+  const chunk = {
+    cx: 0,
+    cz: 0,
+    size: 1,
+    halo: 1,
+    heights: [0, 0, 0, 0],
+    materials: [0],
+    biomes: [0],
+    water: [0],
+    entities: [...entities, ...entities],
+  }
+  const first = buildStreamedChunkGroup(chunk).children[1]!
+  const second = buildStreamedChunkGroup(chunk).children[1]!
+  assert.equal(first.children.length, 9)
+  for (const [index, child] of first.children.entries()) {
+    const mesh = child as import('three').InstancedMesh
+    assert.equal(mesh.count, 1)
+    assert.equal(mesh.geometry, (second.children[index] as import('three').InstancedMesh).geometry)
+    const colors = mesh.geometry.getAttribute('color')
+    assert.equal(colors.count, mesh.geometry.getAttribute('position').count)
+    assert.ok(new Set(colors.array).size > 3)
+  }
+})
+
+test('ground cover follows its terrain into negative chunks and skips water', () => {
+  const chunk = {
+    cx: -2,
+    cz: 3,
+    size: 8,
+    halo: 1,
+    heights: new Int32Array(81).fill(8),
+    materials: new Uint8Array(64).fill(2),
+    biomes: new Uint8Array(64),
+    water: new Int32Array(64).fill(-2147483648),
+    entities: [],
+  }
+  const group = buildStreamedChunkGroup(chunk)
+  const cover = group.getObjectByName('ground-cover')
+  assert.ok(cover)
+  assert.deepEqual(cover.position.toArray(), [-16, 0, 24])
+  chunk.water.fill(8)
+  assert.equal(buildStreamedChunkGroup(chunk).getObjectByName('ground-cover'), undefined)
+})

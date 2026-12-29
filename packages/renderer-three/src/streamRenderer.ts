@@ -1,6 +1,7 @@
 // Infinite streamed terrain renderer for World Storage v1 chunks.
 import * as T from 'three'
 import { geometries, materials, traveller } from './art.ts'
+import { buildingModel, streamModel } from './streamModels.ts'
 import {
   buildStreamedChunkGroup,
   type StreamChunkData,
@@ -47,6 +48,10 @@ const clamp = (n: number, a: number, b: number): number =>
 const sharedGeometries = new Set<T.BufferGeometry>(
   Object.values(geometries) as T.BufferGeometry[],
 )
+for (let template = 1; template <= 9; template++) {
+  const model = streamModel(template)
+  if (model) sharedGeometries.add(model)
+}
 const sharedMaterials = new Set<T.Material>(
   Object.values(materials) as T.Material[],
 )
@@ -148,18 +153,44 @@ export function createStreamRenderer(
   const sky = new T.Mesh(
     new T.SphereGeometry(190, 32, 16),
     new T.ShaderMaterial({
-      side: T.DoubleSide,
-      depthTest: false,
+      side: T.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
-      fragmentShader: `varying vec3 v;void main(){vec3 d=normalize(v);
- vec3 a=mix(vec3(.96,.88,.68),vec3(.28,.71,.89),smoothstep(-.05,.235,d.y));
- float s=max(0.,dot(d,normalize(vec3(-.73,.26,-1.))));
- gl_FragColor=vec4(a+vec3(.6,.41,.18)*pow(s,32.)+vec3(.7)*smoothstep(.998,.999,s),1.);}`,
+      fragmentShader: `
+        varying vec3 v;
+        float puff(vec2 p, vec2 offset, float radius) {
+          vec2 q = abs(p - offset);
+          return max(max(q.x, q.y), dot(q, vec2(.707))) - radius;
+        }
+        void main() {
+          vec3 d = normalize(v);
+          vec3 horizon = vec3(.902, .914, .851);
+          vec3 sky = mix(vec3(.42, .794, .935), vec3(.125, .48, .78), smoothstep(.11, .65, d.y));
+          float sun = max(0., dot(d, normalize(vec3(-.73, .155, -1.))));
+          sky += vec3(.49, .12, .01) * pow(sun, 24.);
+          sky = mix(sky, vec3(1., .99, .84), smoothstep(.9985, .9988, sun));
+
+          // One bank per angular sector. Keep the silhouettes clear of sector edges.
+          if (d.y > 0. && d.y < .36) {
+            float sector = atan(d.x, d.z) * (12. / 6.2831853) + 6.;
+            float seed = fract(floor(sector) * .618);
+            vec2 p = vec2(fract(sector) - .5, d.y - .047 - .145 * seed);
+            p.x *= .46 + .55 * seed;
+            p.y *= 1.4;
+            float edge = min(puff(p, vec2(-.097, .0), .065),
+                         min(puff(p, vec2(-.02, .025), .094),
+                         min(puff(p, vec2(.066, .005), .069),
+                             puff(p, vec2(.138, -.008), .043))));
+            edge = max(edge, -.025 - p.y);
+            vec3 cloud = mix(vec3(.88, .916, .937), vec3(1., .99, .927), smoothstep(-.01, .036, p.y));
+            sky = mix(sky, cloud, .84 * (1. - smoothstep(-.002, .002, edge)));
+          }
+          gl_FragColor = vec4(mix(horizon, sky, smoothstep(0., .13, d.y)), 1.);
+        }`,
     }),
   )
   sky.frustumCulled = false
-  sky.renderOrder = -10
+  sky.renderOrder = 10
   scene.add(sky)
   scene.fog = new T.FogExp2(0xe6e9d9, 0.014)
   const light = new T.DirectionalLight(0xffedc2, 2.15)
@@ -185,11 +216,32 @@ export function createStreamRenderer(
   const sea = new T.Mesh(
     new T.PlaneGeometry(1200, 1200),
     new T.MeshStandardMaterial({
-      color: 0x2dbac1,
-      roughness: 0.33,
+      color: 0x159ba9,
+      roughness: 0.53,
       flatShading: true,
     }),
   )
+  // Shade the existing plane in world space so ripples stay put as the plane
+  // follows the player. Keep the standard lighting, shadows and fog passes.
+  const tide = { value: 0 }
+  sea.material.onBeforeCompile = (shader) => {
+    shader.uniforms.tide = tide
+    shader.fragmentShader = 'uniform float tide;\n' + shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#include <color_fragment>
+        vec3 toSea = -vViewPosition * mat3(viewMatrix);
+        vec2 p = cameraPosition.xz + toSea.xz;
+        float wave = sin(3.4 * p.y + .92 * p.x + tide + sin(p.x * 1.65 + .47 * tide));
+        float swell = sin(1.73 * p.y - .65 * p.x - .66 * tide);
+        float ripple = sin(p.y * 9.7 + p.x * 2.13 + tide * 1.28 + wave);
+        float nearSea = 1. - smoothstep(22., 64., length(toSea));
+        float crest = smoothstep(2.45, 2.79, wave + swell + ripple);
+        float glint = pow(max(0., dot(normalize(toSea.xz + vec2(.0001)), normalize(vec2(-.73, -1.)))), 24.);
+        diffuseColor.rgb += vec3(.025, .12, .074) * (.5 + .5 * swell);
+        diffuseColor.rgb *= 1. + nearSea * (.065 * wave + .04 * ripple);
+        diffuseColor.rgb += nearSea * crest * (vec3(.32, .47, .46) + glint * vec3(.85, .62, .17));`,
+    )
+  }
   sea.rotation.x = -Math.PI / 2
   sea.receiveShadow = true
   scene.add(sea)
@@ -222,7 +274,7 @@ export function createStreamRenderer(
   let cleared = new Set<string>()
   let home: Readonly<Tile2> = [0, 8]
   let buildingSig = ''
-  let buildingGeo: T.BoxGeometry | null = null
+  const buildingModels = new Map<string, T.BufferGeometry>()
   let buildingMat: T.MeshStandardMaterial | null = null
 
   let turn = 0.42
@@ -308,9 +360,9 @@ export function createStreamRenderer(
 
   function disposeBuildings(): void {
     buildingGroup.clear()
-    buildingGeo?.dispose()
+    for (const model of buildingModels.values()) model.dispose()
+    buildingModels.clear()
     buildingMat?.dispose()
-    buildingGeo = null
     buildingMat = null
   }
 
@@ -319,34 +371,30 @@ export function createStreamRenderer(
       const mesh = child as T.Mesh
       const bx = mesh.userData.bx as number
       const bz = mesh.userData.bz as number
-      const bh = mesh.userData.bh as number
-      mesh.position.set(bx, floorAt(bx, bz) + bh / 2, bz)
+      mesh.position.set(bx, floorAt(bx, bz), bz)
     }
   }
 
-  function rebuildBuildings(): void {
+  function rebuildBuildings(designs: SceneView['game']['designs'] = {}): void {
     const buildings = realm?.buildings ?? {}
-    const sig = JSON.stringify(buildings)
+    const sig = JSON.stringify([buildings, designs])
     if (sig === buildingSig) return
     buildingSig = sig
-    buildingGroup.clear()
-    if (!buildingGeo) buildingGeo = new T.BoxGeometry(1, 1, 1)
-    if (!buildingMat)
-      buildingMat = new T.MeshStandardMaterial({
-        color: 0xc98b55,
-        roughness: 1,
-        flatShading: true,
-      })
+    disposeBuildings()
+    buildingMat = new T.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 1,
+      flatShading: true,
+    })
     for (const b of Object.values(buildings)) {
-      const h =
-        ({ bridge: 0.18, path: 0.09, farm: 0.38, hall: 2.3 } as Record<
-          string,
-          number
-        >)[b.kind] ?? 1.28
-      const w = b.kind === 'hall' ? 1.5 : 0.86
-      const mesh = new T.Mesh(buildingGeo, buildingMat)
-      mesh.scale.set(w, h, w)
-      mesh.userData = { bx: b.x, bz: b.z, bh: h }
+      const key = JSON.stringify([b.kind, b.growth])
+      let geometry = buildingModels.get(key)
+      if (!geometry) {
+        geometry = buildingModel(b, designs)
+        buildingModels.set(key, geometry)
+      }
+      const mesh = new T.Mesh(geometry, buildingMat)
+      mesh.userData = { bx: b.x, bz: b.z }
       mesh.castShadow = true
       mesh.receiveShadow = true
       buildingGroup.add(mesh)
@@ -513,7 +561,7 @@ export function createStreamRenderer(
     }
     hasSet = true
     if (realmChanged) refreshChunks()
-    rebuildBuildings()
+    rebuildBuildings(view.game.designs)
   }
 
   function resize(): void {
@@ -582,7 +630,14 @@ export function createStreamRenderer(
       )
       ray.setFromCamera(ndc, camera)
       const hits = ray.intersectObjects(chunkRoot.children, true)
-      const hit = hits[0]?.point ?? ray.ray.intersectPlane(groundPlane, groundHit)
+      const first = hits[0]
+      let hit = first?.point ?? ray.ray.intersectPlane(groundPlane, groundHit)
+      // A wide canopy can overlap adjacent tiles. Select its trunk.
+      if (first?.instanceId !== undefined && first.object instanceof T.InstancedMesh) {
+        const transform = new T.Matrix4()
+        first.object.getMatrixAt(first.instanceId, transform)
+        hit = groundHit.setFromMatrixPosition(transform).applyMatrix4(first.object.matrixWorld)
+      }
       if (hit) {
         target = [Math.round(hit.x), Math.round(hit.z)]
         path =
@@ -686,6 +741,7 @@ export function createStreamRenderer(
     )
     light.target.position.set(pos.x, pos.y, pos.z)
     sea.position.set(pos.x, 0, pos.z)
+    if (!reducedMotion) tide.value += dt
   }
 
   function drawMap(canvas2: HTMLCanvasElement, big = false): void {
