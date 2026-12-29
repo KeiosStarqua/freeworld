@@ -81,10 +81,10 @@ covered by the same path-based rules as soon as their directories exist.
 
 | Concern | Owner | Lives in / lifetime | Contract |
 | --- | --- | --- | --- |
-| Authoritative game rules & durable history | Rust/WASM engine through `@freeworld/wasm-bindings` + `@freeworld/world-client` store | Verified signed packets; durable state in IndexedDB (`freeworld-v2-*` stores `packets`, `heads`, `outbox`, `journal`, `meta`); in-memory projection cache | Single source of truth for game rules, packet IDs, signing, economics, travel, saves. Never reimplement durable rules in TS/React; legacy v1 saves read-only with opt-in. |
+| Authoritative game rules & durable history | Rust/WASM engine through `@freeworld/wasm-bindings` + `@freeworld/world-client` store | Verified signed packets; durable state in Freenet contracts over WebSocket (`world-storage-game` / v1 atlas); per-session memory for `packets`, `heads`, `outbox`, `journal`, `meta` | Single source of truth for game rules, packet IDs, signing, economics, travel, saves. Never reimplement durable rules in TS/React; legacy v1 saves read-only with opt-in. |
 | Realtime runtime | `@freeworld/game-runtime` (framework-agnostic TS; vanilla Zustand store + commands/selectors, ports for renderer/network/UI/storage) | In-memory session state; session lifecycle, interaction prompts, selection, encounter preview, chat transport wiring | Owns runtime mutations through `runtime.commands.*`; React reads via selectors. No DOM/React/Three imports; reconciler/store writes only through world-client. |
 | Presentation state | React components + vanilla Zustand presentation store under `apps/web/src/{features,widgets,shared}` | Transient UI: active panel, filters, form drafts, toasts, chat dock open/tab, modal state | Reads runtime selectors and dispatches runtime commands; never writes durable state or packets directly. |
-| Persistent IndexedDB | `@freeworld/world-client` sync storage (`freeworld-v2-<scope>` DBs, one logical writer) | Identity (`meta`), `packets`, `heads`, `outbox`, `journal`; survives reload; denied storage → volatile temporary session | Atomic transactions, tolerate/reject bad stored rows, verify packets before replay/persist. Never use other save namespaces for v2; legacy v1 untouched. |
+| Session memory + Freenet contracts | `@freeworld/world-client` sync storage and Freenet node WebSocket contract API | Per-session `identity`, `packets`, `heads`, `outbox`, `journal`; durable state reloaded from contracts (`identity-vault`, `world-storage-game` / v1 atlas); `forceDeny` → volatile temporary session | No browser IndexedDB; tolerate/reject bad stored/incoming rows, verify packets before replay/persist. |
 | Local device preferences | `@freeworld/safety`, renderer accessibility, `apps/web` locale helpers | `localStorage` keys (`fw-locale`, `fw-keymap`, `fw-reduced-motion`, `fw-presence`, `fw-pos-*`); local only | Never replicated, never in exports/traveler/map files; personal preferences/reports stay local. |
 | Ephemeral chat | `@freeworld/chat-client` + runtime chat state | Memory only, per tab (last 100 messages); World channel over contract transport, This device tabs | Never enters WASM/rules/outbox/saves/exports/roots; no offline queue; text rendered escaped. |
 | Renderer | `@freeworld/renderer-three` injected imperative Three.js scene | WebGL scene, chunk/LOD/quality state; no persistent world state or networking | Reads projection passed by runtime; never imports network clients/React; owns no durable state. |
@@ -112,7 +112,7 @@ mount; WASD/arrow movement updates HUD coordinates; Pack/Map/Profile panels open
 or profile button; Profile exposes the "Save or restore traveler" button which opens Traveler
 with "Save traveler" + passphrase input; solo chat shows the "This device" tab; solo local-node
 notice (`Play multiplayer: host a local node with bash scripts/freenet/play-freenet.sh…`) is visible and
-click-dismissable; IndexedDB (`freeworld-v2-*-solo`) persists identity/name across reload.
+click-dismissable; solo state is in-memory only (no IndexedDB).
 Labels come from `packages/ui/src/strings.ts` — keep them stable or update `TEXT` in
 `tests/e2e/selectors.ts`. The static server maps only `/`, so specs never use query strings.
 

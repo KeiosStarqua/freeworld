@@ -10,7 +10,7 @@ persistence) and FW-041 (depleted starter world alternative trace).
 ## Ownership
 
 - `fw040.test.mjs` — solo/shared `session()` + `createActionAdapter` journey
-  against fake IndexedDB and `MockContractWorld`; staged restore, import
+  against the memory session store and `MockContractWorld`; staged restore, import
   consent, persisted conflicting packets across reload.
 - `fw041.test.mjs` — drained-spawn plan from real v1 engine grid, P06 route
   validation, renewable grove path without reset; writes `fw-041.json` when

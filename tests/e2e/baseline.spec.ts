@@ -32,44 +32,6 @@ async function startSolo(page: Page, { skipWelcome = true } = {}): Promise<void>
   await expect(page.locator(selectors.hud)).toBeVisible()
 }
 
-interface DbSnapshot {
-  name: string | null
-  names: string[]
-  packets: number
-  heads: number
-  identity: string | null
-}
-
-async function readDb(page: Page): Promise<DbSnapshot> {
-  return page.evaluate(async () => {
-    const names = (await indexedDB.databases())
-      .map((database) => database.name)
-      .filter((name): name is string => typeof name === 'string')
-    const name = names.find((entry) => entry.startsWith('freeworld-v2-')) ?? null
-    if (!name) return { name: null, names, packets: 0, heads: 0, identity: null }
-    const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open(name)
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
-    })
-    try {
-      const readAll = <T>(store: string) =>
-        new Promise<T[]>((resolve, reject) => {
-          const request = db.transaction(store, 'readonly').objectStore(store).getAll()
-          request.onsuccess = () => resolve(request.result as T[])
-          request.onerror = () => reject(request.error)
-        })
-      const packets = await readAll<unknown>('packets')
-      const heads = await readAll<unknown>('heads')
-      const meta = await readAll<{ id?: string; identity?: { pk?: string } }>('meta')
-      const identity = meta.find((entry) => entry.id === 'identity')?.identity?.pk ?? null
-      return { name, names, packets: packets.length, heads: heads.length, identity }
-    } finally {
-      db.close()
-    }
-  })
-}
-
 test('vault capability fragment does not break app routing', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('/#vault=k.D6FZD5WMn_Y71yRT-s82EJbJi9FAClBMDxnwJ3wSv5U')
@@ -185,7 +147,7 @@ test('solo local-node notice is visible and click-dismissable', async ({ page })
   await expect(toast).toHaveText('')
 })
 
-test('saved state persists across reload in IndexedDB', async ({ page }) => {
+test('solo state stays in memory and never opens IndexedDB', async ({ page }) => {
   const errors = collectErrors(page)
   await openApp(page)
   await startSolo(page, { skipWelcome: false })
@@ -194,31 +156,15 @@ test('saved state persists across reload in IndexedDB', async ({ page }) => {
   await page.locator(selectors.welcomeSubmit).click()
   await expect(page.locator(selectors.welcomeForm)).toBeHidden()
 
-  let before: DbSnapshot = { name: null, names: [], packets: 0, heads: 0, identity: null }
-  await expect
-    .poll(async () => {
-      before = await readDb(page)
-      return before.packets
-    })
-    .toBeGreaterThan(0)
-  expect(before.name).toMatch(/^freeworld-v2-.+-solo$/)
-  const identity = before.identity
-  expect(identity).toMatch(/^[0-9a-f]+$/)
-  if (!identity) throw Error('identity missing from IndexedDB')
-
-  await page.reload()
-  await expect(page.locator(selectors.boot)).toBeHidden({ timeout: 45_000 })
-  await expect(page.locator(selectors.welcomeForm)).toBeHidden()
-  await startSolo(page)
+  const names = await page.evaluate(async () =>
+    typeof indexedDB.databases === 'function'
+      ? (await indexedDB.databases()).map((database) => database.name ?? '')
+      : [],
+  )
+  expect(names.filter((name) => name.startsWith('freeworld'))).toEqual([])
 
   await page.locator(selectors.profileButton).click()
   await expect(page.locator(selectors.panelHeading)).toHaveText(TEXT.panelHeadings.profile)
   await expect(page.locator(selectors.displayName)).toHaveValue('Scout Tester')
-  await expect(page.locator(selectors.panelBody)).toContainText(identity.slice(0, 12))
-
-  const after = await readDb(page)
-  expect(after.name).toBe(before.name)
-  expect(after.identity).toBe(before.identity)
-  expect(after.packets).toBeGreaterThanOrEqual(before.packets)
   expect(errors).toEqual([])
 })

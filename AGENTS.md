@@ -94,7 +94,7 @@ Default section order:
 ### Deployed runtime facts — verify, don't guess (2026-12-29)
 
 - As of 2026-12-29 the published website (`8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR`) runs the **v1** atlas contract `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, domain `freeworld/v1/archipelago`, v1 `engine.wasm` sha `a35ccf8c…`; served `world.js` matched `artifacts/web/world.js` (`ed426b05…`). See `docs/architecture/overview.md` "Deployed runtime truth".
-- The Freenet website sandbox has no IndexedDB: identity is in `identity-vault`, game log in the v1 atlas contract, chat in `worldchat`. `freeworld-v2-*` IndexedDB is local/solo/non-sandbox only and falls back to volatile storage in the sandbox.
+- No browser IndexedDB anywhere: session/outbox state and the chunk cache are per-session memory; durable state lives in Freenet contracts over the node WebSocket API (`identity-vault` for identity, `world-storage-game` / v1 atlas for the game log, `worldchat` for World chat). Local/solo pages without a node are in-memory only (traveler/map export is the backup).
 - v2 Rust/WASM is wired but uncompiled (build fails); no v2 contract/atlas is deployed. Client v2 code is a JS mirror/preview.
 - Before claiming what is live, fetch the sandbox page and `world.js`, compare its sha256 with `artifacts/web/world.js`, and inspect the baked domain/key/WASM hash. Do not infer the live protocol from storage namespace or UI.
 
@@ -147,7 +147,7 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 - `contracts/identity-vault/AGENTS.md` — per-vault-key encrypted traveler identity contract (`artifacts/wasm/identity-vault.wasm`); `contracts/identity-vault-delegate/AGENTS.md` — node secret-store vault-token delegate (`artifacts/wasm/identity-vault-delegate.wasm`).
 - `contracts/world/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
 - `contracts/world-storage/AGENTS.md` — five Freenet contract ABIs for World Storage Protocol v1: Head, Epoch, ChunkTerrain, ChunkEntities, SaveManifest.
-- `packages/world-storage/AGENTS.md` — World Storage v1 TS client: canonical codec, generator WASM adapter, IndexedDB cache, streamer and shard sync.
+- `packages/world-storage/AGENTS.md` — World Storage v1 TS client: canonical codec, generator WASM adapter, in-memory chunk cache, streamer and shard sync.
 - `packages/` — reusable JS packages (protocol-types, freenet-client, world-client, renderer-three, motion, identity, chat-client, safety, encounters, ui, game-runtime, wasm-bindings, world-storage); each has its own AGENTS.md.
 - `protocols/README.md` — normative protocol specifications (world/v2, world-storage/v1 + binary codec freeze).
 - `docs/architecture/monorepo.md` — monorepo layout, dependency rules and contract compatibility report.

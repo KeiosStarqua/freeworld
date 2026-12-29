@@ -12,7 +12,6 @@ import { validateMapImport } from '../../packages/safety/src/imports.ts'
 import { sanitizeMapExport, containsSensitiveData } from '../../packages/safety/src/report.ts'
 import { createPreferences, stripPersonalFields } from '../../packages/safety/src/preferences.ts'
 import { atomicWriteFile, recoverPredecessor } from '../../packages/world-client/src/sync/atomic-file.ts'
-import { createFakeIndexedDB } from '../sync/fake-indexeddb.ts'
 import { testIdentity } from '../fixtures/identity.ts'
 
 const domain = 'freeworld/v1/archipelago'
@@ -48,12 +47,10 @@ test('traveler backup/stage renders no key material and logs nothing', async () 
 
 test('store map export excludes presence and personal fields; sanitizer whitelists', async () => {
   const identity = await testIdentity('p15/controls/export')
-  const idb = createFakeIndexedDB()
   const store = await session(() => {}, () => {}, {
     domain,
     key: 'P15ControlsExportKey1111111111111111111111111',
     wasmBytes,
-    indexedDB: idb,
     location: { pathname: '/', protocol: 'http:', host: '127.0.0.1:8080' },
     window: { addEventListener() {} },
     BroadcastChannel: false,

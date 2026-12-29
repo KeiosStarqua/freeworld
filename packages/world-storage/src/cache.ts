@@ -51,65 +51,17 @@ function idOf(v: Uint8Array | string): string {
   return typeof v === 'string' ? v : toHex(v)
 }
 
-function req<T>(r: IDBRequest<T>): Promise<T> {
-  return new Promise((resolve, reject) => {
-    r.onsuccess = () => resolve(r.result)
-    r.onerror = () => reject(r.error ?? Error('IndexedDB error'))
-  })
-}
-
-function txDone(tx: IDBTransaction): Promise<void> {
-  return new Promise((resolve, reject) => {
-    tx.oncomplete = () => resolve()
-    tx.onerror = () => reject(tx.error ?? Error('IndexedDB transaction error'))
-    tx.onabort = () => reject(tx.error ?? Error('IndexedDB transaction aborted'))
-  })
-}
-
-export async function openWorldCache(
-  idb?: IDBFactory | null,
-  name = DB_NAME,
-): Promise<WorldCache> {
-  // Sandboxed Freenet windows have an opaque origin where indexedDB.open throws.
-  let factory: IDBFactory | null = idb ?? null
-  if (idb === undefined) {
-    try {
-      factory = typeof indexedDB !== 'undefined' ? indexedDB : null
-    } catch {
-      factory = null
-    }
-  }
-  let db: IDBDatabase | null = null
-  if (factory) {
-    try {
-      db = await indexedDBOpen(factory, name)
-    } catch {
-      db = null
-    }
-  }
-  if (!db) {
-    return {
-      available: false,
-      async putBase() {},
-      async getBase() {
-        return null
-      },
-      async putSnapshot() {},
-      async getSnapshot() {
-        return null
-      },
-      async putPending() {},
-      async deletePending() {},
-      async listPending() {
-        return []
-      },
-    }
-  }
+// In-memory chunk cache for the current page session. Verified terrain lives
+// in Freenet contracts; generated base chunks are regenerated deterministically.
+export async function openWorldCache(_name = DB_NAME): Promise<WorldCache> {
+  const base = new Map<string, CachedBaseChunk>()
+  const snapshots = new Map<string, Uint8Array>()
+  const pending = new Map<string, CachedPending>()
   return {
     available: true,
     async putBase(worldId, epoch, cx, cz, chunk) {
       const wid = idOf(worldId)
-      const entry: CachedBaseChunk = {
+      base.set(`${wid}:${epoch}:${cx},${cz}`, {
         key: `${wid}:${epoch}:${cx},${cz}`,
         worldId: wid,
         epoch,
@@ -117,59 +69,26 @@ export async function openWorldCache(
         cz,
         chunk,
         digest: `${cx},${cz}:${chunk.heights.length}`,
-      }
-      const tx = db.transaction('base', 'readwrite')
-      tx.objectStore('base').put(entry)
-      await txDone(tx)
+      })
     },
     async getBase(worldId, epoch, cx, cz) {
       const wid = idOf(worldId)
-      const tx = db.transaction('base', 'readonly')
-      const value = await req(tx.objectStore('base').get(`${wid}:${epoch}:${cx},${cz}`))
-      return (value as CachedBaseChunk | undefined) ?? null
+      return base.get(`${wid}:${epoch}:${cx},${cz}`) ?? null
     },
     async putSnapshot(kind, scope, key, bytes) {
-      const tx = db.transaction('snapshots', 'readwrite')
-      tx.objectStore('snapshots').put({ key: `${kind}:${scope}:${key}`, bytes })
-      await txDone(tx)
+      snapshots.set(`${kind}:${scope}:${key}`, bytes)
     },
     async getSnapshot(kind, scope, key) {
-      const tx = db.transaction('snapshots', 'readonly')
-      const value = (await req(tx.objectStore('snapshots').get(`${kind}:${scope}:${key}`))) as
-        | { bytes: Uint8Array }
-        | undefined
-      return value?.bytes ?? null
+      return snapshots.get(`${kind}:${scope}:${key}`) ?? null
     },
     async putPending(entry) {
-      const tx = db.transaction('pending', 'readwrite')
-      tx.objectStore('pending').put(entry)
-      await txDone(tx)
+      pending.set(entry.id, entry)
     },
     async deletePending(id) {
-      const tx = db.transaction('pending', 'readwrite')
-      tx.objectStore('pending').delete(id)
-      await txDone(tx)
+      pending.delete(id)
     },
     async listPending() {
-      const tx = db.transaction('pending', 'readonly')
-      const rows = (await req(tx.objectStore('pending').getAll())) as CachedPending[]
-      return rows
+      return [...pending.values()]
     },
   }
-}
-
-function indexedDBOpen(idb: IDBFactory, name: string): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = idb.open(name, 1)
-    request.onupgradeneeded = () => {
-      const db = request.result
-      if (!db.objectStoreNames.contains('base')) db.createObjectStore('base', { keyPath: 'key' })
-      if (!db.objectStoreNames.contains('snapshots'))
-        db.createObjectStore('snapshots', { keyPath: 'key' })
-      if (!db.objectStoreNames.contains('pending'))
-        db.createObjectStore('pending', { keyPath: 'id' })
-    }
-    request.onsuccess = () => resolve(request.result)
-    request.onerror = () => reject(request.error ?? Error('IndexedDB open error'))
-  })
 }

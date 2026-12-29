@@ -20,7 +20,7 @@ freeworld/
 │   ├── ui/                   action adapter, string tables, UI projections
 │   ├── game-runtime/         framework-agnostic session, zustand store, selectors, commands, ports
 │   ├── wasm-bindings/        WebAssembly bridge + Web Crypto signing helpers
-│   └── world-storage/        World Storage v1 codec, generator adapter, IndexedDB cache, streamer, sync
+│   └── world-storage/        World Storage v1 codec, generator adapter, in-memory cache, streamer, sync
 ├── contracts/
 │   ├── world/                existing rules engine + browser/contract ABIs (package freeworld)
 │   ├── world-chat/           separate World-channel Freenet contract
@@ -80,7 +80,7 @@ freeworld/
 | `@freeworld/chat-client` | chat message/limits/transport/channel/world client | freenet-client, protocol-types, safety |
 | `@freeworld/ui` | machine/strings/corrections/economy/progression/encounters/action adapter | safety, encounters, content data |
 | `@freeworld/game-runtime` | framework-agnostic session lifecycle, zustand vanilla store, pure selectors, typed commands, runtime ports | zustand, ui, safety, identity, chat-client, wasm-bindings, world-client |
-| `@freeworld/world-storage` | World Storage v1 canonical codec, ids, generator WASM adapter, IndexedDB cache, streamer, shard sync, node adapter | @noble/hashes, @freenetorg/freenet-stdlib |
+| `@freeworld/world-storage` | World Storage v1 canonical codec, ids, generator WASM adapter, in-memory cache, streamer, shard sync, node adapter | @noble/hashes, @freenetorg/freenet-stdlib |
 | `@freeworld/web` | app shell, HUD, start chooser, menu wiring, bundled build | all packages |
 
 ## Rust workspace

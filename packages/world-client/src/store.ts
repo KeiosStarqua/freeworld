@@ -211,17 +211,13 @@ export async function session(
   // v1 legacy saves are never opened or written by default (decisions 0007/0008).
   const legacyOptIn = options.importLegacy === true || options.skipLegacy === false
   const legacy: LegacySave = legacyOptIn
-    ? await openV1Legacy({
-        indexedDB: options.indexedDB,
-        space,
-      })
+    ? await openV1Legacy({ space })
     : { available: false, identity: null, events: [], close() {} }
   const profileScope: string =
     options.profileId ?? options.storageScope ?? space
   const durable: DurableStorage =
     options.storage ??
     (await openDurableStorage({
-      indexedDB: options.indexedDB,
       scope: profileScope,
       name: options.storageName ?? v2DatabaseName(profileScope),
       forceDeny: options.denyStorage === true,

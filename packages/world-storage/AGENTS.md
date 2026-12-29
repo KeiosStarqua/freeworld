@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TypeScript client package for World Storage Protocol v1: canonical parity with Rust, procedural generator WASM adapter, IndexedDB cache, Freenet node adapter, streamed chunk resolver and shard sync.
+TypeScript client package for World Storage Protocol v1: canonical parity with Rust, procedural generator WASM adapter, in-memory chunk cache, Freenet node adapter, streamed chunk resolver and shard sync.
 
 ## Ownership
 
@@ -11,7 +11,7 @@ TypeScript client package for World Storage Protocol v1: canonical parity with R
 - `src/ids.ts` — domain-separated world ID, Freenet contract key helpers (`BLAKE3(codeHash || params)` hex + base58), `gameDomain`/`gameParams` (params kind 6) for the WSv1 game contract, and deterministic `deriveWorldForIdentity` UI world derivation.
 - `src/generator.ts` — `WorldGenerator` wrapper over `artifacts/wasm/worldgen.wasm` JSON ABI.
 - `src/state.ts` — merge/rank, state lists, summaries/deltas and async record validation/verification.
-- `src/cache.ts` — IndexedDB stores `base`, `snapshots`, `pending` in `freeworld-world-storage-v1` (injectable/fake-friendly).
+- `src/cache.ts` — in-memory `WorldCache` for `base`, `snapshots`, `pending` (current page session only; no browser IndexedDB).
 - `src/streamer.ts` — `WorldStreamer`, base load/cache, pending edits, override/reset resolution.
 - `src/sync.ts` — `syncTerrainShard`: GET/verify/merge/PUT-or-UPDATE; client never trusts remote bytes without validation.
 - `src/node.ts` — `WorldStorageNode` binary Freenet GET/PUT/UPDATE adapter.
@@ -21,7 +21,7 @@ TypeScript client package for World Storage Protocol v1: canonical parity with R
 - No UI/DOM/Three.js imports; renderer data is plain typed arrays/objects. Do not import `apps/` or contract source.
 - Every incoming shard record is validated (binding, writer allowlist, bounds, signature) before applying; absence is not proof of empty.
 - Revision order is `(revision u64, writer bytes, record-hash)`; never use wall clock for ordering.
-- Cache is local only and not authoritative; pending records are stored separately from verified snapshots. `openWorldCache` falls back to an unavailable cache when `indexedDB` is missing or `open()` throws (the Freenet website sandbox has an opaque origin), so WSv1 still boots without local persistence.
+- Cache is local session memory only and not authoritative; pending records are stored separately from verified snapshots. Verified terrain lives in Freenet contracts; generated base chunks are regenerated deterministically.
 - TS source must be erasable TypeScript (no enums/parameter properties) so Node 24 strip-types tests can run.
 
 ## Work Guidance

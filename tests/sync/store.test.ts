@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { createFakeIndexedDB } from './fake-indexeddb.ts'
 import { MockContractWorld, v1PacketId } from './mock-world.ts'
 import { session } from '../../packages/world-client/src/store.ts'
 import { restore } from '../../packages/identity/src/passport.ts'
+import { openDurableStorage } from '../../packages/world-client/src/sync/storage.ts'
 
 const domain = 'freeworld/v1/archipelago'
 const engineWasm = fs.readFileSync('artifacts/wasm/engine.wasm')
@@ -24,12 +24,12 @@ function makeWindow() {
   }
 }
 
-function baseOptions(idb, world, win, extra = {}) {
+function baseOptions(storage, world, win, extra = {}) {
   return {
     domain,
     key: world.key,
     wasmBytes: engineWasm,
-    indexedDB: idb,
+    ...(storage ? { storage } : {}),
     location: {
       pathname: '/v1/contract/web/' + world.key,
       protocol: 'http:',
@@ -56,7 +56,7 @@ async function waitFor(predicate, label, timeoutMs = 5000) {
 }
 
 test('FW-011 lose ACK then reload durable identity: one spend, pending record resolves by observed inclusion', async () => {
-  const idb = createFakeIndexedDB()
+  const storage = await openDurableStorage({ scope: 'fw-011-reload' })
   const world = new MockContractWorld()
   const win = makeWindow()
   const notices = []
@@ -64,7 +64,7 @@ test('FW-011 lose ACK then reload durable identity: one spend, pending record re
   const s1 = await session(
     () => {},
     (msg) => notices.push(msg),
-    baseOptions(idb, world, win, { trace }),
+    baseOptions(storage, world, win, { trace }),
   )
   await waitFor(() => s1.mode.startsWith('Freenet'), 'initial Freenet connection')
   const pk = s1.pk
@@ -95,7 +95,7 @@ test('FW-011 lose ACK then reload durable identity: one spend, pending record re
   const reloaded = await session(
     () => {},
     (msg) => notices.push(msg),
-    baseOptions(idb, world, win, { trace }),
+    baseOptions(storage, world, win, { trace }),
   )
   assert.equal(reloaded.pk, pk)
   await waitFor(() => reloaded.mode.startsWith('Freenet'), 'reconnect after reload')
@@ -141,17 +141,10 @@ test('FW-012 storage denied: visible temporary status, map export and encrypted 
   world.online = false
   const win = makeWindow()
   const notices = []
-  const deniedIdb = {
-    open() {
-      const e = Error('denied')
-      e.name = 'SecurityError'
-      throw e
-    },
-  }
   const store = await session(
     () => {},
     (msg) => notices.push(msg),
-    baseOptions(deniedIdb, world, win),
+    baseOptions(null, world, win, { denyStorage: true }),
   )
   assert.equal(store.temporary, true)
   assert.match(store.mode, /temporary/)
@@ -186,7 +179,7 @@ test('FW-012 storage denied: visible temporary status, map export and encrypted 
           export_bytes: Buffer.byteLength(JSON.stringify(exported)),
           backup_format: parsed.v,
           backup_restored_same_identity: true,
-          scope: 'Node mock browser session (IndexedDB denied); browser Playwright session UNTESTED',
+          scope: 'Node mock browser session (storage denied); browser Playwright session UNTESTED',
         },
         null,
         2,
@@ -199,13 +192,6 @@ test('FW-012 storage denied: visible temporary status, map export and encrypted 
 test('volatileShared vault sessions queue shared actions in memory and persist a restored identity', async () => {
   const world = new MockContractWorld()
   const win = makeWindow()
-  const deniedIdb = {
-    open() {
-      const e = Error('denied')
-      e.name = 'SecurityError'
-      throw e
-    },
-  }
   const { testIdentity } = await import('../fixtures/identity.ts')
   const { backup } = await import('../../packages/identity/src/passport.ts')
   const first = await testIdentity('p04/volatile-shared/first')
@@ -214,7 +200,7 @@ test('volatileShared vault sessions queue shared actions in memory and persist a
   const store = await session(
     () => {},
     () => {},
-    baseOptions(deniedIdb, world, win, {
+    baseOptions(null, world, win, {
       identity: first,
       volatileShared: true,
       persistIdentity: (id) => {
@@ -237,7 +223,7 @@ test('volatileShared vault sessions queue shared actions in memory and persist a
 })
 
 test('FW-014 reconnect after queueing 100 intents and re-open a stale tab: no duplicate effect or stale write, failures visible', async () => {
-  const idb = createFakeIndexedDB()
+  const storage = await openDurableStorage({ scope: 'fw-014-reconnect' })
   const world = new MockContractWorld()
   const win = makeWindow()
   const notices = []
@@ -245,7 +231,7 @@ test('FW-014 reconnect after queueing 100 intents and re-open a stale tab: no du
   const store = await session(
     () => {},
     (msg) => notices.push(msg),
-    baseOptions(idb, world, win, { trace }),
+    baseOptions(storage, world, win, { trace }),
   )
   await waitFor(() => store.mode.startsWith('Freenet'), 'initial connection')
   // Force an outage/disconnect, then queue 100 signed durable intents.
@@ -307,7 +293,7 @@ test('FW-014 reconnect after queueing 100 intents and re-open a stale tab: no du
   const staleTab = await session(
     () => {},
     (msg) => notices.push(msg),
-    baseOptions(idb, world, win, { trace }),
+    baseOptions(storage, world, win, { trace }),
   )
   await waitFor(() => staleTab.mode.startsWith('Freenet'), 'stale tab reconnect')
   await staleTab.flush()
@@ -369,7 +355,7 @@ test('FW-014 reconnect after queueing 100 intents and re-open a stale tab: no du
 })
 
 test('switch identities and duplicate notifications: new acts use new author, history/dedup intact', async () => {
-  const idb = createFakeIndexedDB()
+  const storage = await openDurableStorage({ scope: 'switch-identities' })
   const world = new MockContractWorld()
   const win = makeWindow()
   const { testIdentity } = await import('../fixtures/identity.ts')
@@ -382,7 +368,7 @@ test('switch identities and duplicate notifications: new acts use new author, hi
   const store = await session(
     () => {},
     () => {},
-    baseOptions(idb, world, win, { identity: first }),
+    baseOptions(storage, world, win, { identity: first }),
   )
   await waitFor(() => store.mode.startsWith('Freenet'), 'connected')
   assert.equal(store.pk, first.pk)
@@ -408,13 +394,13 @@ test('switch identities and duplicate notifications: new acts use new author, hi
   store.close()
 
   // Reload identity from the v2 durable meta namespace: switched identity persists.
-  const reloaded = await session(() => {}, () => {}, baseOptions(idb, world, win))
+  const reloaded = await session(() => {}, () => {}, baseOptions(storage, world, win))
   assert.equal(reloaded.pk, second.pk)
   reloaded.close()
 })
 
 test('inject a parent after saving an orphan: signed orphan is recovered and applies once', async () => {
-  const idb = createFakeIndexedDB()
+  const storage = await openDurableStorage({ scope: 'orphan-recovery' })
   const world = new MockContractWorld()
   const win = makeWindow()
   const { testIdentity } = await import('../fixtures/identity.ts')
@@ -427,7 +413,7 @@ test('inject a parent after saving an orphan: signed orphan is recovered and app
   const orphan = await sign(bob, domain, 'haven', parentId, { Name: 'Orphan' })
   const orphanId = await authenticatedId(orphan)
 
-  const s1 = await session(() => {}, () => {}, baseOptions(idb, world, win, { identity: bob }))
+  const s1 = await session(() => {}, () => {}, baseOptions(storage, world, win, { identity: bob }))
   assert.equal(s1.pk, bob.pk)
   const head = await s1.storage.getHead(bob.pk)
   assert.equal(head, null)
@@ -455,7 +441,7 @@ test('inject a parent after saving an orphan: signed orphan is recovered and app
   // Parent arrives only after the orphan was durably saved and reloaded.
   const parentIdWorld = world.addPacket(parent)
   assert.ok(parentIdWorld)
-  const reloaded = await session(() => {}, () => {}, baseOptions(idb, world, win, { identity: bob }))
+  const reloaded = await session(() => {}, () => {}, baseOptions(storage, world, win, { identity: bob }))
   await waitFor(() => world.packets.size === 2, 'orphan sent after reconnect')
   await reloaded.flush()
   await waitFor(
@@ -475,10 +461,9 @@ test('inject a parent after saving an orphan: signed orphan is recovered and app
 })
 
 test('presence heartbeat is separate local fallback: zero durable replays, sends and full serializations', async () => {
-  const idb = createFakeIndexedDB()
   const world = new MockContractWorld()
   const win = makeWindow()
-  const store = await session(() => {}, () => {}, baseOptions(idb, world, win))
+  const store = await session(() => {}, () => {}, baseOptions(null, world, win))
   await waitFor(() => store.mode.startsWith('Freenet'), 'connected')
   await store.act({ Name: 'Presence Host' })
   await store.flush()

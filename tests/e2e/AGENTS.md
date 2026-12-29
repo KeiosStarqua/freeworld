@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Playwright browser baseline for FreeWorld. The specs run against the built React/Vite `artifacts/web/` bundle (override the directory with `FW_WEB_DIR`). They pin the behaviours the rewrite must keep: no console errors, solo start chooser, WebGL canvas/HUD mount, keyboard movement render loop, Pack/Map/Profile/Traveler panels, solo chat "This device" tab, click-dismissable solo local-node notice, and IndexedDB persistence across reload.
+Playwright browser baseline for FreeWorld. The specs run against the built React/Vite `artifacts/web/` bundle (override the directory with `FW_WEB_DIR`). They pin the behaviours the rewrite must keep: no console errors, solo start chooser, WebGL canvas/HUD mount, keyboard movement render loop, Pack/Map/Profile/Traveler panels, solo chat "This device" tab, click-dismissable solo local-node notice, and solo in-memory state with no IndexedDB databases.
 
 ## Ownership
 
@@ -15,7 +15,7 @@ Playwright browser baseline for FreeWorld. The specs run against the built React
 - `selectors.ts` is authoritative: selectors prefer the React `data-testid` (legacy id fallbacks remain); screens must render the `TEST_IDS` values listed in `docs/architecture/frontend.md` and keep accessible names/text from `packages/ui/src/strings.ts`.
 - Do not add query strings to spec URLs: `scripts/dev/serve.ts` only routes exact `/`, `/world.js`, `/world.css`.
 - `pnpm run test:e2e` serves `artifacts/web/` (override with `FW_WEB_DIR`); `scripts/dev/serve.ts` also accepts `FW_PORT`/`PORT` (default 8080).
-- Tests use fresh Playwright contexts (fresh IndexedDB/localStorage) per test; the persistence spec reloads the same page and asserts the `freeworld-v2-*-solo` database identity/name survive.
+- Tests use fresh Playwright contexts (fresh localStorage) per test; the solo state spec asserts no `freeworld-*` IndexedDB databases are created.
 - The static dev server has no favicon; `collectErrors` ignores only the browser-generated `/favicon.ico` 404 console error. Any other console error or `pageerror` fails the baseline.
 - Screenshots/traces are failure artifacts under `tests/e2e/.output/` (gitignored, never committed). `test:e2e:update` is reserved for future snapshot updates.
 - Rebuild `artifacts/web` before running e2e if stale: `pnpm build` (heavy — run through pueue).

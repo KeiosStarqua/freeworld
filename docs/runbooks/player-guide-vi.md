@@ -27,7 +27,7 @@ không phải blockchain và không có bảo đảm hoàn tất giao dịch.
 - Khôi phục traveler theo quy trình xác nhận: xem ID cũ/mới và giao dịch đang chờ, xác
   nhận rồi mới đổi danh tính. Sai mật khẩu/tệp hỏng sẽ không làm mất danh tính hiện tại.
 - Nhập bản đồ có xem trước và xác nhận; nhập bản đồ không tự đổi traveler và ngược lại.
-- Nếu trình duyệt chặn lưu trữ (IndexedDB), game hiện nhãn phiên tạm; hãy xuất traveler
+- Game không dùng IndexedDB: dữ liệu bền nằm trong contract Freenet; ở chế độ local/solo chỉ giữ trong bộ nhớ trang, hãy xuất traveler
   và bản đồ ngay vì dữ liệu có thể mất khi tải lại trang.
 
 ## 3. Chơi chung (Open)

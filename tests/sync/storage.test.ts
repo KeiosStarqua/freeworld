@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { createFakeIndexedDB } from './fake-indexeddb.ts'
 import {
   HeadConflictError,
   StorageUnavailableError,
@@ -19,48 +18,25 @@ const packet = {
   s: 'b'.repeat(128),
 }
 
-test('v2 namespace is distinct from v1 saves; storage denial is explicit volatile mode', async () => {
-  const idb = createFakeIndexedDB()
-  const storage = await openDurableStorage({
-    indexedDB: idb,
-    scope: 'atlas-shared',
-  })
+test('storage is a per-session memory namespace; denial is explicit volatile mode', async () => {
+  const storage = await openDurableStorage({ scope: 'atlas-shared' })
   assert.equal(storage.available, true)
-  assert.equal(storage.volatile, false)
-  assert.ok(storage.name.startsWith('freeworld-v2-'))
-  assert.notEqual(storage.name, 'freeworld-atlas-shared')
+  assert.equal(storage.volatile, true)
   assert.equal(storage.name, v2DatabaseName('atlas-shared'))
-  storage.close()
 
-  const denied = await openDurableStorage({
-    indexedDB: {
-      open() {
-        const e = Error('denied')
-        e.name = 'SecurityError'
-        throw e
-      },
-    },
-    scope: 'x',
-  })
+  const denied = await openDurableStorage({ forceDeny: true, scope: 'x' })
   assert.equal(denied.available, false)
   assert.equal(denied.volatile, true)
-  assert.match(denied.reason, /SecurityError/)
+  assert.match(denied.reason, /denied/i)
   await assert.rejects(
     denied.commitIntent({}),
     (e) => e instanceof StorageUnavailableError,
   )
-  const undefinedIdb = await openDurableStorage({
-    // undefined in Node: openDurableStorage checks global indexedDB fallback
-    indexedDB: null,
-    scope: 'y',
-  })
-  assert.equal(undefinedIdb.volatile, true)
   assert.equal(volatileStorage('why').volatile, true)
 })
 
 test('commitIntent atomically persists signed bytes, ID, author head and outbox', async () => {
-  const idb = createFakeIndexedDB()
-  const storage = await openDurableStorage({ indexedDB: idb, scope: 'atomic' })
+  const storage = await openDurableStorage({ scope: 'atomic' })
   const id = await authenticatedId(packet)
   const outbox = {
     id,
@@ -133,7 +109,7 @@ test('writer coordinator uses Web Locks when available and fails closed without 
 
   const casOnly = new WriterCoordinator({ scope: 'x', storage })
   assert.equal(await casOnly.run(async () => 'ok'), 'ok')
-  assert.equal(casOnly.stats.lockMode, 'idb-cas')
+  assert.equal(casOnly.stats.lockMode, 'memory-cas')
 
   const none = new WriterCoordinator({
     scope: 'x',
@@ -149,9 +125,27 @@ test('writer coordinator uses Web Locks when available and fails closed without 
   await assert.rejects(volatile.run(async () => 'no'), WriterUnavailableError)
 })
 
+test('writer coordinator falls back to memory CAS when Web Locks is denied', async () => {
+  const navigator = {
+    locks: {
+      async request() {
+        const e = Error('Access to the Locks API is denied in this context.')
+        e.name = 'SecurityError'
+        throw e
+      },
+    },
+  }
+  const writer = new WriterCoordinator({
+    scope: 'sandbox:author',
+    navigator,
+    storage: { available: true, cas: true },
+  })
+  assert.equal(await writer.run(async () => 'ok'), 'ok')
+  assert.equal(writer.stats.lockMode, 'memory-cas')
+})
+
 test('concurrent same-author CAS commits fail closed with one winner', async () => {
-  const idb = createFakeIndexedDB()
-  const storage = await openDurableStorage({ indexedDB: idb, scope: 'cas' })
+  const storage = await openDurableStorage({ scope: 'cas' })
   const auth = 'd'.repeat(64)
   const p1 = { m: '["freeworld/v1/weak/x","' + auth + '","haven","root",{"Name":"One"}]', s: '1'.repeat(128) }
   const p2 = { m: '["freeworld/v1/weak/x","' + auth + '","haven","root",{"Name":"Two"}]', s: '2'.repeat(128) }

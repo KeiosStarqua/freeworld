@@ -60,9 +60,8 @@ export interface RuntimePorts {
   location?: LocationPort
   window?: unknown
   matchMedia?: MatchMediaPort
-  /** Extra `session()` options (indexedDB, transports, worldKey, timeouts...). */
+  /** Extra `session()` options (transports, worldKey, timeouts...). */
   session?: Partial<SessionOptions> & {
-    indexedDB?: unknown
     storage?: DurableStorage
     denyStorage?: boolean
   }

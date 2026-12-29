@@ -53,7 +53,7 @@ node/WAN/independent security evidence is still BLOCKED or UNTESTED.
 
 ### Save the right file
 
-- **Pack → Save or restore traveler** creates an encrypted private identity file. Use a unique long passphrase and keep both safe. On a Freenet website page the traveler identity is also kept in an encrypted identity-vault contract (`contracts/identity-vault*`): the browser creates or reopens it automatically, announces the random `#vault=k.<token>` fragment, and the node's vault-token delegate remembers the token per website so a bare URL reopens the same traveler on that node after reload. Restoring a traveler file updates the vault. Local/solo pages still use IndexedDB (and the file for backup).
+- **Pack → Save or restore traveler** creates an encrypted private identity file. Use a unique long passphrase and keep both safe. On a Freenet website page the traveler identity is also kept in an encrypted identity-vault contract (`contracts/identity-vault*`): the browser creates or reopens it automatically, announces the random `#vault=k.<token>` fragment, and the node's vault-token delegate remembers the token per website so a bare URL reopens the same traveler on that node after reload. Restoring a traveler file updates the vault. The browser uses no IndexedDB: the traveler file is the local backup, and local/solo pages keep only in-memory state for the current page session.
 - **Worlds → Export map** saves signed world history. Anyone can read the saved player names, notes, transactions, home markers and player IDs. The file excludes private keys and live presence. Your inventory is reconstructed for your player ID. Moving a solo save to another device requires both files.
 - Shared play sends signed actions and coarse positions to the selected Freenet network; other players in the same realm appear as avatars and as live named markers in **Map**. The last signed position can remain in contract state even after the avatar is hidden. Use a pseudonym. Wait for **Freenet** in the HUD before closing. During disconnection a temporary session can lose unsent actions on reload. Export a map to recover these.
 - Solo and hosted sessions are separate. A map import in a shared session explicitly publishes imported actions to that atlas. Map files from another atlas domain are rejected.
@@ -150,7 +150,7 @@ and playable. World Storage v1 adds:
 - `contracts/world-storage` — five reusable Freenet contract WASMs
   (`artifacts/wasm/world-storage-{head,epoch,terrain,entities,manifest}.wasm`).
 - `packages/world-storage` — TypeScript client: codec parity, generator adapter,
-  IndexedDB cache, streamed chunk resolver, shard sync and binary Freenet node adapter.
+  in-memory chunk cache, streamed chunk resolver, shard sync and binary Freenet node adapter.
 - `packages/renderer-three/src/streamWorld.ts` — 33×33 chunk terrain mesh + instanced
   entity builders for streamed chunks.
 

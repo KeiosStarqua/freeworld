@@ -88,7 +88,6 @@ async function boot() {
         domain: legacyDomain,
         key: legacyKey,
         wasmBytes: legacyWasm,
-        indexedDB: null,
         skipLegacy: true,
         unrefTimers: true,
         healthIntervalMs: 100000,

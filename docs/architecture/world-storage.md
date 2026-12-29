@@ -47,7 +47,7 @@ crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl
   `freeworld/v1/ws1-<world-prefix>-e<epoch>`, and the legacy wire-compatible
   signed packet log. All logic is shared; ABI is a thin `ContractInterface`.
 - `packages/world-storage`: TypeScript client. Mirrors codecs byte-for-byte; wraps the
-  generator WASM; IndexedDB cache (`base`/`snapshots`/`pending`); `WorldStreamer`
+  generator WASM; in-memory cache (`base`/`snapshots`/`pending`); `WorldStreamer`
   resolves base + overrides + reset markers; `syncTerrainShard` performs
   GET → verify → merge → PUT (absent) or UPDATE (differing records only);
   `WorldStorageNode` is the binary Freenet websocket GET/PUT/UPDATE adapter.
@@ -71,7 +71,7 @@ crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl
 
 ## Write path and status
 
-1. `WorldStreamer.loadChunk` checks IndexedDB base cache, otherwise generates from
+1. `WorldStreamer.loadChunk` checks the session-memory base cache, otherwise generates from
    `worldgen.wasm` and caches it.
 2. Optional `PatchReader` fetches 4 pages × 4 layers for the chunk; records are merged
    per key and overrides are resolved (`resolveOverrides`).

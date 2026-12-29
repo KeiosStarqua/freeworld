@@ -4,7 +4,6 @@ import fs from 'node:fs'
 import test from 'node:test'
 import { newIdentity } from '../../packages/wasm-bindings/src/core.ts'
 import { session } from '../../packages/world-client/src/store.ts'
-import { createFakeIndexedDB } from '../sync/fake-indexeddb.ts'
 import { MockContractWorld } from '../sync/mock-world.ts'
 import {
   ChatChannel, ChatError, WORLD_ROOM, WorldChatTransport, chatContext, signChat,
@@ -261,7 +260,6 @@ test('store wires a World channel for shared sessions only, never into exports',
     domain: 'freeworld/v1/archipelago',
     key: gameWorld.key,
     wasmBytes: fs.readFileSync('artifacts/wasm/engine.wasm'),
-    indexedDB: createFakeIndexedDB(),
     location: { pathname: '/v1/contract/web/' + gameWorld.key, protocol: 'http:', host: '127.0.0.1:7510' },
     window: new EventTarget(),
     BroadcastChannel: false,

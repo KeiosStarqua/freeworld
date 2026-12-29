@@ -51,7 +51,7 @@ DOM implementations.
 | `location` | `{ pathname, protocol, host, search }` | hosted/shared detection, query flags (`lang`, `sample`, `denyStorage`, `fwtest`), canOpenShared |
 | `window` | window-like | passed to `session()` for focus/unload listeners |
 | `matchMedia` | `(query) => { matches }` | reduced-motion default |
-| `session` | `Partial<SessionOptions>` | extra durable/session options (indexedDB, transports, timeouts, key/domain/wasm overrides) |
+| `session` | `Partial<SessionOptions>` | extra session options (storage, transports, timeouts, key/domain/wasm overrides) |
 | `createRenderer` | `({ container, runtime: { engine }, onChange }) => GameRenderer` | app injects `createWorldRenderer` from `@freeworld/renderer-three` |
 | `sound` | `(notes) => void` | Web Audio chime (523/784/1046 Hz) |
 | `confirm` | `(message) => boolean` | restore/import/remove confirmation |

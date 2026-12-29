@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { createFakeIndexedDB } from '../sync/fake-indexeddb.ts'
 import {
   TERRAIN_LAYERS,
   WorldGenerator,
@@ -29,8 +28,7 @@ const world = {
 
 test('streamer caches base chunks, resolves overrides and reset markers', async () => {
   const gen = await WorldGenerator.fromBytes(wasm)
-  const idb = createFakeIndexedDB()
-  const cache = await openWorldCache(idb)
+  const cache = await openWorldCache()
   assert.equal(cache.available, true)
   const streamer = new WorldStreamer({ generator: gen, world, cache })
   const chunk = await streamer.loadChunk(2, -2)
@@ -91,18 +89,29 @@ test('streamer caches base chunks, resolves overrides and reset markers', async 
   assert.equal(resolved.heights[0], baseVal)
 })
 
-test('openWorldCache falls back to an unavailable cache when IndexedDB open throws', async () => {
-  const denied = {
-    open() {
-      throw new DOMException('The operation is insecure', 'SecurityError')
-    },
-  } as unknown as IDBFactory
-  const cache = await openWorldCache(denied)
-  assert.equal(cache.available, false)
+test('openWorldCache keeps verified chunks in session memory without IndexedDB', async () => {
+  const cache = await openWorldCache()
+  assert.equal(cache.available, true)
+  assert.equal(await cache.getBase(world.worldId, 1, 9, 9), null)
   const gen = await WorldGenerator.fromBytes(wasm)
   const streamer = new WorldStreamer({ generator: gen, world, cache })
   const chunk = await streamer.loadChunk(0, 0)
   assert.equal(chunk.status, 'generated')
+  assert.ok(await cache.getBase(world.worldId, 1, 0, 0))
+  await cache.putPending({
+    id: 'p1',
+    kind: 'terrain',
+    worldId: toHex(world.worldId),
+    epoch: 1,
+    cx: 0,
+    cz: 0,
+    paramsKey: 'k',
+    bytes: new Uint8Array([1]),
+    createdAt: 1,
+  })
+  assert.equal((await cache.listPending()).length, 1)
+  await cache.deletePending('p1')
+  assert.equal((await cache.listPending()).length, 0)
 })
 
 test('syncTerrainShard PUTs missing shard, reconciles with max register and validates remote', async () => {

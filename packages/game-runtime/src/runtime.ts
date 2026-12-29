@@ -1531,7 +1531,6 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     let storage: Awaited<ReturnType<typeof openDurableStorage>> | null = null
     try {
       storage = await openDurableStorage({
-        indexedDB: options.indexedDB as IDBFactory | null | undefined,
         scope: 'ws1-identity',
         forceDeny: deny,
       })
@@ -1604,9 +1603,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       )
     }
     const generator = await WorldGenerator.fromBytes(ws1.worldgenWasm as unknown as BufferSource)
-    const cache = await openWorldCache(
-      sessionOptions.indexedDB as IDBFactory | null | undefined,
-    )
+    const cache = await openWorldCache()
     const streamer = new WorldStreamer({
       generator,
       world: { worldId: world.worldId, epoch: world.epoch, seed: world.seed },

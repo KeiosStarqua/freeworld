@@ -7,6 +7,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { session } from '../../packages/world-client/src/store.ts'
+import { openDurableStorage } from '../../packages/world-client/src/sync/storage.ts'
 import { createActionAdapter } from '../../packages/ui/src/adapter.ts'
 import {
   SelectionGuard,
@@ -14,7 +15,6 @@ import {
   createDraftStore,
   createIdentityGate,
 } from '../../packages/ui/src/machine.ts'
-import { createFakeIndexedDB } from '../sync/fake-indexeddb.ts'
 import { MockContractWorld } from '../sync/mock-world.ts'
 import { testIdentity } from '../fixtures/identity.ts'
 import { sign } from '../../packages/wasm-bindings/src/core.ts'
@@ -36,12 +36,12 @@ function makeWindow() {
   }
 }
 
-function sharedOptions(idb, world, win, extra = {}) {
+function sharedOptions(storage, world, win, extra = {}) {
   return {
     domain,
     key: world.key,
     wasmBytes,
-    indexedDB: idb,
+    ...(storage ? { storage } : {}),
     location: {
       pathname: '/v1/contract/web/' + world.key,
       protocol: 'http:',
@@ -58,12 +58,12 @@ function sharedOptions(idb, world, win, extra = {}) {
   }
 }
 
-function soloOptions(idb, win, extra = {}) {
+function soloOptions(storage, win, extra = {}) {
   return {
     domain,
     key: 'SoloP13AtlasKey1111111111111111111111111111',
     wasmBytes,
-    indexedDB: idb,
+    ...(storage ? { storage } : {}),
     location: { pathname: '/', protocol: 'http:', host: '127.0.0.1:8080' },
     window: win,
     BroadcastChannel: false,
@@ -145,7 +145,7 @@ function uiAdapter(store, { shared, notices = [], announced = [] } = {}) {
 }
 
 test('FW-040 solo: harvest, craft, home, custom item through the UI adapter', async () => {
-  const idb = createFakeIndexedDB()
+  const idb = null
   const win = makeWindow()
   const id = await testIdentity('p13/fw040/solo')
   const store = await session(() => {}, () => {}, soloOptions(idb, win, { identity: id }))
@@ -190,17 +190,17 @@ test('FW-040 shared: two profiles see harvest/home/barter/quest/portal; concurre
   const sA = await session(
     () => {},
     () => {},
-    sharedOptions(createFakeIndexedDB(), world, makeWindow(), { identity: idA }),
+    sharedOptions(null, world, makeWindow(), { identity: idA }),
   )
   const sB = await session(
     () => {},
     () => {},
-    sharedOptions(createFakeIndexedDB(), world, makeWindow(), { identity: idB }),
+    sharedOptions(null, world, makeWindow(), { identity: idB }),
   )
   const sC = await session(
     () => {},
     () => {},
-    sharedOptions(createFakeIndexedDB(), world, makeWindow(), { identity: idC }),
+    sharedOptions(null, world, makeWindow(), { identity: idC }),
   )
   await waitFor(
     () =>
@@ -324,7 +324,7 @@ test('FW-040 shared: two profiles see harvest/home/barter/quest/portal; concurre
   // Traveler backup / staged restore in a fresh profile: consent + independence.
   const password = 'p13-test-passphrase-123'
   const backupFile = await sA.backup(password)
-  const freshIdb = createFakeIndexedDB()
+  const freshIdb = null
   const sD = await session(
     () => {},
     () => {},
@@ -388,11 +388,11 @@ test('FW-040 persisted conflict across reload', async () => {
   const pB = await sign(idB, domain, 'haven', 'root', { Gather: [0, 7] })
   world.addPacket(pA)
   world.addPacket(pB)
-  const idb = createFakeIndexedDB()
+  const storage = await openDurableStorage({ scope: 'fw040-conflict-reload' })
   const first = await session(
     () => {},
     () => {},
-    sharedOptions(idb, world, makeWindow(), { identity: idA }),
+    sharedOptions(storage, world, makeWindow(), { identity: idA }),
   )
   await waitFor(() => first.mode.startsWith('Freenet'), 'conflict client connected')
   await waitFor(
@@ -406,7 +406,7 @@ test('FW-040 persisted conflict across reload', async () => {
   const reloaded = await session(
     () => {},
     () => {},
-    sharedOptions(idb, world, makeWindow(), { identity: idA }),
+    sharedOptions(storage, world, makeWindow(), { identity: idA }),
   )
   await waitFor(() => reloaded.mode.startsWith('Freenet'), 'reloaded conflict client connected')
   await waitFor(() => reloaded.state.view.game.history.length === historyBefore, 'history persisted')
@@ -425,7 +425,7 @@ test('FW-040 persisted conflict across reload', async () => {
 test('Try Reed Landing isolation options: shared override + skipLegacy stay solo without opening transport', async () => {
   const world = new MockContractWorld()
   let opened = 0
-  const opts = sharedOptions(createFakeIndexedDB(), world, makeWindow(), {
+  const opts = sharedOptions(null, world, makeWindow(), {
     identity: await testIdentity('p13/fw040/reed'),
     shared: false,
     skipLegacy: true,

@@ -81,7 +81,6 @@ async function boot(overrides = {}) {
         domain,
         key,
         wasmBytes,
-        indexedDB: null,
         skipLegacy: true,
         unrefTimers: true,
         healthIntervalMs: 100000,

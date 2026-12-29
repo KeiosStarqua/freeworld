@@ -207,7 +207,7 @@ export interface CommitImportEntry {
   journal?: JournalEntry[]
 }
 
-/** Durable (IndexedDB) or volatile storage seam used by the session and outbox. */
+/** Transient session storage seam used by the session and outbox. */
 export interface DurableStorage {
   available: boolean
   volatile: boolean
@@ -455,7 +455,6 @@ export interface SessionOptions {
   trace?: TraceEvent[]
   importLegacy?: boolean
   skipLegacy?: boolean
-  indexedDB?: IDBFactory | null
   profileId?: string
   storageScope?: string
   storageName?: string

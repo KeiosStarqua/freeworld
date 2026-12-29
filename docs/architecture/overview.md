@@ -136,7 +136,7 @@ before wire use. JS mirrors are verification scaffolding, not Rust authority.
 P12 adds rendering quality/accessibility helpers (`packages/renderer-three/src/render/`), P13 integrates
 start chooser/profile disclosure, isolated Reed demo, staged restore, local safety/
 moderation visibility and preview-only UI panels for P08/P10/P11 (`packages/ui/src/`).
-Browser Playwright/WebGL/IndexedDB/WebCrypto runtime and physical-device checks
+Browser Playwright/WebGL/WebCrypto runtime and physical-device checks
 remain UNTESTED; the client remains desktop WebGL 2 targeted.
 
 P14 adds a private multi-node lab (`scripts/lab/`, `tests/lab/`, `verification/reports/perf/`);
@@ -156,7 +156,7 @@ This records what the published site actually serves; do not answer from client 
 
 - Published website `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR`, atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3` (legacy v1 contract still published as the unmaintained fallback), World chat `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`. The outer URL returns a gateway page embedding `?__sandbox=1`; the sandbox page loads `./world.js`.
 - Verified from the live node (port 7509, 2026-12-29 after the WSv1 UI switch): served sandbox page `200` (23,374 bytes) with `src="./world.js"`; served `world.js` sha256 `c4ad479ad55c17454168bea457376296fda64f0595b54841728c559ec983af87`, byte-identical to `artifacts/web/world.js` (`3,940,446` bytes). The bundle now defaults to World Storage v1 (`world-storage-engine.wasm` sha256 `280f5ab5e16dadc3783090a66e8a0bb610b2c51c09b3df1b47eb9f43d497bf21`, `world-storage-game.wasm` sha256 `67df69a744b59e0f6a7ca7afe5241846631c97c6be4f5fcfa1c9b04e767596eb`, `worldgen.wasm` baked), derives each traveler's WSv1 world, and keeps legacy v1 only behind the explicit unmaintained fallback button.
-- Freenet website sandboxes have no browser storage, so the website does not use IndexedDB: traveler identity is persisted in the `identity-vault` contract, World chat is the separate `worldchat` contract, and a fan-out WSv1 session creates its `world-storage-game` contract for the derived world/epoch on demand through the local node (best-effort; fallback is the legacy v1 atlas contract `4JHz...`). `freeworld-v2-*` IndexedDB applies only to local/solo or non-sandbox pages with storage; in the sandbox `openDurableStorage` falls back to volatile/temporary storage and shared signed actions use the in-memory outbox.
+- The browser never uses IndexedDB: session/outbox state and the chunk cache are per-session memory. Durable state is owned by Freenet contracts over the node WebSocket API: traveler identity in `identity-vault`, World chat in `worldchat`, and a WSv1 session creates its `world-storage-game` contract for the derived world/epoch on demand through the local node (best-effort; fallback is the legacy v1 atlas contract `4JHz...`). Local/solo pages without a node are in-memory only; traveler and map export files are the backup.
 - Live multi-node WSv1 game/terrain contract verification and shared chunk patch sync are still pending; the v2 Rust modules (`contracts/world/src/v2/*`, `contracts/world/src/presence.rs`) remain uncompiled and are not deployed.
 - To check the deployed version: fetch the sandbox page and `world.js`, compare its sha256 with `artifacts/web/world.js`, and inspect the baked constants. Never infer the live protocol from the `freeworld-v2-*` namespace, the new UI, or separate `identity-vault`/`worldchat` contracts.
 

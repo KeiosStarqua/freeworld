@@ -19,7 +19,6 @@ import {
   starterGoalModel,
 } from '../../packages/ui/src/goals.ts'
 import { MotionWorld, findRoute } from '../../packages/motion/src/index.ts'
-import { createFakeIndexedDB } from '../sync/fake-indexeddb.ts'
 import { testIdentity } from '../fixtures/identity.ts'
 
 const domain = 'freeworld/v1/archipelago'
@@ -40,12 +39,11 @@ function makeWindow() {
   }
 }
 
-function soloOptions(idb, win, identity) {
+function soloOptions(win, identity) {
   return {
     domain,
     key: 'SoloP13AtlasKey1111111111111111111111111111',
     wasmBytes,
-    indexedDB: idb,
     location: { pathname: '/', protocol: 'http:', host: '127.0.0.1:8080' },
     window: win,
     BroadcastChannel: false,
@@ -139,9 +137,8 @@ test('FW-041: drained spawn plans nearest reachable wood alternative and renewab
   assert.ok(routeSteps !== null || routeFallback === 'ROUTE_TOO_LONG')
 
   // Same store/session used throughout: no reset between depletion and recovery.
-  const idb = createFakeIndexedDB()
   const id = await testIdentity('p13/fw041/player')
-  const store = await session(() => {}, () => {}, soloOptions(idb, makeWindow(), id))
+  const store = await session(() => {}, () => {}, soloOptions(makeWindow(), id))
   const { adapter } = adapterFor(store)
   const resetsBefore = store.stats.durableResets
   // Walk the validated route (or waypoint fallback) and gather the alternative wood.

@@ -1,9 +1,9 @@
 // Single-writer coordination per author and atlas.
-// Preferred: Web Locks (exclusive lock) + transactional IndexedDB CAS.
-// Without Web Locks an IDB compare-and-set transaction still serializes
-// commits; conflicting writers fail closed with HEAD_CONFLICT and are never
-// silently retried with stale signed intent data. If neither a lock nor CAS
-// storage is available, shared durable writes are refused.
+// Preferred: Web Locks (exclusive lock) plus the storage head CAS.
+// Sandboxed Freenet windows deny Web Locks, so commits fall back to the
+// per-tab turn queue with the in-memory CAS; conflicting writers still fail
+// closed with HEAD_CONFLICT and are never silently retried with stale intent.
+// If neither a lock nor CAS storage is available, shared durable writes are refused.
 import type { WriterStats } from '../types.ts'
 
 export class WriterUnavailableError extends Error {
@@ -80,14 +80,25 @@ export class WriterCoordinator {
     const hasLock = this.lockAvailable
     if (this.requireLock && !hasLock) throw new WriterUnavailableError()
     if (!hasLock && !hasCas) throw new WriterUnavailableError()
-    this.stats.lockMode = hasLock ? 'web-lock+cas' : 'idb-cas'
+    this.stats.lockMode = hasLock ? 'web-lock+cas' : 'memory-cas'
     return this._withSameTabTurn(async () => {
+      let started = false
       const execute = async () => {
+        started = true
         this.stats.writes++
         return fn()
       }
-      if (hasLock) return this._withWebLock(execute)
-      return execute()
+      if (!hasLock) return execute()
+      try {
+        return await this._withWebLock(execute)
+      } catch (error) {
+        // Sandboxed Freenet windows expose navigator.locks but deny it.
+        if (!started && (error as { name?: string } | null)?.name === 'SecurityError') {
+          this.stats.lockMode = 'memory-cas'
+          return execute()
+        }
+        throw error
+      }
     })
   }
 }

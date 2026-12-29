@@ -7,7 +7,6 @@ import { session } from '../../packages/world-client/src/store.ts'
 import { backup } from '../../packages/identity/src/passport.ts'
 import { sign } from '../../packages/wasm-bindings/src/core.ts'
 import { DurableTransportClient } from '../../packages/freenet-client/src/transport.ts'
-import { createFakeIndexedDB } from '../sync/fake-indexeddb.ts'
 import { MockContractWorld } from '../sync/mock-world.ts'
 import { testIdentity } from '../fixtures/identity.ts'
 import { openDurableStorage, openV1Legacy } from '../../packages/world-client/src/sync/storage.ts'
@@ -22,12 +21,12 @@ function makeWindow() {
   return { addEventListener() {} }
 }
 
-function sharedOptions(idb, world, extra = {}) {
+function sharedOptions(storage, world, extra = {}) {
   return {
     domain,
     key: world.key,
     wasmBytes,
-    indexedDB: idb,
+    ...(storage ? { storage } : {}),
     location: {
       pathname: '/v1/contract/web/' + world.key,
       protocol: 'http:',
@@ -44,12 +43,12 @@ function sharedOptions(idb, world, extra = {}) {
   }
 }
 
-function soloOptions(idb, key, extra = {}) {
+function soloOptions(storage, key, extra = {}) {
   return {
     domain,
     key,
     wasmBytes,
-    indexedDB: idb,
+    ...(storage ? { storage } : {}),
     location: { pathname: '/', protocol: 'http:', host: '127.0.0.1:8080' },
     window: makeWindow(),
     BroadcastChannel: false,
@@ -73,21 +72,20 @@ test('P15-01 invalid-signature packet must not persist, brick reload or shadow v
   const invalid = { m: valid.m, s: '0'.repeat(128) }
   const world = new MockContractWorld()
   world.addPacket(invalid)
-  const idb = createFakeIndexedDB()
+  const storage = await openDurableStorage({ scope: 'p15-01' })
   const originalWarn = console.warn
   console.warn = () => {}
   try {
-    const first = await session(() => {}, () => {}, sharedOptions(idb, world, { identity }))
+    const first = await session(() => {}, () => {}, sharedOptions(storage, world, { identity }))
     await new Promise((resolve) => setTimeout(resolve, 250))
     first.close()
     // Required: reload must still open the save (bad packet should never have been stored).
-    const reloaded = await session(() => {}, () => {}, sharedOptions(idb, world, { identity }))
+    const reloaded = await session(() => {}, () => {}, sharedOptions(storage, world, { identity }))
     assert.doesNotThrow(() => reloaded.state)
     reloaded.close()
     // Required: a valid packet arriving after an invalid twin is admitted.
     const world2 = new MockContractWorld()
-    const idb2 = createFakeIndexedDB()
-    const store = await session(() => {}, () => {}, sharedOptions(idb2, world2, { identity }))
+    const store = await session(() => {}, () => {}, sharedOptions(null, world2, { identity }))
     await waitFor(() => store.mode.startsWith('Freenet'), 'shared connected')
     world2.notify([invalid])
     await new Promise((resolve) => setTimeout(resolve, 120))
@@ -107,11 +105,10 @@ test('P15-02 successful staged restore must resume outbox dispatch', async () =>
   const world = new MockContractWorld()
   const idA = await testIdentity('p15/regression/p15-02-a')
   const idB = await testIdentity('p15/regression/p15-02-b')
-  const idb = createFakeIndexedDB()
   const originalWarn = console.warn
   console.warn = () => {}
   try {
-    const store = await session(() => {}, () => {}, sharedOptions(idb, world, { identity: idA }))
+    const store = await session(() => {}, () => {}, sharedOptions(null, world, { identity: idA }))
     await waitFor(() => store.mode.startsWith('Freenet'), 'connected')
     const weight = await backup(idB, 'p15 test passphrase 12345')
     const staged = await store.stageRestore(weight, 'p15 test passphrase 12345')
@@ -132,11 +129,10 @@ test('P15-02 successful staged restore must resume outbox dispatch', async () =>
 test('P15-03 shared map import must require explicit confirmation by store API default', async () => {
   const world = new MockContractWorld()
   const identity = await testIdentity('p15/regression/p15-03')
-  const idb = createFakeIndexedDB()
   const originalWarn = console.warn
   console.warn = () => {}
   try {
-    const store = await session(() => {}, () => {}, sharedOptions(idb, world, { identity }))
+    const store = await session(() => {}, () => {}, sharedOptions(null, world, { identity }))
     await waitFor(() => store.mode.startsWith('Freenet'), 'connected')
     const packet = await sign(identity, domain, 'haven', 'root', { Name: 'Imported' })
     const map = JSON.stringify({ domain, events: [packet] })
@@ -150,40 +146,30 @@ test('P15-03 shared map import must require explicit confirmation by store API d
   }
 })
 
-test('P15-04 v2 session must not auto-write v1 legacy DB or silently import v1 events', async () => {
-  const idb = createFakeIndexedDB()
+test('P15-04 session never touches IndexedDB and legacy v1 saves are unavailable', async () => {
   const key = 'P15LegacyAtlasKey111111111111111111111111111'
-  const originalWarn = console.warn
-  console.warn = () => {}
+  const freshId = await testIdentity('p15/regression/p15-04-fresh')
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'indexedDB')
+  let touched = false
+  Object.defineProperty(globalThis, 'indexedDB', {
+    configurable: true,
+    get() {
+      touched = true
+      throw Error('IndexedDB must not be accessed')
+    },
+  })
   try {
-    const freshId = await testIdentity('p15/regression/p15-04-fresh')
-    const fresh = await session(() => {}, () => {}, soloOptions(idb, key, { identity: freshId }))
+    const fresh = await session(() => {}, () => {}, soloOptions(null, key, { identity: freshId }))
+    await fresh.act({ Name: 'Fresh' })
+    assert.equal(fresh.pk, freshId.pk)
     fresh.close()
-    const legacyName = 'freeworld-' + key + '-solo'
-    assert.equal(idb._databases.has(legacyName), false, 'fresh v2 session must not create v1 legacy DB')
-
-    // Pre-existing v1 world event must not appear without an explicit import.
-    const idb2 = createFakeIndexedDB()
-    const space = key + '-solo'
-    const legacy = await openV1Legacy({ indexedDB: idb2, space, create: true })
-    const identity = legacy.identity
-    const packet = await sign(identity, domain, 'haven', 'root', { Name: 'LegacyName' })
-    await new Promise((resolve, reject) => {
-      const req = idb2.open('freeworld-' + space, 1)
-      req.onsuccess = () => {
-        const db = req.result
-        const tx = db.transaction('records', 'readwrite')
-        tx.objectStore('records').put([packet], 'events')
-        tx.oncomplete = () => resolve()
-        tx.onabort = () => reject(tx.error)
-      }
-      req.onerror = () => reject(req.error)
-    })
-    const store = await session(() => {}, () => {}, soloOptions(idb2, key))
-    assert.equal(store.state.view.game.history.length, 0, 'legacy events need explicit opt-in import')
-    store.close()
+    const legacy = await openV1Legacy({ space: key + '-solo' })
+    assert.equal(legacy.available, false)
+    assert.deepEqual(legacy.events, [])
+    assert.equal(touched, false)
   } finally {
-    console.warn = originalWarn
+    if (descriptor) Object.defineProperty(globalThis, 'indexedDB', descriptor)
+    else delete globalThis.indexedDB
   }
 })
 
@@ -239,12 +225,11 @@ test('P15-06 DurableTransportClient must not drop valid signature twin after fir
 
 test('P15-07 legacy Here presence must require a valid signature before showing a traveler', async () => {
   const world = new MockContractWorld()
-  const idb = createFakeIndexedDB()
   const identity = await testIdentity('p15/regression/p15-07')
   const originalWarn = console.warn
   console.warn = () => {}
   try {
-    const store = await session(() => {}, () => {}, sharedOptions(idb, world, { identity }))
+    const store = await session(() => {}, () => {}, sharedOptions(null, world, { identity }))
     await waitFor(() => store.mode.startsWith('Freenet'), 'connected')
     const spoofedPk = 'e'.repeat(64)
     const fake = {
@@ -273,64 +258,45 @@ test('P15-01 stored invalid rows are ignored on reload and do not shadow a store
   const identity = await testIdentity('p15/regression/p15-01-stored')
   const valid = await sign(identity, domain, 'haven', 'root', { Name: 'StoredValid' })
   const invalid = { m: valid.m, s: '0'.repeat(128) }
-  const idb = createFakeIndexedDB()
   const key = 'P15StoredKey11111111111111111111111111111'
-  const storage = await openDurableStorage({ indexedDB: idb, scope: key + '-solo' })
+  const storage = await openDurableStorage({ scope: key + '-solo' })
   await storage.commitIncoming({
     packets: [
       { id: 'bad', m: invalid.m, s: invalid.s, author: identity.pk, seq: null },
       { id: 'good', m: valid.m, s: valid.s, author: identity.pk, seq: null },
     ],
   })
-  storage.close()
-  const store = await session(() => {}, () => {}, soloOptions(idb, key, { identity }))
+  const store = await session(() => {}, () => {}, soloOptions(storage, key, { identity }))
   assert.doesNotThrow(() => store.state)
   assert.match(store.state.view.game.players[identity.pk].name, /StoredValid/)
   store.close()
 })
 
-test('P15-04 explicit legacy opt-in imports v1 events read-only', async () => {
-  const idb = createFakeIndexedDB()
+test('P15-04 explicit legacy opt-in starts empty when legacy storage is unavailable', async () => {
   const key = 'P15LegacyOptInKey1111111111111111111111111'
-  const space = key + '-solo'
-  const legacy = await openV1Legacy({ indexedDB: idb, space, create: true })
-  const packet = await sign(legacy.identity, domain, 'haven', 'root', { Name: 'LegacyOptIn' })
-  await new Promise((resolve, reject) => {
-    const req = idb.open('freeworld-' + space, 1)
-    req.onsuccess = () => {
-      const db = req.result
-      const tx = db.transaction('records', 'readwrite')
-      tx.objectStore('records').put([packet], 'events')
-      tx.oncomplete = () => resolve()
-      tx.onabort = () => reject(tx.error)
-    }
-    req.onerror = () => reject(req.error)
-  })
-  const before = JSON.stringify(
-    [...idb._databases.get('freeworld-' + space).data.get('records').entries()].map(
-      ([key, value]) => [key, { ...value, ...(value?.key ? { key: '[key]' } : {}) }],
-    ),
+  const identity = await testIdentity('p15/regression/p15-legacy-optin')
+  const store = await session(
+    () => {},
+    () => {},
+    soloOptions(null, key, { identity, importLegacy: true }),
   )
-  const store = await session(() => {}, () => {}, soloOptions(idb, key, { importLegacy: true }))
-  assert.ok(store.state.view.game.history.some(([id]) => id.length === 32))
-  assert.equal(store.pk, legacy.identity.pk)
+  assert.equal(store.state.view.game.history.length, 0)
+  assert.equal(store.pk, identity.pk)
   store.close()
-  // Read-only legacy access must leave the v1 records untouched.
-  const again = await openV1Legacy({ indexedDB: idb, space })
-  assert.deepEqual(again.events, [packet])
-  assert.equal(again.identity.pk, legacy.identity.pk)
-  assert.ok(before.includes('"events"'))
+  const again = await openV1Legacy({ space: key + '-solo' })
+  assert.equal(again.available, false)
+  assert.equal(again.identity, null)
+  assert.deepEqual(again.events, [])
 })
 
 test('P15-12 staged restore surfaces identity persistence errors, keeps previous identity and resumes outbox; legacy restore fails closed', async () => {
   const world = new MockContractWorld()
   const idA = await testIdentity('p15/regression/p15-12-a')
   const idB = await testIdentity('p15/regression/p15-12-b')
-  const idb = createFakeIndexedDB()
   const originalWarn = console.warn
   console.warn = () => {}
   try {
-    const store = await session(() => {}, () => {}, sharedOptions(idb, world, { identity: idA }))
+    const store = await session(() => {}, () => {}, sharedOptions(null, world, { identity: idA }))
     await waitFor(() => store.mode.startsWith('Freenet'), 'connected')
     const file = await backup(idB, 'p15 test passphrase 12345')
     await assert.rejects(() => store.restore(file, 'p15 test passphrase 12345'), /stageRestore|staged/i)
@@ -397,11 +363,10 @@ test('P15-01 verifyPacket authenticates both v1 and v2 envelopes before ingest',
   )
   // A v2 packet is rejected by a v1 store without persisting or throwing.
   const world = new MockContractWorld()
-  const idb = createFakeIndexedDB()
   const store = await session(
     () => {},
     () => {},
-    sharedOptions(idb, world, { identity: await testIdentity('p15/regression/p15-v2-reject') }),
+    sharedOptions(null, world, { identity: await testIdentity('p15/regression/p15-v2-reject') }),
   )
   await waitFor(() => store.mode.startsWith('Freenet'), 'connected for v2 reject')
   world.notify([v2])

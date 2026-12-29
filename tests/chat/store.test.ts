@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import test from 'node:test'
-import { createFakeIndexedDB } from '../sync/fake-indexeddb.ts'
 import { MockContractWorld } from '../sync/mock-world.ts'
 import { session } from '../../packages/world-client/src/store.ts'
 import { LocalChatTransport } from '../../packages/chat-client/src/index.ts'
@@ -16,7 +15,6 @@ function options(world, extra = {}) {
     domain,
     key: world.key,
     wasmBytes,
-    indexedDB: createFakeIndexedDB(),
     location: { pathname: '/v1/contract/web/' + world.key, protocol: 'http:', host: '127.0.0.1:7510' },
     window: new EventTarget(),
     BroadcastChannel: false,
