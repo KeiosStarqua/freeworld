@@ -13,7 +13,7 @@ Browser durable world client: saved world state (`store.ts`), sync/outbox/storag
 
 ## Local Contracts
 
-- Shared rules remain Rust-owned; JS mirrors are verification scaffolding only. Storage namespace stays `freeworld-v2-*`; legacy v1 reads require explicit opt-in.
+- Shared rules remain Rust-owned; JS mirrors are verification scaffolding only. Storage namespace stays `freeworld-v2-*` when browser storage exists; in the Freenet website sandbox (no IndexedDB) `openDurableStorage` returns volatile storage and the durable game log lives in the v1 atlas contract. The `freeworld-v2-*` name does not mean the deployed atlas is v2. Legacy v1 reads require explicit opt-in.
 - Verify untrusted incoming packets before mutating durable/local state; rejected/unauthenticated packets never enter saves or outbox.
 - Node-only helpers (`atomic-file.ts`) must never be imported by browser bundles.
 - Evidence writes are gated (`P04_WRITE_EVIDENCE=1`) and go under `verification/evidence/P04/`.

@@ -150,6 +150,16 @@ P15-08 (Rust v2/WASM unbuilt), P15-10 (no admission/capacity envelope), missing 
 live-node/WAN/external-review evidence, and Stewarded/P05 unsupported. See
 `verification/reports/release/DECISION.md` and `KNOWN-LIMITATIONS.md`.
 
+## Deployed runtime truth (verified 2026-12-29)
+
+This records what the published site actually serves; do not answer from client storage names or source layout alone.
+
+- Published website `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR`, atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3` (v1). The outer URL returns a gateway page embedding `?__sandbox=1`; the sandbox page loads `./world.js`.
+- Verified from the live node (port 7509): served `world.js` sha256 `ed426b05ae3454c258f251b27aaf7989fd45fbe2fed59637eccd109fb2a5dd91`, byte-identical to `artifacts/web/world.js`. Its baked defaults are domain `freeworld/v1/archipelago`, key `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, and engine WASM sha256 `a35ccf8c85ae1de9e768a8a5391d615f504b42a7a03bcfb6ab29cf23970801a2` (the preserved v1 `artifacts/wasm/engine.wasm`).
+- Freenet website sandboxes have no browser storage, so the website does not use IndexedDB: traveler identity is persisted in the `identity-vault` contract, the durable game event log is the v1 atlas contract `4JHz...`, and World chat is the separate `worldchat` contract. `freeworld-v2-*` IndexedDB applies only to local/solo or non-sandbox pages with storage; in the sandbox `openDurableStorage` falls back to volatile/temporary storage and shared signed actions use the in-memory outbox.
+- v2 world atlas is **not deployed**: Rust v2 modules (`contracts/world/src/v2/*`, `contracts/world/src/presence.rs`) are wired but uncompiled (cargo/rustc build fails), no v2 WASM/contract/atlas exists, and client-side v2 verification/sync/presence/preview code is a JS mirror, not a live v2 contract.
+- To check the deployed version: fetch the sandbox page and `world.js`, compare its sha256 with `artifacts/web/world.js`, and inspect the baked domain/key/WASM sha256. Never infer the live protocol from the `freeworld-v2-*` namespace, the new UI, or separate `identity-vault`/`worldchat` contracts.
+
 ## Chat (ephemeral) and the World channel
 
 Chat is a channel beside durable events and presence, in `packages/chat-client/src/`. It is not game state: never given to the rules engine/WASM, the outbox, replay, roots, saves or map exports. Each line is a signed fixed-order JSON body `[1, context, author, seq, name, text]` (Ed25519, own signing context `freeworld/chat/<room>`), at most 200 characters, NFC, no control characters. Receivers verify context, bounds, canonical form and signature before display, drop replays (`seq` not above the author's last), flood (8 per 10 s per author, room history exempt) and blocked authors, and hide muted ones at read time. Senders throttle (1 s gap, 5 per 10 s). History is the last 100 lines in memory and cleared when the session closes; all text is written with `textContent`. The transport is injected (`publish/subscribe/close`, optional `canPublish/status/onStatus`).

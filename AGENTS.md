@@ -91,6 +91,13 @@ Default section order:
 - Commit and push first (atomic commits), then deploy, then report the printed website/atlas/world-chat identifiers and what was verified live. Update README/`verification/README.md` with the published identifiers.
 - This overrides the "explicit approval" wording in `scripts/AGENTS.md` and `README.md` for Keios's sessions; keep throwaway-identity testing before any first-time publication of a new contract.
 
+### Deployed runtime facts — verify, don't guess (2026-12-29)
+
+- As of 2026-12-29 the published website (`8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR`) runs the **v1** atlas contract `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, domain `freeworld/v1/archipelago`, v1 `engine.wasm` sha `a35ccf8c…`; served `world.js` matched `artifacts/web/world.js` (`ed426b05…`). See `docs/architecture/overview.md` "Deployed runtime truth".
+- The Freenet website sandbox has no IndexedDB: identity is in `identity-vault`, game log in the v1 atlas contract, chat in `worldchat`. `freeworld-v2-*` IndexedDB is local/solo/non-sandbox only and falls back to volatile storage in the sandbox.
+- v2 Rust/WASM is wired but uncompiled (build fails); no v2 contract/atlas is deployed. Client v2 code is a JS mirror/preview.
+- Before claiming what is live, fetch the sandbox page and `world.js`, compare its sha256 with `artifacts/web/world.js`, and inspect the baked domain/key/WASM hash. Do not infer the live protocol from storage namespace or UI.
+
 ### Freenet website identity vault
 
 - In a Freenet website container (`/v1/contract/web/<site>/`) the sandboxed iframe has no Web Storage. The traveler identity is encrypted client-side (token-derived AES-256-GCM + Ed25519-signed state) and stored in a capability-addressed `identity-vault` contract; the 43-char vault token lives in the `#vault=k.<token>` fragment and the node's `identity-vault-delegate` secret store (per website contract). On boot the browser opens/creates the vault before starting the runtime, and passes the identity + `persistIdentity` + `volatileShared` session options so shared actions queue in memory and still reach the atlas contract (vault restore updates the vault too).

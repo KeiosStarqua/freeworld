@@ -25,6 +25,7 @@ ledger, build manifest and operational runbooks.
 - Do not edit v1 baseline contracts to reinterpret old packets; changes to action meaning need a new domain, release manifest and contract ID.
 - `protocols/world/v2/specification.md` and `tests/fixtures/v2/` fixture version 1 are the P02 interface freeze for P03+; P03 sync framing (`p03-sync-vectors.json`, sync format version 1) is additive and must remain byte-identical between Rust and JS. Changing action meaning, wire shape or roots requires a new protocol/fixture version and namespace/profile ID. P16 owns the actual release manifest.
 - No live secrets, node data or real traces in docs or manifests.
+- Deployed-runtime truth lives in `architecture/overview.md` ("Deployed runtime truth"): the published site serves the v1 atlas (`4JHz…`, `freeworld/v1/archipelago`, v1 engine); `freeworld-v2-*` storage and client v2 mirrors do not mean v2 is deployed. Verify served `world.js`/embedded constants before claiming what is live.
 - Release candidate remains NO-GO; runbooks never authorize publication or substitute for explicit human approval.
 
 ## Work Guidance
