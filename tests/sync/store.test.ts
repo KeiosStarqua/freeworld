@@ -196,6 +196,46 @@ test('FW-012 storage denied: visible temporary status, map export and encrypted 
   store.close()
 })
 
+test('volatileShared vault sessions queue shared actions in memory and persist a restored identity', async () => {
+  const world = new MockContractWorld()
+  const win = makeWindow()
+  const deniedIdb = {
+    open() {
+      const e = Error('denied')
+      e.name = 'SecurityError'
+      throw e
+    },
+  }
+  const { testIdentity } = await import('../fixtures/identity.ts')
+  const { backup } = await import('../../packages/identity/src/passport.ts')
+  const first = await testIdentity('p04/volatile-shared/first')
+  const second = await testIdentity('p04/volatile-shared/second')
+  const persisted = []
+  const store = await session(
+    () => {},
+    () => {},
+    baseOptions(deniedIdb, world, win, {
+      identity: first,
+      volatileShared: true,
+      persistIdentity: (id) => {
+        persisted.push(id)
+      },
+    }),
+  )
+  await waitFor(() => store.mode.startsWith('Freenet'), 'initial connection')
+  await store.act({ Name: 'Keios' })
+  await store.flush()
+  await waitFor(() => store.outbox.outstanding().length === 0, 'name action observed')
+  assert.equal(store.state.view.game.players[first.pk].name, 'Keios')
+  const password = 'correct horse battery staple'
+  const backupFile = await backup(second, password)
+  const staged = await store.stageRestore(backupFile, password)
+  await store.commitRestore(staged, { confirmed: true })
+  assert.equal(store.pk, second.pk)
+  assert.equal(persisted.at(-1)?.pk, second.pk)
+  store.close()
+})
+
 test('FW-014 reconnect after queueing 100 intents and re-open a stale tab: no duplicate effect or stale write, failures visible', async () => {
   const idb = createFakeIndexedDB()
   const world = new MockContractWorld()

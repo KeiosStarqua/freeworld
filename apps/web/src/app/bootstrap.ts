@@ -9,6 +9,8 @@ import {
 } from '@freeworld/game-runtime'
 import { createWorldRenderer } from '@freeworld/renderer-three'
 
+import { bootWebVault } from './vault.ts'
+
 let soundCtx: AudioContext | null = null
 
 function chimePort(notes: readonly number[]): void {
@@ -68,7 +70,9 @@ export function browserPorts(): RuntimePorts {
     matchMedia: (q) => (window.matchMedia ? window.matchMedia(q) : null),
     websocket: {
       BroadcastChannel:
-        typeof globalThis.BroadcastChannel !== 'undefined' ? globalThis.BroadcastChannel : undefined,
+        typeof globalThis.BroadcastChannel !== 'undefined'
+          ? globalThis.BroadcastChannel
+          : undefined,
     },
     createRenderer: ({ container, runtime: engineRuntime, onChange }) =>
       // renderer-three implements the runtime renderer port; its stats.frame type is looser.
@@ -85,9 +89,33 @@ export function browserPorts(): RuntimePorts {
 
 export function bootstrap(): GameRuntime {
   document.documentElement.dataset.shell = 'vite'
-  const runtime = createGameRuntime({ ports: browserPorts() })
+  const ports = browserPorts()
+  const runtime = createGameRuntime({ ports })
   // Single start call; StrictMode remounts reuse this same runtime instance.
-  void runtime.start().catch((error) => {
+  // In a Freenet website container the opaque sandbox has no Web Storage, so
+  // the traveler identity comes from the encrypted vault contract instead.
+  void (async () => {
+    let vaultError: string | null = null
+    try {
+      const { vault, error } = await bootWebVault()
+      vaultError = error
+      if (vault) {
+        ports.session = {
+          ...(ports.session || {}),
+          identity: vault.identity,
+          persistIdentity: (identity) => {
+            ports.session = { ...(ports.session || {}), identity }
+            return vault.save(identity)
+          },
+          volatileShared: true,
+        }
+      }
+    } catch (error) {
+      vaultError = error instanceof Error ? error.message : String(error)
+    }
+    await runtime.start()
+    if (vaultError) runtime.notice(vaultError, true)
+  })().catch((error) => {
     console.error(error)
   })
   return runtime

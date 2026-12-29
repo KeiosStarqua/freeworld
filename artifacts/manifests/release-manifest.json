@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "44b2c1ddf9441d026a348ce1455f1c9e88f38960419e5997d637fc9efb105c22",
+  "sourceDigest": "dac5e9b250ef251465a5f4c0eec6e136fb03fe62dcaf9ee9a7563a3beb620853",
   "profiles": {
     "open": {
       "default": true,
@@ -62,8 +62,8 @@
   },
   "artifacts": {
     "artifacts/web/FreeWorld.html": {
-      "sha256": "5c9360945423d99347516d93e2dc7bb0e244019bb7fa1c5b115e52bb5b0d01c5",
-      "bytes": 2295414
+      "sha256": "d1058fb302e72f19cc91dbcc168c3cd6cd384eeca6de0dcdc26d07a314dac120",
+      "bytes": 2711818
     },
     "artifacts/web/index.html": {
       "sha256": "dcbdb9cfb3c7b16415c468fd600958e7a7e0abbf693e2788a071426f1e9843fb",
@@ -74,8 +74,8 @@
       "bytes": 24547
     },
     "artifacts/web/world.js": {
-      "sha256": "695b5e5e89d812f75a0b4592ad2a74478f0cfa22865fe6210999221cc3ddb0f9",
-      "bytes": 2270493
+      "sha256": "c8c9d5c6f28dcb2c1e8ab873d282a732db400c393c895a09c8e1498129a0a07c",
+      "bytes": 2686897
     },
     "artifacts/genesis/atlas": {
       "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
@@ -93,6 +93,14 @@
       "sha256": "afa0034f91836b427f554ad6f960376caf883c24a2059ea32e356c4c6e2e9df2",
       "bytes": 384279
     },
+    "artifacts/wasm/identity-vault.wasm": {
+      "sha256": "c4803cdd97c94c587e3b9f9a599332fe1fdb97c07c4d9cb8774498f60e85563e",
+      "bytes": 165847
+    },
+    "artifacts/wasm/identity-vault-delegate.wasm": {
+      "sha256": "1640789fd1aaa389c307b93052bd82a1966af89833bbb8c2ec8a4f93279f41ed",
+      "bytes": 128268
+    },
     "artifacts/genesis/genesis.json": {
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "bytes": 2
@@ -108,12 +116,12 @@
   },
   "locks": {
     "Cargo.lock": {
-      "sha256": "859c077805568e43b9564b4e573291c0b292c0a1d38caa3f1094218cbfe94568",
-      "bytes": 34768
+      "sha256": "1445157d271af15d96e804bd146359ecd094a3f590c9be3f87c113e3b335c37a",
+      "bytes": 35059
     },
     "pnpm-lock.yaml": {
-      "sha256": "af46cc1e73af442169e7799548065c5a7fe444d95f37cd125d732dd0c5031f1a",
-      "bytes": 193340
+      "sha256": "998249f96d0f2e668b5547226731230b412223252b163802512ff253e9c39737",
+      "bytes": 193719
     },
     "package.json": {
       "sha256": "ef4f576d707b35443cb1710eb0899e7391c7e4810a5bf2f1a2a59f324eda4839",
@@ -136,7 +144,7 @@
   },
   "dependencies": {
     "npmLockPackages": 15,
-    "cargoLockPackages": 148,
+    "cargoLockPackages": 150,
     "noticesCratesListed": 128,
     "cargoPackagesMissingNotice": [
       "android_system_properties-0.1.7",

@@ -23,6 +23,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
 - `architecture/` — monorepo dependency-boundary checks (`architecture/AGENTS.md`): legacy graph checks plus dependency-cruiser rules.
 - `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract (`e2e/AGENTS.md`).
+- `identity/` — vault crypto unit tests (`vault.test.ts`), live isolated-node vault contract integration (`vault-node.ts`, driven by `scripts/freenet/test-vault-node.sh`) and Freenet website E2E (`vault-website.ts`, driven by `scripts/freenet/test-vault-website.sh`).
 
 ## Local Contracts
 

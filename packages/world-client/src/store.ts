@@ -842,13 +842,14 @@ export async function session(
             throw error
           }
           savedRecord = await outbox.trackSaved(saved)
-        } else if (shared) {
+        } else if (shared && !options.volatileShared) {
           throw Error(
             'Storage unavailable (temporary mode). Export your map and traveler before shared actions.',
           )
         } else {
-          // Explicit volatile solo mode: local-only prediction, never reported
-          // as durable success.
+          // Volatile solo prediction, or a Freenet website session whose
+          // identity vault replaces Web Storage: queue the signed action in
+          // memory and publish it to the contract immediately.
           const draft = outbox.draft({ packet: p, author: identity.pk, seq: null })
           draft.id = id
           savedRecord = await outbox.trackSaved({
@@ -857,7 +858,7 @@ export async function session(
             state: 'SavedLocal',
             volatile: true,
           })
-          markTemporary('storage')
+          if (!shared) markTemporary('storage')
         }
         packetById.set(id, { id, packet: p })
         durablePackets.push(p)
@@ -1080,6 +1081,7 @@ export async function session(
         commitIdentity: async (incoming) => {
           await queue
           await sendQueue
+          if (options.persistIdentity) await options.persistIdentity(incoming as Identity)
           if (durable.available) {
             try {
               await durable.putIdentity(incoming)

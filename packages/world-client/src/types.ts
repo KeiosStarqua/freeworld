@@ -462,6 +462,9 @@ export interface SessionOptions {
   storage?: DurableStorage
   denyStorage?: boolean
   identity?: Identity
+  persistIdentity?: (identity: Identity) => Promise<void> | void
+  /** Freenet website sessions with a vault-backed identity may queue shared actions in memory. */
+  volatileShared?: boolean
   presence?: SessionPresenceOptions
   chat?: SessionChatOptions
   setIntervalFn?: (fn: () => void, ms: number) => ReturnType<typeof setInterval>

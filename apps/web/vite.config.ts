@@ -79,6 +79,12 @@ export default defineConfig({
     FW_KEY: JSON.stringify(key),
     FW_CHAT_KEY: JSON.stringify(chatKey),
     FW_WASM: JSON.stringify(fs.readFileSync(root + 'artifacts/wasm/engine.wasm').toString('base64')),
+    FW_VAULT_WASM: JSON.stringify(
+      fs.readFileSync(root + 'artifacts/wasm/identity-vault.wasm').toString('base64'),
+    ),
+    FW_VAULT_DELEGATE_WASM: JSON.stringify(
+      fs.readFileSync(root + 'artifacts/wasm/identity-vault-delegate.wasm').toString('base64'),
+    ),
   },
   build: {
     target: 'es2022',

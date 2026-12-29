@@ -10,9 +10,12 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `build/build.ts` — production build entry; runs `build-vite.ts`.
 - `build/compile.sh` — builds browser and contract WASM targets for `contracts/legacy-world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
 - `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
+- `build/compile-vault.sh` — builds `contracts/identity-vault*` into `artifacts/wasm/identity-vault.wasm` and `identity-vault-delegate.wasm` (frozen once published; run cargo through pueue).
 - `dev/serve.ts` — local HTTP server (`pnpm start`) serving `artifacts/web/` (honours `FW_WEB_DIR`, `FW_PORT`/`PORT`).
 - `dev/example.mjs` — example script.
 - `freenet/test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.ts`).
+- `freenet/test-vault-node.sh` — isolated local-node identity vault integration (port 17612, runs `tests/identity/vault-node.ts`).
+- `freenet/test-vault-website.sh` — isolated local-node published-website identity vault E2E (port 17613, Playwright `tests/identity/vault-website.ts`).
 - `freenet/atlas.mjs`, `freenet/host-map.mjs` — atlas and map hosting/creation helpers.
 - `freenet/node.sh`, `freenet/publish.sh`, `freenet/publish-state.sh`, `freenet/test-node.sh` — local/network Freenet node lifecycle and integration test driver (publish scripts also publish/verify the world-chat contract when `artifacts/wasm/worldchat.wasm` exists).
 - `setup/install-tools-linux.sh` — downloads and SHA-256-verifies pinned Freenet 1.0.0 tools into `.tools/`.
@@ -26,7 +29,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 
 - Scripts assume the repo root as working directory and use `.tools/` on `PATH`.
 - `build/build-vite.ts` bakes `artifacts/keys/worldchat.id` as `FW_CHAT_KEY` when present (empty = no World channel) and requires valid `artifacts/keys/key`, `artifacts/genesis/atlas`, `artifacts/wasm/engine.wasm`; it writes generated files (`artifacts/web/*`, `artifacts/web/FreeWorld.html`).
-- `build/build-vite.ts` enforces key validation, `define` constants, license/NOTICES banner, `</script` escaping, external `ws`, es2022 target and determinism.
+- `build/build-vite.ts` enforces key validation, `define` constants (including base64 `identity-vault*.wasm` for `FW_VAULT_WASM`/`FW_VAULT_DELEGATE_WASM`), license/NOTICES banner, `</script` escaping, external `ws`, es2022 target and determinism.
 - `freenet/publish.sh --network` deliberately targets a network node on port 7509 and makes the site/atlas publicly discoverable; do not run it unless publication is intended and explicitly approved.
 - Local play uses `FW_PORT` (default 7510) and must never reuse 7509.
 - Release scripts are offline-only: they never publish, call network, or invoke cargo/rustc; `gate-all.sh` exits non-zero for NO-GO.

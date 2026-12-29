@@ -19,6 +19,7 @@ Browser durable world client: saved world state (`store.ts`), sync/outbox/storag
 - Evidence writes are gated (`P04_WRITE_EVIDENCE=1`) and go under `verification/evidence/P04/`.
 - `src/types.ts` is intentionally local until `packages/protocol-types` is settled; do not import `protocol-types` from this package yet (TODO converge shapes then).
 - Public interfaces consumers (`packages/game-runtime` etc.) import from this package's entry: `WorldSession` (`store.ts`), `SessionOptions`/`DurableStorage`/`Identity`/`StagedRestore`/`MapImportPreview` (`types.ts`), and sync classes/types (`sync/*` via `sync/index.ts`).
+- Vault-backed Freenet website sessions pass `identity`, `persistIdentity` (called on staged restore commit before swapping identity) and `volatileShared: true` (allows shared signed actions to use the in-memory outbox instead of failing closed; default shared volatile behavior remains rejected by FW-012).
 
 ## Work Guidance
 

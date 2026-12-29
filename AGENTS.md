@@ -91,6 +91,11 @@ Default section order:
 - Commit and push first (atomic commits), then deploy, then report the printed website/atlas/world-chat identifiers and what was verified live. Update README/VERIFICATION with the published identifiers.
 - This overrides the "explicit approval" wording in `scripts/AGENTS.md` and `README.md` for Keios's sessions; keep throwaway-identity testing before any first-time publication of a new contract.
 
+### Freenet website identity vault
+
+- In a Freenet website container (`/v1/contract/web/<site>/`) the sandboxed iframe has no Web Storage. The traveler identity is encrypted client-side (token-derived AES-256-GCM + Ed25519-signed state) and stored in a capability-addressed `identity-vault` contract; the 43-char vault token lives in the `#vault=k.<token>` fragment and the node's `identity-vault-delegate` secret store (per website contract). On boot the browser opens/creates the vault before starting the runtime, and passes the identity + `persistIdentity` + `volatileShared` session options so shared actions queue in memory and still reach the atlas contract (vault restore updates the vault too).
+- Never put the vault token, recovery phrase or private key in contract state, logs or git; the token is only a capability in the URL fragment/delegate. Both vault wasm artifacts are frozen once published: changing bytes changes the contract/delegate key and orphans existing vaults.
+
 ### TypeScript codebase
 
 Use TypeScript for all JS/TS code in the codebase — no new plain `.js`/`.mjs` source files.
@@ -132,6 +137,7 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 ## Child DOX Index
 
 - `contracts/world-chat/AGENTS.md` — separate World-channel Rust/WASM contract (bounded signed public room); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/keys/worldchat.id`.
+- `contracts/identity-vault/AGENTS.md` — per-vault-key encrypted traveler identity contract (`artifacts/wasm/identity-vault.wasm`); `contracts/identity-vault-delegate/AGENTS.md` — node secret-store vault-token delegate (`artifacts/wasm/identity-vault-delegate.wasm`).
 - `contracts/legacy-world/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
 - `packages/` — reusable JS packages (freenet-client, world-client, renderer-three, motion, identity, chat-client, safety, encounters, ui, wasm-bindings); each has its own AGENTS.md.
 - `protocols/README.md` — normative protocol specifications (world/v2, world-storage/v1).

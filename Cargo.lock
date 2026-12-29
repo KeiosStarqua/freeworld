@@ -429,6 +429,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeworld-identity-vault"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "freenet-stdlib",
+ "hex",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "freeworld-identity-vault-delegate"
+version = "0.1.0"
+dependencies = [
+ "freenet-stdlib",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "freeworld-worldchat"
 version = "0.1.0"
 dependencies = [

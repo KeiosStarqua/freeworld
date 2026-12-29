@@ -7,7 +7,7 @@ Playable FreeWorld browser application. It wires the client packages into a sing
 ## Ownership
 
 - `src/styles/world.css` — shared styles; also imported by the Vite shell's `src/styles/tailwind.css`.
-- React/TS/Vite app (outputs `artifacts/web/`): `app.html` (Vite entry), `vite.config.ts`, `globals.d.ts`, `src/main.tsx`, `src/app/` (`bootstrap.ts` runtime creation + browser ports, `runtime.tsx` `RuntimeProvider`/`useRuntime`/`useRuntimeStore`, `providers.tsx` router + boot overlay, `router.ts`, generated `routeTree.gen.ts`), `src/routes/` (hash-history file routes `/`, `/menu`, `/play/$worldId`, `/worlds`, `/character`, `/settings`), `src/screens/` (`GameScreen`, `MainMenu`, `WorldSelection`, `LoadingScreen`, plus re-exported `SettingsScreen`/`CharacterScreen`), `src/widgets/` (`game-canvas`, `hud`, `hotbar` hints/stick, `menu-bar`, `minimap`, `side-panel`, `toast`, `start-chooser` + welcome form, `network-status`, `corrections`, `key-capture`), `src/features/` (feature panels/screens, see `src/features/AGENTS.md`), `src/styles/tailwind.css` (Tailwind 4 + tokens ported from `world.css`, `world.css` imported unchanged).
+- React/TS/Vite app (outputs `artifacts/web/`): `app.html` (Vite entry), `vite.config.ts`, `globals.d.ts`, `src/main.tsx`, `src/app/` (`bootstrap.ts` runtime creation + browser ports, `vault.ts` encrypted identity vault bootstrap/saves, `runtime.tsx` `RuntimeProvider`/`useRuntime`/`useRuntimeStore`, `providers.tsx` router + boot overlay, `router.ts`, generated `routeTree.gen.ts`), `src/routes/` (hash-history file routes `/`, `/menu`, `/play/$worldId`, `/worlds`, `/character`, `/settings`), `src/screens/` (`GameScreen`, `MainMenu`, `WorldSelection`, `LoadingScreen`, plus re-exported `SettingsScreen`/`CharacterScreen`), `src/widgets/` (`game-canvas`, `hud`, `hotbar` hints/stick, `menu-bar`, `minimap`, `side-panel`, `toast`, `start-chooser` + welcome form, `network-status`, `corrections`, `key-capture`), `src/features/` (feature panels/screens, see `src/features/AGENTS.md`), `src/styles/tailwind.css` (Tailwind 4 + tokens ported from `world.css`, `world.css` imported unchanged).
 - It consumes packages: `@freeworld/game-runtime` (framework-agnostic session/store/commands), `@freeworld/world-client` (store/sync), `@freeworld/freenet-client` (network), `@freeworld/renderer-three` (scene/art/render; injected into the runtime as a port), `@freeworld/wasm-bindings` (WASM/signing), `@freeworld/identity` (passport), `@freeworld/motion`, `@freeworld/chat-client`, `@freeworld/safety`, `@freeworld/encounters`, `@freeworld/ui`.
 
 ## Local Contracts
@@ -17,6 +17,7 @@ Playable FreeWorld browser application. It wires the client packages into a sing
 - UI text is escaped for display; signed action messages stay within documented limits. Personal preferences/reports stay local and never enter replicated saves/exports.
 - Solo sessions auto-show a persistent, click-dismissable notice to host a local node (`bash play-freenet.sh`) for multiplayer; shared sessions do not show it.
 - Hosted shared sessions (Freenet-served page) skip the start chooser and enter the world directly; solo/local pages still show it first (reachable later from Profile).
+- On a Freenet website path (`/v1/contract/web/...`) `bootstrap.ts` awaits `bootWebVault()` before `runtime.start()`: it passes the vault identity, `persistIdentity` (traveler restore updates the vault) and `volatileShared: true` into the session ports, and announces the `#vault=k.<token>` hash to the shell via `postMessage`. `FW_VAULT_WASM`/`FW_VAULT_DELEGATE_WASM` are baked from `artifacts/wasm/identity-vault*.wasm`; local/solo pages never touch the vault.
 - New namespace/opt-in: v2 saves use `freeworld-v2-*`; legacy v1 events are read-only and opened only with explicit opt-in; map import requires explicit confirmation; staged restore commits identity atomically and resumes outbox.
 - Chat is ephemeral and never enters rules/WASM, outbox, saves, exports or roots; World tab uses contract `contracts/world-chat/` (key `FW_CHAT_KEY`) plus a This-device tab; no offline queue.
 - Presence is separate from durable state/roots; local-only presence fallback unless a separate transport is injected.
@@ -43,6 +44,7 @@ Playable FreeWorld browser application. It wires the client packages into a sing
 - `pnpm test:all` — full Node/JS mirror suite; `pnpm test` — v1 rules.
 - `pnpm run test:e2e` — Playwright e2e baseline against `artifacts/web/` (run via pueue, kill headless browsers after).
 - `bash scripts/freenet/test-chat-node.sh` — World channel on an isolated local node (needs `freenet`/`fdev`).
+- `bash scripts/freenet/test-vault-node.sh` — identity vault contract PUT/GET/UPDATE/rollback on an isolated local node.
 
 ## Child DOX Index
 
