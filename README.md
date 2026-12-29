@@ -172,3 +172,4 @@ Original FreeWorld files are offered under the MIT license. Third-party componen
 - Published from the local node on port 7509; cross-machine replication is not yet verified from a second node.
 - Republished the monorepo-reorganized client and both contracts (same website/atlas/World-channel IDs) to the network node on 2026-12-29.
 - Republished the React 19 + TypeScript + Vite rewrite (same website/atlas/World-channel IDs) on 2026-12-29; see `VERIFICATION.md`.
+- Republished the quiet-room chat send fix and chat error/input UX polish (same website/atlas/World-channel IDs, website version 1798519142) on 2026-12-29; see `VERIFICATION.md`.
