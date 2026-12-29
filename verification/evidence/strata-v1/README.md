@@ -210,16 +210,17 @@ generated in-memory. Results (`network.json`, `clients.json`):
 ## Deployment (2026-12-29)
 
 `FW_PORT=7509 bash scripts/freenet/publish.sh --network` republished website
-`8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` (version `1798555987`), atlas
+`8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` (version `1798557017`, after
+adding the Settings style-picker cards), atlas
 `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, World chat contract
 `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt` — all unchanged identifiers and
 unchanged contract WASMs. Live node verification: outer gateway page `200`;
 sandbox page `200` (23,374 bytes) with `src="./world.js"`; served `world.js`
-sha256 `1db40962deb8976ae34e070790aeb4fd10cc7fee55de41d8d28b7dc3f211bd8a`
-(4,042,085 bytes) byte-identical to `artifacts/web/world.js`; served bundle
-contains `Strata Surface`. Live hosted-browser visit was not performed (no
-throwaway vault identity bound on the shared node); standalone/split browser
-checks above cover the app bundle.
+sha256 `1382e3840955ec538511e515ccbe344bae52decab20a8faa3121a759aefc6a27`
+(4,068,362 bytes) byte-identical to `artifacts/web/world.js`; served bundle
+contains `Strata Surface` and the style-picker copy. Live hosted-browser visit
+was not performed (no throwaway vault identity bound on the shared node);
+standalone/split browser checks above cover the app bundle.
 
 ## Decision
 
