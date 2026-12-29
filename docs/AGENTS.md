@@ -11,7 +11,7 @@ ledger, build manifest and operational runbooks.
 - `architecture/world-storage.md` — World Storage Protocol v1 implementation architecture: crates, contracts, TS client, cache/sync, renderer builders, status and follow-ups.
 - `architecture/vite-shell.md` — parallel Vite/React/TS application shell (`artifacts/web-vite/`): build parity, hash routing, legacy URL-flag migration notes and cutover status.
 - `architecture/frontend.md` — target React/TS frontend architecture: layer map, import rules, state-ownership table, e2e selector/testid contract and quality tooling.
-- `decisions/` — accepted decision records (`0001`–`0012`); changes require a new record.
+- `decisions/` — accepted decision records (`0001`–`0013`); changes require a new record.
 - `module-ownership.md` — module ownership, central files and shared-seam/integration status (historical P00–P16 map; current paths updated).
 - `dependency-ledger.md` — immutable input references, task dependencies, interface handoffs, tool inventory.
 - `build-manifest.md` — release manifest status, artifact identity and local gate commands.
