@@ -204,3 +204,4 @@ Original FreeWorld files are offered under the MIT license. Third-party componen
 - Published from the local node on port 7509; cross-machine replication is not yet verified from a second node.
 - Republished the monorepo-reorganized client and both contracts (same website/atlas/World-channel IDs) to the network node on 2026-12-29.
 - Republished the React 19 + TypeScript + Vite rewrite (same website/atlas/World-channel IDs) on 2026-12-29; see `VERIFICATION.md`.
+- World Storage Protocol v1 branch (`feat/world-storage-v1`, commit `ac006b9`) deployed on 2026-12-29 with unchanged website `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR`, atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, World channel `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt` (website version `1798521013`). New World Storage contract WASMs are built and tested in-repo; they are per-world/params instances and not yet published from a UI flow.
