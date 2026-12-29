@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "487305951655e37cd5fd826fc8e9fb86cd83a3c16a055120aa2448b76e145c2d",
+  "sourceDigest": "d5929e15ceb73a6abcfb2851c3e7a60141dbb462fa314bdeb1b5e6e2f817bb16",
   "profiles": {
     "open": {
       "default": true,
