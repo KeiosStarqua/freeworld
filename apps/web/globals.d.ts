@@ -1,4 +1,8 @@
 declare module '*.css'
+declare module '*.jpg' {
+  const src: string
+  export default src
+}
 
 // Build-time constants injected by the Vite/esbuild `define` step (scripts/build).
 declare const FW_DOMAIN: string

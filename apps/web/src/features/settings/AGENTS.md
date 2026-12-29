@@ -8,7 +8,9 @@ standalone `/settings` and `/character` route screens.
 
 ## Ownership
 
-- `ProfilePanel.tsx` — profile/settings body rendered by the side panel and `/settings`.
+- `ProfilePanel.tsx` — profile/settings body rendered by the side panel and `/settings`,
+  including the Graphics section (`GraphicsSection`: Map style preview-card radios for Original
+  vs Strata Surface, Local lighting segmented radios, Detail select, terrain status, Reset).
   Exposes `data-testid="display-name"` and the "Save or restore traveler" / "Field guide"
   navigation buttons. Also composes the sync and safety sections.
 - `SettingsScreen.tsx` — standalone `/settings` page frame around `ProfilePanel`.
@@ -26,8 +28,14 @@ standalone `/settings` and `/character` route screens.
 - Zustand v5 selectors must return primitives or existing state references (never fresh objects
   per read) to avoid `useSyncExternalStore` loops.
 - Import other features only through their `index.ts` (`../character/index.ts`).
-- Radix `Switch` for boolean settings with `aria-label`; all inputs/selects have explicit
-  `<label htmlFor>`. Needs `id="page"` ancestor for legacy `world.css` panel styling.
+- Radix `Switch` for boolean settings with `aria-label`; text inputs/selects have explicit
+  `<label htmlFor>`. Graphics choices are native radio groups with visually hidden inputs:
+  Map style is a `fieldset`/`legend` of preview cards (`Original`, `Strata Surface`) and Local
+  lighting is a `role="radiogroup"` of segments (`Day`/`Dawn`/`Dusk`/`Night`); keep those
+  accessible names and visible selected/focus states. Needs `id="page"` ancestor for legacy
+  `world.css` panel styling.
+- Style card previews use the bundled thumbnails in `apps/web/src/assets/` (derived from
+  `verification/evidence/strata-v1/original.jpg` and `river.jpg`).
 - User-facing profile copy matches the legacy Profile panel; localized strings come from
   `runtime.tr` (`locale.*`, `sync.*`, `safety.*`, `journey.*`).
 
@@ -37,4 +45,6 @@ standalone `/settings` and `/character` route screens.
 - `pnpm run check:arch` — no new errors.
 - `pnpm run build:vite` — succeeds.
 - Playwright baseline: open Profile, click "Save or restore traveler", expect Traveler panel
-  with `traveler-save` + `traveler-passphrase`; `display-name` shows the saved name.
+  with `traveler-save` + `traveler-passphrase`; `display-name` shows the saved name; the
+  streamed-graphics spec switches `Strata Surface`/`Dusk`/`foliage-low` by accessible radio and
+  select, then asserts Reset returns to `Original`/`Day`/`auto`.

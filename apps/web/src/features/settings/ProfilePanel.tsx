@@ -1,7 +1,32 @@
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { Check } from '@phosphor-icons/react'
 import { Switch } from 'radix-ui'
 import { selectors } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
+import originalPreview from '../../assets/map-style-original.jpg'
+import strataPreview from '../../assets/map-style-strata.jpg'
+
+const MAP_STYLES = [
+  {
+    id: 'original',
+    name: 'Original',
+    description: 'Classic low-poly FreeWorld terrain.',
+    preview: originalPreview,
+  },
+  {
+    id: 'strata',
+    name: 'Strata Surface',
+    description: 'Contour bands, layered cliffs, and foam shorelines.',
+    preview: strataPreview,
+  },
+] as const
+
+const LIGHTING = [
+  { name: 'Day', dot: '#f4c95d' },
+  { name: 'Dawn', dot: '#f0a36b' },
+  { name: 'Dusk', dot: '#d97955' },
+  { name: 'Night', dot: '#6b7fb3' },
+] as const
 
 const actionLabel = (action: string): string =>
   action
@@ -342,6 +367,144 @@ function SafetySection() {
   )
 }
 
+function GraphicsSection() {
+  const runtime = useRuntime()
+  const quality = useRuntimeStore((s) => s.quality)
+  const stats = useRuntimeStore((s) => s.rendererStats)
+  const q = quality ?? { level: 0, name: 'auto', manual: false }
+
+  if (!stats?.style) {
+    return (
+      <>
+        <h2>Graphics</h2>
+        <Row
+          title="Rendering quality"
+          detail={q.manual ? `Manual · ${q.name}` : `Auto · ${q.name}`}
+        >
+          <button type="button" className="alt" onClick={() => runtime.commands.cycleQuality()}>
+            Change quality
+          </button>
+        </Row>
+      </>
+    )
+  }
+
+  const terrainDetail = stats.context?.active
+    ? 'Graphics paused. Waiting for WebGL to recover.'
+    : stats.counters?.failedChunks
+      ? 'Some chunks failed to load. Retrying…'
+      : stats.chunks?.pending
+        ? 'Preparing nearby chunks…'
+        : !stats.chunks?.chunks
+          ? 'Waiting for terrain'
+          : stats.chunks.provisional
+            ? 'Generated locally · terrain edits unconfirmed'
+            : 'Synced terrain'
+  const lighting = stats.lighting ?? 'Day'
+
+  return (
+    <>
+      <h2>Graphics</h2>
+      <p className="fw-section-lede">
+        Choose how the landscape is drawn on this device. Your world, position, and progress stay
+        the same.
+      </p>
+      <fieldset className="fw-fieldset">
+        <legend className="fw-setting-label">Map style</legend>
+        <div className="fw-style-grid">
+          {MAP_STYLES.map((item) => {
+            const selected = stats.style === item.id
+            return (
+              <label key={item.id} className={`fw-style-card${selected ? ' is-selected' : ''}`}>
+                <input
+                  type="radio"
+                  name="map-style"
+                  value={item.id}
+                  className="fw-style-input"
+                  checked={selected}
+                  onChange={() => runtime.commands.setGraphics(item.id)}
+                />
+                <span className="fw-style-preview">
+                  <img src={item.preview} alt="" width={320} height={200} draggable={false} />
+                  {selected ? (
+                    <span className="fw-style-check" aria-hidden="true">
+                      <Check size={14} weight="bold" />
+                    </span>
+                  ) : null}
+                </span>
+                <span className="fw-style-copy">
+                  <span className="fw-style-name">
+                    {item.name}
+                    {item.id === 'original' ? <span className="fw-style-tag">Default</span> : null}
+                  </span>
+                  <span className="fw-style-desc">{item.description}</span>
+                </span>
+              </label>
+            )
+          })}
+        </div>
+      </fieldset>
+      <div className="fw-graphics-fields">
+        <div className="fw-setting-field">
+          <span id="map-light-label" className="fw-setting-label">
+            Local lighting
+          </span>
+          <div className="fw-segmented" role="radiogroup" aria-labelledby="map-light-label">
+            {LIGHTING.map((item) => {
+              const selected = lighting === item.name
+              return (
+                <label
+                  key={item.name}
+                  className={`fw-segment${selected ? ' is-selected' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="map-lighting"
+                    value={item.name}
+                    className="fw-style-input"
+                    checked={selected}
+                    onChange={() =>
+                      runtime.commands.setGraphics(stats.style!, undefined, item.name)
+                    }
+                  />
+                  <span className="fw-segment-dot" style={{ background: item.dot }} aria-hidden="true" />
+                  {item.name}
+                </label>
+              )
+            })}
+          </div>
+        </div>
+        <label className="fw-setting-field" htmlFor="map-quality">
+          <span className="fw-setting-label">Detail</span>
+          <select
+            id="map-quality"
+            value={q.manual ? q.name : 'auto'}
+            onChange={(event) => runtime.commands.setGraphics(stats.style!, event.target.value)}
+          >
+            <option value="auto">Automatic</option>
+            <option value="high">High</option>
+            <option value="shadow-512">High · softer shadows</option>
+            <option value="shadow-256">High · light shadows</option>
+            <option value="dpr-1.25">Medium</option>
+            <option value="dpr-1.0">Medium · 1× pixels</option>
+            <option value="foliage-low">Low</option>
+          </select>
+        </label>
+      </div>
+      <Row title="Terrain" detail={terrainDetail} />
+      <div className="fw-graphics-actions">
+        <button
+          type="button"
+          className="alt"
+          onClick={() => runtime.commands.setGraphics('original', 'auto', 'Day')}
+        >
+          Reset map graphics
+        </button>
+      </div>
+    </>
+  )
+}
+
 export function ProfilePanel() {
   const runtime = useRuntime()
   const tr = runtime.tr
@@ -351,7 +514,6 @@ export function ProfilePanel() {
   const reducedMotion = useRuntimeStore((s) => s.reducedMotion)
   const keymap = useRuntimeStore((s) => s.keymap)
   const rebinding = useRuntimeStore((s) => s.rebinding)
-  const quality = useRuntimeStore((s) => s.quality)
   const rendererStats = useRuntimeStore((s) => s.rendererStats)
   const locale = useRuntimeStore((s) => s.locale)
   const [name, setName] = useState(meName)
@@ -374,7 +536,6 @@ export function ProfilePanel() {
     }
   }
 
-  const q = quality ?? { level: 0, name: 'auto', manual: false }
   const stats = rendererStats
   const statsText =
     'Chunks ' +
@@ -435,6 +596,8 @@ export function ProfilePanel() {
         </button>
       </div>
 
+      <GraphicsSection />
+
       <h2>Controls</h2>
       <Row
         title="Movement"
@@ -461,51 +624,6 @@ export function ProfilePanel() {
         </button>
       </div>
 
-      <h2>Graphics</h2>
-      {stats?.style && <>
-        <label htmlFor="terrain-style">Map style
-          <select id="terrain-style" value={stats.style}
-            onChange={e=>runtime.commands.setGraphics(e.target.value==='strata'?'strata':'original')}>
-            <option value="original">Original</option>
-            <option value="strata">Strata Surface</option>
-          </select>
-        </label>
-        <small>Changes the landscape on this device. Your world and progress stay the same.</small>
-        <Row title="Terrain" detail={stats.context?.active?'Graphics paused. Waiting for WebGL to recover.':
-          stats.counters?.failedChunks?'Some chunks failed to load. Retrying…':
-          stats.chunks?.pending?'Preparing nearby chunks…':!stats.chunks?.chunks?'Waiting for terrain':stats.chunks.provisional?'Generated locally · terrain edits unconfirmed':'Synced terrain'}/>
-        <label htmlFor="map-light">Local lighting
-          <select id="map-light" value={stats.lighting} onChange={e=>runtime.commands.setGraphics(stats.style!,undefined,e.target.value as typeof stats.lighting)}>
-            {['Day','Dawn','Dusk','Night'].map(name=><option key={name}>{name}</option>)}
-          </select>
-        </label>
-        <label htmlFor="map-quality">Detail
-          <select id="map-quality" value={q.manual?q.name:'auto'} onChange={e=>runtime.commands.setGraphics(stats.style!,e.target.value)}>
-            <option value="auto">Automatic</option>
-            <option value="high">High</option>
-            <option value="shadow-512">High · softer shadows</option>
-            <option value="shadow-256">High · light shadows</option>
-            <option value="dpr-1.25">Medium</option>
-            <option value="dpr-1.0">Medium · 1× pixels</option>
-            <option value="foliage-low">Low</option>
-          </select>
-        </label>
-        <div className="buttons"><button type="button" className="alt" onClick={()=>runtime.commands.setGraphics('original','auto','Day')}>Reset map graphics</button></div>
-      </>}
-      {!stats?.style && <>
-      <Row
-        title="Rendering quality"
-        detail={q.manual ? `Manual · ${q.name}` : `Auto · ${q.name}`}
-      >
-        <button
-          type="button"
-          className="alt"
-          onClick={() => runtime.commands.cycleQuality()}
-        >
-          Change quality
-        </button>
-      </Row>
-      </>}
       <Row title="Reduced motion" detail={reducedMotion ? 'On' : 'Off'}>
         <ToggleSwitch
           id="profile-reduced-motion"

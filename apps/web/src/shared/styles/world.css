@@ -531,6 +531,215 @@ textarea {
   margin-top: 4px;
   user-select: text;
 }
+#page .fw-section-lede {
+  margin: -2px 0 12px;
+  color: #526953;
+  font-size: 12px;
+  line-height: 1.45;
+}
+#page .fw-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+#page .fw-setting-label {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+  color: #193834;
+  font-size: 12px;
+  font-weight: 700;
+}
+#page .fw-style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 12px;
+}
+#page .fw-style-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px;
+  border: 1px solid #d8c69a;
+  border-radius: 14px;
+  background: #fffcf1;
+  box-shadow: 0 1px 2px #092a330f;
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    background 150ms ease;
+}
+#page .fw-style-card:hover {
+  border-color: #9e8d63;
+  background: #fffdf6;
+}
+#page .fw-style-card.is-selected {
+  border-color: #256250;
+  background: #fffdf7;
+  box-shadow:
+    0 0 0 1px #256250,
+    0 4px 12px #092a331f;
+}
+#page .fw-style-preview {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 9px;
+  background: #e2dbc7;
+  box-shadow: inset 0 0 0 1px #092a331f;
+}
+#page .fw-style-preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+#page .fw-style-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #fffcf1;
+  border-radius: 999px;
+  background: #256250;
+  color: #fff9e6;
+  box-shadow: 0 2px 6px #092a3366;
+}
+#page .fw-style-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 2px 2px;
+}
+#page .fw-style-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: #193834;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+#page .fw-style-tag {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #e9dabc;
+  color: #405b4c;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+#page .fw-style-desc {
+  color: #526953;
+  font-size: 11px;
+  line-height: 1.35;
+}
+#page .fw-graphics-fields {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 4px;
+}
+#page .fw-setting-field {
+  display: block;
+  margin: 0;
+  font-weight: 400;
+}
+#page .fw-setting-field select {
+  margin-top: 0;
+}
+#page .fw-segmented {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 3px;
+  border: 1px solid #d8c69a;
+  border-radius: 11px;
+  background: #eadfc4;
+}
+#page .fw-segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 38px;
+  margin: 0;
+  padding: 6px 4px;
+  border-radius: 8px;
+  color: #405b4c;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 150ms ease,
+    color 150ms ease;
+}
+#page .fw-segment:hover {
+  background: #fffcf199;
+  color: #193834;
+}
+#page .fw-segment.is-selected {
+  background: #256250;
+  color: #fff9e6;
+  box-shadow: 0 2px 5px #092a3333;
+}
+#page .fw-segment-dot {
+  flex-shrink: 0;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  box-shadow: 0 0 0 1px #092a3326;
+}
+#page .fw-graphics-actions {
+  margin: 10px 0 4px;
+}
+#page .fw-graphics-actions button {
+  width: 100%;
+}
+#page .fw-style-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+#page .fw-style-card:has(.fw-style-input:focus-visible),
+#page .fw-segment:has(.fw-style-input:focus-visible) {
+  outline: 3px solid #1f5f50;
+  outline-offset: 2px;
+}
+@media (max-width: 360px) {
+  #page .fw-style-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #page .fw-style-card,
+  #page .fw-segment {
+    transition: none;
+  }
+}
 .pair {
   display: flex;
   gap: 12px;

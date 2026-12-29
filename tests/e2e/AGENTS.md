@@ -8,7 +8,7 @@ Playwright browser baseline for FreeWorld. The specs run against the built React
 
 - `../../playwright.config.ts` — Playwright config: dynamic free port (never 7509/7510), Chromium channel with SwiftShader args, single worker, failure artifacts under `tests/e2e/.output/`, starts `scripts/dev/serve.ts` with `FW_PORT` and the inherited `FW_WEB_DIR`.
 - `selectors.ts` — the selector / `data-testid` contract and baseline visible-text constants shared by specs and the React rewrite.
-- `baseline.spec.ts` — the behaviour baseline specs (11 tests, including local Map style/lighting/detail switch and reset).
+- `baseline.spec.ts` — the behaviour baseline specs (11 tests, including local Map style/lighting/detail radio switch and reset).
 
 ## Local Contracts
 
