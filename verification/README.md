@@ -205,3 +205,9 @@ no web router/UI cutover, public writes disabled.
 
 - Standalone Chromium preview confirmed layered pines, broadleaf crowns, ground cover and clouds. Fixed ground cover placement at nonzero chunk offsets.
 - TypeScript and Vite passed. Rules, renderer and world-storage tests passed 48/48, including model sharing and dry versus flooded ground cover. Chromium baseline passed 10/10. No contract or generator changes.
+
+### Shared open default world (29 December 2026)
+
+- World Storage v1 now defaults every traveler to one fixed shared open world (`resolveWorld`/`defaultWorld`; per-identity `deriveWorldForIdentity` kept behind `IDENTITY_WORLDS_ENABLED = false`). Multi-universe worlds/realms via portals remain.
+- Verified: `node --test tests/world-storage/*.test.ts tests/runtime/*.test.ts tests/ui/*.test.ts` (48/48), `npx tsc -p tsconfig.json --noEmit`, `scripts/release/verify-release.sh` PASS.
+- Network deploy `FW_PORT=7509 bash scripts/freenet/publish.sh --network`: website `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR`, atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, World chat `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`. Live served `world.js` matched `artifacts/web/world.js` (sha256 `9b3affcaeba3df639486c21e5bf8a373ac24b9d9919d0e4952c7a8bdee4c1a52`, 3,943,126 bytes); default world `9bce1b77a739275f0635d5f7da7221dc911adb1ac56f7e8aa45d9d87cf0a60af`, game contract `9b9Sq3qCbwr5DWDkpaKDgrM8wojCVbHJSTPYa4CcKhka` (lazily published by clients on shared entry).
