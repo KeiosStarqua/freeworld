@@ -210,7 +210,7 @@ generated in-memory. Results (`network.json`, `clients.json`):
 ## Deployment (2026-12-29)
 
 `FW_PORT=7509 bash scripts/freenet/publish.sh --network` republished website
-`8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` (version `1798555440`), atlas
+`8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` (version `1798555987`), atlas
 `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, World chat contract
 `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt` — all unchanged identifiers and
 unchanged contract WASMs. Live node verification: outer gateway page `200`;
