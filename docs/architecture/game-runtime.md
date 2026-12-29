@@ -198,6 +198,7 @@ Gameplay (all return `Promise<ActionOut>` where `ActionOut = { ok, code?, messag
 | `createReport({category?, reasonCode?, subjectId, details?})` | local report | throws `REPORT_FIELDS` |
 | `exportReport()` | — | redacted report download |
 | `reportFromChat(action, entryId)` | `'mute' \| 'block' \| 'report'` | report opens Profile |
+| `dismissCorrection()` | corrections | marks all detected corrections dismissed in the runtime store |
 | `chooseGoal(code)`, `toggleTaskDismissed()`, `hideTip()` | goals | starter/next goal state |
 | `startEncounter(id,{peaceful?})`, `chooseEncounter(action)`, `resolveEncounter()`, `retryEncounter()`, `closeEncounter()` | local P10 preview | via adapter local preview (never signs rewards) |
 | `setChatOpen(open)`, `setChatTab(tab)`, `sendChat(text)` | ephemeral chat | `sendChat` → `{ ok, clearInput }` |
@@ -245,7 +246,7 @@ only bridge: feature components never call engine/store packages directly.
 | Outbox pending/failures/grid/update (245–377) | `store.pendingCount/outboxRecords/failures`, `selectSync`, `store.view`, `store.corrections` | `features/network-status` / `features/hud` |
 | `check`/`doAction`/prompt (379–433) | `commands.checkReach`, `act`, `doAction`, `interact`, `selectPrompt` | `features/hotbar` / `features/hud` |
 | Goal projection + HUD (435–522) | `selectHud`, `selectors.goal`, `commands.markHome` | `features/hud` / `features/minimap` |
-| Corrections (524–578) | `store.corrections`, `selectActiveCorrection`, `commands.refreshPanel` | `features/world-map` / `widgets/corrections` |
+| Corrections (524–578) | `store.corrections`, `selectActiveCorrection`, `commands.dismissCorrection` | `features/world-map` / `widgets/corrections` |
 | Travelers list + map helpers (580–710) | `selectTravelers`, `commands.walkToPeer`, `commands.mute/block` | `features/social` / `features/world-map` |
 | Form drafts + consent + locale select (712–796) | `commands.setDraft`, `store.journey`, `store.gate`, `commands.confirmConsent`, `commands.setLocale` | `features/settings` / `features/character` |
 | Sync section (798–871) | `selectSync`, `commands.reconcile`, `commands.togglePresence` | `features/network-status` / `features/worlds` |

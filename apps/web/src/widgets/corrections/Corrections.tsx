@@ -1,5 +1,4 @@
 import { selectCorrections } from '@freeworld/game-runtime'
-import { useState } from 'react'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 
 // Outcome correction banner (legacy #correction): explains a confirmed projection
@@ -7,8 +6,7 @@ import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 export function Corrections() {
   const runtime = useRuntime()
   const state = useRuntimeStore((s) => s)
-  const [dismissed, setDismissed] = useState<string[]>([])
-  const active = selectCorrections(state).filter((c) => !dismissed.includes(c.id))
+  const active = selectCorrections(state)
   const correction = active.length ? active[active.length - 1] : null
 
   if (!correction) {
@@ -56,7 +54,7 @@ export function Corrections() {
         <button
           type="button"
           className="alt"
-          onClick={() => setDismissed((ids) => [...ids, correction.id])}
+          onClick={() => runtime.commands.dismissCorrection()}
         >
           {runtime.tr('correction.dismiss')}
         </button>

@@ -209,7 +209,8 @@ export interface RuntimeCommands {
   createReport(input: { category?: string; reasonCode?: string; subjectId: string; details?: string }): void
   exportReport(): void
   reportFromChat(action: 'mute' | 'block' | 'report', entryId: string): void
-  // goals & encounters
+  // corrections & goals
+  dismissCorrection(): void
   chooseGoal(code: string): void
   toggleTaskDismissed(): void
   hideTip(): void
@@ -778,6 +779,11 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       corrections: corrections.map((c) => ({ ...c })),
       correctionDismissed: [...correctionDismissed],
     })
+  }
+
+  function dismissCorrection(): void {
+    for (const c of corrections) correctionDismissed.add(c.id)
+    refreshCorrectionsState()
   }
 
   const createAdapter = createActionAdapter as unknown as (options: unknown) => ActionAdapterLocal
@@ -1891,6 +1897,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     createReport,
     exportReport: exportReportAction,
     reportFromChat,
+    dismissCorrection,
     chooseGoal,
     toggleTaskDismissed,
     hideTip,

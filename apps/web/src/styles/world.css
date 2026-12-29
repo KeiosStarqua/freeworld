@@ -821,7 +821,7 @@ textarea {
   left: 50%;
   translate: -50% 0;
   top: 84px;
-  z-index: 8;
+  z-index: 21;
   width: min(520px, 92vw);
   background: #fff2d6f5;
   color: #1d3a34;

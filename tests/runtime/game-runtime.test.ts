@@ -180,6 +180,25 @@ test('runtime commands validate reach, safety prefs, locale and notices', async 
   }
 })
 
+test('dismissCorrection clears queued corrections through the runtime store', async () => {
+  const { runtime } = await boot()
+  try {
+    await runtime.start()
+    await runtime.commands.chooseStart('solo')
+    await runtime.commands.act({ Gather: [0, 7] })
+    await runtime.commands.act({ Gather: [0, 7] }).catch(() => {})
+    await runtime.commands.act({ Gather: [0, 7] }).catch(() => {})
+    const state = runtime.store.getState()
+    assert.ok(state.corrections.length >= 1)
+    assert.ok(runtime.selectors.selectCorrections(state).length >= 1)
+    runtime.commands.dismissCorrection()
+    const after = runtime.store.getState()
+    assert.equal(runtime.selectors.selectCorrections(after).length, 0)
+  } finally {
+    runtime.dispose()
+  }
+})
+
 test('runtime opens panels, starts local encounter preview and keeps chat device snapshot', async () => {
   const { runtime } = await boot()
   try {
