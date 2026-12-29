@@ -1,0 +1,24 @@
+┌──────────────────────────────────────┐
+│ Task 1001:    completed successfully │
+└──────────────────────────────────────┘
+Command: export PATH=/home/keios/.nvm/versions/node/v24.22.2/bin:/home/keios/.nix-profile/bin:/home/keios/.nix-profile/bin:/home/keios/.bun/bin:/home/keios/.local/bin:/home/keios/Android/Sdk/platform-tools:/home/keios/.nix-profile/bin:/nix/var/nix/profiles/default/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/snap/bin:/home/keios/.dotnet/tools; pnpm test:e2e 
+   Path: /home/keios/repos/mein/my-freenet/freeworld                                                                                                                                                                                                                                                                                                                                         
+  Start: Tue, 29 Dec 2026 22:32:29 +0800                                                                                                                                                                                                                                                                                                                                                     
+    End: Tue, 29 Dec 2026 22:33:48 +0800                                                                                                                                                                                                                                                                                                                                                     
+
+output: (last 15 lines)
+Running 11 tests using 1 worker
+
+  ✓   1 [chromium] › tests/e2e/baseline.spec.ts:35:1 › vault capability fragment does not break app routing (4.7s)
+  ✓   2 [chromium] › tests/e2e/baseline.spec.ts:43:1 › page loads without console errors (2.1s)
+  ✓   3 [chromium] › tests/e2e/baseline.spec.ts:51:1 › solo shows the start chooser and starting solo mounts the WebGL canvas and HUD (6.5s)
+  ✓   4 [chromium] › tests/e2e/baseline.spec.ts:73:1 › keyboard movement keeps rendering and updates the HUD coordinates (10.4s)
+  ✓   5 [chromium] › tests/e2e/baseline.spec.ts:92:1 › opens the pack/inventory panel (7.8s)
+  ✓   6 [chromium] › tests/e2e/baseline.spec.ts:101:1 › opens the Map panel (7.9s)
+  ✓   7 [chromium] › tests/e2e/baseline.spec.ts:111:1 › opens Profile and the traveler export control (7.6s)
+  ✓   8 [chromium] › tests/e2e/baseline.spec.ts:126:1 › chat shows the This device tab in solo (7.2s)
+  ✓   9 [chromium] › tests/e2e/baseline.spec.ts:139:1 › solo local-node notice is visible and click-dismissable (7.1s)
+  ✓  10 [chromium] › tests/e2e/baseline.spec.ts:150:1 › solo state stays in memory and never opens IndexedDB (6.9s)
+  ✓  11 [chromium] › tests/e2e/baseline.spec.ts:172:1 › streamed graphics switch locally and reset without leaving solo (6.9s)
+
+  11 passed (1.3m)

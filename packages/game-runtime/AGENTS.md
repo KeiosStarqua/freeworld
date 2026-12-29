@@ -6,8 +6,8 @@ Framework-agnostic FreeWorld game runtime extracted from the legacy imperative `
 
 ## Ownership
 
-- `src/types.ts` — `RuntimeState`, `SessionSummary`, view/renderer/chat/encounter types, `GameRenderer` structural port.
-- `src/ports.ts` — `RuntimePorts` (storage, clock, crypto, websocket, location, window, matchMedia, session options, createRenderer, sound, confirm, download, onNotice).
+- `src/types.ts` — `RuntimeState`, `SessionSummary`, view/renderer/chat/encounter types, `GameRenderer` structural port (additive `setStyle?`/`setLighting?`), `ChunkSource`, `LightPreset`, `RendererFactoryOptions`.
+- `src/ports.ts` — `RuntimePorts` (storage, clock, crypto, websocket, location, window, matchMedia, session options, createRenderer, sound, confirm, download, onNotice). `ws1.worker` is an optional generator worker port (`generate`/`dispose`).
 - `src/runtime.ts` — `createGameRuntime()` and `RuntimeCommands`: wraps `@freeworld/world-client` `session()`, `@freeworld/ui` `createActionAdapter`/machines/projections, `@freeworld/safety` prefs/reports, `@freeworld/chat-client` channels and `@freeworld/encounters` local preview.
 - `src/selectors.ts` — pure `(state) => value` selectors (HUD, prompt, inventory, market, progression, start, sync, safety, consent, travelers, journal, encounters, chat labels, backup reminder) and `RESOURCES`/`ITEM_DESCRIPTIONS`.
 - `src/ui.ts` — typed re-export boundary for the existing pure packages (rules stay in Rust/WASM; never duplicated here).
@@ -18,7 +18,7 @@ Framework-agnostic FreeWorld game runtime extracted from the legacy imperative `
 
 - `createGameRuntime({ ports })` is synchronous; `attachRenderer(container)` + `await start()` own boot; `dispose()` closes session/timers/renderer.
 - World modes: `ports.worldMode` selects `'ws1'` (default when `ports.ws1` is provided; browser app passes WSv1 WASM bytes) or `'v1'` (legacy). WSv1 uses the fixed shared default open world via `resolveWorld`/`defaultWorld` (same worldId/seed/owner for all travelers; traveler identity only signs actions), sets the session domain/key to the `world-storage-game` open signed game log contract (`gameDomain`/`gameParams`), best-effort publishes the game contract when shared, and passes a streamed chunk loader (`WorldGenerator` + `WorldStreamer`) to the renderer factory; per-identity private-world derivation (`deriveWorldForIdentity`) remains behind `IDENTITY_WORLDS_ENABLED = false`. `worldInfo` in the store describes the active world. `chooseStart('legacy')` returns to the unmaintained v1 atlas with an explicit hold notice; `useWorldStorage()` switches back to WSv1.
-- Every gameplay command calls `createActionAdapter` / `store.act` → local WASM validation → sign → outbox → optimistic projection. Never call rules packages or duplicate Rust rules.
+- Every gameplay command calls `createActionAdapter` / `store.act` → local WASM validation → sign → outbox → optimistic projection. Never call rules packages or duplicate Rust rules. Graphics preferences are local-only (`fw-style`): `setGraphics(style, quality?, lighting?)` calls renderer `setStyle`/`setQuality`/`setLighting` (or forwards lighting on legacy/no-stream renderers) and never alters session/rules.
 - Store state is serializable presentation state; the live `StoredSession` is exposed via `runtime.session` and never stored in the zustand state.
 - Browser APIs are injected ports only (storage, clock, crypto, location, window, matchMedia, createRenderer, sound, confirm, download). Do not read `localStorage`, `location`, `window`, `document` or `crypto` directly.
 - Notices/announcements use monotonic `seq`; `renderEpoch` bumps when a view must re-render its panel; `chat` is ephemeral and memory-only.
@@ -30,13 +30,14 @@ Framework-agnostic FreeWorld game runtime extracted from the legacy imperative `
 - Add new runtime behavior in `runtime.ts`/`selectors.ts` with typed command/selector signatures and update `docs/architecture/game-runtime.md`.
 - Keep `packages/game-runtime` free of DOM/React/Three imports; the legacy view injects `createWorldRenderer` and DOM ports.
 - When a UI section moves to React, replace legacy markup in `apps/web/src/legacy/view.ts` with components reading `useStore(runtime.store, selector)` and calling `runtime.commands.*`; do not add logic to legacy view.
+- The WSv1 stream passed to the renderer is a `ChunkSource` with optional `subscribe`; pass through `WorldStreamer` update events to the renderer and dispose the generator worker in `runtime.dispose()`.
 - Headless tests inject fake storage/clock/renderer and use the real WASM engine over volatile storage; dispose runtimes in `finally`.
 
 ## Verification
 
 - `npx tsc -p tsconfig.json 2>&1 | grep '^packages/game-runtime'` → 0 errors.
-- `node --test tests/runtime/*.test.mjs` (headless boot/selectors/commands/dispose).
-- `node --test tests/ui/*.test.mjs tests/rules.test.ts`
+- `node --test tests/runtime/*.test.ts` (headless boot/selectors/commands/dispose).
+- `node --test tests/ui/*.test.ts tests/rules.test.ts`
 - `npm run build` (legacy esbuild bundle from `apps/web/src/main.ts` succeeds).
 
 ## Child DOX Index

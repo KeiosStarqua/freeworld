@@ -52,7 +52,8 @@ DOM implementations.
 | `window` | window-like | passed to `session()` for focus/unload listeners |
 | `matchMedia` | `(query) => { matches }` | reduced-motion default |
 | `session` | `Partial<SessionOptions>` | extra session options (storage, transports, timeouts, key/domain/wasm overrides) |
-| `createRenderer` | `({ container, runtime: { engine }, onChange }) => GameRenderer` | app injects `createWorldRenderer` from `@freeworld/renderer-three` |
+| `createRenderer` | `({ container, runtime: { engine }, onChange, stream? }) => GameRenderer` | app injects `createWorldRenderer` from `@freeworld/renderer-three`; `stream` is a `ChunkSource` with optional `subscribe` |
+| `ws1` | `{ gameContractWasm, engineWasm, worldgenWasm, worker? }` | WSv1 artifacts; optional `worker.generate(world,cx,cz)` chunk generator disposed with the runtime |
 | `sound` | `(notes) => void` | Web Audio chime (523/784/1046 Hz) |
 | `confirm` | `(message) => boolean` | restore/import/remove confirmation |
 | `download` | `(data, filename) => void` | traveler/map/archive/report exports |
@@ -203,6 +204,7 @@ Gameplay (all return `Promise<ActionOut>` where `ActionOut = { ok, code?, messag
 | `startEncounter(id,{peaceful?})`, `chooseEncounter(action)`, `resolveEncounter()`, `retryEncounter()`, `closeEncounter()` | local P10 preview | via adapter local preview (never signs rewards) |
 | `setChatOpen(open)`, `setChatTab(tab)`, `sendChat(text)` | ephemeral chat | `sendChat` → `{ ok, clearInput }` |
 | `toggleSound()`, `setReducedMotion(v)`, `toggleReducedMotion()`, `cycleQuality()` | settings | persist `fw-reduced-motion`, renderer sync |
+| `setGraphics(style, quality?, lighting?)` | local graphics | `'original'`/`'strata'` (persist `fw-style`), optional quality name/`'auto'`, Day/Dawn/Dusk/Night; calls renderer `setStyle`/`setQuality`/`setLighting`; never changes rules/session |
 | `beginRebind(action)`, `resetKeymap()` | controls | persist `fw-keymap` |
 | `handleKeyDown(ev)` | `KeyInput` | returns `{ preventDefault, focusChat, handled }` for chat/game shortcuts, rebinding, movement |
 | `moveKey(ev)`, `stopMovement()`, `setStick(x,z)`, `zoom(step)` | motion input | renderer port |

@@ -8,7 +8,7 @@ Playwright browser baseline for FreeWorld. The specs run against the built React
 
 - `../../playwright.config.ts` — Playwright config: dynamic free port (never 7509/7510), Chromium channel with SwiftShader args, single worker, failure artifacts under `tests/e2e/.output/`, starts `scripts/dev/serve.ts` with `FW_PORT` and the inherited `FW_WEB_DIR`.
 - `selectors.ts` — the selector / `data-testid` contract and baseline visible-text constants shared by specs and the React rewrite.
-- `baseline.spec.ts` — the behaviour baseline specs.
+- `baseline.spec.ts` — the behaviour baseline specs (11 tests, including local Map style/lighting/detail switch and reset).
 
 ## Local Contracts
 
@@ -30,7 +30,7 @@ Playwright browser baseline for FreeWorld. The specs run against the built React
 ## Verification
 
 - `pnpm test:e2e` (or `npx playwright test` / `just test-e2e`) — full baseline suite against `artifacts/web/`.
-- `pnpm run test:e2e` — 10 baseline specs pass on the React build (run via pueue).
+- `pnpm run test:e2e` — 11 baseline specs pass on the React build (run via pueue).
 - `pnpm check:arch` / `node --test tests/architecture/depcruise.test.ts` — static import-boundary checks that complement these runtime specs.
 
 ## Child DOX Index

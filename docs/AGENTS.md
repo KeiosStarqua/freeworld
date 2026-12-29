@@ -9,13 +9,15 @@ ledger, build manifest and operational runbooks.
 
 - `architecture/monorepo.md` — monorepo layout, package/contract dependency rules, contract compatibility and generated-artifact ownership.
 - `architecture/world-storage.md` — World Storage Protocol v1 implementation architecture: crates, contracts, TS client, cache/sync, renderer builders, status and follow-ups.
+- `architecture/strata-art-engine.md` — Strata presentation engine: canonical/presentation boundary, terrain/water/cover pipeline, procedural grammar and pool, worker streaming, crowd, lighting, limits and measured evidence.
 - `architecture/vite-shell.md` — parallel Vite/React/TS application shell (`artifacts/web-vite/`): build parity, hash routing, legacy URL-flag migration notes and cutover status.
 - `architecture/frontend.md` — target React/TS frontend architecture: layer map, import rules, state-ownership table, e2e selector/testid contract and quality tooling.
-- `decisions/` — accepted decision records (`0001`–`0013`); changes require a new record.
+- `decisions/` — accepted decision records (`0001`–`0013`); changes require a new record. ADR 0013 keeps Strata Surface cosmetic and blocks canonical terrace changes.
 - `module-ownership.md` — module ownership, central files and shared-seam/integration status (historical P00–P16 map; current paths updated).
 - `dependency-ledger.md` — immutable input references, task dependencies, interface handoffs, tool inventory.
 - `build-manifest.md` — release manifest status, artifact identity and local gate commands.
-- `runbooks/` — operator, rollback/recovery, WAN/canary ticket, incident/moderation, migration, Vietnamese player guide and consent/support procedures.
+- `runbooks/` — operator, rollback/recovery, WAN/canary ticket, incident/moderation, migration, Strata release/rollback, Vietnamese player guide and consent/support procedures.
+- `art/authoring.md` — Strata catalog/primitives authoring, validation, variant hashing and visual review workflow.
 - `architecture/overview.md` — repo-wide architecture and trust rules (formerly root `ARCHITECTURE.md`).
 - `specifications/FreeWorld-Agent-Specs.md` — original agent-pack specification (historical input).
 - Normative protocol specs live in `protocols/` (`world/v1`, `world/v2`, `world-storage/v1`); world-storage canonical bytes are frozen in `protocols/world-storage/v1/binary-codec.md`.

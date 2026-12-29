@@ -13,6 +13,7 @@ Raw, sanitized verification evidence referenced by task reports and release gate
 - `P04/` — P04 sync/outbox/storage/presence/map tests and FW-011..FW-014 Node/mock evidence (no child AGENTS.md; covered by this doc).
 - `P06/`..`P15/` — per-package sanitized evidence and child `AGENTS.md` files for P06 motion, P07 governance/passport, P08 economy, P09 migrations, P10 encounters, P11 progression, P12 render, P13 UI/playtest, P14 private lab, P15 security review/remediation.
 - `P16/` — P16 release engineering evidence (`P16/AGENTS.md`): integration/static wiring checks, clean builds, checksums/manifest verification, Node test reruns, SBOM, release gate outputs, hygiene and environment records.
+- `strata-v1/` — Strata presentation evidence (`strata-v1/AGENTS.md`): checks log, artifact hashes, gallery fixtures, browser JSON, isolated network/client JSON and release report.
 
 ## Local Contracts
 
@@ -28,6 +29,7 @@ Raw, sanitized verification evidence referenced by task reports and release gate
 - P02 evidence is reproduced by `P02_WRITE_EVIDENCE=1 node --test tests/v2/protocol.test.mjs` (Node JS bridge/test mirror only; Rust native/WASM unverified in this environment), `node --test tests/rules.test.mjs` and `node --test tests/fixtures/reed-landing.test.mjs`.
 - P03 evidence is reproduced by `P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.mjs` (Node JS mirror only; Rust native/WASM and v2 contract/fdev remain BLOCKED in this environment; v1 fdev merge is a preserved-v1 contract check), `node --test tests/v2/protocol.test.mjs`, `node --test tests/rules.test.mjs` and `node --test tests/fixtures/reed-landing.test.mjs`.
 - P16 evidence is reproduced by `bash scripts/release/build-clean.sh`, `bash scripts/release/update-checksums.sh`, `node scripts/release/manifest.mjs`, `bash scripts/release/verify-release.sh`, `bash scripts/release/gate-all.sh || true`, `node scripts/release/sbom.mjs`, `npm test` and the full Node suite.
+- `strata-v1/` evidence is reproduced by `pnpm art:validate`, `pnpm art:fixtures`, `node scripts/art/browser.ts`, `pnpm test:e2e`, `bash scripts/lab/netns.sh node scripts/art/network.ts [--clients]`, and the release commands recorded in `verification/evidence/strata-v1/README.md`.
 
 ## Child DOX Index
 
@@ -42,3 +44,4 @@ Raw, sanitized verification evidence referenced by task reports and release gate
 - `P14/AGENTS.md` — P14 private lab evidence.
 - `P15/AGENTS.md` — P15 security review evidence (remediation under `P15/remediation/`).
 - `P16/AGENTS.md` — P16 release engineering evidence.
+- `strata-v1/AGENTS.md` — Strata presentation evidence.

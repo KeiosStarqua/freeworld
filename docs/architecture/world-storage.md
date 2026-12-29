@@ -10,8 +10,9 @@ preserved through in-world worlds/realms and portals. Per-identity private-world
 derivation (`deriveWorldForIdentity`) is kept behind `IDENTITY_WORLDS_ENABLED = false`
 for a later publisher decision.
 The legacy v1 atlas is kept only as an explicit fallback button in the start
-chooser/worlds panel and is labeled unmaintained. Not yet exercised on a live
-multi-node Freenet run; shared mode publishes the game contract lazily.
+chooser/worlds panel and is labeled unmaintained. Shared mode publishes the
+game contract lazily. Local isolated 3-node convergence/restart is covered by
+`scripts/art/network.ts`; WAN/multi-host shared-world runs remain pending.
 
 Specification: `protocols/world-storage/v1/specification.md` (geometry/storage
 rules) and `protocols/world-storage/v1/binary-codec.md` (canonical bytes).
@@ -28,6 +29,7 @@ crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl
                     │
                     └─ packages/world-storage (TS client, codec, cache, sync, game params/domain)
                          └─ packages/renderer-three/src/streamWorld.ts + streamRenderer.ts
+                              └─ terrain/, procedural/, render/ (Original + Strata views)
 ```
 
 - `crates/world-types`: constants, bounds, `BLAKE3` domain-separated hashing, `world_id`.
@@ -52,13 +54,17 @@ crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl
   `freeworld/v1/ws1-<world-prefix>-e<epoch>`, and the legacy wire-compatible
   signed packet log. All logic is shared; ABI is a thin `ContractInterface`.
 - `packages/world-storage`: TypeScript client. Mirrors codecs byte-for-byte; wraps the
-  generator WASM; in-memory cache (`base`/`snapshots`/`pending`); `WorldStreamer`
-  resolves base + overrides + reset markers; `syncTerrainShard` performs
+  generator WASM (with optional `generatorWorker.ts` chunk worker and sync fallback);
+  bounded in-memory cache (`base` 96 entries, `snapshots`, `pending`); `WorldStreamer`
+  resolves base + overrides + reset markers and notifies `subscribe()` listeners on
+  edits/`markSynced`; `syncTerrainShard` performs
   GET → verify → merge → PUT (absent) or UPDATE (differing records only);
   `WorldStorageNode` is the binary Freenet websocket GET/PUT/UPDATE adapter.
-- `packages/renderer-three/src/streamWorld.ts`: pure builders for a 33×33 terrain mesh
-  with vertex colors and instanced entity groups (deduped by stable ID); no networking
-  or persistent state.
+- `packages/renderer-three/src/streamWorld.ts`: pure builders for the Original 33×33
+  terrain mesh with vertex colors and instanced entity groups (deduped by stable ID);
+  no networking or persistent state. Strata path lives in `terrain/`, `procedural/`
+  and `render/` (see `docs/architecture/strata-art-engine.md`); `streamRenderer.ts`
+  exposes additive `setStyle`, `setLighting`, `subscribe` and detail controls.
 
 ## Spatial and shard layout
 
@@ -77,7 +83,8 @@ crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl
 ## Write path and status
 
 1. `WorldStreamer.loadChunk` checks the session-memory base cache, otherwise generates from
-   `worldgen.wasm` and caches it.
+   `worldgen.wasm` (or the injected worker generator) and caches only pristine base
+   chunks, evicting generated entries when the 96-entry cache is full.
 2. Optional `PatchReader` fetches 4 pages × 4 layers for the chunk; records are merged
    per key and overrides are resolved (`resolveOverrides`).
 3. A local edit is signed (`signTerrainRecord`), applied optimistically and stored in
@@ -101,17 +108,21 @@ node scripts/build/world-storage-fixtures.ts # regenerate WASM generator golden
 cargo run --offline -q -p freeworld-world-protocol --example vectors > tests/fixtures/world-storage/v1/codec-vectors.json
 cargo test --offline -p freeworld-worldgen -p freeworld-world-protocol
 node --test tests/world-storage/*.test.ts
+node --test tests/render/*.test.ts            # Original + Strata terrain/models/crowd/stream
 ```
 
 ## Not yet done
 
-- Live local-node two-client PUT/UPDATE/subscribe/restart verification, archive/export
-  `.freeworld` package, epoch migration pilot, entity write/slot allocation UI.
+- Archive/export `.freeworld` package, epoch migration pilot, entity write/slot
+  allocation UI. Isolated 3-node game-log convergence and restart-C coverage exists
+  (`scripts/art/network.ts`, `verification/evidence/strata-v1/clients.json`); WAN and
+  two-browser shared-world checks remain open.
 - Shared terrain/entity patch loading and editing from the UI (base generation streams
   now; shared game contract publish is best-effort; chunk patches are next).
 - Gameplay economy rules still use the ported legacy tile generator inside `world-game`
   while the world is rendered from WSv1 worldgen; move resource yields to WSv1 biomes
   in a later protocol revision.
 - Subscription/notification relay in `WorldStorageNode` (currently GET/PUT/UPDATE per
-  operation; polling/reconcile is caller-driven).
+  operation; polling/reconcile is caller-driven). Renderer-local chunk update delivery
+  uses `WorldStreamer.subscribe` rather than network subscribe.
 - Measured capacity/admission envelope; public write remains disabled.

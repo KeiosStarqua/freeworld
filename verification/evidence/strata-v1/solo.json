@@ -2,17 +2,18 @@
   "browser": "161.0.8219.4",
   "mobile": false,
   "first": {
+    "lighting": "Day",
     "style": "strata",
     "catalogDigest": "8e39392e",
     "frame": {
-      "count": 59,
-      "p50": 300,
-      "p95": 700,
-      "p99": 1633.3000000000002,
-      "avg": 315.8044406779661,
-      "min": 16.599999999998545,
-      "max": 1633.3000000000002,
-      "total": 59
+      "count": 50,
+      "p50": 166.80000000000018,
+      "p95": 533.3000000000002,
+      "p99": 616.5999999999999,
+      "avg": 194.65735999999998,
+      "min": 16.69999999999891,
+      "max": 616.5999999999999,
+      "total": 50
     },
     "quality": {
       "level": 0,
@@ -44,15 +45,16 @@
       "requests": 25,
       "droppedChunks": 0,
       "entityChanges": 230,
-      "frames": 60,
+      "frames": 51,
       "staleLoads": 0,
-      "submitted": 50,
-      "applied": 33,
+      "submitted": 36,
+      "applied": 32,
       "discarded": 0,
       "workerJobs": 25,
       "workerFailures": 0,
-      "prepareMs": 109.99999998509884,
-      "maxApplyMs": 21.100000008940697
+      "prepareMs": 65.39999993145466,
+      "maxApplyMs": 24.399999991059303,
+      "lastSliceMs": 1.2999999970197678
     },
     "culling": {
       "visible": 0,
@@ -64,12 +66,12 @@
       "shadows": 0
     },
     "shadows": {
-      "refreshes": 60,
+      "refreshes": 51,
       "dirty": false,
       "nearbyOnly": false
     },
     "allocations": {
-      "frameBudgetUsed": 21.100000008940697,
+      "frameBudgetUsed": 1.2999999970197678,
       "frameBudgetMax": 3,
       "rejectedUnits": 0
     },
@@ -91,8 +93,8 @@
       "active": false
     },
     "scheduler": {
-      "runs": 50,
-      "steps": 33,
+      "runs": 36,
+      "steps": 32,
       "busy": false
     },
     "reducedMotion": false,
@@ -130,17 +132,18 @@
     }
   },
   "final": {
+    "lighting": "Day",
     "style": "strata",
     "catalogDigest": "8e39392e",
     "frame": {
       "count": 240,
-      "p50": 300.1000000000058,
-      "p95": 683.2999999999884,
-      "p99": 950,
-      "avg": 322.07041666666663,
-      "min": 16.599999999976717,
-      "max": 1050,
-      "total": 490
+      "p50": 200,
+      "p95": 450,
+      "p99": 616.6000000000058,
+      "avg": 204.43625000000003,
+      "min": 16.599999999998545,
+      "max": 650,
+      "total": 359
     },
     "quality": {
       "level": 0,
@@ -172,15 +175,16 @@
       "requests": 25,
       "droppedChunks": 0,
       "entityChanges": 1610,
-      "frames": 492,
+      "frames": 361,
       "staleLoads": 0,
-      "submitted": 421,
-      "applied": 308,
+      "submitted": 407,
+      "applied": 307,
       "discarded": 0,
       "workerJobs": 175,
       "workerFailures": 0,
-      "prepareMs": 561.400000050664,
-      "maxApplyMs": 25.5
+      "prepareMs": 242.69999988377094,
+      "maxApplyMs": 71.8999999910593,
+      "lastSliceMs": 0.7999999970197678
     },
     "culling": {
       "visible": 0,
@@ -192,12 +196,12 @@
       "shadows": 0
     },
     "shadows": {
-      "refreshes": 492,
+      "refreshes": 361,
       "dirty": false,
       "nearbyOnly": false
     },
     "allocations": {
-      "frameBudgetUsed": 25.5,
+      "frameBudgetUsed": 0.7999999970197678,
       "frameBudgetMax": 3,
       "rejectedUnits": 0
     },
@@ -219,8 +223,8 @@
       "active": false
     },
     "scheduler": {
-      "runs": 421,
-      "steps": 308,
+      "runs": 407,
+      "steps": 307,
       "busy": false
     },
     "reducedMotion": false,

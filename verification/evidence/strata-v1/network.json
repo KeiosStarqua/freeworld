@@ -4,39 +4,59 @@
   "results": [
     {
       "count": 2,
-      "root": "46e658baa73763b0ee823f95a6322307665c2ba8eabff83bba4ba20b275faca4",
+      "root": "a02ab410a55968c067badb3c1a8ba76593df232ed02ecfa18a2a70d6c5bd5240",
+      "sessions": 0,
+      "errors": 0,
+      "notified": 0,
       "bytes": 1204,
-      "ms": 49.709726000000046
+      "ms": 45.59653800000024
     },
     {
       "count": 8,
-      "root": "a80e83d3c7e8424eb2e03fe4fe562e6ba08742caa77ecba8fc8a49df7b708497",
+      "root": "bf3a0ab5871bc2379ae507df20089ffc810a3743b964ed603894a0c2008bd4e4",
+      "sessions": 0,
+      "errors": 0,
+      "notified": 0,
       "bytes": 4227,
-      "ms": 567.1178690000002
+      "ms": 570.072189
     },
     {
       "count": 16,
-      "root": "295085a9e9b9ef64b41353aa7b373e84a5b223822ce88fec37b3ad5798f6deb6",
+      "root": "0e640a7e84516ba034abeb0012156aff00dd2057a769b5112df7d3ac7eae75d3",
+      "sessions": 0,
+      "errors": 0,
+      "notified": 0,
       "bytes": 7275,
-      "ms": 600.3969899999993
+      "ms": 620.1254040000003
     },
     {
       "count": 32,
-      "root": "5144d5c80a8d04bf2ad0bb3d305a53ae868fd071759fe81ecbd8c52ab1aaa0f9",
+      "root": "95903685320f7cf6ac3be224ce76cc559ed66a58098b41ab9e07b4b3c1fe8936",
+      "sessions": 0,
+      "errors": 0,
+      "notified": 0,
       "bytes": 14564,
-      "ms": 749.8691150000004
+      "ms": 716.3666480000002
     },
     {
       "count": 64,
-      "root": "ae3b57386a3ded35c78f4342cbca5ffe701b6d8714460099f50bb8e7032c5bd2",
+      "root": "8088e8674ebf79b2182daf39994e8ccbdf147c783310fc359f58e5465ecdf316",
+      "sessions": 0,
+      "errors": 0,
+      "notified": 0,
       "bytes": 29156,
-      "ms": 1215.6075550000005
+      "ms": 1214.4882430000007
     },
     {
       "count": 100,
-      "root": "cb3a94dbdf666d4782f67a43da8226fa0f4a5063d63b397e7aaf8d8c49398bb2",
+      "root": "6d1081fee4002b0c35dbb40f0c746e8f387819a1469930e05b6f54fb7b0722c2",
+      "sessions": 0,
+      "errors": 0,
+      "notified": 0,
       "bytes": 41400,
-      "ms": 1864.3093709999994
+      "ms": 2075.4351259999994
     }
-  ]
+  ],
+  "errors": 0,
+  "base": []
 }

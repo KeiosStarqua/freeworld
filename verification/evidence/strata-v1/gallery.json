@@ -141,7 +141,7 @@
     {
       "name": "river",
       "place": "river",
-      "synthetic": false,
+      "synthetic": true,
       "style": "Strata",
       "seed": "00112233445566778899aabbccddeeff",
       "catalogDigest": "8e39392e",
@@ -164,9 +164,9 @@
         "labels": 0,
         "shadows": 0
       },
-      "calls": 8,
-      "triangles": 4513,
-      "geometries": 5,
+      "calls": 23,
+      "triangles": 9577,
+      "geometries": 13,
       "textures": 3
     },
     {
@@ -178,7 +178,7 @@
       "catalogDigest": "8e39392e",
       "cx": -9,
       "cz": -26,
-      "yaw": 0.52,
+      "yaw": -1.08,
       "pitch": 0.54,
       "distance": 12,
       "lighting": "Day",
@@ -367,7 +367,7 @@
       "catalogDigest": "8e39392e",
       "cx": -9,
       "cz": -26,
-      "yaw": 0.52,
+      "yaw": -1.08,
       "pitch": 0.54,
       "distance": 12,
       "lighting": "Day",
@@ -401,7 +401,7 @@
       "cz": -52,
       "yaw": 0.52,
       "pitch": 0.54,
-      "distance": 12,
+      "distance": 15,
       "lighting": "Dusk",
       "lod": 0,
       "templates": [
@@ -455,10 +455,10 @@
       "geometries": 4,
       "textures": 3,
       "elapsedMs": 1400,
-      "frames": 39,
+      "frames": 41,
       "p50": 33.30000000000018,
-      "p95": 66.70000000000027,
-      "p99": 83.29999999999973
+      "p95": 66.69999999999982,
+      "p99": 100
     },
     {
       "place": "plaza",
@@ -487,11 +487,11 @@
       "triangles": 6429,
       "geometries": 4,
       "textures": 3,
-      "elapsedMs": 1433.3,
-      "frames": 35,
-      "p50": 33.40000000000009,
-      "p95": 66.60000000000036,
-      "p99": 116.70000000000005
+      "elapsedMs": 1416.6,
+      "frames": 41,
+      "p50": 33.30000000000018,
+      "p95": 50,
+      "p99": 83.29999999999995
     },
     {
       "place": "plaza",
@@ -520,11 +520,11 @@
       "triangles": 8285,
       "geometries": 4,
       "textures": 3,
-      "elapsedMs": 1416.6000000000001,
-      "frames": 35,
-      "p50": 33.39999999999998,
-      "p95": 83.30000000000018,
-      "p99": 83.40000000000009
+      "elapsedMs": 1433.1999999999998,
+      "frames": 32,
+      "p50": 33.30000000000018,
+      "p95": 100,
+      "p99": 216.5999999999999
     },
     {
       "place": "plaza",
@@ -553,11 +553,11 @@
       "triangles": 11997,
       "geometries": 4,
       "textures": 3,
-      "elapsedMs": 1416.5000000000002,
-      "frames": 33,
-      "p50": 49.90000000000009,
+      "elapsedMs": 1449.8999999999999,
+      "frames": 35,
+      "p50": 33.399999999999864,
       "p95": 83.30000000000018,
-      "p99": 83.40000000000009
+      "p99": 116.60000000000002
     },
     {
       "place": "plaza",
@@ -586,11 +586,11 @@
       "triangles": 28957,
       "geometries": 8,
       "textures": 11,
-      "elapsedMs": 1433.3,
+      "elapsedMs": 1433.3000000000002,
       "frames": 26,
       "p50": 50,
-      "p95": 133.29999999999995,
-      "p99": 166.69999999999993
+      "p95": 116.59999999999991,
+      "p99": 150
     },
     {
       "place": "plaza",
@@ -619,11 +619,11 @@
       "triangles": 43021,
       "geometries": 8,
       "textures": 11,
-      "elapsedMs": 1466.7,
-      "frames": 18,
-      "p50": 83.29999999999995,
-      "p95": 250,
-      "p99": 250
+      "elapsedMs": 1483.2999999999997,
+      "frames": 24,
+      "p50": 50,
+      "p95": 116.70000000000005,
+      "p99": 116.70000000000005
     }
   ]
 }

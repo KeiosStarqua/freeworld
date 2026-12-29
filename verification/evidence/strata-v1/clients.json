@@ -4,66 +4,66 @@
   "results": [
     {
       "count": 2,
-      "root": "511ba4999acb76a884d7e32cbbddf95505753835a976f0f531361f8fbfe07be9",
+      "root": "c173f4b991f16227a1f79c7917046b18d5547a04ad12075ba93eac1dfa77d1ad",
       "sessions": 2,
       "errors": 0,
       "notified": 2,
-      "updateP95": 6.180320999999822,
+      "updateP95": 4.553038000000015,
       "bytes": 1204,
-      "ms": 510.72092900000007
+      "ms": 347.96080600000005
     },
     {
       "count": 8,
-      "root": "a4f657ca12193a60474fa5db9133c686d978bbc53219df60b2a621731d205f7a",
+      "root": "d302f3df448c3bd321309a6518735afc54cd5fcd1a9902b5d9f85c7f5afa48ba",
       "sessions": 8,
       "errors": 0,
       "notified": 8,
-      "updateP95": 55.23649899999964,
+      "updateP95": 47.45025199999964,
       "bytes": 4227,
-      "ms": 2128.3445889999994
+      "ms": 1532.889757
     },
     {
       "count": 16,
-      "root": "f56cb3dc12b26a013d4b1660bc1a4049a385fe4bd1da6e47c6c32023e462af4a",
+      "root": "c20b1e919af22ea9ffae316e97e0cffe744379baa938373ee7dbf8c9aac5cc14",
       "sessions": 16,
       "errors": 0,
       "notified": 16,
-      "updateP95": 56.06795299999976,
+      "updateP95": 51.36326999999983,
       "bytes": 7275,
-      "ms": 2709.349096
+      "ms": 2072.5605020000003
     },
     {
       "count": 32,
-      "root": "ddc6a41d2bff8489840b9c648d225757984cf0171c3205133ab335f0ab10e292",
+      "root": "fb99aa275fc78e6f9c63eabdafd590da150ebb80dfbbd1086efacfa615ef01e2",
       "sessions": 32,
       "errors": 0,
       "notified": 32,
-      "updateP95": 151.44766600000003,
+      "updateP95": 96.12799599999926,
       "bytes": 14564,
-      "ms": 4274.01417
+      "ms": 3954.595155
     },
     {
       "count": 64,
-      "root": "238bbd79d59535963235ed9e2ae7825f8811d308c1faabd5eee294d187d1df05",
+      "root": "7d1292f67f0ac34ceadfd1a0b691579bfe156cd2fc42697368e3cd3fc0b50792",
       "sessions": 64,
       "errors": 0,
       "notified": 64,
-      "updateP95": 423.53928799999994,
+      "updateP95": 400.98912500000006,
       "bytes": 29156,
-      "ms": 17101.51831
+      "ms": 11913.351004
     },
     {
       "count": 100,
-      "root": "797d249a51041336a5cdad74b02c80a160a10bdd7bb4b05572846ba24633a880",
+      "root": "0079717b928e2cc56eab01e2e5a3fa50a969c73e909360ac32c26feb0c14d03e",
       "sessions": 100,
       "errors": 0,
       "notified": 100,
-      "updateP95": 1009.9739550000013,
+      "updateP95": 1001.2898310000019,
       "bytes": 41400,
-      "ms": 41287.687085000005
+      "ms": 34176.940236
     }
   ],
-  "errors": 0,
+  "errors": 1,
   "base": [
     "33ce585c3ee2d8aa1d0df1de7d658fd748c75c3f25db468407f98ed02a9fcc54"
   ]

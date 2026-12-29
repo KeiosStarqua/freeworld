@@ -1,0 +1,1481 @@
+$ tsc -p tsconfig.json && tsc -p tsconfig.node.json
+$ depcruise packages apps --config .dependency-cruiser.cjs --output-type err-long
+
+  warn cross-package-public-api: packages/world-client/src/sync/verify.ts → packages/freenet-client/src/packet.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/sync/presence.ts → packages/freenet-client/src/packet.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/sync/outbox.ts → packages/freenet-client/src/packet.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/sync/map-import.ts → packages/freenet-client/src/packet.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/sync/index.ts → packages/freenet-client/src/transport.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/sync/index.ts → packages/freenet-client/src/packet.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/sync/index.ts → packages/freenet-client/src/batch.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/store.ts → packages/wasm-bindings/src/core.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/store.ts → packages/identity/src/passport.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/store.ts → packages/freenet-client/src/transport.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/store.ts → packages/freenet-client/src/packet.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/store.ts → packages/freenet-client/src/network.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/world-client/src/store.ts → packages/freenet-client/src/batch.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/chat-client/src/world.ts → packages/freenet-client/src/transport.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/chat-client/src/world.ts → packages/freenet-client/src/packet.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/chat-client/src/world.ts → packages/freenet-client/src/batch.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/chat-client/src/report.ts → packages/safety/src/report.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/chat-client/src/message.ts → packages/safety/src/text.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+  warn cross-package-public-api: packages/chat-client/src/message.ts → packages/freenet-client/src/packet.ts
+    Packages import other packages only through their public entry
+    (@freeworld/* or <pkg>/src/index.ts). TODO: flip to error once deep imports
+    are removed.
+
+
+x 19 dependency violations (0 errors, 19 warnings). 194 modules, 496 dependencies cruised.
+
+$ node scripts/art/validate.ts
+{
+  "catalog": "8e39392e",
+  "source": 31051,
+  "gzip": 4420,
+  "models": [
+    {
+      "semantic": "hall",
+      "root": "hall",
+      "lod": 0,
+      "growth": 0,
+      "parts": 16,
+      "triangles": 324,
+      "bytes": 26352
+    },
+    {
+      "semantic": "hall",
+      "root": "hall",
+      "lod": 1,
+      "growth": 0,
+      "parts": 12,
+      "triangles": 148,
+      "bytes": 11472
+    },
+    {
+      "semantic": "hall",
+      "root": "hall",
+      "lod": 2,
+      "growth": 0,
+      "parts": 6,
+      "triangles": 76,
+      "bytes": 5856
+    },
+    {
+      "semantic": "hut",
+      "root": "ridge",
+      "lod": 0,
+      "growth": 0,
+      "parts": 14,
+      "triangles": 292,
+      "bytes": 24000
+    },
+    {
+      "semantic": "hut",
+      "root": "ridge",
+      "lod": 1,
+      "growth": 0,
+      "parts": 10,
+      "triangles": 116,
+      "bytes": 9120
+    },
+    {
+      "semantic": "hut",
+      "root": "ridge",
+      "lod": 2,
+      "growth": 0,
+      "parts": 4,
+      "triangles": 44,
+      "bytes": 3504
+    },
+    {
+      "semantic": "hut",
+      "root": "loft",
+      "lod": 0,
+      "growth": 0,
+      "parts": 15,
+      "triangles": 300,
+      "bytes": 24696
+    },
+    {
+      "semantic": "hut",
+      "root": "loft",
+      "lod": 1,
+      "growth": 0,
+      "parts": 11,
+      "triangles": 124,
+      "bytes": 9816
+    },
+    {
+      "semantic": "hut",
+      "root": "loft",
+      "lod": 2,
+      "growth": 0,
+      "parts": 4,
+      "triangles": 44,
+      "bytes": 3504
+    },
+    {
+      "semantic": "hut",
+      "root": "hearth",
+      "lod": 0,
+      "growth": 0,
+      "parts": 16,
+      "triangles": 348,
+      "bytes": 28656
+    },
+    {
+      "semantic": "hut",
+      "root": "hearth",
+      "lod": 1,
+      "growth": 0,
+      "parts": 12,
+      "triangles": 140,
+      "bytes": 10992
+    },
+    {
+      "semantic": "hut",
+      "root": "hearth",
+      "lod": 2,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 56,
+      "bytes": 4440
+    },
+    {
+      "semantic": "mill",
+      "root": "mill",
+      "lod": 0,
+      "growth": 0,
+      "parts": 12,
+      "triangles": 166,
+      "bytes": 12660
+    },
+    {
+      "semantic": "mill",
+      "root": "mill",
+      "lod": 1,
+      "growth": 0,
+      "parts": 12,
+      "triangles": 166,
+      "bytes": 12660
+    },
+    {
+      "semantic": "mill",
+      "root": "mill",
+      "lod": 2,
+      "growth": 0,
+      "parts": 11,
+      "triangles": 146,
+      "bytes": 11244
+    },
+    {
+      "semantic": "well",
+      "root": "well",
+      "lod": 0,
+      "growth": 0,
+      "parts": 11,
+      "triangles": 336,
+      "bytes": 27720
+    },
+    {
+      "semantic": "well",
+      "root": "well",
+      "lod": 1,
+      "growth": 0,
+      "parts": 11,
+      "triangles": 144,
+      "bytes": 11016
+    },
+    {
+      "semantic": "well",
+      "root": "well",
+      "lod": 2,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 72,
+      "bytes": 5400
+    },
+    {
+      "semantic": "pine",
+      "root": "spire",
+      "lod": 0,
+      "growth": 0,
+      "parts": 6,
+      "triangles": 80,
+      "bytes": 6528
+    },
+    {
+      "semantic": "pine",
+      "root": "spire",
+      "lod": 1,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 70,
+      "bytes": 5604
+    },
+    {
+      "semantic": "pine",
+      "root": "spire",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 40,
+      "bytes": 3264
+    },
+    {
+      "semantic": "pine",
+      "root": "spruce",
+      "lod": 0,
+      "growth": 0,
+      "parts": 6,
+      "triangles": 80,
+      "bytes": 6528
+    },
+    {
+      "semantic": "pine",
+      "root": "spruce",
+      "lod": 1,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 70,
+      "bytes": 5604
+    },
+    {
+      "semantic": "pine",
+      "root": "spruce",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 40,
+      "bytes": 3264
+    },
+    {
+      "semantic": "pine",
+      "root": "fir",
+      "lod": 0,
+      "growth": 0,
+      "parts": 6,
+      "triangles": 80,
+      "bytes": 6528
+    },
+    {
+      "semantic": "pine",
+      "root": "fir",
+      "lod": 1,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 70,
+      "bytes": 5604
+    },
+    {
+      "semantic": "pine",
+      "root": "fir",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 40,
+      "bytes": 3264
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "elm",
+      "lod": 0,
+      "growth": 0,
+      "parts": 8,
+      "triangles": 160,
+      "bytes": 11904
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "elm",
+      "lod": 1,
+      "growth": 0,
+      "parts": 7,
+      "triangles": 140,
+      "bytes": 10344
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "elm",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 60,
+      "bytes": 4536
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "willow",
+      "lod": 0,
+      "growth": 0,
+      "parts": 11,
+      "triangles": 220,
+      "bytes": 15864
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "willow",
+      "lod": 1,
+      "growth": 0,
+      "parts": 11,
+      "triangles": 220,
+      "bytes": 15864
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "willow",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 60,
+      "bytes": 4536
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "oak",
+      "lod": 0,
+      "growth": 0,
+      "parts": 8,
+      "triangles": 160,
+      "bytes": 11904
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "oak",
+      "lod": 1,
+      "growth": 0,
+      "parts": 7,
+      "triangles": 140,
+      "bytes": 10344
+    },
+    {
+      "semantic": "broadleaf",
+      "root": "oak",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 60,
+      "bytes": 4536
+    },
+    {
+      "semantic": "cactus",
+      "root": "cactus",
+      "lod": 0,
+      "growth": 0,
+      "parts": 6,
+      "triangles": 122,
+      "bytes": 8940
+    },
+    {
+      "semantic": "cactus",
+      "root": "cactus",
+      "lod": 1,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 100,
+      "bytes": 7080
+    },
+    {
+      "semantic": "cactus",
+      "root": "cactus",
+      "lod": 2,
+      "growth": 0,
+      "parts": 1,
+      "triangles": 20,
+      "bytes": 1416
+    },
+    {
+      "semantic": "rock",
+      "root": "slate",
+      "lod": 0,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 40,
+      "bytes": 3120
+    },
+    {
+      "semantic": "rock",
+      "root": "slate",
+      "lod": 1,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 40,
+      "bytes": 3120
+    },
+    {
+      "semantic": "rock",
+      "root": "slate",
+      "lod": 2,
+      "growth": 0,
+      "parts": 1,
+      "triangles": 20,
+      "bytes": 1560
+    },
+    {
+      "semantic": "rock",
+      "root": "split",
+      "lod": 0,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 40,
+      "bytes": 3120
+    },
+    {
+      "semantic": "rock",
+      "root": "split",
+      "lod": 1,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 40,
+      "bytes": 3120
+    },
+    {
+      "semantic": "rock",
+      "root": "split",
+      "lod": 2,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 40,
+      "bytes": 3120
+    },
+    {
+      "semantic": "rock",
+      "root": "spine",
+      "lod": 0,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 40,
+      "bytes": 3120
+    },
+    {
+      "semantic": "rock",
+      "root": "spine",
+      "lod": 1,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 40,
+      "bytes": 3120
+    },
+    {
+      "semantic": "rock",
+      "root": "spine",
+      "lod": 2,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 40,
+      "bytes": 3120
+    },
+    {
+      "semantic": "reed",
+      "root": "reed",
+      "lod": 0,
+      "growth": 0,
+      "parts": 12,
+      "triangles": 144,
+      "bytes": 11232
+    },
+    {
+      "semantic": "reed",
+      "root": "reed",
+      "lod": 1,
+      "growth": 0,
+      "parts": 11,
+      "triangles": 140,
+      "bytes": 10776
+    },
+    {
+      "semantic": "reed",
+      "root": "reed",
+      "lod": 2,
+      "growth": 0,
+      "parts": 8,
+      "triangles": 80,
+      "bytes": 6528
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 0,
+      "growth": 0,
+      "parts": 12,
+      "triangles": 336,
+      "bytes": 26784
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 1,
+      "growth": 0,
+      "parts": 11,
+      "triangles": 188,
+      "bytes": 14088
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 2,
+      "growth": 0,
+      "parts": 4,
+      "triangles": 72,
+      "bytes": 5472
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 0,
+      "growth": 1,
+      "parts": 12,
+      "triangles": 336,
+      "bytes": 26784
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 1,
+      "growth": 1,
+      "parts": 11,
+      "triangles": 188,
+      "bytes": 14088
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 2,
+      "growth": 1,
+      "parts": 4,
+      "triangles": 72,
+      "bytes": 5472
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 0,
+      "growth": 2,
+      "parts": 12,
+      "triangles": 336,
+      "bytes": 26784
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 1,
+      "growth": 2,
+      "parts": 11,
+      "triangles": 188,
+      "bytes": 14088
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 2,
+      "growth": 2,
+      "parts": 4,
+      "triangles": 72,
+      "bytes": 5472
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 0,
+      "growth": 3,
+      "parts": 12,
+      "triangles": 336,
+      "bytes": 26784
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 1,
+      "growth": 3,
+      "parts": 11,
+      "triangles": 188,
+      "bytes": 14088
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 2,
+      "growth": 3,
+      "parts": 4,
+      "triangles": 72,
+      "bytes": 5472
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 0,
+      "growth": 4,
+      "parts": 12,
+      "triangles": 336,
+      "bytes": 26784
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 1,
+      "growth": 4,
+      "parts": 11,
+      "triangles": 188,
+      "bytes": 14088
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 2,
+      "growth": 4,
+      "parts": 4,
+      "triangles": 72,
+      "bytes": 5472
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 0,
+      "growth": 5,
+      "parts": 12,
+      "triangles": 336,
+      "bytes": 26784
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 1,
+      "growth": 5,
+      "parts": 11,
+      "triangles": 188,
+      "bytes": 14088
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 2,
+      "growth": 5,
+      "parts": 4,
+      "triangles": 72,
+      "bytes": 5472
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 0,
+      "growth": 6,
+      "parts": 12,
+      "triangles": 336,
+      "bytes": 26784
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 1,
+      "growth": 6,
+      "parts": 11,
+      "triangles": 188,
+      "bytes": 14088
+    },
+    {
+      "semantic": "grove",
+      "root": "grove",
+      "lod": 2,
+      "growth": 6,
+      "parts": 4,
+      "triangles": 72,
+      "bytes": 5472
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 0,
+      "growth": 0,
+      "parts": 13,
+      "triangles": 212,
+      "bytes": 18984
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 1,
+      "growth": 0,
+      "parts": 13,
+      "triangles": 84,
+      "bytes": 7848
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 2,
+      "growth": 0,
+      "parts": 10,
+      "triangles": 48,
+      "bytes": 5040
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 0,
+      "growth": 1,
+      "parts": 22,
+      "triangles": 248,
+      "bytes": 23088
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 1,
+      "growth": 1,
+      "parts": 22,
+      "triangles": 120,
+      "bytes": 11952
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 2,
+      "growth": 1,
+      "parts": 19,
+      "triangles": 84,
+      "bytes": 9144
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 0,
+      "growth": 2,
+      "parts": 22,
+      "triangles": 410,
+      "bytes": 35724
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 1,
+      "growth": 2,
+      "parts": 22,
+      "triangles": 282,
+      "bytes": 24588
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 2,
+      "growth": 2,
+      "parts": 19,
+      "triangles": 246,
+      "bytes": 21780
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 0,
+      "growth": 3,
+      "parts": 22,
+      "triangles": 410,
+      "bytes": 35724
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 1,
+      "growth": 3,
+      "parts": 22,
+      "triangles": 282,
+      "bytes": 24588
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 2,
+      "growth": 3,
+      "parts": 19,
+      "triangles": 246,
+      "bytes": 21780
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 0,
+      "growth": 4,
+      "parts": 22,
+      "triangles": 410,
+      "bytes": 35724
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 1,
+      "growth": 4,
+      "parts": 22,
+      "triangles": 282,
+      "bytes": 24588
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 2,
+      "growth": 4,
+      "parts": 19,
+      "triangles": 246,
+      "bytes": 21780
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 0,
+      "growth": 5,
+      "parts": 22,
+      "triangles": 410,
+      "bytes": 35724
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 1,
+      "growth": 5,
+      "parts": 22,
+      "triangles": 282,
+      "bytes": 24588
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 2,
+      "growth": 5,
+      "parts": 19,
+      "triangles": 246,
+      "bytes": 21780
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 0,
+      "growth": 6,
+      "parts": 22,
+      "triangles": 410,
+      "bytes": 35724
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 1,
+      "growth": 6,
+      "parts": 22,
+      "triangles": 282,
+      "bytes": 24588
+    },
+    {
+      "semantic": "farm",
+      "root": "farm",
+      "lod": 2,
+      "growth": 6,
+      "parts": 19,
+      "triangles": 246,
+      "bytes": 21780
+    },
+    {
+      "semantic": "bridge",
+      "root": "bridge",
+      "lod": 0,
+      "growth": 0,
+      "parts": 7,
+      "triangles": 244,
+      "bytes": 20472
+    },
+    {
+      "semantic": "bridge",
+      "root": "bridge",
+      "lod": 1,
+      "growth": 0,
+      "parts": 7,
+      "triangles": 84,
+      "bytes": 6552
+    },
+    {
+      "semantic": "bridge",
+      "root": "bridge",
+      "lod": 2,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 60,
+      "bytes": 4680
+    },
+    {
+      "semantic": "portal",
+      "root": "portal",
+      "lod": 0,
+      "growth": 0,
+      "parts": 9,
+      "triangles": 224,
+      "bytes": 18624
+    },
+    {
+      "semantic": "portal",
+      "root": "portal",
+      "lod": 1,
+      "growth": 0,
+      "parts": 9,
+      "triangles": 128,
+      "bytes": 10272
+    },
+    {
+      "semantic": "portal",
+      "root": "portal",
+      "lod": 2,
+      "growth": 0,
+      "parts": 7,
+      "triangles": 104,
+      "bytes": 8400
+    },
+    {
+      "semantic": "beacon",
+      "root": "beacon",
+      "lod": 0,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 52,
+      "bytes": 4200
+    },
+    {
+      "semantic": "beacon",
+      "root": "beacon",
+      "lod": 1,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 52,
+      "bytes": 4200
+    },
+    {
+      "semantic": "beacon",
+      "root": "beacon",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 52,
+      "bytes": 4200
+    },
+    {
+      "semantic": "fence",
+      "root": "fence",
+      "lod": 0,
+      "growth": 0,
+      "parts": 4,
+      "triangles": 112,
+      "bytes": 9312
+    },
+    {
+      "semantic": "fence",
+      "root": "fence",
+      "lod": 1,
+      "growth": 0,
+      "parts": 4,
+      "triangles": 48,
+      "bytes": 3744
+    },
+    {
+      "semantic": "fence",
+      "root": "fence",
+      "lod": 2,
+      "growth": 0,
+      "parts": 4,
+      "triangles": 48,
+      "bytes": 3744
+    },
+    {
+      "semantic": "path",
+      "root": "path",
+      "lod": 0,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 132,
+      "bytes": 11160
+    },
+    {
+      "semantic": "path",
+      "root": "path",
+      "lod": 1,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 36,
+      "bytes": 2808
+    },
+    {
+      "semantic": "path",
+      "root": "path",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 36,
+      "bytes": 2808
+    },
+    {
+      "semantic": "tent",
+      "root": "tent",
+      "lod": 0,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 16,
+      "bytes": 1392
+    },
+    {
+      "semantic": "tent",
+      "root": "tent",
+      "lod": 1,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 16,
+      "bytes": 1392
+    },
+    {
+      "semantic": "tent",
+      "root": "tent",
+      "lod": 2,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 16,
+      "bytes": 1392
+    },
+    {
+      "semantic": "jade",
+      "root": "jade",
+      "lod": 0,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 66,
+      "bytes": 5580
+    },
+    {
+      "semantic": "jade",
+      "root": "jade",
+      "lod": 1,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 34,
+      "bytes": 2796
+    },
+    {
+      "semantic": "jade",
+      "root": "jade",
+      "lod": 2,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 34,
+      "bytes": 2796
+    },
+    {
+      "semantic": "sun",
+      "root": "sun",
+      "lod": 0,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 84,
+      "bytes": 6552
+    },
+    {
+      "semantic": "sun",
+      "root": "sun",
+      "lod": 1,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 52,
+      "bytes": 3768
+    },
+    {
+      "semantic": "sun",
+      "root": "sun",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 52,
+      "bytes": 3768
+    },
+    {
+      "semantic": "tide",
+      "root": "tide",
+      "lod": 0,
+      "growth": 0,
+      "parts": 9,
+      "triangles": 396,
+      "bytes": 33480
+    },
+    {
+      "semantic": "tide",
+      "root": "tide",
+      "lod": 1,
+      "growth": 0,
+      "parts": 9,
+      "triangles": 108,
+      "bytes": 8424
+    },
+    {
+      "semantic": "tide",
+      "root": "tide",
+      "lod": 2,
+      "growth": 0,
+      "parts": 9,
+      "triangles": 108,
+      "bytes": 8424
+    },
+    {
+      "semantic": "rose",
+      "root": "rose",
+      "lod": 0,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 84,
+      "bytes": 6696
+    },
+    {
+      "semantic": "rose",
+      "root": "rose",
+      "lod": 1,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 52,
+      "bytes": 3912
+    },
+    {
+      "semantic": "rose",
+      "root": "rose",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 52,
+      "bytes": 3912
+    },
+    {
+      "semantic": "flame",
+      "root": "flame",
+      "lod": 0,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 86,
+      "bytes": 6996
+    },
+    {
+      "semantic": "flame",
+      "root": "flame",
+      "lod": 1,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 54,
+      "bytes": 4212
+    },
+    {
+      "semantic": "flame",
+      "root": "flame",
+      "lod": 2,
+      "growth": 0,
+      "parts": 3,
+      "triangles": 54,
+      "bytes": 4212
+    },
+    {
+      "semantic": "cairn",
+      "root": "cairn",
+      "lod": 0,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 124,
+      "bytes": 9960
+    },
+    {
+      "semantic": "cairn",
+      "root": "cairn",
+      "lod": 1,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 92,
+      "bytes": 7176
+    },
+    {
+      "semantic": "cairn",
+      "root": "cairn",
+      "lod": 2,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 92,
+      "bytes": 7176
+    },
+    {
+      "semantic": "unknown",
+      "root": "unknown",
+      "lod": 0,
+      "growth": 0,
+      "parts": 1,
+      "triangles": 20,
+      "bytes": 1416
+    },
+    {
+      "semantic": "unknown",
+      "root": "unknown",
+      "lod": 1,
+      "growth": 0,
+      "parts": 1,
+      "triangles": 20,
+      "bytes": 1416
+    },
+    {
+      "semantic": "unknown",
+      "root": "unknown",
+      "lod": 2,
+      "growth": 0,
+      "parts": 1,
+      "triangles": 20,
+      "bytes": 1416
+    },
+    {
+      "semantic": "grass",
+      "root": "grass",
+      "lod": 0,
+      "growth": 0,
+      "parts": 6,
+      "triangles": 24,
+      "bytes": 2736
+    },
+    {
+      "semantic": "grass",
+      "root": "grass",
+      "lod": 1,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 20,
+      "bytes": 2280
+    },
+    {
+      "semantic": "grass",
+      "root": "grass",
+      "lod": 2,
+      "growth": 0,
+      "parts": 5,
+      "triangles": 20,
+      "bytes": 2280
+    },
+    {
+      "semantic": "ore",
+      "root": "ore",
+      "lod": 0,
+      "growth": 0,
+      "parts": 4,
+      "triangles": 84,
+      "bytes": 6840
+    },
+    {
+      "semantic": "ore",
+      "root": "ore",
+      "lod": 1,
+      "growth": 0,
+      "parts": 4,
+      "triangles": 84,
+      "bytes": 6840
+    },
+    {
+      "semantic": "ore",
+      "root": "ore",
+      "lod": 2,
+      "growth": 0,
+      "parts": 2,
+      "triangles": 42,
+      "bytes": 3420
+    }
+  ]
+}
+✔ listener registry removes every listener once (1.439385ms)
+✔ renderer dispose releases loop, listeners, GPU resources and is idempotent (0.372245ms)
+✔ renderer public factory is exported and validates its host (0.434453ms)
+✔ chunk math uses floor((tile + 72) / 16) (2.320713ms)
+✔ chunk distance is distance to the chunk tile bounds (0.174761ms)
+✔ chunk invalidation is one chunk interior and only seam neighbors at edges (0.332299ms)
+✔ world diff reports changed tile IDs and stable revisions, not JSON collections (0.791248ms)
+✔ instance index swap-delete updates the moved entry lookup (0.312632ms)
+✔ LOD thresholds and 2-tile hysteresis (0.185932ms)
+✔ quality governor drops after two over-budget windows and waits 5 s (0.500397ms)
+✔ quality governor raises once after 5 sub-75% windows and respects manual override (0.698142ms)
+✔ quality levels decrease shadow resolution, then DPR, then foliage (0.201361ms)
+✔ slice scheduler yields at 4 ms and respects priority and budget stop (0.71863ms)
+✔ resource tracker releases and disposes each resource once (0.249552ms)
+✔ frame stats use nearest-rank percentiles and a ring buffer (0.281273ms)
+✔ accessibility keymap remaps keys, persists, and checks motion/touch targets (0.814602ms)
+✔ art Batch and chunk renderer reuse buffers and dispose on removal (4.08822ms)
+✔ scene integration uses chunk diffing, 4 ms slices and context-loss recovery (1.384822ms)
+✔ overhead nameplates bound player labels and attach to avatars (0.58617ms)
+✔ art helpers keep existing public API (2.879923ms)
+✔ ART-02 named streams, UTF-8 lengths, catalog and normalized expansion stay deterministic (4.947948ms)
+✔ ART-01 every face survives baking and mirrors preserve outward normals (46.897792ms)
+✔ ART-03 reject malformed, cyclic and oversized recipes including unused branches (22.484329ms)
+✔ ART-04/05/06 cover all semantic IDs, stage changes, bounded variants and pooled ownership (29.84201ms)
+✔ ACT-01 rejects malformed, duplicate and out-of-bounds inputs, culls behind camera (12.072417ms)
+✔ ACT-02 packs all 100 travelers in six bounded batches with stable identity and shadow cap (8.786666ms)
+✔ ACT-02 interpolates on terrain, snaps teleports, resets across realms and picks moving instances (8.241564ms)
+✔ local traveler keeps walk contract, opposing gait and ground anchor (3.151778ms)
+✔ ACT-02 applies a two-tile LOD hysteresis and skips unchanged GPU uploads (3.266314ms)
+✔ ACT-02 bounds dense crowds by nearest distance then ID, preserving reduced-motion pose (4.335638ms)
+✔ STR-01 worker reply from previous generation cannot replace a newer surface (3.167497ms)
+✔ STR-02 missing worker falls back to canonical data, queue coalesces and prioritizes nearby jobs (8.898387ms)
+✔ STR-03/COMP-01 verified Gather removes only its instance bucket, rollback restores, canonical replay stays identical (124.600587ms)
+✔ GEO-01 floor ownership on either side of the origin (0.982931ms)
+✔ GEO-03/05 10000 positions on canonical triangles, steep spans and exact band heights (15.865148ms)
+✔ GEO-04/06 edited east, south and diagonal owner samples stitch across all LOD pairs (47.997254ms)
+✔ GEO-07 canonical water clips below hills, preserves dry cells and meets at negative chunk edges (0.823809ms)
+✔ GEO-08 cover is bounded, deterministic and absent over water or occupied lots. Only land picks (15.478986ms)
+✔ GEO-09 gallery preview floors negatives, keeps wet vertices and seams, never mutates source (0.466343ms)
+✔ surface rejects invalid dimensions, coordinates, heights, materials and malformed entities (0.796968ms)
+✔ GEO-08 player occupancy masks are reversible without rebuilding terrain (6.739009ms)
+✔ GEO-07 shoreline corners are emitted once across all 81 submerged, dry and equal combinations (2.185468ms)
+✔ terrain is stable per seed, differs across seeds and contains all resources (55.396202ms)
+✔ resource, crafting, hut and owner-only removal (13.448632ms)
+✔ water, harvest and reuse a field without a wall clock (7.195703ms)
+✔ territory, membership, field notes and changes to the law (13.501492ms)
+✔ escrow, refunds, two offline buyers and reordered duplicates (11.136364ms)
+✔ world creation, portal, shared inventory, custom yield and return (6.751072ms)
+✔ community items require a bounded recipe and can be crafted, traded and placed (7.109511ms)
+✔ reject wrong atlas, altered signatures, spoofed authors and invalid commands (5.702085ms)
+✔ a missing ancestor can arrive later and presence remains independent (4.476705ms)
+✔ traveler file round trip and incorrect password (269.801325ms)
+✔ atlas parameters change the contract rules and reject an invalid profile (2.413339ms)
+✔ runtime boots headless solo, exposes store/selectors and disposes cleanly (50.585093ms)
+✔ runtime commands validate reach, safety prefs, locale and notices (15.893361ms)
+✔ dismissCorrection clears queued corrections through the runtime store (20.125583ms)
+✔ runtime opens panels, starts local encounter preview and keeps chat device snapshot (15.712318ms)
+✔ default ws1 session uses shared default world and stream renderer (203.331759ms)
+✔ legacy v1 fallback warns that it is unmaintained and can return to ws1 (64.250786ms)
+✔ different traveler identities boot into the same default world (36.022892ms)
+✔ adapter buy checks listing existence before calling store and reports localized reason (2.265219ms)
+✔ adapter blocks spending while identity is unconfirmed (0.373427ms)
+✔ adapter retry requires explicit consent and announces unsent actions (0.358369ms)
+✔ adapter map export sanitizes and import preview needs explicit confirmation (1.344926ms)
+✔ corrections compare old/new outcomes by ID and never repeat purchases (2.010497ms)
+✔ inventory projection separates predicted counts from confirmed availability (1.628854ms)
+✔ buy button disables as soon as its listing disappears; selection uses stable IDs (0.618231ms)
+✔ P07 visibility hides listing titles but preserves settlementRef for cancel (0.574487ms)
+✔ starter goal has three reachable steps that advance with inventory and home (1.795941ms)
+✔ next goal choice accepts farming, trading, blueprint and ruin only (0.182596ms)
+✔ FW-041: depleted spawn yields nearest reachable alternative or renewable starter activity (52.677875ms)
+✔ journey machine requires profile selection and confirmation before spending (0.927877ms)
+✔ identity gate requires explicit restored identity confirmation and resets on profile change (0.32749ms)
+✔ stale click targets are cancelled after teleport and profile reset clears scoped UI (0.805906ms)
+✔ action adapter enforces spend consent and cancels stale selection tokens (1.258163ms)
+✔ English and Vietnamese string tables stay in lockstep with no raw machine codes in UI copy (1.65828ms)
+✔ errors translate through stable machine codes independent of locale (0.313524ms)
+✔ P11 level thresholds and quest projection match registry content (16.120191ms)
+✔ P10 encounter preview runs a local turn and a peaceful route without durable effects (4.774689ms)
+✔ HTML/CSS surface carries P12/P13 accessibility hooks and preserves v1 selectors (2.049911ms)
+✔ main wires P04/P07/P12/P13 integrations through the single action adapter (0.940791ms)
+✔ params and record encodings match Rust golden vectors (10.593256ms)
+✔ Rust states/summaries/deltas match TS merge and delta (4.803775ms)
+✔ head, manifest, entity and epoch fixtures round-trip and verify (4.815457ms)
+✔ params kind 6 (game) encodes exactly and round-trips (2.19746ms)
+✔ gameDomain matches the legacy v1 ws1 domain prefix (0.281894ms)
+✔ base58Encode and contractKeyBase58 match documented vectors (0.815394ms)
+✔ deriveWorldForIdentity is deterministic and returns fixed-shape world params (0.797691ms)
+✔ defaultWorld is a deterministic fixed-shape shared world (0.435595ms)
+✔ resolveWorld shares one world across identities when identity worlds are disabled (0.492583ms)
+✔ WASM generator matches its golden vectors and is deterministic (648.542036ms)
+✔ negative-coordinate chunks share halo vertices and beyond-old-map chunks work (639.229545ms)
+✔ streamed chunk builds 33x33 terrain mesh and instanced entities from generated data (191.010401ms)
+✔ all nine streamed templates use shared multicolor geometry and deduplicate IDs (5.037057ms)
+✔ ground cover follows its terrain into negative chunks and skips water (1.573489ms)
+✔ tileToChunk and chunkLocal handle negative coordinates (1.727921ms)
+✔ chunkWindow is a square 5x5 window with nearest chunk first (0.614212ms)
+✔ sampleHeightAt reads halo heights from negative chunks (0.35914ms)
+✔ streamer caches base chunks, resolves overrides and reset markers (155.932618ms)
+✔ openWorldCache keeps verified chunks in session memory without IndexedDB (113.527922ms)
+✔ syncTerrainShard PUTs missing shard, reconciles with max register and validates remote (118.926012ms)
+ℹ tests 101
+ℹ suites 0
+ℹ pass 101
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7141.035378
+$ node scripts/art/preview.ts --fixtures
+http://127.0.0.1:41829/
+forest [ 6, 5 ]
+original [ 6, 5 ]
+town [ 3, 2, 1, 4 ]
+workshop []
+river [ 5 ]
+terraces [ 6, 7 ]
+far [ 6, 5 ]
+meadow [ 6 ]
+beach [ 6, 7 ]
+desert [ 7 ]
+snow [ 5 ]
+cliff [ 6, 7 ]
+settlement [ 6, 1, 2, 3, 4 ]
+1 1 66.69999999999982
+8 8 50
+16 16 100
+32 32 83.30000000000018
+64 64 116.59999999999991
+100 100 116.70000000000005

@@ -8,6 +8,37 @@ Published website identifier: `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` (se
 
 The browser client now uses **World Storage Protocol v1** by default: every traveler shares one fixed default **open** world (the same terrain and the same `world-storage-game` contract, `freeworld/v1/ws1-<world>-e<epoch>`, with an Open trust profile and open signed game log), generated on demand as 32×32 chunks from its 128-bit seed and streamed around the player; your traveler identity only signs your actions. The world remains multi-universe (worlds and realms via portals). Per-identity private-world derivation (`deriveWorldForIdentity`) is kept but disabled behind `IDENTITY_WORLDS_ENABLED = false` for a later publisher decision. The old fixed 145×145 atlas is still reachable from the start chooser via **Use legacy v1 atlas (unmaintained)**; it is kept only for existing worlds and is no longer maintained. World Storage v1 gameplay currently reuses the ported legacy tile rules (see `docs/architecture/world-storage.md` for the remaining WSv1 terrain-economy follow-up).
 
+### Map style: Original and Strata Surface
+
+**Settings → Graphics → Map style** switches this device between **Original**
+(default) and **Strata Surface**, an original look built from the same shared
+world data: contour-shaded terrain with geological bands, clipped rivers and
+shores with depth foam, faceted procedural trees, rocks, buildings and
+resources, a small regional palette per biome, and travelers in three detail
+tiers. **Local lighting** (Day/Dawn/Dusk/Night), **Detail** (Auto or manual
+quality) and **Reset map graphics** live beside it. The Terrain row shows
+pending chunks, locally generated (unconfirmed) terrain, sync errors or a
+paused WebGL context instead of a fake loaded state.
+
+- Everything is **local and cosmetic**: the same chunks, generator, signed
+  actions, saves and Freenet contracts; switching style or detail never moves
+  the traveler, changes a target or reloads chunks from the network. Gameplay
+  height queries stay canonical; Strata interpolates the same visible
+  triangles only for placing visuals.
+- Terrain meshes and chunk generation can run in inlined Web Workers with a
+  main-thread fallback; the single-file and split builds bundle everything
+  with no remote assets.
+- **True geometric terraces are not available in the game.** The isolated
+  gallery preview (`strata-terrace-1`) freezes borders and wet vertices and has
+  no authority over movement or water; a playable terrace profile would need
+  a versioned canonical surface and migration approval (ADR 0013).
+- Performance numbers measured under software SwiftShader are smoke evidence
+  only; full hardware/mobile qualification, human visual review before changing
+  the default, and 100 simultaneous browser clients are not claimed. See
+  `docs/architecture/strata-art-engine.md`,
+  `docs/art/authoring.md`, `docs/runbooks/strata-release.md` and
+  `verification/evidence/strata-v1/README.md`.
+
 ## Play in one minute
 
 Open **artifacts/web/FreeWorld.html** in a recent desktop browser. The single file includes the art, JavaScript and game rules. If file URLs are restricted, run `pnpm start` with Node 24 and open [the local game](http://127.0.0.1:8080/). This is solo mode. Use WebGL 2, WebAssembly and Web Crypto with Ed25519 support. The renderer was tested in Chromium.
@@ -153,6 +184,7 @@ and playable. World Storage v1 adds:
   in-memory chunk cache, streamed chunk resolver, shard sync and binary Freenet node adapter.
 - `packages/renderer-three/src/streamWorld.ts` — 33×33 chunk terrain mesh + instanced
   entity builders for streamed chunks. `streamModels.ts` adds layered pines, broadleaf crowns, flowering cacti and detailed village structures. Grass, flowers, beach pebbles, clouds and sea highlights are generated locally.
+- `packages/renderer-three/src/{terrain,procedural,render}/` — Strata Surface: validated MIT shape catalog and grammar compiler, contour/water/cover buffers, inlined mesh worker queue, entity reconciliation, traveler crowd tiers and lighting presets (`docs/architecture/strata-art-engine.md`).
 
 Status: core MVP implemented and unit-tested (Rust native tests, WASM golden parity,
 TS tests); not yet wired into the web router/game UI and not yet exercised on a live
@@ -163,6 +195,10 @@ pnpm run build:worldgen          # artifacts/wasm/worldgen.wasm
 pnpm run build:world-storage     # five contract WASMs
 pnpm run test:world-storage      # Node tests (codec/generator/renderer/streamer/sync)
 just test-world-crates           # Rust tests via pueue
+pnpm art:validate                # Strata catalog grammar, coverage, bounds and budgets
+pnpm art:preview                 # local Strata gallery (no network/session writes)
+pnpm art:fixtures                # regenerate verification/evidence/strata-v1 fixtures
+pnpm test:e2e                    # 11 Chromium baseline specs (incl. Graphics settings)
 ```
 
 ## Repository layout

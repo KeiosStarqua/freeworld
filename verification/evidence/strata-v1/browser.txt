@@ -1,0 +1,56 @@
+{
+  loadedChunks: 25,
+  failedChunks: 0,
+  requests: 25,
+  droppedChunks: 0,
+  entityChanges: 230,
+  frames: 51,
+  staleLoads: 0,
+  submitted: 36,
+  applied: 32,
+  discarded: 0,
+  workerJobs: 25,
+  workerFailures: 0,
+  prepareMs: 65.39999993145466,
+  maxApplyMs: 24.399999991059303,
+  lastSliceMs: 1.2999999970197678
+} {
+  chunks: 25,
+  buildings: 0,
+  peers: 0,
+  geometries: 49,
+  textures: 4,
+  calls: 177,
+  triangles: 442148,
+  instances: 6087,
+  materials: 298,
+  bufferBytes: 4436632
+}
+{
+  loadedChunks: 25,
+  failedChunks: 0,
+  requests: 25,
+  droppedChunks: 0,
+  entityChanges: 230,
+  frames: 32,
+  staleLoads: 0,
+  submitted: 50,
+  applied: 33,
+  discarded: 0,
+  workerJobs: 0,
+  workerFailures: 0,
+  prepareMs: 60.599999994039536,
+  maxApplyMs: 27,
+  lastSliceMs: 1.9000000059604645
+} {
+  chunks: 25,
+  buildings: 0,
+  peers: 0,
+  geometries: 44,
+  textures: 4,
+  calls: 145,
+  triangles: 373250,
+  instances: 6087,
+  materials: 298,
+  bufferBytes: 4436632
+}

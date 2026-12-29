@@ -28,6 +28,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `lab/` — P14 isolated private multi-node lab (`lab/AGENTS.md`): netns runner, cluster scenario, partition and load harnesses.
 - `restore/` — P09 archive verify/restore/status CLI over the Node snapshot mirror (`restore/AGENTS.md`).
 - `release/` — P16 offline release engineering (`release/AGENTS.md`): clean JS builds, checksums, deterministic manifest, SBOM, verification and gate driver.
+- `art/validate.ts` — validates the Strata catalog, checks Rust template numbers and construction costs, reports per-model triangles/bytes. `art/preview.ts`/`art/gallery.ts` — local dev gallery and fixture capture. `art/browser.ts` — standalone bundle Strata/browser smoke. `art/network.ts` — disposable isolated-node client/update convergence check (only via `scripts/lab/netns.sh`).
 
 ## Local Contracts
 
@@ -37,6 +38,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `freenet/publish.sh --network` deliberately targets a network node on port 7509 and makes the site/atlas publicly discoverable; do not run it unless publication is intended and explicitly approved.
 - Local play uses `FW_PORT` (default 7510) and must never reuse 7509.
 - Release scripts are offline-only: they never publish, call network, or invoke cargo/rustc; `gate-all.sh` exits non-zero for NO-GO.
+- Art scripts never load remote assets or write to contracts: catalog is MIT bundled data; gallery is dev-only; `network.ts` uses only disposable loopback nodes in an isolated namespace and writes sanitized JSON under `verification/evidence/strata-v1/`. Fixtures may be regenerated with `pnpm art:fixtures`; do not hand-edit artifacts.
 
 ## Work Guidance
 
@@ -52,6 +54,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `npm run build:vite` — Vite shell build; two runs must be byte-identical (see `docs/architecture/vite-shell.md`).
 - `bash scripts/freenet/test-node.sh` — local node integration test (requires `freenet`/`fdev` in `.tools/` or PATH).
 - `node scripts/bench/p01.ts --out verification/evidence/P01` — P01 benchmark harness (heavy; pueue).
+- `pnpm art:validate`, `pnpm art:preview`, `pnpm art:fixtures`, `node scripts/art/browser.ts`, `bash scripts/lab/netns.sh node scripts/art/network.ts --clients` — Strata catalog/gallery/browser/network evidence.
 - `bash scripts/bench/node-integration.sh` — bounded local node integration wrapper.
 - `bash scripts/release/build-clean.sh`, `bash scripts/release/verify-release.sh`, `bash scripts/release/gate-all.sh` — P16 offline release checks (builds via pueue; gate expected NO-GO).
 - `scripts/lab/netns.sh node scripts/lab/scenarios.ts` / `load.mjs` — P14 private loopback lab (heavy; pueue; no public network).

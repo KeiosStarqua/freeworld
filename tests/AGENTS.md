@@ -15,14 +15,14 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `perf/` — P01 instrumented engine, stream/presence harness and proposed budgets (`perf/AGENTS.md`).
 - `sync/` — P04 transport/storage/outbox/batching/presence/map/adapter/store tests (`sync/AGENTS.md`).
 - `motion/`, `governance/`, `economy/`, `migrations/`, `encounters/`, `progression/` — P06–P11 JS mirror/client tests and fixtures (`*/AGENTS.md`).
-- `render/` — P12 chunk/LOD/quality/accessibility render tests (`render/AGENTS.md`).
+- `render/` — P12 chunk/LOD/quality/accessibility render tests plus Strata terrain/art/crowd/stream tests (`render/AGENTS.md`).
 - `ui/`, `browser-v2/` — P13 UI surface/projection/machine/economy/goals and FW-040/041 Node traces (`ui/AGENTS.md`, `browser-v2/AGENTS.md`).
 - `runtime/` — headless `@freeworld/game-runtime` boot/store/selectors/commands/ports tests (`runtime/AGENTS.md`).
 - `chat/` — ephemeral chat limits/throttle/escaping/bad-packet/mute-block/store tests, World client fake-socket tests and the live-node script (`chat/AGENTS.md`).
 - `lab/` — P14 offline model tests for shuffled/partitioned v2 batches (`lab/AGENTS.md`).
 - `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
 - `architecture/` — monorepo dependency-boundary checks (`architecture/AGENTS.md`): legacy graph checks plus dependency-cruiser rules.
-- `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract (`e2e/AGENTS.md`).
+- `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract, including local Graphics style/lighting/detail switching (`e2e/AGENTS.md`).
 - `world-storage/` — World Storage v1 codec parity with Rust vectors, generator WASM golden/halo/negative tests, streamed renderer mesh builders and cache/streamer/shard-sync tests (`world-storage/AGENTS.md`).
 - `identity/` — vault crypto unit tests (`vault.test.ts`), live isolated-node vault contract integration (`vault-node.ts`, driven by `scripts/freenet/test-vault-node.sh`) and Freenet website E2E (`vault-website.ts`, driven by `scripts/freenet/test-vault-website.sh`).
 
@@ -47,7 +47,11 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - Full Node suite: `node --test $(find tests -name '*.test.mjs' | sort)` — 190 pass / 0 fail baseline on Node v22.23.4 (P15 remediation; P16 rerun evidence in `verification/evidence/P16/all-node-tests.txt`).
 - `node --test tests/fixtures/reed-landing.test.ts` — P01 fixtures, FW-002 and FW-003 negative control.
 - `tests/runtime/ws1.test.ts` also asserts the shared default world's origin spawn tile `(0,0)` is dry land with trees.
-- `node --test tests/world-storage/*.test.ts` — World Storage v1 tests (8 pass).
+- `tests/render/strata-terrain.test.ts` covers GEO-03/04/05/07/08/09 preview; `strata-art.test.ts` ART-01/02/04/05/06; `strata-crowd.test.ts` ACT-01/02; `strata-stream.test.ts` STR-01/02/03 + COMP-01.
+- `node --test tests/world-storage/*.test.ts` — World Storage v1 tests (17 pass in the Strata verification run).
+- `node --test tests/render/*.test.ts` — P12 + Strata terrain/art/crowd/stream tests.
+- `pnpm art:validate` — Strata catalog coverage/bounds/budgets.
+- `pnpm test:e2e` — 11 Chromium baseline specs (includes Graphics settings switch).
 - `node --test tests/regression/*.test.mjs` — P15 remediation regressions/controls (all pass; 15 tests).
 - `node --test tests/lab/model.test.ts` — P14 offline model suite.
 - `node --test tests/architecture/*.test.mjs` — monorepo boundary graph and dependency-cruiser error-severity checks.

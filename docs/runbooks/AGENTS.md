@@ -4,7 +4,8 @@
 
 Operator, release, rollback/recovery, moderation/incident, migration and player
 runbooks for the FreeWorld 0.2.0-proposed release candidate. Documentation and
-procedures only; no deployment authorization.
+procedures only; deployment authorization comes from root `AGENTS.md` for Keios
+sessions or explicit human approval elsewhere.
 
 ## Ownership
 
@@ -16,13 +17,16 @@ procedures only; no deployment authorization.
 - `migration-recovery.md` — v1 preservation, v2 opt-in migration/archive restore and review rules.
 - `player-guide-vi.md` — Vietnamese player guide (solo, shared Open, saves, privacy, limits).
 - `consent-and-support.md` — consent statement, retained data, support process and change log.
+- `strata-release.md` — Strata Surface release checks, publish/live-verify steps, standing-approval scope, rollback and known limits.
 
 ## Local Contracts
 
 - Never invent an approval, review signoff, pass result or live-run outcome. Unrun
   procedures are marked UNTESTED/BLOCKED; approval references stay blank until supplied.
 - No live publication, real identity, node control exposure, sensitive content or
-  production-save migration is authorized by these runbooks.
+  production-save migration is authorized by these runbooks, except the Keios
+  standing auto-deploy rule in root `AGENTS.md` for a verified visual-only Strata
+  release (see `strata-release.md`).
 - Keep Open as default; Stewarded remains unsupported until P05 exists and is separately enabled.
 - Never promise deletion/revocation of already replicated Open history.
 
