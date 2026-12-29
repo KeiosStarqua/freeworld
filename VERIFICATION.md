@@ -118,3 +118,19 @@ Architectural refactor only (file moves, workspaces, scripts/docs); no gameplay 
 - Hash-router fix: `apps/web/src/app/router.ts` uses `createBrowserHistory` so `#vault=k.<token>` is kept as the vault capability fragment and not parsed as an app route; reloading or opening a vault URL directly renders the game instead of TanStack Router's `Not Found`. Covered by `tests/e2e/baseline.spec.ts` and the direct `#vault` case in `test-vault-website.sh`.
 - Network deploy (2026-12-29): `FW_PORT=7509 bash scripts/freenet/publish.sh --network` republished website `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` with unchanged atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3` and World `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`; manifest and checksums verified before publish. After the `#vault` hash-router fix was added, the website was republished (`version 1798517999`) and the served `/world.js` SHA-256 matched `artifacts/web/world.js` (`0a91c3cd…7042a3`). A live shared-node browser visit was intentionally not run so it would not bind a throwaway delegate identity on Keios's node; the browser flow was verified on the isolated nodes above.
 - UNTESTED: another machine/node (the delegate secret is per node; cross-device recovery remains the encrypted traveler file), public-network publication of a user vault, and migration if either vault wasm is ever changed.
+
+
+## World Storage Protocol v1 core (local, 29 December 2026)
+
+Status: core MVP implemented and unit-tested; no live multi-node Freenet run,
+no web router/UI cutover, public writes disabled.
+
+| Check | Observed result |
+| --- | --- |
+| Rust crates | `cargo test --offline -p freeworld-worldgen -p freeworld-world-protocol` (via pueue): 8 + 9 + 1 golden test pass. Covers floor-div negative coords, deterministic region/cell generation, shared border portals, adjacent-chunk halo equality, entity stable IDs/templates, params/record/epoch round-trips, signature/authorization/value/bounds rejection, max-register merge commutativity/idempotence/associativity, summary/delta parity, immutable epoch. |
+| Native/WASM generator parity | `crates/worldgen/tests/golden.rs` asserts native output equals `tests/fixtures/world-storage/v1/worldgen-golden.json` generated from `artifacts/wasm/worldgen.wasm` (`scripts/build/world-storage-fixtures.ts`, ~100 ms/chunk debug-checked; fixture includes macro samples, region digest, `(0,0)`, `(-1,-1)` and `(32767,-32768)` chunks). |
+| Rust/TS codec parity | `crates/world-protocol/examples/vectors.rs` generated `tests/fixtures/world-storage/v1/codec-vectors.json`; `tests/world-storage/codec.test.ts` matches params/records/epoch/state/summary/delta bytes and verifies Rust Ed25519 signatures with WebCrypto. |
+| Contract WASMs | `bash scripts/build/compile-world-storage.sh` (via pueue) built `world-storage-{head,epoch,terrain,entities,manifest}.wasm` with `validate_state`, `update_state`, `summarize_state`, `get_state_delta` exports; `bash scripts/build/compile-worldgen.sh` built `artifacts/wasm/worldgen.wasm` with `reserve`, `run`, `size`. Legacy v1/identity-vault/world-chat artifacts untouched. |
+| TS client/renderer | `node --test tests/world-storage/*.test.ts` — 8 pass: codec/generator golden vectors, halo seams, negative/far chunks, 33×33 mesh + instancing, fake IndexedDB cache and override/reset resolution, `syncTerrainShard` PUT/UPDATE/reconcile and tampered-remote rejection. |
+| Derivation | Freenet contract ID check: `fdev get-contract-id` for `world-storage-terrain.wasm` + encoded params equals base58 of `BLAKE3(codeHash || params)` used by `@freeworld/world-storage`. |
+| Not run / follow-up | Live local-node two-client PUT/UPDATE/subscribe/restart, archive/export `.freeworld`, epoch migration pilot, App route/UI integration, cross-machine replication, capacity/admission measurement. |

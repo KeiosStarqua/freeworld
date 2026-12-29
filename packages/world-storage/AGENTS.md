@@ -1,0 +1,40 @@
+# packages/world-storage/
+
+## Purpose
+
+TypeScript client package for World Storage Protocol v1: canonical parity with Rust, procedural generator WASM adapter, IndexedDB cache, Freenet node adapter, streamed chunk resolver and shard sync.
+
+## Ownership
+
+- `src/constants.ts`, `types.ts` — protocol constants and world/chunk types.
+- `src/crypto.ts`, `codec.ts`, `protocol.ts` — WebCrypto Ed25519 helpers, binary writer/reader, params/records/epoch/summary codecs byte-aligned with Rust.
+- `src/ids.ts` — domain-separated world ID and Freenet contract key helper (`BLAKE3(codeHash || params)`).
+- `src/generator.ts` — `WorldGenerator` wrapper over `artifacts/wasm/worldgen.wasm` JSON ABI.
+- `src/state.ts` — merge/rank, state lists, summaries/deltas and async record validation/verification.
+- `src/cache.ts` — IndexedDB stores `base`, `snapshots`, `pending` in `freeworld-world-storage-v1` (injectable/fake-friendly).
+- `src/streamer.ts` — `WorldStreamer`, base load/cache, pending edits, override/reset resolution.
+- `src/sync.ts` — `syncTerrainShard`: GET/verify/merge/PUT-or-UPDATE; client never trusts remote bytes without validation.
+- `src/node.ts` — `WorldStorageNode` binary Freenet GET/PUT/UPDATE adapter.
+
+## Local Contracts
+
+- No UI/DOM/Three.js imports; renderer data is plain typed arrays/objects. Do not import `apps/` or contract source.
+- Every incoming shard record is validated (binding, writer allowlist, bounds, signature) before applying; absence is not proof of empty.
+- Revision order is `(revision u64, writer bytes, record-hash)`; never use wall clock for ordering.
+- Cache is local only and not authoritative; pending records are stored separately from verified snapshots.
+- TS source must be erasable TypeScript (no enums/parameter properties) so Node 24 strip-types tests can run.
+
+## Work Guidance
+
+- Keep binary encodings byte-identical to `crates/world-protocol`; update golden fixtures deliberately and bump protocol/fixtures if meaning changes.
+- Use `WorldGenerator` WASM; never reimplement generation rules in TS.
+- Client record edits are created/signed through `signTerrainRecord`/`signEntityRecord`; do not put private keys in contract state.
+
+## Verification
+
+- `node --test tests/world-storage/*.test.ts` — codec parity with Rust vectors, generator golden/halo/negative coords, renderer mesh, cache/override/reset, shard sync.
+- `./node_modules/.bin/tsc -p tsconfig.json` — zero errors in this package under workspace install.
+
+## Child DOX Index
+
+No child documents.

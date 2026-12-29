@@ -26,7 +26,11 @@
     "test:e2e": "playwright test",
     "test:e2e:update": "playwright test --update-snapshots",
     "build:vite": "node scripts/build/build-vite.ts",
-    "dev:vite": "vite --config apps/web/vite.config.ts"
+    "dev:vite": "vite --config apps/web/vite.config.ts",
+    "build:worldgen": "bash scripts/build/compile-worldgen.sh",
+    "build:world-storage": "bash scripts/build/compile-world-storage.sh",
+    "fixtures:world-storage": "node scripts/build/world-storage-fixtures.ts",
+    "test:world-storage": "node --test tests/world-storage/*.test.ts"
   },
   "keywords": [],
   "author": "",

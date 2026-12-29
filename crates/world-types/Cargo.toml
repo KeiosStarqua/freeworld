@@ -1,0 +1,11 @@
+[package]
+name = "freeworld-world-types"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+blake3 = "1"
+hex = "0.4"
+serde = { version = "1", features = ["derive"] }

@@ -128,6 +128,37 @@ Use a new name for each separate release. Allowed settings are a lowercase alpha
 
 **v2 protocol work** lives under `contracts/legacy-world/src/v2/` with its wire spec and fixture version frozen in `protocols/world/v2/specification.md`. v1 packets, saves and domain stay untouched; v2 intents are fixed-order canonical JSON arrays signed in a profile-derived domain, replayed by the deterministic reference reducer, and use separate game and protocol roots. P03 adds incremental replay checkpoints (every 128 records, at most 8, invalidated on earlier-branch changes), bounded binary summaries/deltas (64 buckets or tiny fingerprints, <=3072-byte summary, zero-byte equal delta, merge laws) and a stateless contract seam in `contracts/legacy-world/src/v2/{cache,index,sync}.rs`. P04 adds browser sync/outbox/storage/presence/map-import (`packages/world-client/src/sync/`), P06–P11 add motion/governance/economy/encounters/progression/snapshot modules (wired into `contracts/legacy-world/src/v2/mod.rs` by P16, **uncompiled/unreleased**), and P13 integrates them into the playable UI with explicit opt-in import and preview-only controls for uncompiled rules. `node --test tests/convergence/convergence.test.ts` runs the JS mirror tests; Rust/WASM rebuilds are required before releasing v2 and the JS mirror does not replace Rust authority. See `verification/reports/P16.md` and `verification/reports/release/KNOWN-LIMITATIONS.md` for exact status and limits.
 
+## World Storage Protocol v1 (new world architecture)
+
+A second, independently versioned world architecture follows
+`protocols/world-storage/v1/specification.md` (canonical bytes in
+`protocols/world-storage/v1/binary-codec.md`, architecture in
+`docs/architecture/world-storage.md`). The legacy v1 atlas above stays untouched
+and playable. World Storage v1 adds:
+
+- `crates/worldgen` — deterministic `fw-geography-1` generator (32×32 cell chunks,
+  32×32 chunks per region, 16-byte seed, integer hydrology/biomes/settlements/vegetation)
+  compiled to `artifacts/wasm/worldgen.wasm`.
+- `crates/{world-types,world-spatial,world-protocol}` — shared constants, spatial
+  floor-div addressing, canonical signed records, per-key max merge, summaries/deltas.
+- `contracts/world-storage` — five reusable Freenet contract WASMs
+  (`artifacts/wasm/world-storage-{head,epoch,terrain,entities,manifest}.wasm`).
+- `packages/world-storage` — TypeScript client: codec parity, generator adapter,
+  IndexedDB cache, streamed chunk resolver, shard sync and binary Freenet node adapter.
+- `packages/renderer-three/src/streamWorld.ts` — 33×33 chunk terrain mesh + instanced
+  entity builders for streamed chunks.
+
+Status: core MVP implemented and unit-tested (Rust native tests, WASM golden parity,
+TS tests); not yet wired into the web router/game UI and not yet exercised on a live
+multi-node Freenet run. Public writes remain disabled (fixed allowlist policy).
+
+```bash
+pnpm run build:worldgen          # artifacts/wasm/worldgen.wasm
+pnpm run build:world-storage     # five contract WASMs
+pnpm run test:world-storage      # Node tests (codec/generator/renderer/streamer/sync)
+just test-world-crates           # Rust tests via pueue
+```
+
 ## Repository layout
 
 FreeWorld is organized as a polyglot monorepo: browser app in `apps/web/`, reusable JS packages in `packages/`, Rust contracts in `contracts/` (workspace `Cargo.toml`), protocol specs in `protocols/`, data in `content/`, historical verification in `verification/`, and generated artifacts in `artifacts/`. JS workspaces are managed by pnpm (`pnpm-workspace.yaml`, `pnpm-lock.yaml`) and Turborepo (`turbo.json`); `just --list` shows unified commands (`just build`, `just test`, `just verify`, `just release`, ...). See `docs/architecture/monorepo.md` for dependency rules and the migration map.
@@ -145,6 +176,7 @@ FreeWorld is organized as a polyglot monorepo: browser app in `apps/web/`, reusa
 | apps/web/src/main.ts, apps/web/src/styles/world.css, apps/web/src/icons.ts | Interface, crafting, workshop and menus |
 | packages/chat-client/src/ | Ephemeral signed chat: validation, throttle, bounded history, local report helper, World channel client |
 | contracts/world-chat/ | Separate Rust/WASM public-room contract for the World channel (bounded signed recent messages); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.*` + `artifacts/keys/worldchat.id` |
+| contracts/world-storage/, crates/worldgen/, packages/world-storage/ | World Storage Protocol v1: deterministic procedural generator WASM, canonical records/merge, five Freenet shard contracts, TS client/cache/sync and renderer chunk builders |
 | packages/freenet-client/src/network.js, packages/world-client/src/store.js | Freenet SDK, persistence, subscription, reconciliation and presence |
 | packages/wasm-bindings/src/core.js, packages/identity/src/passport.js | Web Crypto signing, traveler files and WASM bridge |
 | packages/world-client, packages/safety, packages/motion, packages/renderer-three, packages/encounters, packages/ui | P04/P06/P07/P10/P12/P13 client modules (sync, safety, motion, quality/a11y rendering, encounters, UI projection) |

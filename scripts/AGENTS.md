@@ -11,6 +11,9 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `build/compile.sh` — builds browser and contract WASM targets for `contracts/legacy-world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
 - `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
 - `build/compile-vault.sh` — builds `contracts/identity-vault*` into `artifacts/wasm/identity-vault.wasm` and `identity-vault-delegate.wasm` (frozen once published; run cargo through pueue).
+- `build/compile-worldgen.sh` — builds `crates/worldgen` into `artifacts/wasm/worldgen.wasm` (raw JSON ABI: `reserve`/`run`/`size`).
+- `build/compile-world-storage.sh` — builds the five World Storage v1 contract WASMs (`artifacts/wasm/world-storage-{head,epoch,terrain,entities,manifest}.wasm`) and verifies exports.
+- `build/world-storage-fixtures.ts` — regenerates `tests/fixtures/world-storage/v1/worldgen-golden.json` from the generator WASM (native Rust golden test asserts parity).
 - `dev/serve.ts` — local HTTP server (`pnpm start`) serving `artifacts/web/` (honours `FW_WEB_DIR`, `FW_PORT`/`PORT`).
 - `dev/example.mjs` — example script.
 - `freenet/test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.ts`).
@@ -43,6 +46,8 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 ## Verification
 
 - `pnpm build` — Vite bundle step.
+- `node --test tests/world-storage/*.test.ts` — World Storage v1 client/codec/generator/renderer tests.
+- `bash scripts/build/compile-worldgen.sh` / `compile-world-storage.sh` — World Storage v1 WASM builds (run through pueue).
 - `npm run build:vite` — Vite shell build; two runs must be byte-identical (see `docs/architecture/vite-shell.md`).
 - `bash scripts/freenet/test-node.sh` — local node integration test (requires `freenet`/`fdev` in `.tools/` or PATH).
 - `node scripts/bench/p01.ts --out verification/evidence/P01` — P01 benchmark harness (heavy; pueue).

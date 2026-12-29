@@ -20,6 +20,24 @@ build-contracts:
     bash scripts/build/compile.sh
     bash scripts/build/compile-chat.sh
 
+# Build the World Storage v1 generator and five contract WASMs.
+build-world-storage:
+    bash scripts/build/compile-worldgen.sh
+    bash scripts/build/compile-world-storage.sh
+
+# Regenerate World Storage v1 WASM golden fixtures and Rust codec vectors.
+world-storage-fixtures:
+    node scripts/build/world-storage-fixtures.ts
+    cargo run --offline -q -p freeworld-world-protocol --example vectors > tests/fixtures/world-storage/v1/codec-vectors.json
+
+# Run World Storage v1 Node tests.
+test-world-storage:
+    node --test tests/world-storage/*.test.ts
+
+# Run World Storage v1 Rust tests.
+test-world-crates:
+    bash -c 'id=$(pueue add --group rust --print-task-id -- cargo test --offline -p freeworld-worldgen -p freeworld-world-protocol); pueue wait --quiet --status success "$id"; rc=$?; pueue log --full "$id"; exit $rc'
+
 # Run the v1 rules tests.
 test:
     pnpm test

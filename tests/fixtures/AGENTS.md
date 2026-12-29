@@ -15,6 +15,7 @@ Deterministic synthetic identities, Reed Landing v1 replay fixture/digests, and 
 - `reed-landing.test.mjs` — `node --test` checks for FW-002 and FW-003.
 - `v2/profile.json` — P02 profile descriptor, constants, genesis/profile ID and intent/presence/moderation/receipt domains (fixture version 1).
 - `v2/golden-intents.json` — 21 byte-exact signed v2 bodies (all 20 durable action schemas + seq2 chain vector) and the NFC normalization vector; synthetic label-derived test keys only, no private keys stored.
+- `world-storage/v1/` — World Storage v1 golden vectors: `worldgen-golden.json` (from `worldgen.wasm`, asserted by Rust native test) and `codec-vectors.json` (from Rust `world-protocol` example, asserted by TS codec test). Regenerate with `node scripts/build/world-storage-fixtures.ts` and the Rust vectors example; never hand-edit.
 - `v2/p03-sync-vectors.json` — P03 fixed binary summary/delta/contract-state/prefix-digest framing vectors with synthetic packet bytes only; regenerate with `node tests/convergence/make-sync-vectors.mjs`.
 
 ## Local Contracts

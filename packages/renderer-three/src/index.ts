@@ -29,3 +29,5 @@ export function createWorldRenderer(options: WorldRendererOptions): WorldRendere
     },
   }
 }
+
+export * from './streamWorld.ts'
