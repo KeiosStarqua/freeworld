@@ -200,3 +200,8 @@ no web router/UI cutover, public writes disabled.
 - `main` fast-forwarded from `44bce1e` to the React/TS/Vite tip `678c97a`, then merged `feat/world-storage-v1` with conflicts resolved for the protocol-first layout (`contracts/world`, `docs/architecture/overview.md`, `verification/README.md`).
 - Verified after resolution: `pnpm install --frozen-lockfile`; `pnpm typecheck`; `pnpm check:arch` (0 errors, 20 pre-existing warnings); `cargo test --offline -p freeworld-world-types -p freeworld-world-spatial -p freeworld-world-protocol -p freeworld-worldgen -p freeworld-world-storage` (all pass; includes 8 worldgen, 9 protocol, floor-div, golden vectors); `node --test tests/world-storage/*.test.ts` (8/8); `pnpm test` (11/11); `node --test tests/render/*.test.ts` (19/19).
 - Committed World Storage WASM artifacts were unchanged by this merge and passed the fixture/golden tests above. A full release-mode rebuild via `scripts/build/compile-worldgen.sh` + `compile-world-storage.sh` was queued in pueue (task 757) but killed by the system after ~38 minutes before completion; existing artifacts remained byte-identical (`sha256sum -c` OK).
+
+### Streamed scenery (29 December 2026)
+
+- Standalone Chromium preview confirmed layered pines, broadleaf crowns, ground cover and clouds. Fixed ground cover placement at nonzero chunk offsets.
+- TypeScript and Vite passed. Rules, renderer and world-storage tests passed 48/48, including model sharing and dry versus flooded ground cover. Chromium baseline passed 10/10. No contract or generator changes.

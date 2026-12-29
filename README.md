@@ -152,7 +152,7 @@ and playable. World Storage v1 adds:
 - `packages/world-storage` — TypeScript client: codec parity, generator adapter,
   in-memory chunk cache, streamed chunk resolver, shard sync and binary Freenet node adapter.
 - `packages/renderer-three/src/streamWorld.ts` — 33×33 chunk terrain mesh + instanced
-  entity builders for streamed chunks.
+  entity builders for streamed chunks. `streamModels.ts` adds layered pines, broadleaf crowns, flowering cacti and detailed village structures. Grass, flowers, beach pebbles, clouds and sea highlights are generated locally.
 
 Status: core MVP implemented and unit-tested (Rust native tests, WASM golden parity,
 TS tests); not yet wired into the web router/game UI and not yet exercised on a live
