@@ -17,6 +17,7 @@ export interface StreamEntity {
 }
 
 export interface StreamChunkData {
+  status?: "generated"|"pending"|"synced"|"offline"
   cx: number
   cz: number
   size: number

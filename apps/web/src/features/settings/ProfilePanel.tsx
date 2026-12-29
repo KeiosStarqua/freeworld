@@ -462,6 +462,32 @@ export function ProfilePanel() {
       </div>
 
       <h2>Graphics</h2>
+      {stats?.style && <>
+        <label htmlFor="terrain-style">Map style
+          <select id="terrain-style" value={stats.style}
+            onChange={e=>runtime.commands.setGraphics(e.target.value==='strata'?'strata':'original')}>
+            <option value="original">Original</option>
+            <option value="strata">Strata Surface</option>
+          </select>
+        </label>
+        <small>Changes the landscape on this device. Your world and progress stay the same.</small>
+        <Row title="Terrain" detail={stats.context?.active?'Graphics paused. Waiting for WebGL to recover.':
+          stats.counters?.failedChunks?'Some chunks failed to load. Retrying…':
+          stats.chunks?.pending?'Preparing nearby chunks…':stats.chunks?.provisional?'Generated locally · terrain edits unconfirmed':'Synced terrain'}/>
+        <label htmlFor="map-quality">Detail
+          <select id="map-quality" value={q.manual?q.name:'auto'} onChange={e=>runtime.commands.setGraphics(stats.style!,e.target.value)}>
+            <option value="auto">Automatic</option>
+            <option value="high">High</option>
+            <option value="shadow-512">High · softer shadows</option>
+            <option value="shadow-256">High · light shadows</option>
+            <option value="dpr-1.25">Medium</option>
+            <option value="dpr-1.0">Medium · 1× pixels</option>
+            <option value="foliage-low">Low</option>
+          </select>
+        </label>
+        <div className="buttons"><button type="button" className="alt" onClick={()=>runtime.commands.setGraphics('original','auto')}>Reset map graphics</button></div>
+      </>}
+      {!stats?.style && <>
       <Row
         title="Rendering quality"
         detail={q.manual ? `Manual · ${q.name}` : `Auto · ${q.name}`}
@@ -474,6 +500,7 @@ export function ProfilePanel() {
           Change quality
         </button>
       </Row>
+      </>}
       <Row title="Reduced motion" detail={reducedMotion ? 'On' : 'Off'}>
         <ToggleSwitch
           id="profile-reduced-motion"

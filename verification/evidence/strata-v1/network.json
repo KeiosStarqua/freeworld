@@ -1,0 +1,41 @@
+{
+  "phase": "restart C",
+  "results": [
+    {
+      "count": 2,
+      "root": "0662430eefd457b857386172f4b4194a5dedd95b8256c606dbf250b711ef4378",
+      "bytes": 1204,
+      "ms": 52.95811300000014
+    },
+    {
+      "count": 8,
+      "root": "3ad277bd6fcd9a91c9fdb91ae28801c588f35275f053dd5aacc6ca95a399ca21",
+      "bytes": 4227,
+      "ms": 567.6934380000002
+    },
+    {
+      "count": 16,
+      "root": "c09f529a07536fda21591dd5f7e3b1ea010f3b958fc0b9c58754fe1bdc977720",
+      "bytes": 7275,
+      "ms": 612.7075679999998
+    },
+    {
+      "count": 32,
+      "root": "ff8e3db6d44542c269fc584b6ba739f999ef6517c0c8fb3b5fc3d0ff10f87aa5",
+      "bytes": 14564,
+      "ms": 732.2989850000004
+    },
+    {
+      "count": 64,
+      "root": "402e76ecc2d395f105b00722b5a683a97f47563fb895b3723df5a754e0086b7a",
+      "bytes": 29156,
+      "ms": 1522.61766
+    },
+    {
+      "count": 100,
+      "root": "c0dfe25a67879848785c0821ccf2e6355a8bedb2024b34ebaaaf458c48b143a5",
+      "bytes": 41400,
+      "ms": 2085.3861780000007
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "ocean":    { "ground": "#417E81", "shadow": "#285260", "accent": "#DDEFE1", "foliage": "#73905F" },
+  "coast":    { "ground": "#DEC49A", "shadow": "#B59A77", "accent": "#76B7B4", "foliage": "#73905F" },
+  "meadow":   { "ground": "#91AA68", "shadow": "#657D54", "accent": "#E2C77A", "foliage": "#527E4F" },
+  "forest":   { "ground": "#668A61", "shadow": "#425F55", "accent": "#D6A75E", "foliage": "#2F6559" },
+  "highland": { "ground": "#A6A39A", "shadow": "#6B7279", "accent": "#D9C6A8", "foliage": "#5D836A" },
+  "wetland":  { "ground": "#799A75", "shadow": "#496C62", "accent": "#D3B272", "foliage": "#527C6D" },
+  "desert":   { "ground": "#D5AC74", "shadow": "#A67359", "accent": "#E6D19C", "foliage": "#59866E" },
+  "snow":     { "ground": "#E4EBE6", "shadow": "#9CAEB9", "accent": "#D6BA91", "foliage": "#668B85" },
+  "soil":     { "ground": "#B19B6A", "shadow": "#716249", "accent": "#E2C77A", "foliage": "#527E4F" }
+}

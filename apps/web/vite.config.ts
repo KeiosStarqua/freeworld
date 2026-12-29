@@ -1,3 +1,4 @@
+import { buildSync } from 'esbuild'
 // Vite application shell config (React + TanStack Router hash history + Tailwind 4).
 // Build-time constants mirror scripts/build/build.ts (esbuild) exactly; the build itself is
 // driven by scripts/build/build-vite.ts which adds the single-file pass.
@@ -78,6 +79,7 @@ export default defineConfig({
     },
   ],
   define: {
+    FW_MESH_WORKER: JSON.stringify(buildSync({entryPoints:[repoRoot + "packages/renderer-three/src/render/meshWorker.ts"], bundle:true, minify:true, write:false, platform:"browser"}).outputFiles[0].text),
     FW_DOMAIN: JSON.stringify(read(root + 'artifacts/genesis/atlas')),
     FW_KEY: JSON.stringify(key),
     FW_CHAT_KEY: JSON.stringify(chatKey),

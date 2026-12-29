@@ -248,6 +248,7 @@ export interface RuntimeCommands {
   setReducedMotion(value: boolean): void
   toggleReducedMotion(): void
   cycleQuality(): void
+  setGraphics(style:'original'|'strata',quality?:string):void
   beginRebind(action: string): void
   resetKeymap(): void
   handleKeyDown(ev: KeyInput): KeyHandleResult
@@ -381,6 +382,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   }
   const presenceEnabled = (): boolean => readStored('fw-presence', 'on') !== 'off'
 
+  let style: 'original'|'strata'=readStored('fw-style')==='strata'?'strata':'original'
   let locale = normalizeLocale(query.get('lang') || readStored('fw-locale', 'en') || 'en')
   const trFn = (key: string, params: Record<string, unknown> = {}): string =>
     t(locale, key as StringKey, params)
@@ -419,7 +421,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let worldMode: 'ws1' | 'v1' = ports.worldMode ?? (ports.ws1 ? 'ws1' : 'v1')
   let ws1Info: RuntimeWorldInfo | null = null
   let ws1Identity: Identity | null = null
-  let ws1Stream: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike> } | null = null
+  let ws1Stream: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike>;subscribe(receive:(chunk:StreamChunkDataLike)=>void):()=>void } | null = null
   let rendererHasStream: boolean | null = null
   let renderer: GameRenderer | null = null
   let rendererContainer: unknown = null
@@ -678,6 +680,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       keymap = loadKeymap(storage as never)
       renderer.setKeymap(keymap.toJSON())
       renderer.setReducedMotion(reducedMotion)
+      renderer.setStyle?.(style)
       if (FW_TEST) {
         const g = globalThis as unknown as Record<string, unknown>
         g.__fwScene = renderer
@@ -1576,7 +1579,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   async function prepareWs1(
     sessionOptions: Record<string, unknown>,
     sharedOverride: boolean | null | undefined,
-  ): Promise<{ stream: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike> } | null }> {
+  ): Promise<{ stream: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike>;subscribe(receive:(chunk:StreamChunkDataLike)=>void):()=>void } | null }> {
     const ws1 = ports.ws1
     if (!ws1) return { stream: null }
     let identity = sessionOptions.identity as Identity | undefined
@@ -1619,6 +1622,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     }
     return {
       stream: {
+        subscribe: (receive:(chunk:StreamChunkDataLike)=>void) => streamer.subscribe(chunk=>receive(chunk as unknown as StreamChunkDataLike)),
         loadChunk: async (cx: number, cz: number) =>
           resolveChunk(await streamer.loadChunk(cx, cz)) as unknown as StreamChunkDataLike,
       },
@@ -2120,6 +2124,14 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     setReducedMotion: setReducedMotionValue,
     toggleReducedMotion: () => setReducedMotionValue(!reducedMotion),
     cycleQuality,
+    setGraphics(next,quality){
+      if(!renderer)return
+      if(quality==='auto'||quality&&QUALITY_NAMES.includes(quality))renderer.setQuality(quality)
+      style=next
+      writeStored('fw-style',style)
+      renderer.setStyle?.(style)
+      syncRendererDerived()
+    },
     beginRebind,
     resetKeymap,
     handleKeyDown,

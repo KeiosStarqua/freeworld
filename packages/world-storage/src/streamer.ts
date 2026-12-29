@@ -158,6 +158,17 @@ export class WorldStreamer {
     this.patches = options.patches
   }
 
+  private readonly listeners=new Set<(chunk:ResolvedChunk)=>void>()
+  subscribe(receive:(chunk:ResolvedChunk)=>void){
+    this.listeners.add(receive)
+    return ()=>{this.listeners.delete(receive)}
+  }
+  private notify(chunk:StreamedChunk){
+    if(!this.listeners.size)return
+    const snapshot=resolveChunk(chunk)
+    for(const fn of this.listeners)fn(snapshot)
+  }
+
   private wid(): Uint8Array {
     return this.world.worldId
   }
@@ -204,6 +215,10 @@ export class WorldStreamer {
       records: mergeTerrain([], records),
       status: this.cache?.available ? 'generated' : 'generated',
     }
+    // Only pristine, regenerable base data can be evicted here.
+    if(this.chunks.size>=96)for(const [old,candidate] of this.chunks){
+      if(candidate.status==='generated'&&!candidate.records.length){this.chunks.delete(old);break}
+    }
     this.chunks.set(key, chunk)
     return chunk
   }
@@ -214,6 +229,7 @@ export class WorldStreamer {
     const chunk = this.chunks.get(chunkKey(cx, cz)) ?? (await this.loadChunk(cx, cz))
     chunk.records = mergeTerrain(chunk.records, [record])
     chunk.status = 'pending'
+    this.notify(chunk)
     if (this.cache?.available) {
       await this.cache.putPending({
         id: toHex(record.sig),
@@ -235,12 +251,13 @@ export class WorldStreamer {
     if (!chunk) return null
     chunk.records = mergeTerrain(chunk.records, incoming)
     chunk.status = 'synced'
+    this.notify(chunk)
     return chunk
   }
 
   markSynced(cx: number, cz: number): void {
     const chunk = this.chunks.get(chunkKey(cx, cz))
-    if (chunk) chunk.status = 'synced'
+    if (chunk){chunk.status = 'synced';this.notify(chunk)}
   }
 
   resolved(cx: number, cz: number): ResolvedChunk | null {

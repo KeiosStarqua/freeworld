@@ -61,6 +61,7 @@ export async function openWorldCache(_name = DB_NAME): Promise<WorldCache> {
     available: true,
     async putBase(worldId, epoch, cx, cz, chunk) {
       const wid = idOf(worldId)
+      if(base.size>=96)base.delete(base.keys().next().value!)
       base.set(`${wid}:${epoch}:${cx},${cz}`, {
         key: `${wid}:${epoch}:${cx},${cz}`,
         worldId: wid,

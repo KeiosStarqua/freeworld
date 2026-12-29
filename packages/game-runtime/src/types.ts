@@ -134,9 +134,12 @@ export interface RenderQuality {
 }
 
 export interface RenderStatsLike {
+  style?: 'original' | 'strata'
+  context?: {active:boolean}
+  counters?: Record<string,number>
   frame?: { p95?: number }
   quality?: { name?: string; level?: number; manual?: boolean; config?: unknown }
-  chunks?: { chunks?: number; meshCount?: number }
+  chunks?: { chunks?: number; meshCount?: number; pending?:number; provisional?:number }
   reducedMotion?: boolean
   [key: string]: unknown
 }
@@ -146,6 +149,7 @@ export interface RenderStatsLike {
  * (`@freeworld/renderer-three`); the runtime never imports that package.
  */
 export interface GameRenderer {
+  setStyle?(style: 'original' | 'strata'): void
   set(view: unknown, realm: string, me: string, where?: readonly number[] | null): void
   start(): void
   moveKey(e: { code: string; repeat?: boolean }): void

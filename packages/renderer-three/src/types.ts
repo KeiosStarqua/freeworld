@@ -66,6 +66,8 @@ export interface SceneInfo {
 }
 
 export interface RenderStats {
+  style?:"original"|"strata"
+  catalogDigest?:string
   frame: unknown
   quality: QualityState & Record<string, unknown>
   chunks: unknown
@@ -88,6 +90,7 @@ export interface RenderStats {
 
 /** Imperative handle returned by `createScene` / `createWorldRenderer`. */
 export interface WorldRenderer {
+  setStyle?(style:"original"|"strata"):void
   set(view: SceneView, realmId: string, me: string, where?: readonly number[] | null): void
   start(): void
   /** Feed a keydown event (the caller owns the keydown listener). */
@@ -116,6 +119,7 @@ export interface WorldRenderer {
 
 /** Chunk source for the streamed World Storage v1 renderer. */
 export interface RenderStream {
+  subscribe?(receive:(chunk:StreamChunkData)=>void):()=>void
   loadChunk(cx: number, cz: number): Promise<StreamChunkData>
 }
 

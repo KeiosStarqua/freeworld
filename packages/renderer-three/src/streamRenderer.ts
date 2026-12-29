@@ -1,4 +1,10 @@
 // Infinite streamed terrain renderer for World Storage v1 chunks.
+import {StrataCrowd,strataTraveller} from './render/crowd.ts'
+import {SurfaceQueue,type Detail} from './render/surfaceQueue.ts'
+import {reconcileEntities,ruleTile} from './render/strataEntities.ts'
+import {buildSurface,surfaceAt,withHalo,validateSurface} from './terrain/index.ts'
+import {retainStrataModels,strataBuilding,catalogDigest} from './procedural/index.ts'
+import type {Grid, RenderStream} from './types.ts'
 import * as T from 'three'
 import { geometries, materials, traveller } from './art.ts'
 import { nameTag, playerLabel, type NameTag } from './nameTag.ts'
@@ -122,11 +128,18 @@ export function createStreamRenderer(
   canvas: HTMLCanvasElement,
   engine: WorldEngine,
   change: () => void,
-  stream: {
-    loadChunk(cx: number, cz: number): Promise<StreamChunkData>
-  },
+  stream: RenderStream,
 ): WorldRenderer {
-  void engine
+  let strata=false
+  const queue=new SurfaceQueue()
+  const releaseModels=retainStrataModels()
+  const context={lost:0,restored:0,active:false}
+  const metrics={requests:0,droppedChunks:0,entityChanges:0,frames:0,staleLoads:0}
+  let grid:Grid|undefined
+  let blocked=new Set<string>()
+  let designs:SceneView['game']['designs']={}
+  const details=new Map<string,Detail>()
+  const crowd=new StrataCrowd()
   const scene = new T.Scene()
   const camera = new T.PerspectiveCamera(48, 1, 0.055, 400)
   const renderer = new T.WebGLRenderer({
@@ -250,7 +263,10 @@ export function createStreamRenderer(
   sea.receiveShadow = true
   scene.add(sea)
 
-  const hero = traveller()
+  const original=traveller()
+  const sculpted=strataTraveller()
+  let hero=original
+  scene.add(crowd.group)
   const heroTag = nameTag()
   hero.add(heroTag)
   scene.add(hero)
@@ -261,14 +277,14 @@ export function createStreamRenderer(
   buildingGroup.name = 'stream-buildings'
   scene.add(buildingGroup)
 
-  const pos = hero.position
+  const pos = new T.Vector3()
   const stick = { x: 0, z: 0 }
   const chunkData = new Map<string, StreamChunkData>()
   const chunkGroups = new Map<string, T.Group>()
   const inFlight = new Map<string, object>()
   const failedAt = new Map<string, number>()
   const others: Record<string, T.Group> = {}
-  const peerSeen = new Map<string, { when: number; at: number }>()
+  const peerSeen = new Map<string, { when: number; at: number; peer: Peer }>()
 
   let realm: SceneView['game']['realms'][string] | undefined
   let realmId: string | undefined
@@ -279,7 +295,7 @@ export function createStreamRenderer(
   let names: SceneView['game']['players'] = {}
   let cleared = new Set<string>()
   let home: Readonly<Tile2> = [0, 8]
-  let buildingSig = ''
+  const placed=new Map<string,T.Mesh>()
   const buildingModels = new Map<string, T.BufferGeometry>()
   let buildingMat: T.MeshStandardMaterial | null = null
 
@@ -303,10 +319,72 @@ export function createStreamRenderer(
   let last = 0
   let buildingHeightsDirty = false
   let disposed = false
-  const othersSeen = { visible: 0, culled: 0 }
+
 
   const floorAt = (x: number, z: number): number =>
     sampleHeightAt(chunkData, x, z)
+  function visualAt(x:number,z:number){
+    const chunk=chunkData.get(chunkKey(...tileToChunk(x,z)))
+    return strata&&chunk?surfaceAt(chunk,x,z):floorAt(x,z)
+  }
+  function enqueue(key:string,data:StreamChunkData,lod:Detail){
+    details.set(key,lod)
+    queue.put(key,{chunk:data,lod,strata,apply(surface){
+      const group=strata?buildSurface(data,lod,surface,tide):buildStreamedChunkGroup(data)
+      if(strata){
+        const instances=new T.Group()
+        instances.name='anchors'
+        metrics.entityChanges+=reconcileEntities(instances,data,lod,blocked,grid)
+        group.add(instances)
+      }
+      const previous=chunkGroups.get(key)
+      if(previous){chunkRoot.remove(previous);disposeObject(previous)}
+      chunkGroups.set(key,group)
+      chunkRoot.add(group)
+      buildingHeightsDirty=true
+    }})
+  }
+  function detail(data:StreamChunkData):Detail{
+    if(!strata)return 0
+    const d=Math.max(Math.abs(data.cx-Math.floor(pos.x/32)),Math.abs(data.cz-Math.floor(pos.z/32)))
+    return d>2||d>=2&&quality.level>=3?2:d>1||quality.level===5&&d>0?1:0
+  }
+  function updateDetail(force=false){
+    for(const [key,data] of chunkData){
+      const lod=detail(data)
+      if(force||details.get(key)!==lod)enqueue(key,data,lod)
+    }
+  }
+  function install(data:StreamChunkData){
+    validateSurface(data)
+    if(data.size!==CHUNK_SIZE)throw RangeError('Unexpected chunk size')
+    const {cx,cz}=data
+    chunkData.set(chunkKey(cx,cz),data)
+    for(const x of [cx,cx-1])for(const z of [cz,cz-1]){
+      const key=chunkKey(x,z)
+      const prior=chunkData.get(key)
+      if(!prior)continue
+      const next=withHalo(prior,chunkData)
+      if(prior!==next||prior===data){
+        chunkData.set(key,next)
+        enqueue(key,next,detail(next))
+      }
+    }
+  }
+  const unsubscribe=stream.subscribe?.((data)=>{
+    const key=chunkKey(data.cx,data.cz)
+    if(disposed||(!chunkData.has(key)&&!inFlight.has(key)))return
+    try{install(data);inFlight.delete(key);failedAt.delete(key)}
+    catch{failedAt.set(key,Date.now())}
+  })
+  listeners.on(canvas,'webglcontextlost',event=>{
+    event.preventDefault()
+    context.active=true;context.lost++;last=0
+  })
+  listeners.on(canvas,'webglcontextrestored',()=>{
+    context.active=false;context.restored++;last=0
+    resize();updateDetail(true)
+  })
 
   function disposeObject(group: T.Object3D): void {
     group.traverse((o) => {
@@ -314,7 +392,7 @@ export function createStreamRenderer(
       const instanced = o as T.InstancedMesh
       if (instanced.isInstancedMesh) instanced.dispose()
       const geometry = mesh.geometry
-      if (geometry && !sharedGeometries.has(geometry)) geometry.dispose()
+      if (geometry && !geometry.userData.shared && !sharedGeometries.has(geometry)) geometry.dispose()
       const material = mesh.material
       if (Array.isArray(material)) {
         material.forEach((m) => {
@@ -336,6 +414,9 @@ export function createStreamRenderer(
   }
 
   function dropChunk(key: string): void {
+    details.delete(key)
+    queue.drop(key)
+    metrics.droppedChunks++
     const group = chunkGroups.get(key)
     if (group) {
       chunkRoot.remove(group)
@@ -347,7 +428,7 @@ export function createStreamRenderer(
   }
 
   function disposeChunks(): void {
-    for (const key of [...chunkGroups.keys()]) dropChunk(key)
+    queue.clear(); for (const key of [...chunkData.keys()]) dropChunk(key)
     chunkData.clear()
     chunkRoot.clear()
     inFlight.clear()
@@ -358,6 +439,7 @@ export function createStreamRenderer(
   }
 
   function disposePeers(): void {
+    crowd.reset()
     for (const key of Object.keys(others)) {
       const m = others[key]!
       scene.remove(m)
@@ -367,6 +449,7 @@ export function createStreamRenderer(
   }
 
   function disposeBuildings(): void {
+    placed.clear()
     buildingGroup.clear()
     for (const model of buildingModels.values()) model.dispose()
     buildingModels.clear()
@@ -379,35 +462,67 @@ export function createStreamRenderer(
       const mesh = child as T.Mesh
       const bx = mesh.userData.bx as number
       const bz = mesh.userData.bz as number
-      mesh.position.set(bx, floorAt(bx, bz), bz)
+      mesh.position.set(bx, visualAt(bx, bz), bz)
+      mesh.visible=chunkData.has(chunkKey(...tileToChunk(bx,bz)))
     }
   }
 
-  function rebuildBuildings(designs: SceneView['game']['designs'] = {}): void {
-    const buildings = realm?.buildings ?? {}
-    const sig = JSON.stringify([buildings, designs])
-    if (sig === buildingSig) return
-    buildingSig = sig
-    disposeBuildings()
-    buildingMat = new T.MeshStandardMaterial({
-      vertexColors: true,
-      roughness: 1,
-      flatShading: true,
-    })
-    for (const b of Object.values(buildings)) {
-      const key = JSON.stringify([b.kind, b.growth])
-      let geometry = buildingModels.get(key)
-      if (!geometry) {
-        geometry = buildingModel(b, designs)
-        buildingModels.set(key, geometry)
+  function rebuildBuildings():void{
+    const buildings=realm?.buildings??{}
+    const live=new Set<string>()
+    const occupied=new Set(cleared)
+    buildingMat??=new T.MeshStandardMaterial({vertexColors:true,roughness:1,flatShading:true})
+    for(const [tile,b] of Object.entries(buildings)){
+      occupied.add(tile)
+      const key=JSON.stringify([b.kind,b.growth,designs?.[b.kind]?.style])
+      live.add(key)
+      if(placed.get(tile)?.userData.key===key)continue
+      let geometry=buildingModels.get(key)
+      if(!geometry){
+        geometry=(strata?strataBuilding:buildingModel)(b,designs??{})
+        buildingModels.set(key,geometry)
       }
-      const mesh = new T.Mesh(geometry, buildingMat)
-      mesh.userData = { bx: b.x, bz: b.z }
-      mesh.castShadow = true
-      mesh.receiveShadow = true
+      placed.get(tile)?.removeFromParent()
+      const mesh=new T.Mesh(geometry,buildingMat)
+      mesh.userData={key,bx:b.x,bz:b.z}
+      mesh.castShadow=mesh.receiveShadow=true
       buildingGroup.add(mesh)
+      placed.set(tile,mesh)
+      buildingHeightsDirty=true
     }
-    positionBuildings()
+    for(const [tile,mesh] of placed)if(!Object.hasOwn(buildings,tile)){
+      mesh.removeFromParent();placed.delete(tile)
+    }
+    for(const [key,g] of buildingModels)if(!live.has(key)){g.dispose();buildingModels.delete(key)}
+    if(strata){
+      const dirty=new Set<string>()
+      for(const tile of new Set([...blocked,...occupied])){
+        if(blocked.has(tile)===occupied.has(tile))continue
+        const [x,z]=tile.split(',').map(Number)
+        dirty.add(chunkKey(...tileToChunk(x,z)))
+      }
+      for(const key of dirty){
+        const group=chunkGroups.get(key)?.getObjectByName('anchors') as T.Group|undefined
+        const data=chunkData.get(key)
+        if(group&&data)metrics.entityChanges+=reconcileEntities(group,data,detail(data),occupied,grid)
+      }
+    }
+    blocked=occupied
+  }
+
+  function setStyle(style:'original'|'strata'){
+    if(disposed||strata===(style==='strata'))return
+    strata=style==='strata'
+    sea.visible=!strata
+    scene.remove(hero)
+    hero=strata?sculpted:original
+    hero.add(heroTag)
+    scene.add(hero)
+    disposePeers()
+    disposeBuildings()
+    rebuildBuildings()
+    updateDetail(true)
+    change()
   }
 
   function refreshChunks(): void {
@@ -422,7 +537,9 @@ export function createStreamRenderer(
       )
         dropChunk(key)
     }
+    updateDetail()
     const now = Date.now()
+    for(const [key,when] of failedAt)if(now-when>=RETRY_MS)failedAt.delete(key)
     for (const [cx, cz] of chunkWindow(
       pcx,
       pcz,
@@ -437,6 +554,7 @@ export function createStreamRenderer(
       inFlight.set(key, token)
       let request: Promise<StreamChunkData>
       try {
+        metrics.requests++
         request = stream.loadChunk(cx, cz)
       } catch {
         if (inFlight.get(key) === token) inFlight.delete(key)
@@ -445,7 +563,7 @@ export function createStreamRenderer(
       }
       request.then(
         (data) => {
-          if (inFlight.get(key) !== token) return
+          if (inFlight.get(key) !== token){metrics.staleLoads++;return}
           inFlight.delete(key)
           failedAt.delete(key)
           if (disposed) return
@@ -459,12 +577,8 @@ export function createStreamRenderer(
               refreshChunks()
               return
             }
-            dropChunk(key)
-            chunkData.set(key, data)
-            const group = buildStreamedChunkGroup(data)
-            chunkGroups.set(key, group)
-            chunkRoot.add(group)
-            buildingHeightsDirty = true
+            if(data.cx!==cx||data.cz!==cz)throw Error('Chunk address mismatch')
+            install(data)
             refreshChunks()
           } catch {
             failedAt.set(key, Date.now())
@@ -472,7 +586,7 @@ export function createStreamRenderer(
           }
         },
         () => {
-          if (inFlight.get(key) !== token) return
+          if (inFlight.get(key) !== token){metrics.staleLoads++;return}
           inFlight.delete(key)
           failedAt.set(key, Date.now())
           refreshChunks()
@@ -481,25 +595,39 @@ export function createStreamRenderer(
     }
   }
 
-  function visiblePeers(): [string, number, number, number][] {
-    const now = Date.now()
-    const out: [string, number, number, number][] = []
-    for (const [key, [when, id, a, b, yaw]] of Object.entries(visitors)) {
-      if (key === pk || realmId !== id) continue
-      let seen = peerSeen.get(key)
-      if (!seen || seen.when !== when) {
-        seen = { when, at: now }
-        peerSeen.set(key, seen)
+  type Peer=[string,number,number,number]
+  let snapshot:Peer[]=[]
+  let expires=0
+  function visiblePeers():Peer[]{
+    const now=performance.now()
+    if(now<expires)return snapshot
+    expires=Infinity
+    const out:Peer[]=[]
+    for(const [key,sample] of Object.entries(visitors)){
+      if(out.length>=2048)break
+      const [stamp,id,a,b,yaw]=sample
+      const when=Number(stamp)
+      if(key===pk||realmId!==id||key.length>128||![when,a,b,yaw].every(Number.isFinite)||Math.abs(a)>7200||Math.abs(b)>7200||Math.abs(yaw)>360)continue
+      let seen=peerSeen.get(key)
+      if(!seen||seen.when<when){
+        seen={when,at:now,peer:[key,a/100,b/100,yaw]}
+        peerSeen.set(key,seen)
       }
-      if (now - seen.at > 15000) continue
-      out.push([key, a / 100, b / 100, yaw])
+      if(now-seen.at>=15000)continue
+      expires=Math.min(expires,seen.at+15000)
+      out.push(seen.peer)
     }
-    for (const key of peerSeen.keys())
-      if (!Object.hasOwn(visitors, key)) peerSeen.delete(key)
+    for(const key of peerSeen.keys())if(!Object.hasOwn(visitors,key)||visitors[key][1]!==realmId)peerSeen.delete(key)
+    snapshot=out
     return out
   }
 
   function displayPeers(dt: number, t: number): void {
+    crowd.group.visible=strata
+    if(strata){
+      crowd.update(visiblePeers(),names,visualAt,camera,dt,t,reducedMotion)
+      return
+    }
     const active = new Set<string>()
     for (const [key, x, z, yaw] of visiblePeers()) {
       active.add(key)
@@ -540,6 +668,7 @@ export function createStreamRenderer(
     me: string,
     where?: readonly number[] | null,
   ): void {
+    expires=0
     visitors = view.visitors || {}
     names = view.game.players || {}
     pk = me
@@ -556,7 +685,8 @@ export function createStreamRenderer(
       disposeChunks()
       disposePeers()
       peerSeen.clear()
-      buildingSig = ''
+      disposeBuildings()
+      grid=nextRealm?engine('grid',{seed:nextRealm.seed}) as Grid:undefined
     }
     if (
       (realmChanged || !hasSet) &&
@@ -574,7 +704,8 @@ export function createStreamRenderer(
     }
     hasSet = true
     if (realmChanged) refreshChunks()
-    rebuildBuildings(view.game.designs)
+    designs=view.game.designs
+    rebuildBuildings()
   }
 
   function resize(): void {
@@ -607,6 +738,7 @@ export function createStreamRenderer(
       }
     }
     if (result.changed.dpr) resize()
+    updateDetail()
   }
 
   const ray = new T.Raycaster()
@@ -642,7 +774,7 @@ export function createStreamRenderer(
         1 - ((ev.clientY - rect.top) / height) * 2,
       )
       ray.setFromCamera(ndc, camera)
-      const hits = ray.intersectObjects(chunkRoot.children, true)
+      const hits = ray.intersectObjects([...chunkRoot.children,...buildingGroup.children], true)
       const first = hits[0]
       let hit = first?.point ?? ray.ray.intersectPlane(groundPlane, groundHit)
       // A wide canopy can overlap adjacent tiles. Select its trunk.
@@ -650,6 +782,10 @@ export function createStreamRenderer(
         const transform = new T.Matrix4()
         first.object.getMatrixAt(first.instanceId, transform)
         hit = groundHit.setFromMatrixPosition(transform).applyMatrix4(first.object.matrixWorld)
+      }
+      if(first?.object.parent===buildingGroup){
+        const {bx,bz}=first.object.userData
+        hit=groundHit.set(bx,visualAt(bx,bz),bz)
       }
       if (hit) {
         target = [Math.round(hit.x), Math.round(hit.z)]
@@ -731,9 +867,10 @@ export function createStreamRenderer(
     lift = Math.max(0, lift + vy * dt)
     if (!lift) vy = 0
     pos.y =
-      floorAt(pos.x, pos.z) +
+      visualAt(pos.x, pos.z) +
       lift +
       (wet && !reducedMotion ? 0.04 * Math.sin(t * 5) : 0)
+    hero.position.copy(pos)
     hero.rotation.y = dir
     hero.userData.walk(reducedMotion ? 0 : pace, r > 0.01 ? 1 : 0)
     const hdist = dist * Math.cos(tilt)
@@ -742,7 +879,7 @@ export function createStreamRenderer(
     const cz = pos.z + Math.cos(turn) * hdist
     camera.position.set(
       cx,
-      Math.max(lookY + dist * Math.sin(tilt), floorAt(cx, cz) + 0.59),
+      Math.max(lookY + dist * Math.sin(tilt), visualAt(cx, cz) + 0.59),
       cz,
     )
     camera.lookAt(pos.x, lookY, pos.z)
@@ -855,7 +992,7 @@ export function createStreamRenderer(
   }
 
   function draw(time: number): void {
-    if (disposed) return
+    if (disposed||context.active) return
     const previous = last
     const frameMs = previous ? time - previous : 0
     const dt = previous ? Math.min(0.095, frameMs / 1000) : 0
@@ -877,16 +1014,18 @@ export function createStreamRenderer(
       lastRefreshCheck = time
       refreshChunks()
     }
+    queue.tick(pcx,pcz)
     displayPeers(dt, time / 1000)
     if (time - lastMapChange > 150) {
       lastMapChange = time
       change()
     }
-    if (previous && frameMs > 0 && frameMs < 250) {
+    if (previous && frameMs > 0) {
       frameStats.add(frameMs)
-      quality.record(frameMs, time)
+      applyQuality(quality.record(frameMs, time))
     }
     renderer.render(scene, camera)
+    metrics.frames++
   }
 
   function qualityState(): QualityState {
@@ -899,7 +1038,25 @@ export function createStreamRenderer(
   }
 
   function renderStats(): RenderStats {
+    let meshCount=0,instances=0,bytes=0
+    const geometries=new Set<T.BufferGeometry>()
+    const materials=new Set<T.Material>()
+    scene.traverse(o=>{
+      const mesh=o as T.InstancedMesh
+      if(!mesh.isMesh)return
+      meshCount++
+      if(mesh.isInstancedMesh){instances+=mesh.count;bytes+=mesh.instanceMatrix.array.byteLength}
+      if(!geometries.has(mesh.geometry)){
+        geometries.add(mesh.geometry)
+        for(const attr of Object.values(mesh.geometry.attributes))bytes+=attr.array.byteLength
+        bytes+=mesh.geometry.index?.array.byteLength??0
+      }
+      for(const m of Array.isArray(mesh.material)?mesh.material:[mesh.material])materials.add(m)
+    })
+    const pending=queue.size+inFlight.size
     return {
+      style:strata?'strata':'original',
+      catalogDigest,
       frame: frameStats.summary(),
       quality: {
         ...qualityState(),
@@ -911,37 +1068,26 @@ export function createStreamRenderer(
       chunks: {
         chunks: chunkGroups.size,
         loaded: chunkData.size,
-        meshCount: chunkGroups.size * 2,
-        pending: inFlight.size,
+        meshCount,pending,
+        provisional:[...chunkData.values()].filter(d=>d.status!=='synced').length,
       },
       chunkStates: chunkData.size,
       pendingChunkRequests: inFlight.size,
-      counters: {
-        loadedChunks: chunkData.size,
-        failedChunks: failedAt.size,
-        droppedChunks: 0,
-      },
-      culling: { ...othersSeen },
-      shadows: { refreshes: 0, dirty: false, nearbyOnly: true },
-      allocations: {
-        frameBudgetUsed: 0,
-        frameBudgetMax: 2048,
-        rejectedUnits: 0,
-      },
-      resources: {
-        chunks: chunkGroups.size,
-        buildings: buildingGroup.children.length,
-        peers: Object.keys(others).length,
-      },
-      context: { lost: 0, restored: 0, active: false },
-      scheduler: { runs: 0, steps: 0, busy: inFlight.size > 0 },
+      counters:{loadedChunks:chunkData.size,failedChunks:failedAt.size,...metrics,...queue.stats},
+      culling:strata?crowd.stats():{visible:Object.keys(others).length,culled:0},
+      shadows:{refreshes:metrics.frames,dirty:renderer.shadowMap.needsUpdate,nearbyOnly:false},
+      allocations:{frameBudgetUsed:queue.stats.maxApplyMs,frameBudgetMax:coarse?2:3,rejectedUnits:queue.stats.discarded},
+      resources:{chunks:chunkGroups.size,buildings:placed.size,peers:visiblePeers().length,
+        ...renderer.info.memory,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,instances,materials:materials.size,bufferBytes:bytes},
+      context:{...context},
+      scheduler:{runs:queue.stats.submitted,steps:queue.stats.applied,busy:pending>0},
       reducedMotion,
       keys: keymap.toJSON().bindings,
     }
   }
 
   return {
-    set,
+    set,setStyle,
     start() {
       if (disposed) return
       renderer.setAnimationLoop(draw)
@@ -954,14 +1100,14 @@ export function createStreamRenderer(
       const peersNow = visiblePeers()
       return {
         target: [target[0], target[1]],
-        resource: 0,
+        resource: blocked.has(String(target))?0:ruleTile(grid,...target)?.[1]??0,
         height: floorAt(target[0], target[1]),
         pos: [pos.x, pos.z],
         dir: Math.round((dir * 180) / Math.PI),
         yaw: Math.round(
           (360 - (T.MathUtils.radToDeg(turn) % 360)) % 360,
         ),
-        peers: Object.keys(others),
+        peers: peersNow.map(p=>p[0]),
         travelers: peersNow.map(([key, x, z]) => [key, x, z]),
         distance: Math.hypot(pos.x - target[0], pos.z - target[1]),
       }
@@ -1053,7 +1199,14 @@ export function createStreamRenderer(
       disposeMaterial(sky.material)
       sea.geometry.dispose()
       disposeMaterial(sea.material)
-      hero.traverse((o) => disposeMaterial((o as T.Mesh).material))
+      unsubscribe?.()
+      queue.dispose()
+      releaseModels()
+      crowd.dispose()
+      sculpted.userData.dispose()
+      heroTag.removeFromParent()
+      disposeMaterial(heroTag.material)
+      disposeActor(original)
       renderer.dispose()
     },
   }
