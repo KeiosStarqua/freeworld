@@ -36,6 +36,7 @@ import {
   saveKeymap,
 } from '../../packages/renderer-three/src/render/accessibility.ts'
 import { Batch, plant, structure, traveller } from '../../packages/renderer-three/src/art.ts'
+import { playerLabel } from '../../packages/renderer-three/src/nameTag.ts'
 import { ChunkRenderer } from '../../packages/renderer-three/src/render/chunkRenderer.ts'
 
 test('chunk math uses floor((tile + 72) / 16)', () => {
@@ -533,6 +534,24 @@ test('scene integration uses chunk diffing, 4 ms slices and context-loss recover
   assert.ok(scene.includes('prefersReducedMotion'))
   assert.ok(art.includes('tile: this.tile'))
   assert.ok(art.includes('export const geometries'))
+})
+
+test('overhead nameplates bound player labels and attach to avatars', async () => {
+  const fs = await import('node:fs')
+  const path = await import('node:path')
+  const { fileURLToPath } = await import('node:url')
+  const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
+  assert.equal(playerLabel('abcdef123456', 'Keios'), 'Keios')
+  assert.equal(playerLabel('abcdef123456', ''), 'Scout abcde')
+  assert.equal(playerLabel('abcdef123456', 'x'.repeat(30)).length, 18)
+  for (const file of ['scene.ts', 'streamRenderer.ts']) {
+    const src = fs.readFileSync(
+      path.join(root, 'packages/renderer-three/src', file),
+      'utf8',
+    )
+    assert.ok(src.includes('nameTag()'), `${file} creates a name tag`)
+    assert.ok(src.includes('playerLabel('), `${file} uses bounded labels`)
+  }
 })
 
 test('art helpers keep existing public API', () => {

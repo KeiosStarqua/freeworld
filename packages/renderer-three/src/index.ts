@@ -4,6 +4,7 @@ import type { WorldRenderer, WorldRendererOptions } from './types.ts'
 export { createScene, createStreamRenderer }
 export * from './types.ts'
 export * from './art.ts'
+export * from './nameTag.ts'
 
 /**
  * Typed factory for the imperative Three.js renderer. Wraps `createScene`

@@ -1,6 +1,7 @@
 // Infinite streamed terrain renderer for World Storage v1 chunks.
 import * as T from 'three'
 import { geometries, materials, traveller } from './art.ts'
+import { nameTag, playerLabel, type NameTag } from './nameTag.ts'
 import { buildingModel, streamModel } from './streamModels.ts'
 import {
   buildStreamedChunkGroup,
@@ -56,8 +57,11 @@ const sharedMaterials = new Set<T.Material>(
   Object.values(materials) as T.Material[],
 )
 const disposeMaterial = (material: T.Material | T.Material[] | undefined): void => {
-  if (Array.isArray(material)) material.forEach((m) => m.dispose())
-  else material?.dispose()
+  if (Array.isArray(material)) return material.forEach((m) => disposeMaterial(m))
+  if (!material) return
+  const map = (material as T.SpriteMaterial).map
+  if (map) map.dispose()
+  material.dispose()
 }
 
 export type Tile2 = [number, number]
@@ -247,6 +251,8 @@ export function createStreamRenderer(
   scene.add(sea)
 
   const hero = traveller()
+  const heroTag = nameTag()
+  hero.add(heroTag)
   scene.add(hero)
   const chunkRoot = new T.Group()
   chunkRoot.name = 'stream-chunks'
@@ -322,8 +328,10 @@ export function createStreamRenderer(
   function disposeActor(group: T.Object3D): void {
     group.traverse((o) => {
       const material = (o as T.Mesh).material
-      if (Array.isArray(material)) material.forEach((m) => m.dispose())
-      else if (material && !sharedMaterials.has(material)) material.dispose()
+      if (Array.isArray(material)) material.forEach((m) => {
+        if (!sharedMaterials.has(m)) disposeMaterial(m)
+      })
+      else if (material && !sharedMaterials.has(material)) disposeMaterial(material)
     })
   }
 
@@ -498,10 +506,14 @@ export function createStreamRenderer(
       let m = others[key]
       if (!m) {
         m = traveller(true)
+        m.userData.tag = nameTag()
+        m.add(m.userData.tag)
         scene.add(m)
         others[key] = m
         m.position.set(x, floorAt(x, z), z)
       }
+      const tag = m.userData.tag as NameTag
+      tag.userData.setLabel(playerLabel(key, names[key]?.name))
       const d = Math.hypot(x - m.position.x, z - m.position.z)
       const lerp = Math.min(1, dt * 4)
       m.position.x += (x - m.position.x) * lerp
@@ -531,6 +543,7 @@ export function createStreamRenderer(
     visitors = view.visitors || {}
     names = view.game.players || {}
     pk = me
+    heroTag.userData.setLabel(playerLabel(me, names[me]?.name))
     const nextRealm = view.game.realms[id]
     const realmChanged =
       id !== realmId || nextRealm?.seed !== realmSeed
@@ -813,10 +826,7 @@ export function createStreamRenderer(
       c.fill()
       c.stroke()
       if (big) {
-        const label = (names[key]?.name || 'Scout ' + key.slice(0, 5)).slice(
-          0,
-          18,
-        )
+        const label = playerLabel(key, names[key]?.name)
         c.font = '600 3.1px system-ui, sans-serif'
         c.textAlign = 'center'
         c.textBaseline = 'bottom'

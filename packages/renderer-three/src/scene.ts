@@ -7,6 +7,7 @@ import {
   random,
   type BatchLike,
 } from './art.ts'
+import { nameTag, playerLabel, type NameTag } from './nameTag.ts'
 import type {
   Grid,
   RealmState,
@@ -82,8 +83,11 @@ type Walker = T.Group // userData.walk is a TravellerWalk (set by traveller())
 const materialOf = (o: T.Object3D): T.Material | T.Material[] | undefined =>
   (o as T.Mesh).material
 const disposeMaterial = (material: T.Material | T.Material[] | undefined): void => {
-  if (Array.isArray(material)) material.forEach((m) => m.dispose())
-  else material?.dispose()
+  if (Array.isArray(material)) return material.forEach((m) => disposeMaterial(m))
+  if (!material) return
+  const map = (material as T.SpriteMaterial).map
+  if (map) map.dispose()
+  material.dispose()
 }
 
 export function createScene(
@@ -119,6 +123,8 @@ export function createScene(
   if (motionQuery?.addEventListener)
     listeners.on(motionQuery, 'change', onMotionChange)
   const hero = traveller()
+  const heroTag = nameTag()
+  hero.add(heroTag)
   scene.add(hero)
   const sky = new T.Mesh(
     new T.SphereGeometry(88, 32, 16),
@@ -223,6 +229,26 @@ export function createScene(
   cursor.add(arrow)
   const realmResources = new ResourceTracker(),
     actorResources = new ResourceTracker()
+  const trackActor = (group: T.Object3D): void => {
+    group.traverse((o) => {
+      const material = materialOf(o)
+      for (const mat of Array.isArray(material) ? material : material ? [material] : []) {
+        actorResources.track(mat)
+        const map = (mat as T.SpriteMaterial).map
+        if (map) actorResources.track(map)
+      }
+    })
+  }
+  const releaseActor = (group: T.Object3D): void => {
+    group.traverse((o) => {
+      const material = materialOf(o)
+      for (const mat of Array.isArray(material) ? material : material ? [material] : []) {
+        actorResources.release(mat)
+        const map = (mat as T.SpriteMaterial).map
+        if (map) actorResources.release(map)
+      }
+    })
+  }
   const chunkRenderer = new ChunkRenderer({ parent: nature, shadows: true })
   const worldDiff = new WorldDiffTracker()
   const scheduler = new SliceScheduler({ maxSliceMs: 4 })
@@ -667,13 +693,7 @@ export function createScene(
     for (const key of Object.keys(others)) {
       const m = others[key]
       scene.remove(m)
-      m.traverse((o) => {
-        const material = materialOf(o)
-        if (Array.isArray(material))
-          material.forEach((x) => actorResources.release(x))
-        else if (material && actorResources.has(material))
-          actorResources.release(material)
-      })
+      releaseActor(m)
       delete others[key]
     }
     const actorDisposed = actorResources.disposeAll()
@@ -721,6 +741,7 @@ export function createScene(
     designs = view.game.designs || {}
     peers = view.visitors
     pk = me
+    heroTag.userData.setLabel(playerLabel(me, names[me]?.name))
     home = view.game.players[me]?.homes[id]
     if (realmChanged) disposeRealmGraphics()
     if (reseed) {
@@ -1012,10 +1033,7 @@ export function createScene(
       c.fill()
       c.stroke()
       if (big) {
-        const label = (names[key]?.name || 'Scout ' + key.slice(0, 5)).slice(
-          0,
-          18,
-        )
+        const label = playerLabel(key, names[key]?.name)
         c.font = '600 3.1px system-ui, sans-serif'
         c.textAlign = 'center'
         c.textBaseline = 'bottom'
@@ -1067,13 +1085,10 @@ export function createScene(
       active.add(key)
       if (!others[key]) {
         const m = traveller(true)
+        m.userData.tag = nameTag()
+        m.add(m.userData.tag)
         scene.add(m)
-        m.traverse((o) => {
-          const material = materialOf(o)
-          if (Array.isArray(material))
-            material.forEach((mat) => actorResources.track(mat))
-          else if (material) actorResources.track(material)
-        })
+        trackActor(m)
         others[key] = m
         m.position.set(x, 0, z)
         moved = true
@@ -1081,6 +1096,8 @@ export function createScene(
       const m = others[key],
         d = Math.hypot(x - m.position.x, z - m.position.z),
         nextYaw = (yaw * Math.PI) / 180
+      const tag = m.userData.tag as NameTag
+      tag.userData.setLabel(playerLabel(key, names[key]?.name))
       peerTarget.set(x, floor(x, z), z)
       m.position.lerp(peerTarget, Math.min(1, dt * 4))
       if (Math.abs(m.rotation.y - nextYaw) > 0.001) moved = true
@@ -1096,13 +1113,7 @@ export function createScene(
       if (!active.has(key)) {
         const m = others[key]
         scene.remove(m)
-        m.traverse((o) => {
-          const material = materialOf(o)
-          if (Array.isArray(material))
-            material.forEach((mat) => actorResources.release(mat))
-          else if (material && actorResources.has(material))
-            actorResources.release(material)
-        })
+        releaseActor(m)
         delete others[key]
         moved = true
       }
