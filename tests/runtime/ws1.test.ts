@@ -5,6 +5,7 @@ import { createGameRuntime } from '../../packages/game-runtime/src/index.ts'
 import {
   codeHash,
   contractKeyBase58,
+  defaultWorld,
   deriveWorldForIdentity,
   encodeParams,
   gameDomain,
@@ -98,7 +99,7 @@ async function boot() {
   return { runtime, renderers }
 }
 
-test('default ws1 session derives game contract key/domain and stream renderer', async () => {
+test('default ws1 session uses shared default world and stream renderer', async () => {
   const { runtime, renderers } = await boot()
   try {
     await runtime.start()
@@ -107,7 +108,7 @@ test('default ws1 session derives game contract key/domain and stream renderer',
     assert.equal(state.worldInfo?.kind, 'ws1')
     const pk = runtime.session?.pk || ''
     assert.match(pk, /^[0-9a-f]{64}$/)
-    const world = deriveWorldForIdentity(pk)
+    const world = defaultWorld()
     assert.equal(runtime.session?.domain, gameDomain(world.worldId, world.epoch))
     assert.equal(
       runtime.session?.key,
@@ -117,6 +118,9 @@ test('default ws1 session derives game contract key/domain and stream renderer',
       ),
     )
     assert.match(runtime.session?.domain || '', /^freeworld\/v1\/ws1-/)
+    const identityWorld = deriveWorldForIdentity(pk)
+    assert.notDeepEqual(world.worldId, identityWorld.worldId)
+    assert.notEqual(runtime.session?.domain, gameDomain(identityWorld.worldId, identityWorld.epoch))
     const renderer = renderers[0]
     assert.ok(renderer?.options?.stream, 'stream renderer options passed')
     const chunk = await renderer.options.stream.loadChunk(0, 0)
@@ -144,5 +148,35 @@ test('legacy v1 fallback warns that it is unmaintained and can return to ws1', a
     assert.match(runtime.session?.domain || '', /^freeworld\/v1\/ws1-/)
   } finally {
     runtime.dispose()
+  }
+})
+
+test('different traveler identities boot into the same default world', async () => {
+  const a = await boot()
+  const b = await boot()
+  try {
+    await a.runtime.start()
+    await b.runtime.start()
+    const pkA = a.runtime.session?.pk || ''
+    const pkB = b.runtime.session?.pk || ''
+    assert.match(pkA, /^[0-9a-f]{64}$/)
+    assert.match(pkB, /^[0-9a-f]{64}$/)
+    assert.notEqual(pkA, pkB)
+    const world = defaultWorld()
+    for (const runtime of [a.runtime, b.runtime]) {
+      assert.equal(runtime.session?.domain, gameDomain(world.worldId, world.epoch))
+      assert.equal(
+        runtime.session?.key,
+        contractKeyBase58(
+          codeHash(new Uint8Array(gameContractWasm)),
+          encodeParams(gameParams(world.worldId, world.epoch, world.owner)),
+        ),
+      )
+    }
+    assert.equal(a.runtime.session?.domain, b.runtime.session?.domain)
+    assert.equal(a.runtime.session?.key, b.runtime.session?.key)
+  } finally {
+    a.runtime.dispose()
+    b.runtime.dispose()
   }
 })

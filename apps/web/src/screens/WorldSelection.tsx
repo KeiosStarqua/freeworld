@@ -5,8 +5,13 @@ export function WorldSelection() {
   return (
     <Placeholder title="Worlds">
       <p>
-        World Storage v1 is the default world: deterministic terrain generated on demand from a
-        world seed, streamed in chunks.
+        World Storage v1 is the default: one shared open world that every traveler joins.
+        Deterministic terrain is generated from a fixed world seed and streamed in chunks.
+        Anyone can play and publish signed actions; there is no steward or ordering operator.
+      </p>
+      <p>
+        Other worlds are realms reached through portals and Workshop. No private per-user world
+        creation is enabled by default.
       </p>
       <Link to="/" className="fw-link">
         Play World Storage v1

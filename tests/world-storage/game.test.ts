@@ -85,3 +85,39 @@ test('deriveWorldForIdentity is deterministic and returns fixed-shape world para
   assert.notDeepEqual(other.worldId, a.worldId)
   assert.notDeepEqual(other.seed, a.seed)
 })
+
+test('defaultWorld is a deterministic fixed-shape shared world', () => {
+  const a = ids.defaultWorld()
+  const b = ids.defaultWorld()
+  assert.deepEqual(a, b)
+  assert.equal(a.epoch, 1)
+  assert.equal(a.worldId.length, 32)
+  assert.equal(a.seed.length, 16)
+  assert.equal(a.owner.length, 32)
+  assert.equal(protocol.encodeParams(ids.gameParams(a.worldId, a.epoch, a.owner)).length, 74)
+  assert.deepEqual(a.owner, ids.hashDomain('freeworld/world-storage/1/default-owner', []))
+  assert.deepEqual(
+    a.seed,
+    ids.hashDomain('freeworld/world-storage/1/default-seed', []).slice(0, 16),
+  )
+  // Fresh arrays on every call so callers cannot mutate the shared constants.
+  assert.notEqual(a.worldId, b.worldId)
+  assert.notEqual(a.seed, b.seed)
+  assert.notEqual(a.owner, b.owner)
+  a.worldId[0]! ^= 0xff
+  a.seed[0]! ^= 0xff
+  a.owner[0]! ^= 0xff
+  assert.deepEqual(ids.defaultWorld(), b)
+})
+
+test('resolveWorld shares one world across identities when identity worlds are disabled', () => {
+  assert.equal(ids.IDENTITY_WORLDS_ENABLED, false)
+  const shared = ids.defaultWorld()
+  assert.deepEqual(ids.resolveWorld(h('11'.repeat(32))), shared)
+  assert.deepEqual(ids.resolveWorld(h('22'.repeat(32))), shared)
+  assert.deepEqual(ids.resolveWorld(toHex(h('33'.repeat(32)))), shared)
+  const privateWorld = ids.deriveWorldForIdentity(h('11'.repeat(32)))
+  assert.notDeepEqual(privateWorld.worldId, shared.worldId)
+  assert.notDeepEqual(privateWorld.seed, shared.seed)
+  assert.notDeepEqual(privateWorld.owner, shared.owner)
+})

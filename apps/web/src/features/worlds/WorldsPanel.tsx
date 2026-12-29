@@ -86,6 +86,9 @@ export function WorldsPanel() {
               })}
             </small>
           </p>
+          <p>
+            <small>{runtime.tr('worlds.ws1SharedNote')}</small>
+          </p>
           <small>{worldInfo.domain}</small>
         </>
       ) : worldInfo ? (

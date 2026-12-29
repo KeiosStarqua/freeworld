@@ -1,9 +1,14 @@
 # World Storage Protocol v1 — implementation architecture
 
 Status: wired into the browser UI as the default world path. The game runtime
-creates a deterministic World Storage v1 world from the traveler identity, uses
-the new `world-storage-game` contract for the ported game action log, and renders
-streamed 32×32 chunks through `packages/renderer-three/src/streamRenderer.ts`.
+uses one fixed shared default World Storage v1 world for every traveler
+(fixed `worldId`/seed/owner via `resolveWorld`/`defaultWorld`, an Open trust
+profile with an open signed game log in the `world-storage-game` contract;
+identity only signs actions), and renders streamed 32×32 chunks through
+`packages/renderer-three/src/streamRenderer.ts`. Multi-world/universe play is
+preserved through in-world worlds/realms and portals. Per-identity private-world
+derivation (`deriveWorldForIdentity`) is kept behind `IDENTITY_WORLDS_ENABLED = false`
+for a later publisher decision.
 The legacy v1 atlas is kept only as an explicit fallback button in the start
 chooser/worlds panel and is labeled unmaintained. Not yet exercised on a live
 multi-node Freenet run; shared mode publishes the game contract lazily.

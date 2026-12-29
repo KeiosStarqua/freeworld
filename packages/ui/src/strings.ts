@@ -91,8 +91,10 @@ const en = {
   'journey.legacyActive': 'Legacy v1 atlas — no longer maintained. Existing worlds remain reachable; new work uses World Storage v1.',
   'journey.worldStorage': 'World Storage v1',
   'journey.backToWorldStorage': 'Return to World Storage v1',
-  'worlds.ws1Title': 'World Storage v1 world',
-  'worlds.ws1Detail': 'Infinite seeded terrain · world {id} · epoch {epoch}',
+  'worlds.ws1Title': 'Open shared world',
+  'worlds.ws1Detail': 'World Storage v1 · world {id} · epoch {epoch}',
+  'worlds.ws1SharedNote':
+    'Every traveler joins this one shared open world — no steward or ordering operator; anyone can play and publish signed actions. Portals and Create a world open realms inside it.',
   'worlds.legacyTitle': 'Legacy v1 atlas (unmaintained)',
 
   'prompt.walkCloser': 'Walk closer',
@@ -429,8 +431,10 @@ const vi = {
   'journey.legacyActive': 'Atlas v1 cũ — không còn bảo trì. Thế giới cũ vẫn mở được; công việc mới dùng World Storage v1.',
   'journey.worldStorage': 'World Storage v1',
   'journey.backToWorldStorage': 'Quay lại World Storage v1',
-  'worlds.ws1Title': 'Thế giới World Storage v1',
-  'worlds.ws1Detail': 'Địa hình sinh theo seed vô hạn · world {id} · epoch {epoch}',
+  'worlds.ws1Title': 'Thế giới chung mở',
+  'worlds.ws1Detail': 'World Storage v1 · world {id} · epoch {epoch}',
+  'worlds.ws1SharedNote':
+    'Mọi lữ khách đều vào cùng một thế giới chung mở này — không có người trông coi hay dịch vụ sắp xếp; ai cũng có thể chơi và công bố hành động đã ký. Cổng dịch chuyển và Tạo thế giới mở ra các cõi bên trong thế giới này.',
   'worlds.legacyTitle': 'Atlas v1 cũ (không còn bảo trì)',
 
   'prompt.walkCloser': 'Đi lại gần hơn',

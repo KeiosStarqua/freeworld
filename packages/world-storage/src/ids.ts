@@ -66,6 +66,31 @@ export function gameParams(worldId: Uint8Array, epoch: number, owner: Uint8Array
   return { kind: 6, worldId, epoch, owner }
 }
 
+// Flip to true to re-enable private per-identity worlds instead of the shared default world.
+export const IDENTITY_WORLDS_ENABLED = false
+
+// Frozen shared-world constants: changing these domains forks the shared world once published.
+export function defaultWorld(): {
+  worldId: Uint8Array
+  epoch: number
+  seed: Uint8Array
+  owner: Uint8Array
+} {
+  const owner = hashDomain('freeworld/world-storage/1/default-owner', [])
+  const nonce = hashDomain('freeworld/world-storage/1/default-nonce', [])
+  const seed = hashDomain('freeworld/world-storage/1/default-seed', []).slice(0, 16)
+  return { worldId: worldId(owner, nonce), epoch: 1, seed, owner }
+}
+
+export function resolveWorld(identityPk: Uint8Array | string): {
+  worldId: Uint8Array
+  epoch: number
+  seed: Uint8Array
+  owner: Uint8Array
+} {
+  return IDENTITY_WORLDS_ENABLED ? deriveWorldForIdentity(identityPk) : defaultWorld()
+}
+
 export function deriveWorldForIdentity(identityPk: Uint8Array | string): {
   worldId: Uint8Array
   epoch: number

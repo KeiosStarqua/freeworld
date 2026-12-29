@@ -76,7 +76,7 @@ import {
   WorldStreamer,
   codeHash,
   contractKeyBase58,
-  deriveWorldForIdentity,
+  resolveWorld,
   encodeParams,
   gameDomain,
   gameParams,
@@ -1585,7 +1585,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       sessionOptions.identity = identity
     }
     ws1Identity = identity
-    const world = deriveWorldForIdentity(identity.pk)
+    const world = resolveWorld(identity.pk)
     const params = gameParams(world.worldId, world.epoch, world.owner)
     const key = contractKeyBase58(codeHash(ws1.gameContractWasm), encodeParams(params))
     const domain = gameDomain(world.worldId, world.epoch)
