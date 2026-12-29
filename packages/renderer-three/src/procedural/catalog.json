@@ -22,92 +22,32 @@
     "slate": "#416374"
   },
   "variants": {
-    "hall": [
-      "hall"
-    ],
-    "hut": [
-      "ridge",
-      "loft",
-      "hearth"
-    ],
-    "mill": [
-      "mill"
-    ],
-    "well": [
-      "well"
-    ],
-    "pine": [
-      "spire",
-      "spruce",
-      "fir"
-    ],
-    "broadleaf": [
-      "elm",
-      "willow",
-      "oak"
-    ],
-    "cactus": [
-      "cactus"
-    ],
-    "rock": [
-      "slate",
-      "split",
-      "spine"
-    ],
-    "reed": [
-      "reed"
-    ],
-    "grove": [
-      "grove"
-    ],
-    "farm": [
-      "farm"
-    ],
-    "bridge": [
-      "bridge"
-    ],
-    "portal": [
-      "portal"
-    ],
-    "beacon": [
-      "beacon"
-    ],
-    "fence": [
-      "fence"
-    ],
-    "path": [
-      "path"
-    ],
-    "tent": [
-      "tent"
-    ],
-    "jade": [
-      "jade"
-    ],
-    "sun": [
-      "sun"
-    ],
-    "tide": [
-      "tide"
-    ],
-    "rose": [
-      "rose"
-    ],
-    "flame": [
-      "flame"
-    ],
-    "cairn": [
-      "cairn"
-    ],
-    "unknown": [
-      "unknown"
-    ],
-    "grass": [
-      "grass"
-    ],
-    "ore": [
-      "ore"
-    ]
+    "hall": ["hall"],
+    "hut": ["ridge", "loft", "hearth"],
+    "mill": ["mill"],
+    "well": ["well"],
+    "pine": ["spire", "spruce", "fir"],
+    "broadleaf": ["elm", "willow", "oak"],
+    "cactus": ["cactus"],
+    "rock": ["slate", "split", "spine"],
+    "reed": ["reed"],
+    "grove": ["grove"],
+    "farm": ["farm"],
+    "bridge": ["bridge"],
+    "portal": ["portal"],
+    "beacon": ["beacon"],
+    "fence": ["fence"],
+    "path": ["path"],
+    "tent": ["tent"],
+    "jade": ["jade"],
+    "sun": ["sun"],
+    "tide": ["tide"],
+    "rose": ["rose"],
+    "flame": ["flame"],
+    "cairn": ["cairn"],
+    "unknown": ["unknown"],
+    "grass": ["grass"],
+    "ore": ["ore"]
   },
   "modules": {
     "trunk": [

@@ -63,23 +63,21 @@ export interface Transform {
   rotate?: Vector
   reflect?: 'x' | 'z'
 }
-interface Node extends Transform {
-  id: string
-  op: 'primitive' | 'module' | 'group' | 'choose' | 'repeat' | 'mirror' | 'if' | 'socket' | 'empty'
-  lod?: Lod
-  shape: Shape
-  color: string
-  ref: string
-  tone?: string
-  choices: { weight: number; ref: string }[]
-  count: number
-  step?: Vector
-  turn?: Vector
-  axis: 'x' | 'z'
-  param: 'growth' | 'mature' | 'tone'
-  equals: number | boolean | string
-  children: Node[]
-}
+type Node = Transform & { id: string; lod?: Lod } & (
+    | { op: 'primitive'; shape: Shape; color: string }
+    | { op: 'module'; ref: string; tone?: string }
+    | { op: 'choose'; choices: { weight: number; ref: string }[] }
+    | { op: 'repeat'; count: number; step?: Vector; turn?: Vector; children: Node[] }
+    | { op: 'mirror'; axis: 'x' | 'z'; children: Node[] }
+    | {
+        op: 'if'
+        param: 'growth' | 'mature' | 'tone'
+        equals: number | boolean | string
+        children: Node[]
+      }
+    | { op: 'group'; children: Node[] }
+    | { op: 'empty' | 'socket' }
+  )
 export interface Catalog {
   schema: string
   style: string
@@ -213,8 +211,8 @@ export function validateCatalog(input: unknown): asserts input is Catalog {
         vector(n.scale, 0.005, 8, here)
         check(n.lod === undefined || [0, 1, 2].includes(n.lod), here)
         const visible = Math.min(lod, n.lod ?? 2) as Lod
-        const descend = (count = 1) =>
-          visit(n.children, here, stack, depth + 1, copies * count, visible)
+        const descend = (children: Node[], count = 1) =>
+          visit(children, here, stack, depth + 1, copies * count, visible)
         const invoke = (ref: string) => {
           check(hasModule(ref) && !stack.includes(ref), `${here} -> ${ref}`)
           visit(modules[ref], `${here}/${ref}`, [...stack, ref], depth + 1, copies, visible)
@@ -249,14 +247,14 @@ export function validateCatalog(input: unknown): asserts input is Catalog {
             check(Number.isInteger(n.count) && n.count > 0 && n.count <= 32, here)
             vector(n.step, -8, 8, here)
             vector(n.turn, -360, 360, here)
-            descend(n.count)
+            descend(n.children, n.count)
             break
           case 'mirror':
             check(n.axis === 'x' || n.axis === 'z', here)
-            descend(2)
+            descend(n.children, 2)
             break
           case 'group':
-            descend()
+            descend(n.children)
             break
           case 'if':
             check(
@@ -269,7 +267,7 @@ export function validateCatalog(input: unknown): asserts input is Catalog {
                 (n.param === 'tone' && typeof n.equals === 'string' && hasColor(n.equals)),
               here,
             )
-            descend()
+            descend(n.children)
             break
         }
       }

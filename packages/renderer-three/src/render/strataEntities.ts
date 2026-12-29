@@ -27,7 +27,7 @@ export function reconcileEntities(group:T.Group,chunk:StreamChunkData,lod:Detail
   const x=e.x/8,z=e.z/8
   if(Math.floor(x/size)!==cx||Math.floor(z/size)!==cz)continue
   const tx=Math.round(x),tz=Math.round(z)
-  if(blocked.has(tx+','+tz))continue
+  if(ruleTile(grid,tx,tz)?.[1]||blocked.has(tx+','+tz))continue
   add(strataModel(e.template,e.id,lod),e.id,x,z,e.scale/1024,e.rot*Math.PI/32768)
  }
  // Keep the signed game grid distinct from the generator's scenic population.
@@ -56,6 +56,7 @@ export function reconcileEntities(group:T.Group,chunk:StreamChunkData,lod:Detail
  dummy.scale.setScalar(a.scale)
  dummy.updateMatrix()
  mesh.setMatrixAt(i,dummy.matrix)
+ if(a.id.startsWith("gather:"))mesh.setColorAt(i,new T.Color(1.32,1.18,0.88))
  }
  mesh.computeBoundingSphere()
  group.add(mesh)

@@ -13,7 +13,7 @@ export class SurfaceQueue {
  private ready?:{job:Job;surface:SurfaceData}
  private worker?:Worker
  private timeout?:ReturnType<typeof setTimeout>
- readonly stats={submitted:0,applied:0,discarded:0,workerJobs:0,workerFailures:0,prepareMs:0,maxApplyMs:0}
+ readonly stats={submitted:0,applied:0,discarded:0,workerJobs:0,workerFailures:0,prepareMs:0,maxApplyMs:0,lastSliceMs:0}
  constructor(){
   if(typeof FW_MESH_WORKER==='undefined'||typeof Worker==='undefined')return
   try{
@@ -41,7 +41,14 @@ export class SurfaceQueue {
  drop(key:string){this.jobs.delete(key)}
  clear(){this.jobs.clear();this.ready=undefined}
  dispose(){this.clear();clearTimeout(this.timeout);this.worker?.terminate();this.active=undefined}
- tick(cx:number,cz:number){
+ tick(cx:number,cz:number,budget=0){
+  const start=performance.now()
+  do{
+   this.step(cx,cz)
+  }while(!this.active&&this.jobs.size&&performance.now()-start<budget)
+  this.stats.lastSliceMs=performance.now()-start
+ }
+ private step(cx:number,cz:number){
   if(this.active)return
   const ready=this.ready
   this.ready=undefined

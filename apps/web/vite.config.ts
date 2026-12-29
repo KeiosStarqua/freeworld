@@ -33,6 +33,10 @@ const notices = (
   read(repoRoot + 'third_party/NOTICES.txt')
 ).replaceAll('*/', '* /')
 
+function inlineWorker(entry:string){
+  return JSON.stringify(buildSync({entryPoints:[repoRoot+entry],bundle:true,minify:true,write:false,platform:'browser'}).outputFiles[0].text)
+}
+
 export default defineConfig({
   root: here,
   base: './',
@@ -79,7 +83,8 @@ export default defineConfig({
     },
   ],
   define: {
-    FW_MESH_WORKER: JSON.stringify(buildSync({entryPoints:[repoRoot + "packages/renderer-three/src/render/meshWorker.ts"], bundle:true, minify:true, write:false, platform:"browser"}).outputFiles[0].text),
+    FW_MESH_WORKER:inlineWorker('packages/renderer-three/src/render/meshWorker.ts'),
+    FW_GENERATOR_WORKER:inlineWorker('packages/world-storage/src/generatorWorker.ts'),
     FW_DOMAIN: JSON.stringify(read(root + 'artifacts/genesis/atlas')),
     FW_KEY: JSON.stringify(key),
     FW_CHAT_KEY: JSON.stringify(chatKey),

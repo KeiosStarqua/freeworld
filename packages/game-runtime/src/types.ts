@@ -133,7 +133,9 @@ export interface RenderQuality {
   manual: boolean
 }
 
+export type LightPreset='Day'|'Dawn'|'Dusk'|'Night'
 export interface RenderStatsLike {
+  lighting?:LightPreset
   style?: 'original' | 'strata'
   context?: {active:boolean}
   counters?: Record<string,number>
@@ -149,6 +151,7 @@ export interface RenderStatsLike {
  * (`@freeworld/renderer-three`); the runtime never imports that package.
  */
 export interface GameRenderer {
+  setLighting?(value:LightPreset):void
   setStyle?(style: 'original' | 'strata'): void
   set(view: unknown, realm: string, me: string, where?: readonly number[] | null): void
   start(): void
@@ -189,12 +192,16 @@ export interface StreamChunkDataLike {
   }[]
 }
 
+export interface ChunkSource {
+  loadChunk(cx:number,cz:number):Promise<StreamChunkDataLike>
+  subscribe?(receive:(chunk:StreamChunkDataLike)=>void):()=>void
+}
 export interface RendererFactoryOptions {
   container: unknown
   runtime: { engine: EngineFn }
   onChange: () => void
   /** Present for World Storage v1 streamed worlds; absent for legacy fixed-grid worlds. */
-  stream?: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike> }
+  stream?: ChunkSource
 }
 
 export interface RuntimeWorldInfo {

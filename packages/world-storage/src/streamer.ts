@@ -138,6 +138,7 @@ export interface PatchReader {
 }
 
 export interface WorldStreamerOptions {
+  generate?:(world:WorldConfig,cx:number,cz:number)=>Promise<BaseChunk|undefined>
   generator: WorldGenerator
   world: WorldConfig
   cache?: WorldCache
@@ -146,12 +147,14 @@ export interface WorldStreamerOptions {
 
 export class WorldStreamer {
   readonly chunks = new Map<string, StreamedChunk>()
+  private readonly generate:WorldStreamerOptions['generate']
   private readonly generator: WorldGenerator
   private readonly world: WorldConfig
   private readonly cache?: WorldCache
   private readonly patches?: PatchReader
 
   constructor(options: WorldStreamerOptions) {
+    this.generate=options.generate
     this.generator = options.generator
     this.world = options.world
     this.cache = options.cache ?? undefined
@@ -187,7 +190,7 @@ export class WorldStreamer {
       if (cached) base = cached.chunk
     }
     if (!base) {
-      base = this.generator.chunk(this.world, cx, cz)
+      base = await this.generate?.(this.world,cx,cz) ?? this.generator.chunk(this.world, cx, cz)
       if (this.cache?.available)
         await this.cache.putBase(this.wid(), this.world.epoch, cx, cz, base)
     }

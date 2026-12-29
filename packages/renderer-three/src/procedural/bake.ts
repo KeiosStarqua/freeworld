@@ -120,7 +120,7 @@ function compose(chain: Transform[]) {
     const local = new T.Matrix4().makeRotationFromEuler(
       new T.Euler(x * rad, y * rad, z * rad, 'XYZ'),
     )
-    const s = new T.Vector3(...(scale ?? ([1, 1, 1] as const)))
+    const s = scale ? new T.Vector3(...scale) : new T.Vector3(1, 1, 1)
     if (reflect) s[reflect] *= -1
     local.scale(s)
     if (at) local.setPosition(...at)

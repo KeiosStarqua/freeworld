@@ -1,3 +1,4 @@
+import type {WorldConfig,BaseChunk} from '@freeworld/world-storage'
 // Injected browser/network/renderer ports. Node tests pass plain fakes; the
 // browser app wires localStorage, location, clock, Web Audio and Three.js.
 import type { DurableStorage, Identity, SessionOptions } from '@freeworld/world-client'
@@ -47,6 +48,7 @@ export interface Ws1Ports {
   engineWasm: Uint8Array
   /** Deterministic worldgen WASM (`worldgen.wasm`). */
   worldgenWasm: Uint8Array
+  worker?:{generate(world:WorldConfig,cx:number,cz:number):Promise<BaseChunk|undefined>;dispose():void}
 }
 
 export interface RuntimePorts {

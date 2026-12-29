@@ -3,6 +3,7 @@ import test from 'node:test'
 import * as T from 'three'
 import {
   buildSurface,
+  maskCover,
   prepareSurface,
   previewTerraces,
   surfaceAt,
@@ -220,5 +221,38 @@ test('surface rejects invalid dimensions, coordinates, heights, materials and ma
     { entities: [{ ...e, scale: Infinity }] },
   ]) {
     assert.throws(() => prepareSurface({ ...data, ...bad }, 0), RangeError)
+  }
+})
+
+test('GEO-08 player occupancy masks are reversible without rebuilding terrain', () => {
+  const data = chunk(-1, 0)
+  const prepared = prepareSurface(data, 0)
+  const group = buildSurface(data, 0, prepared)
+  const cover = group.getObjectByName('ground-cover') as T.Mesh
+  const [x, z] = prepared.cover.clusters
+  const full = prepared.cover.indices.length
+  maskCover(group, new Set([x + ',' + z]))
+  const partial = cover.geometry.drawRange.count
+  assert.ok(partial < full && partial > 0)
+  const grid: Array<readonly [number, number]> = []
+  grid[(z + 72) * 145 + (x + 72)] = [8, 2]
+  maskCover(group, new Set(), grid)
+  assert.equal(cover.geometry.drawRange.count, partial)
+  maskCover(group, new Set())
+  assert.equal(cover.geometry.drawRange.count, full)
+  assert.deepEqual(cover.geometry.index?.array, prepared.cover.indices)
+})
+
+test('GEO-07 shoreline corners are emitted once across all 81 submerged, dry and equal combinations', () => {
+  const data = chunk(0, 0, 1)
+  data.water[0] = 0
+  for (let code = 0; code < 81; code++) {
+    for (let j = 0; j < 4; j++) data.heights[j] = (Math.floor(code / 3 ** j) % 3) - 1
+    const result = area(prepareSurface(data, 0).water)
+    assert.ok(result <= 1)
+    assert.equal(
+      result > 0,
+      data.heights.some((h) => h < 0),
+    )
   }
 })

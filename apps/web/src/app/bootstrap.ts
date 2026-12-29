@@ -1,3 +1,4 @@
+import {createWorldWorker} from './worldWorker.ts'
 // One-time startup hook: creates the single framework-agnostic GameRuntime with browser
 // ports (Three.js renderer, Web Audio, confirm, downloads, storage, location, websocket)
 // and starts it once. React never creates the runtime inside a component.
@@ -66,7 +67,7 @@ function ws1Ports(): RuntimePorts['ws1'] | undefined {
     typeof FW_WS1_WORLDGEN_WASM === 'undefined' ? '' : FW_WS1_WORLDGEN_WASM,
   )
   if (!game || !engine || !worldgen) return undefined
-  return { gameContractWasm: game, engineWasm: engine, worldgenWasm: worldgen }
+  return { gameContractWasm: game, engineWasm: engine, worldgenWasm: worldgen, worker:createWorldWorker(worldgen) }
 }
 
 export function browserPorts(): RuntimePorts {

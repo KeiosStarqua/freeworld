@@ -1,4 +1,5 @@
 import * as T from 'three'
+import type { Grid } from '../types.ts'
 import type { StreamChunkData } from '../streamWorld.ts'
 import { prepareSurface, type MeshData, type SurfaceData, type SurfaceLod } from './prepare.ts'
 
@@ -118,11 +119,38 @@ export function buildSurface(
     add('strata-water', water, waterMaterial(tide))
   }
   if (prepared.cover.indices.length) {
+    const { indices, clusters } = prepared.cover
+    const cover = geometry({ ...prepared.cover, indices: indices.slice() })
+    cover.userData = { indices, clusters }
     add(
       'ground-cover',
-      geometry(prepared.cover),
+      cover,
       new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
     )
   }
   return group
+}
+
+/** Keep immutable cluster ranges for reversible building and resource masks.
+ * Only the cover index buffer changes when an occupied tile changes. */
+export function maskCover(group: T.Group, blocked: ReadonlySet<string>, grid?: Grid) {
+  const cover = group.getObjectByName('ground-cover') as T.Mesh | undefined
+  const geom = cover?.geometry
+  if (!geom?.index || !geom.userData.clusters) return
+  const { indices, clusters } = geom.userData as { indices: Uint16Array; clusters: Int32Array }
+  let start = 0,
+    write = 0
+  for (let i = 0; i < clusters.length; i += 3) {
+    const x = clusters[i],
+      z = clusters[i + 1],
+      end = clusters[i + 2]
+    const resource = Math.abs(x) <= 72 && Math.abs(z) <= 72 && grid?.[(z + 72) * 145 + x + 72]?.[1]
+    if (!resource && !blocked.has(x + ',' + z)) {
+      geom.index.array.set(indices.subarray(start, end), write)
+      write += end - start
+    }
+    start = end
+  }
+  geom.setDrawRange(0, write)
+  geom.index.needsUpdate = true
 }

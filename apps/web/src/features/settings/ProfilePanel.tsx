@@ -473,7 +473,12 @@ export function ProfilePanel() {
         <small>Changes the landscape on this device. Your world and progress stay the same.</small>
         <Row title="Terrain" detail={stats.context?.active?'Graphics paused. Waiting for WebGL to recover.':
           stats.counters?.failedChunks?'Some chunks failed to load. Retrying…':
-          stats.chunks?.pending?'Preparing nearby chunks…':stats.chunks?.provisional?'Generated locally · terrain edits unconfirmed':'Synced terrain'}/>
+          stats.chunks?.pending?'Preparing nearby chunks…':!stats.chunks?.chunks?'Waiting for terrain':stats.chunks.provisional?'Generated locally · terrain edits unconfirmed':'Synced terrain'}/>
+        <label htmlFor="map-light">Local lighting
+          <select id="map-light" value={stats.lighting} onChange={e=>runtime.commands.setGraphics(stats.style!,undefined,e.target.value as typeof stats.lighting)}>
+            {['Day','Dawn','Dusk','Night'].map(name=><option key={name}>{name}</option>)}
+          </select>
+        </label>
         <label htmlFor="map-quality">Detail
           <select id="map-quality" value={q.manual?q.name:'auto'} onChange={e=>runtime.commands.setGraphics(stats.style!,e.target.value)}>
             <option value="auto">Automatic</option>
@@ -485,7 +490,7 @@ export function ProfilePanel() {
             <option value="foliage-low">Low</option>
           </select>
         </label>
-        <div className="buttons"><button type="button" className="alt" onClick={()=>runtime.commands.setGraphics('original','auto')}>Reset map graphics</button></div>
+        <div className="buttons"><button type="button" className="alt" onClick={()=>runtime.commands.setGraphics('original','auto','Day')}>Reset map graphics</button></div>
       </>}
       {!stats?.style && <>
       <Row

@@ -66,6 +66,7 @@ export interface SceneInfo {
 }
 
 export interface RenderStats {
+  lighting?:import("./render/lighting.ts").LightPreset
   style?:"original"|"strata"
   catalogDigest?:string
   frame: unknown
@@ -90,6 +91,7 @@ export interface RenderStats {
 
 /** Imperative handle returned by `createScene` / `createWorldRenderer`. */
 export interface WorldRenderer {
+  setLighting?(value:import("./render/lighting.ts").LightPreset):void
   setStyle?(style:"original"|"strata"):void
   set(view: SceneView, realmId: string, me: string, where?: readonly number[] | null): void
   start(): void

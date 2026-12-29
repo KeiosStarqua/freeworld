@@ -86,7 +86,7 @@ import {
 } from '@freeworld/world-storage'
 import type {
   RuntimeWorldInfo,
-  StreamChunkDataLike,
+  StreamChunkDataLike,ChunkSource,LightPreset,
 } from './types.ts'
 import * as selectors from './selectors.ts'
 
@@ -248,7 +248,7 @@ export interface RuntimeCommands {
   setReducedMotion(value: boolean): void
   toggleReducedMotion(): void
   cycleQuality(): void
-  setGraphics(style:'original'|'strata',quality?:string):void
+  setGraphics(style:'original'|'strata',quality?:string,lighting?:LightPreset):void
   beginRebind(action: string): void
   resetKeymap(): void
   handleKeyDown(ev: KeyInput): KeyHandleResult
@@ -421,7 +421,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let worldMode: 'ws1' | 'v1' = ports.worldMode ?? (ports.ws1 ? 'ws1' : 'v1')
   let ws1Info: RuntimeWorldInfo | null = null
   let ws1Identity: Identity | null = null
-  let ws1Stream: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike>;subscribe(receive:(chunk:StreamChunkDataLike)=>void):()=>void } | null = null
+  let ws1Stream: ChunkSource | null = null
   let rendererHasStream: boolean | null = null
   let renderer: GameRenderer | null = null
   let rendererContainer: unknown = null
@@ -1579,7 +1579,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   async function prepareWs1(
     sessionOptions: Record<string, unknown>,
     sharedOverride: boolean | null | undefined,
-  ): Promise<{ stream: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike>;subscribe(receive:(chunk:StreamChunkDataLike)=>void):()=>void } | null }> {
+  ): Promise<{ stream: ChunkSource | null }> {
     const ws1 = ports.ws1
     if (!ws1) return { stream: null }
     let identity = sessionOptions.identity as Identity | undefined
@@ -1609,6 +1609,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     const cache = await openWorldCache()
     const streamer = new WorldStreamer({
       generator,
+      generate:ws1.worker?.generate,
       world: { worldId: world.worldId, epoch: world.epoch, seed: world.seed },
       cache,
     })
@@ -1905,6 +1906,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   function dispose(): void {
     if (disposed) return
     disposed = true
+    ports.ws1?.worker?.dispose()
     if (heartbeatTimer !== null) {
       try {
         clearIntervalFn(heartbeatTimer)
@@ -2124,7 +2126,8 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     setReducedMotion: setReducedMotionValue,
     toggleReducedMotion: () => setReducedMotionValue(!reducedMotion),
     cycleQuality,
-    setGraphics(next,quality){
+    setGraphics(next,quality,lighting){
+      if(lighting)renderer?.setLighting?.(lighting)
       if(!renderer)return
       if(quality==='auto'||quality&&QUALITY_NAMES.includes(quality))renderer.setQuality(quality)
       style=next

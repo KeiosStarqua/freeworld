@@ -1,8 +1,9 @@
 // Infinite streamed terrain renderer for World Storage v1 chunks.
+import {sunlight,type LightPreset} from './render/lighting.ts'
 import {StrataCrowd,strataTraveller} from './render/crowd.ts'
 import {SurfaceQueue,type Detail} from './render/surfaceQueue.ts'
 import {reconcileEntities,ruleTile} from './render/strataEntities.ts'
-import {buildSurface,surfaceAt,withHalo,validateSurface} from './terrain/index.ts'
+import {maskCover,buildSurface,surfaceAt,withHalo,validateSurface} from './terrain/index.ts'
 import {retainStrataModels,strataBuilding,catalogDigest} from './procedural/index.ts'
 import type {Grid, RenderStream} from './types.ts'
 import * as T from 'three'
@@ -167,13 +168,17 @@ export function createStreamRenderer(
     listeners.on(motionQuery, 'change', onMotionChange)
 
   scene.background = new T.Color(0x8ed8f3)
+  let lighting:LightPreset='Day'
+  const skyTint={value:new T.Vector3(1,1,1)}
   const sky = new T.Mesh(
     new T.SphereGeometry(190, 32, 16),
     new T.ShaderMaterial({
+      uniforms:{skyTint},
       side: T.BackSide,
       depthWrite: false,
       vertexShader: `varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
       fragmentShader: `
+        uniform vec3 skyTint;
         varying vec3 v;
         float puff(vec2 p, vec2 offset, float radius) {
           vec2 q = abs(p - offset);
@@ -202,7 +207,7 @@ export function createStreamRenderer(
             vec3 cloud = mix(vec3(.88, .916, .937), vec3(1., .99, .927), smoothstep(-.01, .036, p.y));
             sky = mix(sky, cloud, .84 * (1. - smoothstep(-.002, .002, edge)));
           }
-          gl_FragColor = vec4(mix(horizon, sky, smoothstep(0., .13, d.y)), 1.);
+          gl_FragColor = vec4(skyTint*mix(horizon, sky, smoothstep(0., .13, d.y)), 1.);
         }`,
     }),
   )
@@ -225,11 +230,20 @@ export function createStreamRenderer(
   light.shadow.bias = -0.00045
   light.shadow.normalBias = 0.021
   light.shadow.radius = 2
-  scene.add(
-    light,
-    light.target,
-    new T.HemisphereLight(0xfffaff, 0xc4d7db, 1.67),
-  )
+  const fill=new T.HemisphereLight(0xfffaff,0xc4d7db,1.67)
+  scene.add(light,light.target,fill)
+  function setLighting(value:LightPreset){
+    if(!Object.hasOwn(sunlight,value))return
+    lighting=value
+    const [haze,tint,power,ambient]=sunlight[value]
+    scene.fog?.color.setHex(haze)
+    light.color.setHex(tint)
+    light.intensity=power
+    fill.intensity=ambient
+    const color=new T.Color(haze).convertLinearToSRGB()
+    skyTint.value.set(color.r/.902,color.g/.914,color.b/.851)
+    sunOffset=[value==='Dusk'?10:-10,value==='Day'?18:7,8]
+  }
   const sea = new T.Mesh(
     new T.PlaneGeometry(1200, 1200),
     new T.MeshStandardMaterial({
@@ -336,6 +350,7 @@ export function createStreamRenderer(
         instances.name='anchors'
         metrics.entityChanges+=reconcileEntities(instances,data,lod,blocked,grid)
         group.add(instances)
+        maskCover(group,blocked,grid)
       }
       const previous=chunkGroups.get(key)
       if(previous){chunkRoot.remove(previous);disposeObject(previous)}
@@ -379,7 +394,7 @@ export function createStreamRenderer(
   })
   listeners.on(canvas,'webglcontextlost',event=>{
     event.preventDefault()
-    context.active=true;context.lost++;last=0
+    context.active=true;context.lost++;last=0;change()
   })
   listeners.on(canvas,'webglcontextrestored',()=>{
     context.active=false;context.restored++;last=0
@@ -504,7 +519,10 @@ export function createStreamRenderer(
       for(const key of dirty){
         const group=chunkGroups.get(key)?.getObjectByName('anchors') as T.Group|undefined
         const data=chunkData.get(key)
-        if(group&&data)metrics.entityChanges+=reconcileEntities(group,data,detail(data),occupied,grid)
+        if(group&&data){
+          metrics.entityChanges+=reconcileEntities(group,data,detail(data),occupied,grid)
+          maskCover(chunkGroups.get(key)!,occupied,grid)
+        }
       }
     }
     blocked=occupied
@@ -514,6 +532,8 @@ export function createStreamRenderer(
     if(disposed||strata===(style==='strata'))return
     strata=style==='strata'
     sea.visible=!strata
+    // Give tall foreground crowns more clearance until the player orbits.
+    if(tilt===0.205||tilt===0.55)tilt=strata?0.55:0.205
     scene.remove(hero)
     hero=strata?sculpted:original
     hero.add(heroTag)
@@ -774,7 +794,22 @@ export function createStreamRenderer(
         1 - ((ev.clientY - rect.top) / height) * 2,
       )
       ray.setFromCamera(ndc, camera)
-      const hits = ray.intersectObjects([...chunkRoot.children,...buildingGroup.children], true)
+      const hits = ray.intersectObjects([...chunkRoot.children,...buildingGroup.children.filter(b=>b.visible)], true)
+      if(strata){
+        const actorHit=ray.intersectObject(crowd.group,true)[0]
+        if(actorHit&&actorHit.distance<(hits[0]?.distance??Infinity)){
+          const key=crowd.actorAt(actorHit)
+          const actor=visiblePeers().find(p=>p[0]===key)
+          if(actor){
+            target=[Math.round(actor[1]),Math.round(actor[2])]
+            manual=true
+            path=null
+            drag=null
+            change()
+            return
+          }
+        }
+      }
       const first = hits[0]
       let hit = first?.point ?? ray.ray.intersectPlane(groundPlane, groundHit)
       // A wide canopy can overlap adjacent tiles. Select its trunk.
@@ -884,12 +919,14 @@ export function createStreamRenderer(
     )
     camera.lookAt(pos.x, lookY, pos.z)
     sky.position.copy(camera.position)
+    const step=36/light.shadow.mapSize.x
+    const sunX=Math.round(pos.x/step)*step,sunZ=Math.round(pos.z/step)*step
     light.position.set(
-      pos.x + sunOffset[0],
+      sunX + sunOffset[0],
       pos.y + sunOffset[1],
-      pos.z + sunOffset[2],
+      sunZ + sunOffset[2],
     )
-    light.target.position.set(pos.x, pos.y, pos.z)
+    light.target.position.set(sunX, pos.y, sunZ)
     sea.position.set(pos.x, 0, pos.z)
     if (!reducedMotion) tide.value += dt
   }
@@ -1014,7 +1051,7 @@ export function createStreamRenderer(
       lastRefreshCheck = time
       refreshChunks()
     }
-    queue.tick(pcx,pcz)
+    queue.tick(pcx,pcz,coarse?2:3)
     displayPeers(dt, time / 1000)
     if (time - lastMapChange > 150) {
       lastMapChange = time
@@ -1055,6 +1092,7 @@ export function createStreamRenderer(
     })
     const pending=queue.size+inFlight.size
     return {
+      lighting,
       style:strata?'strata':'original',
       catalogDigest,
       frame: frameStats.summary(),
@@ -1076,7 +1114,7 @@ export function createStreamRenderer(
       counters:{loadedChunks:chunkData.size,failedChunks:failedAt.size,...metrics,...queue.stats},
       culling:strata?crowd.stats():{visible:Object.keys(others).length,culled:0},
       shadows:{refreshes:metrics.frames,dirty:renderer.shadowMap.needsUpdate,nearbyOnly:false},
-      allocations:{frameBudgetUsed:queue.stats.maxApplyMs,frameBudgetMax:coarse?2:3,rejectedUnits:queue.stats.discarded},
+      allocations:{frameBudgetUsed:queue.stats.lastSliceMs,frameBudgetMax:coarse?2:3,rejectedUnits:queue.stats.discarded},
       resources:{chunks:chunkGroups.size,buildings:placed.size,peers:visiblePeers().length,
         ...renderer.info.memory,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,instances,materials:materials.size,bufferBytes:bytes},
       context:{...context},
@@ -1087,7 +1125,7 @@ export function createStreamRenderer(
   }
 
   return {
-    set,setStyle,
+    set,setStyle,setLighting,
     start() {
       if (disposed) return
       renderer.setAnimationLoop(draw)
@@ -1101,7 +1139,7 @@ export function createStreamRenderer(
       return {
         target: [target[0], target[1]],
         resource: blocked.has(String(target))?0:ruleTile(grid,...target)?.[1]??0,
-        height: floorAt(target[0], target[1]),
+        height: (ruleTile(grid,...target)?.[0]??floorAt(...target)*8)/8,
         pos: [pos.x, pos.z],
         dir: Math.round((dir * 180) / Math.PI),
         yaw: Math.round(

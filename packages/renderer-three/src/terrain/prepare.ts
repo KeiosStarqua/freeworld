@@ -12,7 +12,7 @@ export interface MeshData {
 export interface SurfaceData {
   land: MeshData & { shadows: Float32Array }
   water: MeshData & { depths: Float32Array }
-  cover: MeshData
+  cover: MeshData & { clusters: Int32Array }
 }
 
 type RGB = readonly [number, number, number]
@@ -212,17 +212,20 @@ function waterSurface({ size, halo, heights, water }: StreamChunkData) {
   // Clip the bed triangle against h < level and project the result to level.
   // Always interpolate from the submerged endpoint, even across chunk seams.
   function clip(points: Bed[], level: number) {
+    // A shoreline vertex belongs to both of its incident edges. Include it
+    // once, and only intersect edges whose endpoints straddle the plane.
+    if (points.every((p) => p.h >= level)) return
     const start = depths.length
     let prev = points[2]
     for (const p of points) {
       const wet = p.h < level
-      if (wet !== prev.h < level) {
+      if ((wet && prev.h > level) || (prev.h < level && p.h > level)) {
         const low = wet ? p : prev,
           high = wet ? prev : p
         const t = (level - low.h) / (high.h - low.h)
         emit({ x: low.x + t * (high.x - low.x), z: low.z + t * (high.z - low.z), h: level }, level)
       }
-      if (wet) emit(p, level)
+      if (p.h <= level) emit(p, level)
       prev = p
     }
     for (let j = start + 2; j < depths.length; j++) mesh.indices.push(start, j - 1, j)
@@ -261,7 +264,9 @@ function roll(x: number, z: number, salt: number) {
 
 function cover(chunk: StreamChunkData, lod: SurfaceLod) {
   const mesh = new Mesh()
-  if (lod === 2) return mesh.finish()
+  const clusters: number[] = []
+  const finish = () => ({ ...mesh.finish(), clusters: Int32Array.from(clusters) })
+  if (lod === 2) return finish()
   const { size, halo, heights, biomes, materials, water, entities } = chunk
   const ox = chunk.cx * size,
     oz = chunk.cz * size
@@ -295,8 +300,8 @@ function cover(chunk: StreamChunkData, lod: SurfaceLod) {
         c = heights[i + halo],
         d = heights[i + halo + 1]
       if (Math.max(a, b, c, d) - Math.min(a, b, c, d) > 3) continue
-      const px = x + 0.19 + 0.62 * roll(gx, gz, 2),
-        pz = z + 0.19 + 0.62 * roll(gx, gz, 3)
+      const px = x + 0.19 + (x === size - 1 ? 0.18 : 0.62) * roll(gx, gz, 2),
+        pz = z + 0.19 + (z === size - 1 ? 0.18 : 0.62) * roll(gx, gz, 3)
       const y = surfaceAt(chunk, ox + px, oz + pz)
       const height = 0.14 + 0.16 * roll(gx, gz, 4)
       const yaw = roll(gx, gz, 5) * 2 * Math.PI
@@ -332,9 +337,10 @@ function cover(chunk: StreamChunkData, lod: SurfaceLod) {
           mesh.indices.push(p, p + 1, p + 2)
         }
       }
-      if (++count >= (lod === 0 ? 600 : 150)) return mesh.finish()
+      clusters.push(Math.round(ox + px), Math.round(oz + pz), mesh.indices.length)
+      if (++count >= (lod === 0 ? 600 : 150)) return finish()
     }
-  return mesh.finish()
+  return finish()
 }
 
 export function prepareSurface(chunk: StreamChunkData, lod: SurfaceLod): SurfaceData {

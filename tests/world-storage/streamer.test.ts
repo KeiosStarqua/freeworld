@@ -65,6 +65,8 @@ test('streamer caches base chunks, resolves overrides and reset markers', async 
     id,
   )
   await validateTerrainRecord(height, params)
+  const changes=[]
+  const unsubscribe=streamer.subscribe(data=>changes.push([data.status,data.heights[0]]))
   await streamer.applyTerrainEdit(height)
   let resolved = streamer.resolved(2, -2)!
   assert.equal(resolved.heights[0], baseVal + 8)
@@ -85,6 +87,9 @@ test('streamer caches base chunks, resolves overrides and reset markers', async 
     id,
   )
   await streamer.applyTerrainEdit(reset)
+  unsubscribe()
+  streamer.markSynced(2,-2)
+  assert.deepEqual(changes,[["pending",baseVal+8],["pending",baseVal]])
   resolved = streamer.resolved(2, -2)!
   assert.equal(resolved.heights[0], baseVal)
 })
