@@ -211,4 +211,5 @@ Original FreeWorld files are offered under the MIT license. Third-party componen
 - Republished the monorepo-reorganized client and both contracts (same website/atlas/World-channel IDs) to the network node on 2026-12-29.
 - Republished the React 19 + TypeScript + Vite rewrite (same website/atlas/World-channel IDs) on 2026-12-29; see `verification/README.md`.
 - Republished the quiet-room chat send fix and chat error/input UX polish (same website/atlas/World-channel IDs, website version 1798519142) on 2026-12-29; see `verification/README.md`.
+- Republished the no-IndexedDB storage refactor (session memory + Freenet contract persistence; same website/atlas/World-channel IDs, website version 1798542721) on 2026-12-29; see `verification/README.md`.
 - World Storage Protocol v1 branch (`feat/world-storage-v1`, commit `ac006b9`) was published earlier the same day (website version `1798521013`) with the same website/atlas/World-channel IDs. Its contract WASMs are built and tested in-repo; they are per-world/params instances and are not published from a UI flow.
