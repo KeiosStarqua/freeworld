@@ -144,3 +144,26 @@ Architectural refactor only (file moves, workspaces, scripts/docs); no gameplay 
 - Hash-router fix: `apps/web/src/app/router.ts` uses `createBrowserHistory` so `#vault=k.<token>` is kept as the vault capability fragment and not parsed as an app route; reloading or opening a vault URL directly renders the game instead of TanStack Router's `Not Found`. Covered by `tests/e2e/baseline.spec.ts` and the direct `#vault` case in `test-vault-website.sh`.
 - Network deploy (2026-12-29): `FW_PORT=7509 bash scripts/freenet/publish.sh --network` republished website `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` with unchanged atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3` and World `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`; manifest and checksums verified before publish. After the `#vault` hash-router fix was added, the website was republished (`version 1798517999`) and the served `/world.js` SHA-256 matched `artifacts/web/world.js` (`0a91c3cd…7042a3`). A live shared-node browser visit was intentionally not run so it would not bind a throwaway delegate identity on Keios's node; the browser flow was verified on the isolated nodes above.
 - UNTESTED: another machine/node (the delegate secret is per node; cross-device recovery remains the encrypted traveler file), public-network publication of a user vault, and migration if either vault wasm is ever changed.
+
+## Repository layout cleanup (2026-12-29)
+
+Moved `contracts/legacy-world` -> `contracts/world`, `tools/migrate` -> `tools/migration`,
+the immutable v1 baseline to `tests/fixtures/legacy/v1`, `play-freenet.sh` to
+`scripts/freenet/`, and merged `ARCHITECTURE.md`/`VERIFICATION.md` into
+`docs/architecture/overview.md`/`verification/README.md`. Empty legacy dirs and the
+tracked `FreeWorld-Agent-Pack` snapshot were removed (`artifacts/release/` is now gitignored);
+`apps/web/src/styles` became `apps/web/src/shared/styles` with shared/entities dependency rules.
+
+Checks: `pnpm typecheck` PASS; `pnpm check:arch` PASS (0 errors, 20 warnings);
+`pnpm test:e2e` 10/10 passed; `bash scripts/release/build-clean.sh` PASS (clean builds match);
+`bash scripts/release/verify-release.sh` PASS; serialized Node suite 230/0 PASS (plain parallel
+`pnpm test:all` hit the pre-existing FW-013 presence p95 timing assertion under load;
+`node --test tests/sync/presence.test.ts` passes alone). `pnpm lint`/`pnpm format:check` retain
+pre-existing baseline failures (51 lint errors / 21 unformatted files) not introduced here.
+
+Re-published after cleanup (unchanged contract identities): website
+`8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` (version 1798533600), atlas
+`4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, World channel
+`GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`; served `world.js` matched local
+`ed426b05ae3454c258f251b27aaf7989fd45fbe2fed59637eccd109fb2a5dd91` and `world.css`
+`37e3e20efd179d1840d58aeb2d788cbb9397e86156cbe4218a3d718fb2ca4059`.
