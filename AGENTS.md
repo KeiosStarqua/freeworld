@@ -94,7 +94,7 @@ Default section order:
 ### Freenet website identity vault
 
 - In a Freenet website container (`/v1/contract/web/<site>/`) the sandboxed iframe has no Web Storage. The traveler identity is encrypted client-side (token-derived AES-256-GCM + Ed25519-signed state) and stored in a capability-addressed `identity-vault` contract; the 43-char vault token lives in the `#vault=k.<token>` fragment and the node's `identity-vault-delegate` secret store (per website contract). On boot the browser opens/creates the vault before starting the runtime, and passes the identity + `persistIdentity` + `volatileShared` session options so shared actions queue in memory and still reach the atlas contract (vault restore updates the vault too).
-- Never put the vault token, recovery phrase or private key in contract state, logs or git; the token is only a capability in the URL fragment/delegate. Both vault wasm artifacts are frozen once published: changing bytes changes the contract/delegate key and orphans existing vaults.
+- Never put the vault token, recovery phrase or private key in contract state, logs or git; the token is only a capability in the URL fragment/delegate. The hash router ignores `#vault=...` when parsing app routes (`apps/web/src/app/router.ts`). Both vault wasm artifacts are frozen once published: changing bytes changes the contract/delegate key and orphans existing vaults.
 
 ### TypeScript codebase
 

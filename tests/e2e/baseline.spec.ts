@@ -70,6 +70,14 @@ async function readDb(page: Page): Promise<DbSnapshot> {
   })
 }
 
+test('vault capability fragment does not break app routing', async ({ page }) => {
+  const errors = collectErrors(page)
+  await page.goto('/#vault=k.D6FZD5WMn_Y71yRT-s82EJbJi9FAClBMDxnwJ3wSv5U')
+  await expect(page.locator(selectors.startChooser)).toBeVisible({ timeout: 45_000 })
+  await expect(page.getByText('Not Found')).toHaveCount(0)
+  expect(errors).toEqual([])
+})
+
 test('page loads without console errors', async ({ page }) => {
   const errors = collectErrors(page)
   await openApp(page)

@@ -80,6 +80,13 @@ try {
   assert.equal(await page2.evaluate(() => location.hash), hash)
   console.log('OK: bare URL reopens the same identity through the node vault delegate')
 
+  const pageHash = await browser.newPage({ viewport: { width: 1280, height: 800 } })
+  await pageHash.goto(url + hash)
+  const fHash = pageHash.frameLocator('#app')
+  await fHash.locator('[data-testid=hud]').waitFor({ timeout: 60000 })
+  await assertSavedIdentity(fHash, pageHash, 'hash URL')
+  console.log('OK: direct #vault URL opens the game instead of NotFound')
+
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } })
   const page3 = await context.newPage()
   const f4 = await open(page3)

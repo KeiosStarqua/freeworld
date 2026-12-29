@@ -30,7 +30,7 @@ Playwright browser baseline for FreeWorld. The specs run against the built React
 ## Verification
 
 - `pnpm test:e2e` (or `npx playwright test` / `just test-e2e`) — full baseline suite against `artifacts/web/`.
-- `pnpm run test:e2e` — 9 baseline specs pass on the React build (run via pueue).
+- `pnpm run test:e2e` — 10 baseline specs pass on the React build (run via pueue).
 - `pnpm check:arch` / `node --test tests/architecture/depcruise.test.ts` — static import-boundary checks that complement these runtime specs.
 
 ## Child DOX Index
