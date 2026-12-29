@@ -33,7 +33,7 @@ const listDigest = (files) => {
 const sourceFiles = [
   ...walk('apps'),
   ...walk('packages'),
-  ...walk('contracts/legacy-world'),
+  ...walk('contracts/world'),
   ...walk('contracts/world-chat'),
   ...walk('contracts/identity-vault'),
   ...walk('contracts/identity-vault-delegate'),
@@ -60,7 +60,7 @@ const sourceFiles = [
   'artifacts/wasm/identity-vault-delegate.wasm',
   'artifacts/keys/key',
   'artifacts/genesis/genesis.json',
-  'fixtures/v1-baseline/SHA256SUMS',
+  'tests/fixtures/legacy/v1/SHA256SUMS',
 ]
 const artifactPaths = [
   'artifacts/web/FreeWorld.html',
@@ -176,7 +176,7 @@ const manifest = {
     keyDerivation: 'fdev get-contract-id --code artifacts/wasm/contract.wasm --parameters artifacts/genesis/atlas',
     v2ContractBuilt: false,
     wasmProvenance:
-      'unchanged v1 baseline artifacts (fixtures/v1-baseline); v2 Rust/WASM build BLOCKED (no permitted toolchain)',
+      'unchanged v1 baseline artifacts (tests/fixtures/legacy/v1); v2 Rust/WASM build BLOCKED (no permitted toolchain)',
   },
   artifacts,
   locks: {
@@ -186,9 +186,9 @@ const manifest = {
     'Cargo.toml': fileDigest('Cargo.toml'),
   },
   v1Baseline: {
-    path: 'fixtures/v1-baseline',
+    path: 'tests/fixtures/legacy/v1',
     fileCount: 57,
-    sha256sums: fileDigest('fixtures/v1-baseline/SHA256SUMS'),
+    sha256sums: fileDigest('tests/fixtures/legacy/v1/SHA256SUMS'),
     atlasId: '4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3',
     domain: 'freeworld/v1/archipelago',
   },

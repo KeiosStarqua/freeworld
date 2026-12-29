@@ -19,7 +19,7 @@ writing. Never promise deletion or revocation of already replicated data.
    backups (sanitized from evidence), host-map backups and both traveler identities;
    do not overwrite or prune either branch.
 5. **Restore the previous trusted UI**: use the checksum-verified prior release
-   artifact (or `fixtures/v1-baseline/` for the v1 baseline) with its matching
+   artifact (or `tests/fixtures/legacy/v1/` for the v1 baseline) with its matching
    `artifacts/wasm/contract.wasm`, `artifacts/genesis/atlas` and `artifacts/keys/key`; verify checksums before serving.
 6. **Retain exports**: keep map exports and encrypted traveler files; remind players
    that passphrases are unrecoverable if lost.
@@ -73,10 +73,10 @@ publication and no real data.
 
 ## 4. Tooling references
 
-- Migration/snapshot tooling: `tools/migrate/` (`--dry-run`, `verify`, `cutover`
+- Migration/snapshot tooling: `tools/migration/` (`--dry-run`, `verify`, `cutover`
   with explicit confirmation) and `scripts/restore/restore-v2.ts`; see
   `docs/runbooks/migration-recovery.md`.
 - Host-map read-only subscriber: `FW_PORT=<port> npm run host-map [-- --once]`.
-- Rollback artifacts: keep `fixtures/v1-baseline/` immutable; retain prior
+- Rollback artifacts: keep `tests/fixtures/legacy/v1/` immutable; retain prior
   checksum-verified `artifacts/web/`/`artifacts/web/FreeWorld.html` archive separately, never by editing
   shipped artifacts in place.

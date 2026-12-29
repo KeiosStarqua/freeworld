@@ -4,7 +4,7 @@ Status: tooling/Node smoke only; live migration and browser restore **UNTESTED**
 
 ## 1. Preserved v1 baseline
 
-- `fixtures/v1-baseline/` is immutable read-only rollback reference (57 files, 56
+- `tests/fixtures/legacy/v1/` is immutable read-only rollback reference (57 files, 56
   checksums; `SHA256SUMS` digest `e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2`).
 - v1 domain `freeworld/v1/archipelago`, atlas ID
   `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, 41-action Reed Landing sample preserved.
@@ -29,7 +29,7 @@ Status: tooling/Node smoke only; live migration and browser restore **UNTESTED**
 Commands (run only on disposable copies; never on live production saves):
 
 ```bash
-node tools/migrate/migrate.ts --help        # dry-run / verify / cutover (--confirm-cutover)
+node tools/migration/migrate.ts --help        # dry-run / verify / cutover (--confirm-cutover)
 node scripts/restore/restore-v2.ts --help   # archive verify / restore / status
 ```
 
@@ -37,7 +37,7 @@ node scripts/restore/restore-v2.ts --help   # archive verify / restore / status
 - Verify archive integrity before activation; a truncated/corrupt archive must be refused
   and the previous good copy retained.
 - Re-run snapshot coverage after P10/P11 fields/content changes (P09 follow-up).
-- Rust snapshot/replay authority in `contracts/legacy-world/src/v2/snapshot.rs` is wired but uncompiled/
+- Rust snapshot/replay authority in `contracts/world/src/v2/snapshot.rs` is wired but uncompiled/
   unverified in this environment; Node tooling is a mirror, not a production authority.
 - Local node migration/restore rehearsal is **UNTESTED**; no real node/save was touched.
 

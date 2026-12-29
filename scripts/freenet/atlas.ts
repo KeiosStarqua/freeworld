@@ -31,4 +31,4 @@ const id = execFileSync(fs.existsSync('.tools/fdev') ? '.tools/fdev' : 'fdev', [
 fs.writeFileSync(dest + '/artifacts/keys/key', id)
 process.env.FW_RELEASE = dest
 await import('../build/build.ts')
-console.log('Local launcher: FW_RELEASE=' + dest + ' bash play-freenet.sh')
+console.log('Local launcher: FW_RELEASE=' + dest + ' bash scripts/freenet/play-freenet.sh')

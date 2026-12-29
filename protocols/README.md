@@ -9,7 +9,7 @@ Normative FreeWorld specifications. Implementations live elsewhere:
 
 Current specifications:
 
-- `world/v2/specification.md` — v2 signed protocol (P02 interface freeze) plus P03 sync format version 1. A v1 wire/spec freeze point is documented by `docs/decisions/0003-v1-compatibility.md` and the immutable `fixtures/v1-baseline/`.
+- `world/v2/specification.md` — v2 signed protocol (P02 interface freeze) plus P03 sync format version 1. A v1 wire/spec freeze point is documented by `docs/decisions/0003-v1-compatibility.md` and the immutable `tests/fixtures/legacy/v1/`.
 - `world-storage/v1/specification.md` — World Storage and Procedural Generation Protocol v1.
 
 Changes to normative wire shapes, action meanings or roots require a new

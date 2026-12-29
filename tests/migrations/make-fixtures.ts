@@ -4,10 +4,10 @@ import fs from 'node:fs'
 import path from 'node:path'
 import {
   canonicalJson, sha256Hex, profileIdOf, RULES_VERSION, TERRAIN_VERSION,
-} from '../../tools/migrate/canonical.ts'
+} from '../../tools/migration/canonical.ts'
 import {
   buildSnapshot, encodeArchive, prefixDigest, emptySections,
-} from '../../tools/migrate/snapshot-format.ts'
+} from '../../tools/migration/snapshot-format.ts'
 
 export const P09_VECTOR_PROFILE = {
   rules_version: RULES_VERSION,

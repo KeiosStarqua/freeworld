@@ -6,7 +6,7 @@ Status: Accepted · Owner: P00/P16 · Date: 2026-12-29 · ADR: `docs/decisions/0
 
 ```
 freeworld/
-├── apps/web/                 playable browser client (main.js, index.html, styles, icons)
+├── apps/web/                 playable React/TS/Vite browser client (src/app, routes, screens, widgets, features, shared)
 ├── packages/
 │   ├── protocol-types/       type-only shared protocol shapes (no runtime code)
 │   ├── freenet-client/       Freenet transport/network, packet, transport, batch primitives
@@ -21,20 +21,21 @@ freeworld/
 │   ├── game-runtime/         framework-agnostic session, zustand store, selectors, commands, ports
 │   └── wasm-bindings/        WebAssembly bridge + Web Crypto signing helpers
 ├── contracts/
-│   ├── legacy-world/         existing rules engine + browser/contract ABIs (package freeworld)
-│   └── world-chat/           separate World-channel Freenet contract
+│   ├── world/                existing rules engine + browser/contract ABIs (package freeworld)
+│   ├── world-chat/           separate World-channel Freenet contract
+│   ├── identity-vault/       encrypted traveler identity contract
+│   └── identity-vault-delegate/ node vault-token secret delegate
 ├── crates/                   future reusable Rust crates (currently README only)
 ├── protocols/                normative specs (world/v2, world-storage/v1)
 ├── content/                  data-driven content (encounters, seasons, economy)
 ├── assets/                   future runtime 3D/audio assets (currently procedural only)
-├── tools/                    verification gates + migrate CLI
+├── tools/                    verification gates + migration CLI
 ├── scripts/                  build/, dev/, freenet/, setup/, bench/, lab/, restore/, release/
-├── tests/                    cross-package Node/JS-mirror tests and node/browser scripts
-├── docs/                     architecture, decisions, runbooks, ledgers, manifests
+├── tests/                    cross-package Node/JS-mirror tests, node/browser scripts, fixtures/ (incl. legacy/v1)
+├── docs/                     architecture, decisions, specifications, runbooks, ledgers, manifests
 ├── examples/                 starter maps
-├── fixtures/                 immutable v1-baseline and test fixtures
 ├── verification/             evidence, reports, acceptance, results
-├── artifacts/                wasm, genesis, keys, web, manifests, frozen release pack
+├── artifacts/                wasm, genesis, keys, web, manifests (release/ is gitignored)
 ├── third_party/              license texts and Freenet crate sources
 ├── Cargo.toml / Cargo.lock   Cargo workspace (contracts/*)
 ├── package.json / pnpm-lock  pnpm workspaces (apps/*, packages/*) + Turborepo
@@ -49,7 +50,7 @@ freeworld/
    Three.js, the browser or UI.
 3. `packages/renderer-three` does not own persistent world state or networking.
 4. `packages/freenet-client` contains transport primitives, never game rules.
-5. Contracts do not import each other; `legacy-world` and `world-chat` share no
+5. Contracts do not import each other; `world` and `world-chat` share no
    state, keys, genesis or artifacts.
 6. `content/` is plain data only; no executable code.
 7. `artifacts/` is never source of truth; regenerate via `scripts/build/`.
@@ -81,7 +82,7 @@ freeworld/
 
 ## Rust workspace
 
-`contracts/legacy-world` is the existing `freeworld` crate relocated intact
+`contracts/world` is the existing `freeworld` crate relocated intact
 (source path `src/lib.rs`); its package name is intentionally unchanged so the
 preserved WASM/build output naming and contract identity stay stable.
 `contracts/world-chat` is a separate workspace member. `Cargo.toml` at root is a
@@ -113,9 +114,26 @@ WASM artifact was rebuilt. Verified byte-identical preserved artifacts:
   regenerated after the move; the manifest source digest/source paths now point
   at the new layout while artifact digests for WASM/atlas stay unchanged.
 - `verification/evidence`, `verification/reports`, `verification/acceptance`,
-  `verification/results` are moved intact; evidence files are not rewritten.
-- `artifacts/release/FreeWorld-Agent-Pack/` is a frozen historical snapshot and
-  is excluded from checksum/release workflows; no longer an active source tree.
+  `verification/results` are archival records; evidence files are not rewritten. The top-level
+  verification log was merged into `verification/README.md`.
+- The historical `FreeWorld-Agent-Pack` snapshot was removed from the working tree
+  (including tracked `artifacts/release/`); `/artifacts/release/` is gitignored
+  output for future release archives and the old snapshot remains in git history.
+- The immutable v1 rollback baseline lives at `tests/fixtures/legacy/v1/`;
+  the local launcher lives at `scripts/freenet/play-freenet.sh`.
+
+## Reorganization notes (2026-12-29)
+
+- Cleanup phase landed: empty legacy directories removed, tracked release-pack snapshot
+  removed, root docs moved, protocols de-duplicated, `contracts/legacy-world` renamed to
+  `contracts/world`, `tools/migrate` renamed to `tools/migration`, fixtures consolidated
+  under `tests/fixtures/`, and the frontend gained `shared/styles` plus entity-layer
+  dependency rules.
+- `biome.json` intentionally stays at the repository root: it is the Biome linter/formatter
+  configuration, not game biome data (`content/biomes/` remains reserved for future content).
+- Rust crate modularization (Phase 4/5) is deliberately deferred until a permitted Rust/WASM
+  build can reproduce the preserved contract identity and migration tests; no Rust logic or
+  WASM artifact changed in this cleanup.
 
 ## Commands
 

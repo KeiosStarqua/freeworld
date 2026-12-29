@@ -11,7 +11,7 @@ P10 verification for cooperative encounters, NPCs, FW-032, FW-033, content valid
 
 ## Local Contracts
 
-- JS mirror is verification scaffolding; durable authority remains Rust (`contracts/legacy-world/src/v2/encounter.rs`). Rust/WASM compile and tests must be reported BLOCKED until actually run.
+- JS mirror is verification scaffolding; durable authority remains Rust (`contracts/world/src/v2/encounter.rs`). Rust/WASM compile and tests must be reported BLOCKED until actually run.
 - Synthetic identities/keys only; no network, publication, node data, artifact edits or dependency installs.
 - Content stays bounded; any balance/content change updates `content/encounters/registry.json`, `golden-vectors.json` and the Rust constants together.
 
@@ -24,7 +24,7 @@ P10 verification for cooperative encounters, NPCs, FW-032, FW-033, content valid
 ## Verification
 
 - `node --test tests/encounters/encounter.test.ts` — expected 11 pass.
-- Regressions: `node --test tests/v2/protocol.test.ts`, `node --test tests/rules.test.ts`, `node --test tests/fixtures/reed-landing.test.ts`, `(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)`.
+- Regressions: `node --test tests/v2/protocol.test.ts`, `node --test tests/rules.test.ts`, `node --test tests/fixtures/reed-landing.test.ts`, `(cd tests/fixtures/legacy/v1 && sha256sum -c SHA256SUMS)`.
 
 ## Child DOX Index
 

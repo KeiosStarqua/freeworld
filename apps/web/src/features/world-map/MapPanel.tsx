@@ -8,7 +8,7 @@ import {
 import type { KeyboardEvent, MouseEvent } from 'react'
 import { useEffect, useRef } from 'react'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
-import { EncounterSection } from '../combat-encounters/index.ts'
+import { EncounterSection } from '../combat/index.ts'
 import { TravelerList } from '../social/index.ts'
 
 const LANDMARK_KINDS = ['hall', 'portal', 'hut', 'beacon']

@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "05b8ecceb4f368eb08124c8f3a09b161eaa893361fa619efa4cbeaa1d76b1400",
+  "sourceDigest": "b376bb6b8f3ca45577b06c4aaa8d9eaa626c95fc2623beff06b5a7331401fb76",
   "profiles": {
     "open": {
       "default": true,
@@ -58,24 +58,24 @@
     "fdevVersion": "0.3.344",
     "keyDerivation": "fdev get-contract-id --code artifacts/wasm/contract.wasm --parameters artifacts/genesis/atlas",
     "v2ContractBuilt": false,
-    "wasmProvenance": "unchanged v1 baseline artifacts (fixtures/v1-baseline); v2 Rust/WASM build BLOCKED (no permitted toolchain)"
+    "wasmProvenance": "unchanged v1 baseline artifacts (tests/fixtures/legacy/v1); v2 Rust/WASM build BLOCKED (no permitted toolchain)"
   },
   "artifacts": {
     "artifacts/web/FreeWorld.html": {
-      "sha256": "3c340ad805c1f138fff794fe61a8020165d3d668bee63dc706f09fd6b3e80379",
-      "bytes": 2715997
+      "sha256": "b79a2246dd22615ddccde61b802dc414a081360289eb1b49a0f5dca3e577b737",
+      "bytes": 2716120
     },
     "artifacts/web/index.html": {
       "sha256": "dcbdb9cfb3c7b16415c468fd600958e7a7e0abbf693e2788a071426f1e9843fb",
       "bytes": 370
     },
     "artifacts/web/world.css": {
-      "sha256": "11d5c9b8e164b39a9280f547843e910f920b0be4c958ca3e87eb34c55e8b1e97",
-      "bytes": 25775
+      "sha256": "37e3e20efd179d1840d58aeb2d788cbb9397e86156cbe4218a3d718fb2ca4059",
+      "bytes": 25798
     },
     "artifacts/web/world.js": {
-      "sha256": "064987e7ec26c8eb157776051c227e2ea6325b29627eb2c54669cf3185b47f7d",
-      "bytes": 2689848
+      "sha256": "ed426b05ae3454c258f251b27aaf7989fd45fbe2fed59637eccd109fb2a5dd91",
+      "bytes": 2689948
     },
     "artifacts/genesis/atlas": {
       "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
@@ -133,7 +133,7 @@
     }
   },
   "v1Baseline": {
-    "path": "fixtures/v1-baseline",
+    "path": "tests/fixtures/legacy/v1",
     "fileCount": 57,
     "sha256sums": {
       "sha256": "e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2",

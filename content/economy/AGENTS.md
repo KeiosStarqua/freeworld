@@ -13,7 +13,7 @@ Player-facing economy balance data for P08: stable asset IDs, asset classes, bou
 - Asset IDs are stable across realms; `native_assets` are raw resources and arbitrary recipes must never output them.
 - Only `tool` assets in the fixed built-in table declare bonuses, and only a tool in the active economy group bag applies one.
 - Player-created realms own a private `realm:<eventId>` group; authored realms share a group only when every manifest entry in that group sets `share_group_permitted: true`.
-- `contracts/legacy-world/src/v2/economy.rs` mirrors these constants; update both together and keep fixture version 1 untouched (economy records are a proposed P00 protocol extension).
+- `contracts/world/src/v2/economy.rs` mirrors these constants; update both together and keep fixture version 1 untouched (economy records are a proposed P00 protocol extension).
 
 ## Work Guidance
 
@@ -23,7 +23,7 @@ Player-facing economy balance data for P08: stable asset IDs, asset classes, bou
 ## Verification
 
 - `node --test tests/economy/economy.test.ts` asserts `content/economy/trade.json` matches the JS mirror constants and runs FW-025..FW-027 plus conservation checks.
-- Rust `contracts/legacy-world/src/v2/economy.rs` tests are checked in; local cargo/rustc builds are prohibited, so Rust native/WASM status is BLOCKED until a permitted build.
+- Rust `contracts/world/src/v2/economy.rs` tests are checked in; local cargo/rustc builds are prohibited, so Rust native/WASM status is BLOCKED until a permitted build.
 
 ## Child DOX Index
 

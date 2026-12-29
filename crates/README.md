@@ -1,6 +1,6 @@
 # crates/ — reusable Rust core (planned boundaries)
 
-Existing Rust code lives in `contracts/legacy-world/` as one crate (`freeworld`)
+Existing Rust code lives in `contracts/world/` as one crate (`freeworld`)
 because the browser WASM and Freenet contract share the same v1 projection and
 its preserved WASM bytes are the live contract identity. Do not split it until
 a permitted Rust/WASM build and `fdev` contract-identity check can verify the

@@ -24,7 +24,7 @@ published and does not replace `artifacts/web/` until the cutover.
   renders `<Outlet />`).
 - `src/screens/` — placeholder screens (`MainMenu`, `WorldSelection`, `GameScreen`,
   `LoadingScreen`, `Placeholder`); real screens land in later waves.
-- `src/styles/tailwind.css` — Tailwind 4 entry. Imports `./world.css` unchanged so legacy
+- `src/shared/styles/tailwind.css` — Tailwind 4 entry. Imports `./world.css` unchanged so legacy
   class/ID styles stay usable while screens migrate, and ports the world.css palette,
   fonts, and radii into `@theme` (`--color-*`, `--font-*`, `--radius-*`). Unlayered legacy
   rules win over Tailwind layers until a screen is rewritten.

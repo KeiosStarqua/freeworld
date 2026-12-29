@@ -30,6 +30,8 @@ node_modules/
 /worldchat/target/
 # Playwright artifacts (never committed)
 /tests/e2e/.output/
+# Local release archives (packaged outputs, never tracked)
+/artifacts/release/
 /tests/e2e/screenshots/
 /test-results/
 /playwright-report/

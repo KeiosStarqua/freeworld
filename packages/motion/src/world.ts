@@ -41,7 +41,7 @@ export interface FoundRoute {
   cost: number
 }
 
-// Run-length route validation/encoding mirrors contracts/legacy-world/src/v2/motion.rs.
+// Run-length route validation/encoding mirrors contracts/world/src/v2/motion.rs.
 export function validateRuns(input: unknown): RouteRun[] {
   if (!Array.isArray(input)) throw new MotionError('INVALID_ROUTE_COUNT')
   const runs = input as RouteRun[] // element shape is validated in the loop below

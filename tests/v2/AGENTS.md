@@ -8,8 +8,8 @@ mirror used while Rust native/WASM compilation is blocked.
 
 ## Ownership
 
-- `codec.mjs` — test mirror of `contracts/legacy-world/src/v2/codec.rs` and `contracts/legacy-world/src/v2/profile.rs`; canonical JSON/NFC/profile derivation, strict decode, WebCrypto Ed25519 sign/verify.
-- `reference.mjs` — test-only JS mirror of `contracts/legacy-world/src/v2/reference.rs` and the v1 game projection used to run permutations/random traces on Node.
+- `codec.mjs` — test mirror of `contracts/world/src/v2/codec.rs` and `contracts/world/src/v2/profile.rs`; canonical JSON/NFC/profile derivation, strict decode, WebCrypto Ed25519 sign/verify.
+- `reference.mjs` — test-only JS mirror of `contracts/world/src/v2/reference.rs` and the v1 game projection used to run permutations/random traces on Node.
 - `protocol.test.mjs` — `node --test` suite; writes sanitized evidence under `verification/evidence/P02/` only when `P02_WRITE_EVIDENCE=1`.
 - `make-fixtures.mjs` — deterministic regenerator for `tests/fixtures/v2/{profile,golden-intents}.json`.
 

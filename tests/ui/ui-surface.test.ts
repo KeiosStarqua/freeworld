@@ -9,7 +9,7 @@ const readTree = (dir: string): string =>
     return e.isDirectory() ? [readTree(p)] : /\.(ts|tsx)$/.test(e.name) ? [fs.readFileSync(p, 'utf8')] : []
   }).join('\n')
 const html = fs.readFileSync('apps/web/app.html', 'utf8') + '\n' + readTree('apps/web/src')
-const css = fs.readFileSync('apps/web/src/styles/world.css', 'utf8')
+const css = fs.readFileSync('apps/web/src/shared/styles/world.css', 'utf8')
 const main = fs.readFileSync('packages/game-runtime/src/runtime.ts', 'utf8')
 const shell = fs.readFileSync('apps/web/src/app/runtime.tsx', 'utf8')
 const adapter = fs.readFileSync('packages/ui/src/adapter.ts', 'utf8')

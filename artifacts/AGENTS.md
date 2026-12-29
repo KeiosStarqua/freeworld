@@ -11,10 +11,10 @@ Generated/generated-or-historical outputs used by the client build, publication 
 - `wasm/worldchat.wasm` — separate World-channel contract (`contracts/world-chat/`).
 - `genesis/atlas` — atlas domain bytes; `genesis/genesis.json` — initial legacy contract state; `genesis/worldchat.params`, `genesis/worldchat.genesis.json` — World-channel signing context and empty genesis ring.
 - `keys/key` — public legacy contract ID derived by `fdev` from `wasm/contract.wasm` + `genesis/atlas` (not a secret key); `keys/worldchat.id` — World-channel instance ID baked into the bundle as `FW_CHAT_KEY`.
-- `web/index.html`, `web/world.css`, `web/world.js`, `web/FreeWorld.html` — built web client outputs (`scripts/build/build.mjs`).
-- `web-vite/index.html`, `web-vite/world.css`, `web-vite/world.js`, `web-vite/FreeWorld.html` — parallel Vite React/TS shell build outputs (`scripts/build/build-vite.mjs`); not published/release-manifested until cutover.
-- `manifests/release-manifest.json` — generated release manifest (`scripts/release/manifest.mjs`).
-- `release/FreeWorld-Agent-Pack/` — frozen historical agent-pack snapshot (excluded from checksums/release workflow).
+- `web/index.html`, `web/world.css`, `web/world.js`, `web/FreeWorld.html` — built web client outputs (`scripts/build/build.ts`).
+- `web-vite/index.html`, `web-vite/world.css`, `web-vite/world.js`, `web-vite/FreeWorld.html` — parallel Vite React/TS shell build outputs (`scripts/build/build-vite.ts`); not published/release-manifested until cutover.
+- `manifests/release-manifest.json` — generated release manifest (`scripts/release/manifest.ts`).
+- `release/` — gitignored local output for packaged release archives (not committed; excluded from checksums).
 
 ## Local Contracts
 

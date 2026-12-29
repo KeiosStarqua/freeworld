@@ -11,7 +11,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `browser.py` — headless browser check script (Playwright absent in this environment).
 - `v2/` — P02 v2 protocol tests, JS signing bridge and test-only reference mirror (`v2/AGENTS.md`).
 - `convergence/` — P03 incremental replay, cache, summary/delta and merge-law tests with JS mirror (`convergence/AGENTS.md`).
-- `fixtures/` — P01 deterministic synthetic identities, Reed Landing v1 fixture/digests and workload generators, P02 v2 golden protocol vectors and P03 sync framing vectors (`fixtures/AGENTS.md`).
+- `fixtures/` — P01 deterministic synthetic identities, Reed Landing v1 fixture/digests and workload generators, P02 v2 golden protocol vectors and P03 sync framing vectors, plus the immutable v1 rollback tree at `fixtures/legacy/v1/` (`fixtures/AGENTS.md`).
 - `perf/` — P01 instrumented engine, stream/presence harness and proposed budgets (`perf/AGENTS.md`).
 - `sync/` — P04 transport/storage/outbox/batching/presence/map/adapter/store tests (`sync/AGENTS.md`).
 - `motion/`, `governance/`, `economy/`, `migrations/`, `encounters/`, `progression/` — P06–P11 JS mirror/client tests and fixtures (`*/AGENTS.md`).
@@ -28,7 +28,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 ## Local Contracts
 
 - Tests exercise the shipped rules engine deterministically; do not weaken or delete tests to make a change pass.
-- Node tests use `artifacts/wasm/engine.wasm` (preserved v1 baseline in this environment); Rust v2 modules are uncompiled and JS mirrors are test scaffolding, not Rust authority. Rebuild via `npm run compile` after changing `contracts/legacy-world/src/` only when a permitted Rust build is available.
+- Node tests use `artifacts/wasm/engine.wasm` (preserved v1 baseline in this environment); Rust v2 modules are uncompiled and JS mirrors are test scaffolding, not Rust authority. Rebuild via `npm run compile` after changing `contracts/world/src/` only when a permitted Rust build is available.
 - Integration tests rely on `FW_NODE_DIR`/`FW_PORT` and exported map state written by `scripts/freenet/test-node.sh`; never use public network/real identities.
 - Browser-v2/UI Node tests use mock contracts/storage; browser Playwright/WebGL/IndexedDB/WebCrypto runtime is covered by `tests/e2e/` (Chromium + SwiftShader).
 - Test fixtures/benchmarks must use synthetic identities/keys only, deterministic seeds, and no live network/publication.
@@ -53,7 +53,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 
 ## Child DOX Index
 
-- `fixtures/AGENTS.md` — deterministic synthetic identities, Reed Landing fixture/digests, workload generators and v2 golden protocol vectors.
+- `fixtures/AGENTS.md` — deterministic synthetic identities, Reed Landing fixture/digests, workload generators, v2 golden protocol vectors and immutable `legacy/v1/`.
 - `perf/AGENTS.md` — stage-instrumented engine, stream/presence harness and proposed budgets.
 - `v2/AGENTS.md` — P02 codec/reference tests, JS signing bridge and test-only mirror contracts.
 - `convergence/AGENTS.md` — P03 incremental replay/cache/sync JS mirror, convergence tests and framing-vector generator.

@@ -27,7 +27,7 @@ Pure, UI-independent local safety helpers for P07: local mute/block preferences,
 ## Work Guidance
 
 - Keep helpers pure and deterministic; tests live under `tests/governance/`.
-- Keep limits consistent with `contracts/legacy-world/src/v2/governance.rs` and `protocols/world/v2/specification.md` bounds.
+- Keep limits consistent with `contracts/world/src/v2/governance.rs` and `protocols/world/v2/specification.md` bounds.
 
 ## Typing
 

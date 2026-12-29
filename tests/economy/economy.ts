@@ -1,4 +1,4 @@
-// Test-only JS mirror of contracts/legacy-world/src/v2/economy.rs (P08). Production durable
+// Test-only JS mirror of contracts/world/src/v2/economy.rs (P08). Production durable
 // authority remains Rust; this mirror lets Node verify conservation, farming,
 // recipes, escrow trade and reward receipts while Rust builds are blocked.
 import crypto from 'node:crypto'

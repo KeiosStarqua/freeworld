@@ -8,7 +8,7 @@ Local verification and gate commands plus migration/snapshot tooling.
 
 - `verification/local-gate.sh` — P00-owned local gate verifying v1 fixture integrity, release-boundary docs, report JSON shape and secret hygiene.
 - `verification/gate.py` — pack evidence gate (reads `verification/acceptance/acceptance.csv`; validates result records, build digest, profile, reviewer/observed and evidence SHA-256 per tier/profile; emits NO-GO on any non-PASS/missing evidence; never authorizes deployment).
-- `migrate/` — P09 Node snapshot/archive/legacy-migration CLI mirror (`migrate/AGENTS.md`).
+- `migration/` — P09 Node snapshot/archive/legacy-migration CLI mirror (`migration/AGENTS.md`).
 
 ## Local Contracts
 
@@ -24,4 +24,4 @@ Local verification and gate commands plus migration/snapshot tooling.
 
 ## Child DOX Index
 
-- `migrate/AGENTS.md` — P09 snapshot/archive/legacy migration Node tooling.
+- `migration/AGENTS.md` — P09 snapshot/archive/legacy migration Node tooling.

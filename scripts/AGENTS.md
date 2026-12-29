@@ -8,7 +8,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 
 - `build/build-vite.ts` — Vite build of the React/TS app (`apps/web/app.html`): split + single-file pass into `artifacts/web/` (`index.html`, `world.js`, `world.css`, `FreeWorld.html`), deterministic, `FW_RELEASE` aware.
 - `build/build.ts` — production build entry; runs `build-vite.ts`.
-- `build/compile.sh` — builds browser and contract WASM targets for `contracts/legacy-world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
+- `build/compile.sh` — builds browser and contract WASM targets for `contracts/world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
 - `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
 - `build/compile-vault.sh` — builds `contracts/identity-vault*` into `artifacts/wasm/identity-vault.wasm` and `identity-vault-delegate.wasm` (frozen once published; run cargo through pueue).
 - `dev/serve.ts` — local HTTP server (`pnpm start`) serving `artifacts/web/` (honours `FW_WEB_DIR`, `FW_PORT`/`PORT`).
@@ -17,6 +17,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `freenet/test-vault-node.sh` — isolated local-node identity vault integration (port 17612, runs `tests/identity/vault-node.ts`).
 - `freenet/test-vault-website.sh` — isolated local-node published-website identity vault E2E (port 17613, Playwright `tests/identity/vault-website.ts`).
 - `freenet/atlas.mjs`, `freenet/host-map.mjs` — atlas and map hosting/creation helpers.
+- `freenet/play-freenet.sh` — local launcher for solo/multiplayer (local node on port 7510; must never reuse 7509).
 - `freenet/node.sh`, `freenet/publish.sh`, `freenet/publish-state.sh`, `freenet/test-node.sh` — local/network Freenet node lifecycle and integration test driver (publish scripts also publish/verify the world-chat contract when `artifacts/wasm/worldchat.wasm` exists).
 - `setup/install-tools-linux.sh` — downloads and SHA-256-verifies pinned Freenet 1.0.0 tools into `.tools/`.
 - `freenet/publish.sh --network` requires approval; Keios has granted standing approval to auto deploy (root `AGENTS.md`, "Auto deploy"), subject to passing gates; before publishing `.` it verifies `artifacts/manifests/release-manifest.json`/artifact digests and `SHA256SUMS` (if present).
@@ -38,7 +39,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 
 - Keep scripts POSIX/bash plus Node 24 ESM; no extra dependencies beyond `package.json`.
 - Heavy/long commands (compile, node publish, full test runs) must run through `hc`/pueue per global rules, with timeouts and logs.
-- Update `README.md` and `VERIFICATION.md` when commands or published behavior change.
+- Update `README.md` and `verification/README.md` when commands or published behavior change.
 
 ## Verification
 

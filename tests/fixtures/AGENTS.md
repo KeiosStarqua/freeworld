@@ -6,6 +6,7 @@ Deterministic synthetic identities, Reed Landing v1 replay fixture/digests, and 
 
 ## Ownership
 
+- `legacy/v1/` — read-only exact copy of shipped FreeWorld 0.1.0 (57 files) owned by P00 as the rollback reference. It is immutable: do not edit, regenerate or add/remove files. Preserve its `bin/atlas` literal 24 bytes with no trailing newline and both WASM modules. Always verify `SHA256SUMS` before use and never store production identities, private keys, node data or live secrets in it.
 - `identity.mjs` — test-only deterministic Ed25519 identities derived from labels; never deployment keys.
 - `canonical.mjs` — canonical JSON, digests and attempted/valid/rejected/pending counts.
 - `reed-landing.v1.json` — exact copy of the 41-packet `examples/Reed-Landing.json` export.
@@ -21,7 +22,8 @@ Deterministic synthetic identities, Reed Landing v1 replay fixture/digests, and 
 
 - All identities and keys are synthetic test vectors; never store private keys, deployment identities or live secrets.
 - Fixtures are deterministically regenerated from fixed labels/recipes; do not depend on wall clock, randomness or network.
-- `reed-landing.v1.json` must remain byte-identical to `fixtures/v1-baseline/examples/Reed-Landing.json`.
+- `reed-landing.v1.json` must remain byte-identical to `tests/fixtures/legacy/v1/examples/Reed-Landing.json`.
+- `legacy/v1/` is frozen v1 rollback material: no writes, only `(cd tests/fixtures/legacy/v1 && sha256sum -c SHA256SUMS)` checks and `local-gate.sh`.
 - `linear-name` is a single-author chain; `branching-8` has 8 authors branching from root plus one pending orphan; `realistic-mix` uses the 20-step 40/25/20/15 pattern.
 - Regenerate v2 golden fixtures with `node tests/v2/make-fixtures.mjs`; fixture version 1 is frozen in `docs/protocol-v2.md` and must reproduce on Rust native/WASM/JS. Never rewrite v1 fixtures for v2 work.
 - P03 sync framing vectors are additive under `v2/p03-sync-vectors.json` (fixture_version 1) and must stay byte-identical between `rules/v2/sync.rs` and `tests/convergence/sync.mjs`; they are not validity proofs and contain no keys or signed bodies.
@@ -33,6 +35,8 @@ Deterministic synthetic identities, Reed Landing v1 replay fixture/digests, and 
 
 ## Verification
 
+- `(cd tests/fixtures/legacy/v1 && sha256sum -c SHA256SUMS)` — 56 listed files OK (57 total entries).
+- `bash tools/verification/local-gate.sh` — verifies legacy/v1 file count, digest, sorted file list, literal `bin/atlas` bytes, read-only mode and secret scan.
 - `node --test tests/fixtures/reed-landing.test.mjs` — 5 tests, includes correct baseline and deliberate mismatch failure.
 - `node tests/fixtures/generate.mjs <kind> <size>` — regenerate workload summary deterministically.
 

@@ -12,9 +12,9 @@ Rust native/WASM compilation is blocked.
 
 ## Local Contracts
 
-- The JS mirror is verification scaffolding and client prediction only; durable authority remains Rust (`contracts/legacy-world/src/v2/motion.rs`). Unrun Rust tests are reported BLOCKED, never PASS.
+- The JS mirror is verification scaffolding and client prediction only; durable authority remains Rust (`contracts/world/src/v2/motion.rs`). Unrun Rust tests are reported BLOCKED, never PASS.
 - Synthetic identities/keys only; no network, publication, node data, binary edits or dependency installs.
-- Keep JS errors/constants/tie-breaks byte-aligned with `contracts/legacy-world/src/v2/motion.rs`; any change updates both together.
+- Keep JS errors/constants/tie-breaks byte-aligned with `contracts/world/src/v2/motion.rs`; any change updates both together.
 
 ## Work Guidance
 
@@ -26,7 +26,7 @@ Rust native/WASM compilation is blocked.
 
 - `node --test tests/motion/motion.test.ts` — expected pass 13 tests.
 - `P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.ts` — regenerates `verification/evidence/P06/` JSON artifacts.
-- Rust `contracts/legacy-world/src/v2/motion.rs` tests remain BLOCKED without a permitted build.
+- Rust `contracts/world/src/v2/motion.rs` tests remain BLOCKED without a permitted build.
 
 ## Child DOX Index
 

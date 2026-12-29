@@ -81,14 +81,14 @@ Default section order:
 - The agent's main job on this repo is to actively develop the FreeWorld game — build new gameplay, fix bugs, polish the browser experience, and keep the Rust rules, WASM builds, and Freenet integration working together.
 - Every task should move the playable game forward; do not stop at documentation, analysis, or scaffolding when implementation is asked for.
 - Keep the game playable in solo mode (`artifacts/web/FreeWorld.html` / `npm start`) and consistent across the browser and Freenet contract paths after every change.
-- Read `README.md`, `ARCHITECTURE.md`, and `VERIFICATION.md` before changing gameplay or trust rules; the determinism and projection rules in `ARCHITECTURE.md` are non-negotiable.
-- Keep docs current: update README / ARCHITECTURE / VERIFICATION and the owning AGENTS.md when behavior, commands, or contracts change.
+- Read `README.md`, `docs/architecture/overview.md`, and `verification/README.md` before changing gameplay or trust rules; the determinism and projection rules in `docs/architecture/overview.md` are non-negotiable.
+- Keep docs current: update `README.md`, `docs/architecture/overview.md`, `verification/README.md` and the owning AGENTS.md when behavior, commands, or contracts change.
 
 ### Auto deploy (Keios, 2026-12-29)
 
 - Agents must auto deploy to Freenet for Keios. Standing approval: when a feature or fix is finished and verified, the agent deploys it to the Freenet network node without asking, and does it promptly. This includes network publication (`FW_PORT=7509 bash scripts/freenet/publish.sh --network`) and publishing/verifying the world-chat contract when `artifacts/wasm/worldchat.wasm` / `artifacts/keys/worldchat.id` exist.
-- Deploy only after build and tests pass; rebuild artifacts and regenerate `SHA256SUMS`/`artifacts/manifests/release-manifest.json` (`update-checksums.sh` then `manifest.mjs`, `verify-release.sh` must pass) so `publish.sh` integrity checks succeed. The P16 tier gate (`gate-all.sh`) is evidence inventory, not a deploy blocker, now that Keios has authorized deployment. If the node is unreachable or a build/verify/publish step fails, stop and report instead of forcing it.
-- Commit and push first (atomic commits), then deploy, then report the printed website/atlas/world-chat identifiers and what was verified live. Update README/VERIFICATION with the published identifiers.
+- Deploy only after build and tests pass; rebuild artifacts and regenerate `SHA256SUMS`/`artifacts/manifests/release-manifest.json` (`manifest.ts` then `update-checksums.sh`, `verify-release.sh` must pass) so `publish.sh` integrity checks succeed. The P16 tier gate (`gate-all.sh`) is evidence inventory, not a deploy blocker, now that Keios has authorized deployment. If the node is unreachable or a build/verify/publish step fails, stop and report instead of forcing it.
+- Commit and push first (atomic commits), then deploy, then report the printed website/atlas/world-chat identifiers and what was verified live. Update README/`verification/README.md` with the published identifiers.
 - This overrides the "explicit approval" wording in `scripts/AGENTS.md` and `README.md` for Keios's sessions; keep throwaway-identity testing before any first-time publication of a new contract.
 
 ### Freenet website identity vault
@@ -116,7 +116,7 @@ Code follows **Clean Architecture**: dependencies point inward (entities → use
 
 Organize by feature under `features/<name>/` (components, hooks, api, types). Features may import `shared/`; `shared/` never imports features. Export only the public surface via `index.ts`.
 
-Adjust feature paths if the repo already uses a different layout. If `ARCHITECTURE.md` or `docs/golden-principles.md` exists, align wording and avoid contradictions.
+Adjust feature paths if the repo already uses a different layout. If `docs/architecture/overview.md` or `docs/golden-principles.md` exists, align wording and avoid contradictions.
 
 #### Deep modules
 
@@ -138,7 +138,7 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 
 - `contracts/world-chat/AGENTS.md` — separate World-channel Rust/WASM contract (bounded signed public room); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/keys/worldchat.id`.
 - `contracts/identity-vault/AGENTS.md` — per-vault-key encrypted traveler identity contract (`artifacts/wasm/identity-vault.wasm`); `contracts/identity-vault-delegate/AGENTS.md` — node secret-store vault-token delegate (`artifacts/wasm/identity-vault-delegate.wasm`).
-- `contracts/legacy-world/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
+- `contracts/world/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
 - `packages/` — reusable JS packages (freenet-client, world-client, renderer-three, motion, identity, chat-client, safety, encounters, ui, wasm-bindings); each has its own AGENTS.md.
 - `protocols/README.md` — normative protocol specifications (world/v2, world-storage/v1).
 - `docs/architecture/monorepo.md` — monorepo layout, dependency rules and contract compatibility report.
@@ -152,5 +152,5 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 - `docs/AGENTS.md` — Release boundaries: decision records, module ownership, dependency ledger and build manifest plan.
 - `verification/reports/AGENTS.md` — Task handoff reports (`Pxx.md`/`Pxx.json`) with claim statuses, evidence and rollback.
 - `verification/evidence/AGENTS.md` — Raw sanitized verification logs and version records.
-- `fixtures/AGENTS.md` — Immutable test/rollback fixtures, including read-only `v1-baseline/`.
+- `tests/fixtures/AGENTS.md` — deterministic fixtures plus the immutable read-only v1 rollback tree at `tests/fixtures/legacy/v1/`.
 - `tools/AGENTS.md` — Local gate and verification commands.

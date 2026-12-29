@@ -18,4 +18,4 @@ These records freeze P00 release boundaries before P01+ implementation depends o
 | [0010](0010-open-rollback-vs-trusted-settlement.md) | Open rollback by default; trusted settlement only in Stewarded | Accepted |
 | [0011](0011-polyglot-monorepo.md) | Polyglot monorepo with protocol-first boundaries | Accepted |
 
-Rollback fixture: `fixtures/v1-baseline/` (read-only copy of the supplied v1 tree, 57 files, `SHA256SUMS` digest `e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2`). Verification log: `verification/evidence/P00/fixture-sha256-verify.txt`.
+Rollback fixture: `tests/fixtures/legacy/v1/` (read-only copy of the supplied v1 tree, 57 files, `SHA256SUMS` digest `e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2`). Verification log: `verification/evidence/P00/fixture-sha256-verify.txt`.

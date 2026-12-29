@@ -1,5 +1,5 @@
 // P10 NPCs and cooperative encounters tests (FW-032, FW-033).
-// Exercises src/encounters (client/test mirror of contracts/legacy-world/src/v2/encounter.rs),
+// Exercises src/encounters (client/test mirror of contracts/world/src/v2/encounter.rs),
 // P06 motion helpers, P07 visibility helpers and the P08 economy mirror while
 // Rust/WASM compilation is prohibited in this environment.
 import assert from 'node:assert/strict'

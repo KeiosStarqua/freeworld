@@ -1,5 +1,5 @@
 // P11 progression, seasons and community goals. Test-only JS mirror of
-// contracts/legacy-world/src/v2/progression.rs while Rust compilation is prohibited in this
+// contracts/world/src/v2/progression.rs while Rust compilation is prohibited in this
 // environment. Production durable authority remains Rust; every asset reward
 // and project contribution routes through the P08 economy mirror ledger.
 import { canonicalJson, sha256Hex as codecSha256Hex } from '../v2/codec.ts'

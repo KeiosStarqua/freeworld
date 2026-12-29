@@ -9,7 +9,7 @@ requires an explicit human approval reference (see `canary-approval.md` and
 
 ## 1. Preconditions and honest environment state
 
-- Fresh checkout of the candidate tree; preserve user files under `FreeWorld-Agent-Pack/`.
+- Fresh checkout of the candidate tree; keep local secrets, node data, traveler files and other untracked user files out of git.
 - Pin versions: Node 24 is the project baseline; this environment has Node v22.23.4 (deviation).
   `npm ci` needs network access and is not run offline; lockfiles must match P00 digests.
 - Rust: use a permitted hosted/remote build only as project rules allow. In this environment
@@ -28,7 +28,7 @@ Run from the repository root. Heavy builds go through pueue per project rules.
 
 ```bash
 # 1. v1 rollback fixture integrity (must stay immutable)
-(cd fixtures/v1-baseline && sha256sum -c SHA256SUMS)
+(cd tests/fixtures/legacy/v1 && sha256sum -c SHA256SUMS)
 
 # 2. If a permitted Rust toolchain exists, rebuild both WASM targets and key:
 #    (blocked in this environment; do not substitute a fake build)
@@ -38,8 +38,8 @@ Run from the repository root. Heavy builds go through pueue per project rules.
 bash scripts/release/build-clean.sh            # or via pueue task
 
 # 4. Regenerate candidate checksums and deterministic manifest after assembly
-bash scripts/release/update-checksums.sh
 node scripts/release/manifest.ts
+bash scripts/release/update-checksums.sh
 bash scripts/release/verify-release.sh
 
 # 5. Evidence gate (all profiles x tiers; exits 1 for NO-GO)
@@ -83,7 +83,7 @@ to a public/network node during staging.
    private lab). Record the **website identifier** and the distinct **atlas data contract ID**.
 3. Script and record: first visit in two independent profiles, duplicate order race,
    lost connection/reconnect, export map/traveler, node restart, third-profile restore,
-   old-client compatibility (restore from `fixtures/v1-baseline/`), and failed-upgrade
+   old-client compatibility (restore from `tests/fixtures/legacy/v1/`), and failed-upgrade
    recovery. Use synthetic keys only; keep raw logs sanitized.
 4. Run the read-only subscriber (`FW_PORT=<port> npm run host-map -- --once`) and verify it
    fetches data by contract identity. Backups are local (`0600`, predecessor file).
@@ -113,7 +113,7 @@ publication, Playwright absent); record this as BLOCKED/UNTESTED, not PASS.
 - `FW_PORT=<port> npm run host-map` keeps a read-only replica; `--once` writes one snapshot.
 - Backup files are local only; use Map import / explicit reviewed restore to bring data
   back. Never promise network retention or deletion.
-- Keep `fixtures/v1-baseline/` intact as the rollback client/contract reference.
+- Keep `tests/fixtures/legacy/v1/` intact as the rollback client/contract reference.
 
 ## 7. Evidence hygiene
 

@@ -1,5 +1,5 @@
 // P06 deterministic movement/reach constants shared by client prediction and
-// the test mirror of contracts/legacy-world/src/v2/motion.rs. Durable anchors are integer tiles;
+// the test mirror of contracts/world/src/v2/motion.rs. Durable anchors are integer tiles;
 // rendered positions use integer hundredths of a tile.
 export const R = 72
 export const MAX_ROUTE_STEPS = 64

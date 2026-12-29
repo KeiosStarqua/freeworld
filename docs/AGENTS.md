@@ -15,8 +15,9 @@ ledger, build manifest and operational runbooks.
 - `dependency-ledger.md` — immutable input references, task dependencies, interface handoffs, tool inventory.
 - `build-manifest.md` — release manifest status, artifact identity and local gate commands.
 - `runbooks/` — operator, rollback/recovery, WAN/canary ticket, incident/moderation, migration, Vietnamese player guide and consent/support procedures.
-- `specs/FreeWorld-Agent-Specs.md` — original agent-pack specification (historical input).
-- `protocol-v2.md` was moved to `protocols/world/v2/specification.md`; world-storage protocol v1 lives at `protocols/world-storage/v1/specification.md`.
+- `architecture/overview.md` — repo-wide architecture and trust rules (formerly root `ARCHITECTURE.md`).
+- `specifications/FreeWorld-Agent-Specs.md` — original agent-pack specification (historical input).
+- Normative protocol specs live in `protocols/` (`world/v1`, `world/v2`, `world-storage/v1`).
 
 ## Local Contracts
 

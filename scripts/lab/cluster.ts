@@ -43,7 +43,7 @@ export function durablePackets(packets) {
 }
 
 // Canonical v1 durable set root: move packets keyed by first 16-byte ID,
-// deterministic higher-signature tie break (matches contracts/legacy-world/src/lib.rs Log::append),
+// deterministic higher-signature tie break (matches contracts/world/src/lib.rs Log::append),
 // sorted by ID. Presence is excluded from durable roots.
 export function durableRootV1(packets) {
   const map = new Map()

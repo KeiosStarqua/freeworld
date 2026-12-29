@@ -19,7 +19,7 @@ Bounded plain-data content for P11 progression, quests, seasons and community go
 
 - `node tests/progression/validate.ts content/seasons/registry.json` validates content, graph and balance simulation.
 - `node --test tests/progression/progression.test.ts` runs content validation, FW-034..FW-036 and migration checks.
-- Rust embedded tests in `contracts/legacy-world/src/v2/progression.rs` are BLOCKED without a permitted Rust build.
+- Rust embedded tests in `contracts/world/src/v2/progression.rs` are BLOCKED without a permitted Rust build.
 
 ## Child DOX Index
 

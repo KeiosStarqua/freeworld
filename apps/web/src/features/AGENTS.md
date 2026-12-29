@@ -16,7 +16,7 @@ no-props public surface through `index.ts`; components read runtime state only t
 - `governance/` — `VillagePanel` (land/halls/nations).
 - `worlds/` — `WorldsPanel` (realm overview, map import/export, sync).
 - `world-map/` — `MapPanel` (big map, travelers, home, landmarks; includes `EncounterSection`).
-- `combat-encounters/` — `EncounterSection` (local P10 preview embedded in Map).
+- `combat/` — `EncounterSection` (local P10 preview embedded in Map).
 - `social/` — `TravelerList`, `PeerSafetyRow` (shared traveler rows and local mute/block actions).
 - `chat/` — `ChatDock`, `ChatToggle` (ephemeral World/This-device chat).
 - `character/` — `TravelerPanel`, `JournalPanel`.
@@ -49,9 +49,9 @@ no-props public surface through `index.ts`; components read runtime state only t
 
 ## Child DOX Index
 
-- `building/AGENTS.md`, `character/AGENTS.md`, `chat/AGENTS.md`, `combat-encounters/AGENTS.md`,
+- `building/AGENTS.md`, `character/AGENTS.md`, `chat/AGENTS.md`, `combat/AGENTS.md`,
   `goals/AGENTS.md`, `governance/AGENTS.md`, `inventory/AGENTS.md`, `settings/AGENTS.md`,
   `social/AGENTS.md`, `trading/AGENTS.md`, `world-map/AGENTS.md`, `worlds/AGENTS.md`.
 - `inventory/`, `trading/`, `goals/`, `building/`, `governance/`, `worlds/`, `world-map/`,
-  `combat-encounters/`, `social/`, `chat/`, `character/`, `settings/` each own their components
+  `combat/`, `social/`, `chat/`, `character/`, `settings/` each own their components
   and per-feature docs.

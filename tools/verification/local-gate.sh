@@ -16,7 +16,7 @@ check() {
 }
 
 # --- v1 immutable fixture ---
-FIXTURE=fixtures/v1-baseline
+FIXTURE=tests/fixtures/legacy/v1
 EXPECTED_MANIFEST_SHA=e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2
 EXPECTED_FILE_LIST_SHA=bc2e65ad9f1f6d324fd86de006311d44c3ee40af4fc1c736ec8d6de3024a9e13
 EXPECTED_ATLAS_SHA=d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227

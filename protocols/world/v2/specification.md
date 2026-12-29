@@ -7,7 +7,7 @@ Protocol version: **2** · Fixture version: **1** (`freeworld.protocol.v2.profil
 This is the normative wire and replay contract for v2. P03+ depend on this
 document and on `tests/fixtures/v2/`. v1 packets, domain, hashing and ordering
 remain unchanged and are never reinterpreted by this protocol. Importing v1
-packets must always run the preserved v1 engine (`fixtures/v1-baseline/`); v1
+packets must always run the preserved v1 engine (`tests/fixtures/legacy/v1/`); v1
 IDs are tagged legacy references and are not valid v2 body IDs.
 
 ## Constants and bounds
@@ -292,10 +292,10 @@ minimal string escaping, UTF-8, integer numbers):
 
 ## Common APIs (frozen seam for P03+)
 
-Rust modules: `contracts/legacy-world/src/v2/{codec,profile,reference,nfc}.rs`, re-exported through
-`contracts/legacy-world/src/v2/mod.rs` (`pub mod v2` in `contracts/legacy-world/src/lib.rs`).
+Rust modules: `contracts/world/src/v2/{codec,profile,reference,nfc}.rs`, re-exported through
+`contracts/world/src/v2/mod.rs` (`pub mod v2` in `contracts/world/src/lib.rs`).
 
-| Common name | Rust API (`contracts/legacy-world/src/v2`) | Behaviour |
+| Common name | Rust API (`contracts/world/src/v2`) | Behaviour |
 | --- | --- | --- |
 | `encodeIntent` | `codec::encode_intent(profile, &Intent) -> Result<EncodedIntent, CodecError>` | Normalize/validate typed action, derive/check domain, return canonical body bytes/string and ID; `sign_intent` is the native test helper |
 | `decodeVerified` | `codec::decode_verified(profile, &Packet) -> Result<VerifiedIntent, CodecError>` | Bounds, strict parse, canonical re-encode equality, Ed25519 verify |
@@ -313,8 +313,8 @@ JS test/signing bridge names mirror these as `encodeIntent`, `decodeVerified`,
 ## P03 incremental replay, summaries and deltas (additive, sync format version 1)
 
 This additive seam keeps the P02 packet schema, body codec, replay algorithm and
-roots unchanged. Rust modules are `contracts/legacy-world/src/v2/cache.rs`, `contracts/legacy-world/src/v2/index.rs` and
-`contracts/legacy-world/src/v2/sync.rs`, re-exported through `contracts/legacy-world/src/v2/mod.rs`.
+roots unchanged. Rust modules are `contracts/world/src/v2/cache.rs`, `contracts/world/src/v2/index.rs` and
+`contracts/world/src/v2/sync.rs`, re-exported through `contracts/world/src/v2/mod.rs`.
 
 ### Incremental replay and local cache
 
@@ -413,7 +413,7 @@ version, profile and trailing bytes. The stateless contract seam is:
 `contract_get_state_delta(profile, state_bytes, summary_bytes)` and
 `contract_apply_update(profile, state_bytes, &[SyncUpdate])`. A Freenet contract
 call decodes its state argument per call and never depends on a previous
-process's memory cache. `contracts/legacy-world/src/contract.rs` v1 behavior/ABI remains unchanged
+process's memory cache. `contracts/world/src/contract.rs` v1 behavior/ABI remains unchanged
 by P03; wiring v2 into the contract requires P00 integration and a permitted
 build (BLOCKED in this environment).
 
@@ -425,9 +425,9 @@ native/WASM tests and builds remain required before release.
 
 ## Preserved v1 and migration boundary
 
-- `contracts/legacy-world/src/lib.rs` adds only `pub mod v2;`; v1 `Packet::decode`, `Log::append`,
+- `contracts/world/src/lib.rs` adds only `pub mod v2;`; v1 `Packet::decode`, `Log::append`,
   `Log::view`, `profile::parse`, domain, 32-hex IDs, ordering and game rules are
-  unchanged. `contracts/legacy-world/src/game.rs` only adds `Clone` derives so the v2 reference
+  unchanged. `contracts/world/src/game.rs` only adds `Clone` derives so the v2 reference
   reducer can apply atomically on a cloned v1 game; no v1 semantics changed.
 - v1 packets and v1 saves never enter v2 replay. Any v1 packet import runs the
   preserved v1 engine (P09) and may write only the new v2 namespace with user
@@ -453,7 +453,7 @@ Fixtures live under `tests/fixtures/v2/`:
 
 P02 verification scope: vectors and replay fixtures were verified on the Node
 JS signing bridge (`node --test tests/v2/protocol.test.ts`). Rust native tests
-are checked in (`contracts/legacy-world/src/v2/tests.rs`) for the same fixture values, but local
+are checked in (`contracts/world/src/v2/tests.rs`) for the same fixture values, but local
 Cargo/rustc compilation and WASM rebuilds were prohibited/unavailable in this
 environment and remain **BLOCKED** for P02; no shipped WASM/artifact was edited
 to fake a pass. P16 must rebuild and run both Rust feature builds and WASM

@@ -259,7 +259,7 @@ only bridge: feature components never call engine/store packages directly.
 | Panel render: Build/notes (1432–1531) | `selectPrompt`, `store.book`, `store.view`, `commands.build/placeDesign/remove/gather/postNote/interact` | `features/building` |
 | Panel render: Village (1532–1587) | `store.view.game.realms`, `selectMe`, `commands.setLaw/joinNation/leaveNation/foundNation/walkTo` | `features/governance` |
 | Panel render: Market (1588–1669) | `selectMarket`, `commands.postListing/buyListing/cancelListing/selectListing` | `features/trading` |
-| Panel render: Map + encounters (1670–1892) | `selectTravelers`, `selectEncounters`, `selectEncountersNpcs`, `commands.startEncounter/chooseEncounter/resolveEncounter/retryEncounter/closeEncounter/walkTo/walkToPeer/markHome/recallHome/drawMap` | `features/exploration` / `features/world-map` / `features/combat-encounters` |
+| Panel render: Map + encounters (1670–1892) | `selectTravelers`, `selectEncounters`, `selectEncountersNpcs`, `commands.startEncounter/chooseEncounter/resolveEncounter/retryEncounter/closeEncounter/walkTo/walkToPeer/markHome/recallHome/drawMap` | `features/exploration` / `features/world-map` / `features/combat` |
 | Panel render: Worlds/map import (1893–1991) | `selectViewSummary`, `store.adapter.pendingImport`, `commands.exportMap/stageImport/confirmImport/cancelImport/openPanel` | `features/worlds` |
 | Panel render: Workshop (1992–2059) | `commands.createRealm/publishDesign` | `features/building` / `features/crafting` |
 | Panel render: Journal/progression (2060–2258) | `store.view.game.history`, `store.view.rejected`, `selectProgression`, `commands.refreshPanel` | `features/character` / `features/goals` |

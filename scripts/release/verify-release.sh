@@ -6,7 +6,7 @@ fail=0
 ok() { echo "PASS  $1"; }
 bad() { echo "FAIL  $1"; fail=1; }
 
-if (cd fixtures/v1-baseline && sha256sum -c SHA256SUMS >/tmp/fw-v1-ck.$$ 2>&1); then ok "v1 baseline fixture 56/56 checksums"; else cat /tmp/fw-v1-ck.$$; bad "v1 baseline fixture checksums"; fi
+if (cd tests/fixtures/legacy/v1 && sha256sum -c SHA256SUMS >/tmp/fw-v1-ck.$$ 2>&1); then ok "v1 baseline fixture 56/56 checksums"; else cat /tmp/fw-v1-ck.$$; bad "v1 baseline fixture checksums"; fi
 rm -f /tmp/fw-v1-ck.$$
 
 if sha256sum -c SHA256SUMS >/tmp/fw-root-ck.$$ 2>&1; then ok "root SHA256SUMS verify candidate tree"; else tail -20 /tmp/fw-root-ck.$$; bad "root SHA256SUMS"; fi

@@ -1,4 +1,4 @@
-// Test-only JS mirror of contracts/legacy-world/src/v2/index.rs + cache.rs (P03 incremental replay).
+// Test-only JS mirror of contracts/world/src/v2/index.rs + cache.rs (P03 incremental replay).
 // The normative oracle remains referenceReplay/stateRoots in tests/v2/reference.ts;
 // production durable authority remains Rust.
 import { CodecError, decodeVerified, encodeIntent, intentDomain, profileId, sha256Hex } from '../v2/codec.ts'

@@ -82,9 +82,9 @@ test('content is plain data and rust contracts stay independent', () => {
     assert.ok(rel.endsWith('.json') || rel.endsWith('.md'), `content file must be data/docs: ${rel}`)
   }
   for (const rel of walk('contracts/world-chat/src')) {
-    assert.ok(!read(rel).includes('legacy-world'), `${rel} must not reference legacy-world`)
+    assert.ok(!read(rel).includes('contracts/world'), `${rel} must not reference the world contract`)
   }
-  for (const rel of walk('contracts/legacy-world/src')) {
+  for (const rel of walk('contracts/world/src')) {
     assert.ok(!read(rel).includes('world-chat'), `${rel} must not reference world-chat`)
     assert.ok(!read(rel).includes('apps/'), `${rel} must not reference apps/`)
     assert.ok(!read(rel).includes('packages/'), `${rel} must not reference packages/`)

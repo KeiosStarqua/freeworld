@@ -12,7 +12,7 @@ P09 Node tests and JS mirror checks for FW-028..FW-031: legacy v1 migration, arc
 
 ## Local Contracts
 
-- JS mirror is verification scaffolding; durable authority remains Rust (`contracts/legacy-world/src/v2/snapshot.rs` uncompiled/unrun here).
+- JS mirror is verification scaffolding; durable authority remains Rust (`contracts/world/src/v2/snapshot.rs` uncompiled/unrun here).
 - Synthetic label-derived identities only; no network, publication, private keys or shipped artifact edits.
 - Evidence is written under `verification/evidence/P09/` only when `P09_WRITE_EVIDENCE=1`.
 - Keep the pinned vector byte-aligned with Rust snapshot tests; regenerate only with a reviewed snapshot revision.

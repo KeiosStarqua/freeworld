@@ -1609,7 +1609,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     set({ ...syncSessionPatch(), ...syncAdapterPatch() })
     if (!nextStore.shared && !reed) {
       notice(
-        'Play multiplayer: host a local node with bash play-freenet.sh, then open the URL it prints in two browser profiles.',
+        'Play multiplayer: host a local node with bash scripts/freenet/play-freenet.sh, then open the URL it prints in two browser profiles.',
         true,
       )
     }

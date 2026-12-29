@@ -1,6 +1,6 @@
 import type { SignedPacket } from './packet.ts'
 
-/** Operations of the shipped `engine.wasm` JSON ABI (contracts/legacy-world/src/browser.rs). */
+/** Operations of the shipped `engine.wasm` JSON ABI (contracts/world/src/browser.rs). */
 export type EngineOp = 'grid' | 'book' | 'merge' | 'try' | 'reset'
 
 export interface EngineParams {

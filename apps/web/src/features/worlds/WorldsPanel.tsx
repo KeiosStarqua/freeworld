@@ -77,7 +77,7 @@ export function WorldsPanel() {
       <p>
         {shared
           ? 'This shared session publishes signed actions and approximate positions to your Freenet node.'
-          : 'Solo save on this device. To play multiplayer, host a local node with bash play-freenet.sh, then open the URL it prints in two browser profiles.'}
+          : 'Solo save on this device. To play multiplayer, host a local node with bash scripts/freenet/play-freenet.sh, then open the URL it prints in two browser profiles.'}
       </p>
       <div className="buttons">
         <button

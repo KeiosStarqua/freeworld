@@ -3,7 +3,7 @@
 **Goal:** Player-created, persistent, continuously explorable 3D worlds on Freenet with no central game server required for basic terrain reconstruction and editing.
 
 ## 1. Scope and existing baseline
-The supplied FreeWorld engineering transcript describes Rust/WASM terrain generation in `contracts/legacy-world/src/terrain.rs`, a 145×145 island grid, a seed-backed realm, `packages/renderer-three/src/scene.js` and Three.js rendering, and 16×16 rendering chunks. Existing contract WASM is the frozen v1 baseline; proposed v2 Rust was not compiled in the reported release candidate. Preserve that baseline and do not reuse its contract identity. This proposal is a new independently versioned world protocol, not evidence of existing implementation.
+The supplied FreeWorld engineering transcript describes Rust/WASM terrain generation in `contracts/world/src/terrain.rs`, a 145×145 island grid, a seed-backed realm, `packages/renderer-three/src/scene.js` and Three.js rendering, and 16×16 rendering chunks. Existing contract WASM is the frozen v1 baseline; proposed v2 Rust was not compiled in the reported release candidate. Preserve that baseline and do not reuse its contract identity. This proposal is a new independently versioned world protocol, not evidence of existing implementation.
 Retain original FreeWorld art/gameplay. Use standard procedural terrain concepts (coordinate hashing, fractal noise, tiled hydrology, structure placement); do not reproduce Minecraft's proprietary world generator, world seeds/maps, content or assets.
 MVP is a heightfield with 3D objects and persistent terrain editing, not arbitrary underground tunnels. Volumetric voxel sections are an optional later extension.
 

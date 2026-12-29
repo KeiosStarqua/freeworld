@@ -19,7 +19,7 @@ and the encounters section.
 - Renders `data-testid="map-canvas"` (also legacy id `big`) with the 145-tile click mapping and
   Enter/Space walk-to-target from the legacy view. Heading "Map" is drawn by the side panel.
 - Composes `TravelerList` from `features/social/index.ts` and `EncounterSection` from
-  `features/combat-encounters/index.ts`; never imports their internals.
+  `features/combat/index.ts`; never imports their internals.
 - Copy and CSS classes (`.row`, `.buttons`, `.alt`, `<h2>`, `<small>`) mirror the legacy panel;
   all labels use `runtime.tr`. No `dangerouslySetInnerHTML`.
 

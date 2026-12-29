@@ -17,7 +17,7 @@ Pure, UI-independent ephemeral chat: signed message envelope, verification, send
 
 ## Local Contracts
 
-- Never put chat into `contracts/legacy-world/src/`, WASM, outbox, replicated saves, exports, map files or roots; history is memory only and cleared on `close()`.
+- Never put chat into `contracts/world/src/`, WASM, outbox, replicated saves, exports, map files or roots; history is memory only and cleared on `close()`.
 - Every incoming packet is verified (domain/context, bounds, canonical, signature) before display; invalid, replayed (`seq` not above the author's last) or flooding packets are dropped. Own echoes are ignored.
 - Mute/block come from `packages/safety/src/preferences.ts`: blocked authors are dropped at ingest, muted are hidden at read time. Reports stay local and redacted.
 - Rendering is by `textContent`/escaped text only; no markup is ever built from message fields.

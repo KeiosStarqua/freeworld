@@ -9,7 +9,7 @@ The browser currently stores v1 state under its existing storage keys. v2 change
 ## Decision
 
 - **v2 saves, IndexedDB stores, exports and protocol states live in a new namespace** distinct from v1. Never reuse or silently modify v1 save keys or v1 traveler files.
-- v2 records include schema/protocol version, profile ID, contracts/legacy-world/src/reducer identity and atlas namespace. A mismatched profile or rules version is rejected, not guessed.
+- v2 records include schema/protocol version, profile ID, contracts/world/src/reducer identity and atlas namespace. A mismatched profile or rules version is rejected, not guessed.
 - An Open save is never silently upgraded to v2 or Stewarded.
 - Moving v1 data into v2 is only through the explicit opt-in import path (record 0008) and leaves the v1 data untouched.
 - Existing v1 read, export, solo and trusted restore remain available from the v1 client/fixture path.

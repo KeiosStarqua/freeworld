@@ -13,7 +13,7 @@ import { sign as signV1 } from '../../packages/wasm-bindings/src/core.ts'
 import {
   canonicalJson, sha256Hex, intentDomain, profileIdOf,
   validateProfile, P09Error,
-} from '../../tools/migrate/canonical.ts'
+} from '../../tools/migration/canonical.ts'
 import { encodeIntent, signIntent } from '../v2/codec.ts'
 import {
   SNAPSHOT_SCHEMA, SNAPSHOT_FORMAT_VERSION, SNAPSHOT_REVISION, REDUCER_ID,
@@ -33,16 +33,16 @@ import {
   buildP11ProgressionSection, validateP11ProgressionSection, freshProgressionSnapshot,
   freshP11ProgressionSection, emptyP10EncounterSection, initialMigrationExtensions,
   toCanonicalSnake,
-} from '../../tools/migrate/snapshot-format.ts'
+} from '../../tools/migration/snapshot-format.ts'
 import {
   writeFileAtomic, activateSnapshot, statusStore, recoverStore, markNewWrites,
   rollbackToPredecessor, readPointerSnapshot, archiveRelativePath, ACTIVE_SCHEMA,
-} from '../../tools/migrate/archive-store.ts'
+} from '../../tools/migration/archive-store.ts'
 import {
   verifyLegacyExport, replayLegacyExport, buildMigration, dryRunMigration,
   cutoverMigration, verifyMigrationArtifacts, LEGACY_DOMAIN, LEGACY_ENGINE_PATH,
   LEGACY_ENGINE_SHA256, MIGRATION_REPORT_SCHEMA, MIGRATION_REPORT_REVISION, MIGRATION_OWNER,
-} from '../../tools/migrate/legacy-migration.ts'
+} from '../../tools/migration/legacy-migration.ts'
 import {
   ReplayIndex, makeCheckpoint, validateCheckpoint, outcomeJson, prefixDigest as p03PrefixDigest,
 } from '../convergence/index.ts'

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Pure, type-only protocol shapes shared by TypeScript packages: signed packet envelope/identity, IDs, v1/v2 signed bodies and action args, presence sample, chat envelope/message, and the WASM engine JSON ABI request/response types. Mirrors `protocols/world/v2/specification.md` and `contracts/legacy-world/src/`; holds no runtime state or logic.
+Pure, type-only protocol shapes shared by TypeScript packages: signed packet envelope/identity, IDs, v1/v2 signed bodies and action args, presence sample, chat envelope/message, and the WASM engine JSON ABI request/response types. Mirrors `protocols/world/v2/specification.md` and `contracts/world/src/`; holds no runtime state or logic.
 
 ## Ownership
 

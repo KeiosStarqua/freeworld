@@ -27,13 +27,15 @@ Companion docs: `docs/architecture/monorepo.md` (package graph, contract compati
 | Screens | `screens/` | Page-level composition (game screen, menus, loading). May import widgets/features/shared. |
 | Widgets | `widgets/` | Composite UI blocks owned by a page region (HUD, chat dock, side panel). |
 | Features | `features/<name>/` | User-facing capabilities (pack, map, profile, chat, traveler, worlds…). Public surface only through `features/<name>/index.ts`. |
-| Shared | `shared/` | Leaf UI kit, hooks, formatters, selectors helpers; framework utilities. Never imports features or upper layers. |
+| Entities | `entities/` | Shared domain models only when real models emerge (currently unused; do not add empty folders). Never imports features or upper layers. |
+| Shared | `shared/` | Leaf UI kit, hooks, formatters, selectors helpers, framework utilities and `shared/styles/` CSS. Never imports entities, features or upper layers. |
 
 ### Import rules (enforced by `.dependency-cruiser.cjs`)
 
 Errors (fail `pnpm check:arch` and `tests/architecture/depcruise.test.ts`):
 
-- `shared/` never imports `features/`, `widgets/`, `screens/`, `routes/` or `app/`.
+- `shared/` never imports `entities/`, `features/`, `widgets/`, `screens/`, `routes/` or `app/`.
+- `entities/` never imports `features/`, `widgets/`, `screens/`, `routes/` or `app/`.
 - `features/` never imports `widgets/`, `screens/`, `routes/` or `app/`.
 - `features/<a>/` imports another feature only through `features/<b>/index.ts`.
 - `widgets/` never imports `screens/`, `routes/` or `app/`.
@@ -109,7 +111,7 @@ Semantics the specs rely on: start chooser shown on local/solo loads; solo WebGL
 mount; WASD/arrow movement updates HUD coordinates; Pack/Map/Profile panels open from the menu
 or profile button; Profile exposes the "Save or restore traveler" button which opens Traveler
 with "Save traveler" + passphrase input; solo chat shows the "This device" tab; solo local-node
-notice (`Play multiplayer: host a local node with bash play-freenet.sh…`) is visible and
+notice (`Play multiplayer: host a local node with bash scripts/freenet/play-freenet.sh…`) is visible and
 click-dismissable; IndexedDB (`freeworld-v2-*-solo`) persists identity/name across reload.
 Labels come from `packages/ui/src/strings.ts` — keep them stable or update `TEXT` in
 `tests/e2e/selectors.ts`. The static server maps only `/`, so specs never use query strings.
@@ -121,8 +123,8 @@ Screenshots/traces are Playwright failure artifacts under `tests/e2e/.output/` (
 - Biome (`biome.json`): 2 spaces, single quotes, no semicolons, trailing commas, LF, line width
   100, Tailwind CSS directives enabled; React/a11y recommended rules, `noExplicitAny` warn,
   `noDangerouslySetInnerHtml` error. Commands: `pnpm lint`, `pnpm format:check`.
-  Existing legacy files have not been mass-reformatted; see the report/`biome` output for
-  per-directory counts.
+  CSS entry/styles live in `apps/web/src/shared/styles/`. Existing legacy files have not been
+  mass-reformatted; see the report/`biome` output for per-directory counts.
 - dependency-cruiser: `pnpm check:arch` (`err-long`) and `node --test tests/architecture/depcruise.test.ts`.
 - Playwright: `pnpm test:e2e` / `just test-e2e`; uses `scripts/dev/serve.mjs` on a dynamic free
   port (never 7509/7510) with Chromium + SwiftShader WebGL.

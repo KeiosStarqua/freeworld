@@ -1,7 +1,7 @@
 /**
  * Architecture rules for the FreeWorld monorepo (see docs/architecture/frontend.md).
  * All rules are path based, so they also apply to packages/dirs created later
- * (`packages/game-runtime`, `packages/protocol-types`, `apps/web/src/features/*`).
+ * (`packages/game-runtime`, `packages/protocol-types`, `apps/web/src/{entities,features,shared}/*`).
  *
  * `error` severity fails `pnpm run check:arch` and tests/architecture/depcruise.test.mjs.
  * `warn` rules are reported only; flip them to `error` once violations are fixed.
@@ -115,9 +115,16 @@ module.exports = {
     },
     {
       name: 'shared-leaf-layer',
-      comment: 'shared/ never imports features, widgets, screens, routes or app.',
+      comment: 'shared/ never imports entities, features, widgets, screens, routes or app.',
       severity: 'error',
       from: { path: '^apps/web/src/shared/' },
+      to: { path: '^apps/web/src/(entities|features|widgets|screens|routes|app)/' },
+    },
+    {
+      name: 'entities-layer-direction',
+      comment: 'entities never import features, widgets, screens, routes or app.',
+      severity: 'error',
+      from: { path: '^apps/web/src/entities/' },
       to: { path: '^apps/web/src/(features|widgets|screens|routes|app)/' },
     },
     {

@@ -15,7 +15,7 @@ build-web:
 build-engine:
     bash scripts/build/compile.sh
 
-# Build both Freenet contracts (legacy-world and world-chat) and refresh IDs.
+# Build both Freenet contracts (world and world-chat) and refresh IDs.
 build-contracts:
     bash scripts/build/compile.sh
     bash scripts/build/compile-chat.sh
@@ -46,7 +46,7 @@ test-e2e:
     pnpm test:e2e
 
 # Run the World-chat contract Rust tests (through pueue rust group per repo rules).
-# legacy-world v2 Rust tests remain uncompiled/BLOCKED per P16 docs.
+# world v2 Rust tests remain uncompiled/BLOCKED per P16 docs.
 test-contracts:
     bash -c 'id=$(pueue add --group rust --print-task-id -- cargo test --offline -p freeworld-worldchat); pueue wait --quiet --status success "$id"; rc=$?; pueue log --full "$id"; exit $rc'
 
@@ -83,14 +83,14 @@ local-gate:
 # Regenerate SHA256SUMS and the release manifest, then verify.
 release:
     bash scripts/release/build-clean.sh
-    bash scripts/release/update-checksums.sh
     node scripts/release/manifest.ts
+    bash scripts/release/update-checksums.sh
     bash scripts/release/verify-release.sh
 
 # Run the evidence gate for all profiles/tiers (expected NO-GO while blocked).
 gate:
     bash scripts/release/gate-all.sh
 
-# Create the historical agent-pack placeholder note (pack moved to artifacts/release).
+# Release archives are local gitignored outputs (never committed).
 archive:
-    @echo "Frozen agent pack lives under artifacts/release/FreeWorld-Agent-Pack/."
+    @echo "Packaged release archives go to artifacts/release/ (gitignored)."

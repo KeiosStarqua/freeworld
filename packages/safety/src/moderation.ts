@@ -1,5 +1,5 @@
 // Pure, client-side moderation record validation and visibility projection.
-// Signed authority lives in contracts/legacy-world/src/v2/governance.rs; this module only validates
+// Signed authority lives in contracts/world/src/v2/governance.rs; this module only validates
 // shapes and filters already-verified records at render/search time.
 import { assertExactKeys, isPlainObject, requireText, SafetyError } from './text.ts'
 

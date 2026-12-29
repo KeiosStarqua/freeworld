@@ -1,4 +1,4 @@
-// Test-only JS mirror of contracts/legacy-world/src/v2/reference.rs and the reused v1 game projection.
+// Test-only JS mirror of contracts/world/src/v2/reference.rs and the reused v1 game projection.
 // It exists to exercise FW-004..FW-007 in Node when Rust compilation is blocked;
 // production durable authority remains the Rust engine.
 import {

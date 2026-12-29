@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Standalone Rust/WASM Freenet contract for the World chat channel: a public room whose state is a bounded ring of the latest signed chat messages. It is separate from the game contract (`contracts/legacy-world/src/`, `artifacts/keys/key`, `artifacts/genesis/genesis.json`) and chat never becomes game state.
+Standalone Rust/WASM Freenet contract for the World chat channel: a public room whose state is a bounded ring of the latest signed chat messages. It is separate from the game contract (`contracts/world/src/`, `artifacts/keys/key`, `artifacts/genesis/genesis.json`) and chat never becomes game state.
 
 ## Ownership
 

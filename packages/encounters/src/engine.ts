@@ -1,5 +1,5 @@
 // Pure deterministic P10 cooperative encounter state machine (test/client
-// mirror of contracts/legacy-world/src/v2/encounter.rs). Durable authority remains Rust; rewards
+// mirror of contracts/world/src/v2/encounter.rs). Durable authority remains Rust; rewards
 // are issued only through a P08 economy adapter with typed signed receipts.
 import {
   ACTIONS, ASSIST_BONUS, ENCOUNTER_FORMAT_VERSION, MAX_PARTY, MAX_TURNS,

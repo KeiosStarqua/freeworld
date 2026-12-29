@@ -1,5 +1,5 @@
 // P07 acceptance tests: FW-022, FW-023 and governance/identity/safety matrices.
-// JS mirror tests are test scaffolding; contracts/legacy-world/src/v2/governance.rs Rust tests are
+// JS mirror tests are test scaffolding; contracts/world/src/v2/governance.rs Rust tests are
 // checked in but uncompiled because local Rust builds are blocked.
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'

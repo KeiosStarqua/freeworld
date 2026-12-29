@@ -79,7 +79,7 @@ export interface SpatialValidation {
 export type InteractionTag =
   | 'gather' | 'build' | 'remove' | 'tend' | 'reap' | 'home' | 'travel' | 'note'
 
-// Client/test mirror of contracts/legacy-world/src/v2/motion.rs action rules and budgets.
+// Client/test mirror of contracts/world/src/v2/motion.rs action rules and budgets.
 // Durable authority remains Rust; P13 uses this only for prediction/clarity.
 
 export const OPEN: Readonly<OpenProfile> = Object.freeze({ kind: 'open' as const })

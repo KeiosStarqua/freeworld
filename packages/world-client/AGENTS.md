@@ -23,9 +23,9 @@ Browser durable world client: saved world state (`store.ts`), sync/outbox/storag
 
 ## Work Guidance
 
-- Keep TS mirrors byte-aligned with `contracts/legacy-world/src/v2/*.rs` and fixtures; do not weaken tests or hand-edit generated evidence.
+- Keep TS mirrors byte-aligned with `contracts/world/src/v2/*.rs` and fixtures; do not weaken tests or hand-edit generated evidence.
 - Erasable TypeScript only (Node 22 strips types natively; relative imports keep `.ts`), strict mode, no `any`/`@ts-expect-error` without a one-line reason.
-- Rust presence rules live in `contracts/legacy-world/src/presence.rs`; do not claim Rust compile/native/WASM checks here.
+- Rust presence rules live in `contracts/world/src/presence.rs`; do not claim Rust compile/native/WASM checks here.
 
 ## Verification
 

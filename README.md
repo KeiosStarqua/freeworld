@@ -12,7 +12,7 @@ Open **artifacts/web/FreeWorld.html** in a recent desktop browser. The single fi
 4. Gather crystals to build a portal. Select its destination at the bottom of Build. Stand near it and use **E**. **Worlds → Return to Haven** always gets you back.
 5. Try **Worlds → Workshop**. Set a world seed, yields, crop care and land policy, or design a placeable item and craft it. **Market** lets players post barter offers or named delivery quests.
 
-Solo opens with an automatic notice explaining how to play multiplayer locally: run `bash play-freenet.sh`, then open the URL it prints in two browser profiles. Dismiss the notice by clicking it.
+Solo opens with an automatic notice explaining how to play multiplayer locally: run `bash scripts/freenet/play-freenet.sh`, then open the URL it prints in two browser profiles. Dismiss the notice by clicking it.
 
 For a populated starting area, merge **examples/Reed-Landing.json** from **Worlds → Merge map** on a fresh solo save. It includes a hall, nation, open land, mill, harvest-ready field owned by the builder, cottage, tent, a portal at (−2, 7), a recipe and a quest. The sample builder is a disposable identity. Merging is additive and can change the result of conflicting actions. Export your current map before experimenting.
 
@@ -22,8 +22,8 @@ This tree is a **release candidate only: NO-GO for local, pilot, canary and broa
 (`verification/reports/release/DECISION.md`). No public website/atlas is published by this archive.
 The built solo client in `artifacts/web/` and `artifacts/web/FreeWorld.html` has been rebuilt offline from the
 current source and its release identity is pinned in `artifacts/manifests/release-manifest.json` /
-`SHA256SUMS`; `fixtures/v1-baseline/` stays immutable. The Rust v2 modules (P06–P11)
-and `contracts/legacy-world/src/presence.rs` are wired in source but not compiled here (no permitted Rust
+`SHA256SUMS`; `tests/fixtures/legacy/v1/` stays immutable. The Rust v2 modules (P06–P11)
+and `contracts/world/src/presence.rs` are wired in source but not compiled here (no permitted Rust
 toolchain), so `artifacts/wasm/*.wasm` remain the preserved v1 baseline artifacts and browser/live
 node/WAN/independent security evidence is still BLOCKED or UNTESTED.
 
@@ -54,7 +54,7 @@ node/WAN/independent security evidence is still BLOCKED or UNTESTED.
 
 ### Chat
 
-Press **T** (or Enter with the world focused) or use the speech-bubble button at the bottom left. The panel has two tabs. **World** is a public room shared by everyone on the network: it lives in its own Freenet contract (`contracts/world-chat/`), keeps the latest 200 signed messages and is published to your node by `bash play-freenet.sh` / `scripts/freenet/publish.sh` when `artifacts/wasm/worldchat.wasm` exists (build them with `bash scripts/build/compile-chat.sh`). **This device** reaches other tabs of the same browser. Messages are limited to 200 characters, throttled to one per second (5 per 10 s), signed with your traveler key and verified before they appear. World messages are public and cannot be deleted, so do not post anything private. If the node is unreachable World says *Not connected*, retries in the background and does not queue messages. In a solo session chat shows *connect to a node to chat with others*. Each line has Mute, Block and Report: mute/block are local preferences and Report creates a local, redacted report you can export from Profile. Chat never enters the map, traveler file or any save; only the last 100 lines stay in memory.
+Press **T** (or Enter with the world focused) or use the speech-bubble button at the bottom left. The panel has two tabs. **World** is a public room shared by everyone on the network: it lives in its own Freenet contract (`contracts/world-chat/`), keeps the latest 200 signed messages and is published to your node by `bash scripts/freenet/play-freenet.sh` / `scripts/freenet/publish.sh` when `artifacts/wasm/worldchat.wasm` exists (build them with `bash scripts/build/compile-chat.sh`). **This device** reaches other tabs of the same browser. Messages are limited to 200 characters, throttled to one per second (5 per 10 s), signed with your traveler key and verified before they appear. World messages are public and cannot be deleted, so do not post anything private. If the node is unreachable World says *Not connected*, retries in the background and does not queue messages. In a solo session chat shows *connect to a node to chat with others*. Each line has Mute, Block and Report: mute/block are local preferences and Report creates a local, redacted report you can export from Profile. Chat never enters the map, traveler file or any save; only the last 100 lines stay in memory.
 
 ## Run a real local node
 
@@ -62,7 +62,7 @@ Linux x86-64 users can use the optional installer below. It downloads the pinned
 
 ```bash
 bash scripts/setup/install-tools-linux.sh
-bash play-freenet.sh
+bash scripts/freenet/play-freenet.sh
 ```
 
 The launcher uses the supplied compiled files. It starts an isolated **local** node on loopback port 7510, publishes the atlas and a signed web container, then prints **Open** with the actual game URL. Keep the terminal open. Open that address in two browser profiles for two players. Ctrl+C stops the local node. Data lives under ~/.local/share/freeworld-dev. Override FW_NODE_DIR and FW_PORT to use another isolated directory and port. The URL is local to your machine. Keep Freenet's control API on loopback.
@@ -119,40 +119,40 @@ pnpm test:node
 
 ```bash
 pnpm atlas -- first-light 81233 3 2 open
-FW_RELEASE=atlases/first-light bash play-freenet.sh
+FW_RELEASE=atlases/first-light bash scripts/freenet/play-freenet.sh
 ```
 
 Use a new name for each separate release. Allowed settings are a lowercase alphanumeric or hyphenated name up to 24 characters, a 32-bit unsigned seed, yield 1–4, waterings 1–6, and open or town. Set FW_RELEASE when publishing or subscribing to a custom release as well. Atlas names are public parameters. Anyone using the same parameters and contract joins the same data set.
 
-**New game logic** belongs in contracts/legacy-world/src/game.rs and contracts/legacy-world/src/profile.rs. Add a typed action, apply its validation and costs on both targets through the shared module, expose the action in apps/web/src/main.ts and add replay tests. Use a fresh signing domain in artifacts/genesis/atlas when changing the meaning of actions. Run pnpm compile. Modified WASM can change the contract address. Existing history is not automatically migrated. Player-made recipes are bounded data. The game does not execute arbitrary third-party code submitted through a form.
+**New game logic** belongs in contracts/world/src/game.rs and contracts/world/src/profile.rs. Add a typed action, apply its validation and costs on both targets through the shared module, expose the action in apps/web/src/main.ts and add replay tests. Use a fresh signing domain in artifacts/genesis/atlas when changing the meaning of actions. Run pnpm compile. Modified WASM can change the contract address. Existing history is not automatically migrated. Player-made recipes are bounded data. The game does not execute arbitrary third-party code submitted through a form.
 
-**v2 protocol work** lives under `contracts/legacy-world/src/v2/` with its wire spec and fixture version frozen in `protocols/world/v2/specification.md`. v1 packets, saves and domain stay untouched; v2 intents are fixed-order canonical JSON arrays signed in a profile-derived domain, replayed by the deterministic reference reducer, and use separate game and protocol roots. P03 adds incremental replay checkpoints (every 128 records, at most 8, invalidated on earlier-branch changes), bounded binary summaries/deltas (64 buckets or tiny fingerprints, <=3072-byte summary, zero-byte equal delta, merge laws) and a stateless contract seam in `contracts/legacy-world/src/v2/{cache,index,sync}.rs`. P04 adds browser sync/outbox/storage/presence/map-import (`packages/world-client/src/sync/`), P06–P11 add motion/governance/economy/encounters/progression/snapshot modules (wired into `contracts/legacy-world/src/v2/mod.rs` by P16, **uncompiled/unreleased**), and P13 integrates them into the playable UI with explicit opt-in import and preview-only controls for uncompiled rules. `node --test tests/convergence/convergence.test.ts` runs the JS mirror tests; Rust/WASM rebuilds are required before releasing v2 and the JS mirror does not replace Rust authority. See `verification/reports/P16.md` and `verification/reports/release/KNOWN-LIMITATIONS.md` for exact status and limits.
+**v2 protocol work** lives under `contracts/world/src/v2/` with its wire spec and fixture version frozen in `protocols/world/v2/specification.md`. v1 packets, saves and domain stay untouched; v2 intents are fixed-order canonical JSON arrays signed in a profile-derived domain, replayed by the deterministic reference reducer, and use separate game and protocol roots. P03 adds incremental replay checkpoints (every 128 records, at most 8, invalidated on earlier-branch changes), bounded binary summaries/deltas (64 buckets or tiny fingerprints, <=3072-byte summary, zero-byte equal delta, merge laws) and a stateless contract seam in `contracts/world/src/v2/{cache,index,sync}.rs`. P04 adds browser sync/outbox/storage/presence/map-import (`packages/world-client/src/sync/`), P06–P11 add motion/governance/economy/encounters/progression/snapshot modules (wired into `contracts/world/src/v2/mod.rs` by P16, **uncompiled/unreleased**), and P13 integrates them into the playable UI with explicit opt-in import and preview-only controls for uncompiled rules. `node --test tests/convergence/convergence.test.ts` runs the JS mirror tests; Rust/WASM rebuilds are required before releasing v2 and the JS mirror does not replace Rust authority. See `verification/reports/P16.md` and `verification/reports/release/KNOWN-LIMITATIONS.md` for exact status and limits.
 
 ## Repository layout
 
-FreeWorld is organized as a polyglot monorepo: browser app in `apps/web/`, reusable JS packages in `packages/`, Rust contracts in `contracts/` (workspace `Cargo.toml`), protocol specs in `protocols/`, data in `content/`, historical verification in `verification/`, and generated artifacts in `artifacts/`. JS workspaces are managed by pnpm (`pnpm-workspace.yaml`, `pnpm-lock.yaml`) and Turborepo (`turbo.json`); `just --list` shows unified commands (`just build`, `just test`, `just verify`, `just release`, ...). See `docs/architecture/monorepo.md` for dependency rules and the migration map.
+FreeWorld is organized as a protocol-first polyglot monorepo: browser app in `apps/web/`, reusable JS packages in `packages/`, Rust contracts in `contracts/` (`world`, `world-chat`, `identity-vault*`; Cargo workspace), protocol specs in `protocols/`, data in `content/`, tests and the immutable v1 rollback baseline in `tests/fixtures/legacy/v1/`, historical verification in `verification/`, and generated artifacts in `artifacts/`. Architecture overview: `docs/architecture/overview.md`; verification log: `verification/README.md`. JS workspaces are managed by pnpm (`pnpm-workspace.yaml`, `pnpm-lock.yaml`) and Turborepo (`turbo.json`); `just --list` shows unified commands (`just build`, `just test`, `just verify`, `just release`, ...). See `docs/architecture/monorepo.md` for dependency rules and the migration map.
 
 ## Repository guide
 
 | Location | Responsibility |
 | --- | --- |
-| contracts/legacy-world/src/terrain.rs | Integer terrain generation and resource placement |
-| contracts/legacy-world/src/game.rs | Inventory, crafting, claims, planting, trade escrow, travel and history |
-| contracts/legacy-world/src/lib.rs, contracts/legacy-world/src/profile.rs | Verification, ordering, conflict handling, profile validation (v1 preserved) |
-| contracts/legacy-world/src/v2/, protocols/world/v2/specification.md | Versioned v2 protocol: canonical signed body, profile/domain derivation, reference reducer, roots, incremental replay/cache, summaries/deltas; interface freeze fixture version 1 + P03 sync format version 1 |
-| contracts/legacy-world/src/contract.rs, contracts/legacy-world/src/browser.rs | Freenet contract and browser WASM interfaces |
+| contracts/world/src/terrain.rs | Integer terrain generation and resource placement |
+| contracts/world/src/game.rs | Inventory, crafting, claims, planting, trade escrow, travel and history |
+| contracts/world/src/lib.rs, contracts/world/src/profile.rs | Verification, ordering, conflict handling, profile validation (v1 preserved) |
+| contracts/world/src/v2/, protocols/world/v2/specification.md | Versioned v2 protocol: canonical signed body, profile/domain derivation, reference reducer, roots, incremental replay/cache, summaries/deltas; interface freeze fixture version 1 + P03 sync format version 1 |
+| contracts/world/src/contract.rs, contracts/world/src/browser.rs | Freenet contract and browser WASM interfaces |
 | packages/renderer-three/src/art.js, packages/renderer-three/src/scene.js | Original 3D models, controls, movement and map rendering |
-| apps/web/src/main.ts, apps/web/src/styles/world.css, apps/web/src/icons.ts | Interface, crafting, workshop and menus |
+| apps/web/src/main.ts, apps/web/src/shared/styles/world.css, apps/web/src/icons.ts | Interface, crafting, workshop and menus |
 | packages/chat-client/src/ | Ephemeral signed chat: validation, throttle, bounded history, local report helper, World channel client |
 | contracts/world-chat/ | Separate Rust/WASM public-room contract for the World channel (bounded signed recent messages); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.*` + `artifacts/keys/worldchat.id` |
 | packages/freenet-client/src/network.js, packages/world-client/src/store.js | Freenet SDK, persistence, subscription, reconciliation and presence |
 | packages/wasm-bindings/src/core.js, packages/identity/src/passport.js | Web Crypto signing, traveler files and WASM bridge |
 | packages/world-client, packages/safety, packages/motion, packages/renderer-three, packages/encounters, packages/ui | P04/P06/P07/P10/P12/P13 client modules (sync, safety, motion, quality/a11y rendering, encounters, UI projection) |
-| contracts/legacy-world/src/presence.rs, contracts/legacy-world/src/v2/ | Versioned v2 modules (motion, governance, economy, encounters, progression, snapshot) and separate presence rules; wired, Rust/WASM compile BLOCKED here |
-| artifacts/ (wasm, genesis, keys, web, manifests), SHA256SUMS | Compiled modules (v1 baseline preserved), atlas domain, public contract IDs, rebuilt web container assets, release identity/checksums; frozen agent pack under artifacts/release |
+| contracts/world/src/presence.rs, contracts/world/src/v2/ | Versioned v2 modules (motion, governance, economy, encounters, progression, snapshot) and separate presence rules; wired, Rust/WASM compile BLOCKED here |
+| artifacts/ (wasm, genesis, keys, web, manifests), SHA256SUMS | Compiled modules (v1 baseline preserved), atlas domain, public contract IDs, rebuilt web container assets, release identity/checksums; release archives go to gitignored artifacts/release/ |
 | tests, scripts, tools | Tests (`tests/*`), build/local launcher/publication, benchmark/lab/restore/release scripts, migration and local/gate tools |
 | docs/runbooks, verification/reports/release, verification/evidence/P16 | Operator/rollback/canary/migration/player/consent runbooks, tier decisions/limits/release notes, P16 build/gate evidence |
-| ARCHITECTURE.md, VERIFICATION.md | Trust assumptions, replication design, verified results and known limits |
+| docs/architecture/overview.md, verification/README.md | Trust assumptions, replication design, verified results and known limits |
 
 Original FreeWorld files are offered under the MIT license. Third-party components retain their own terms. third_party includes dependency notices, LGPL and GPL texts and the two original Freenet Rust crate source archives. To inspect or replace them, unpack the .crate tarballs with tar -xzf and use Cargo's patch.crates-io mechanism, then rebuild both targets and the client.
 
@@ -171,5 +171,5 @@ Original FreeWorld files are offered under the MIT license. Third-party componen
 - Atlas: `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`; World channel contract: `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`.
 - Published from the local node on port 7509; cross-machine replication is not yet verified from a second node.
 - Republished the monorepo-reorganized client and both contracts (same website/atlas/World-channel IDs) to the network node on 2026-12-29.
-- Republished the React 19 + TypeScript + Vite rewrite (same website/atlas/World-channel IDs) on 2026-12-29; see `VERIFICATION.md`.
-- Republished the quiet-room chat send fix and chat error/input UX polish (same website/atlas/World-channel IDs, website version 1798519142) on 2026-12-29; see `VERIFICATION.md`.
+- Republished the React 19 + TypeScript + Vite rewrite (same website/atlas/World-channel IDs) on 2026-12-29; see `verification/README.md`.
+- Republished the quiet-room chat send fix and chat error/input UX polish (same website/atlas/World-channel IDs, website version 1798519142) on 2026-12-29; see `verification/README.md`.

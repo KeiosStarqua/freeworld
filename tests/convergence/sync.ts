@@ -1,4 +1,4 @@
-// Test-only JS mirror of contracts/legacy-world/src/v2/sync.rs (P03 summaries, deltas, merges).
+// Test-only JS mirror of contracts/world/src/v2/sync.rs (P03 summaries, deltas, merges).
 // Production durable authority remains Rust; framing must stay byte-identical
 // to the Rust implementation documented in protocols/world/v2/specification.md P03 section.
 import crypto from 'node:crypto'

@@ -22,12 +22,12 @@ work unclear.
   `contracts/`/`crates/`; JavaScript SDK packages in `packages/`; the playable
   application in `apps/web/`.
 - Existing Rust rules/contract code stays one crate at
-  `contracts/legacy-world/` (package `freeworld`) to preserve the shipped v1
+  `contracts/world/` (package `freeworld`) to preserve the shipped v1
   WASM/contract identity until a verified split is possible; `world-chat` moves
   to `contracts/world-chat/` as a workspace member. No empty/speculative crates.
 - Generated artifacts (`artifacts/wasm`, `artifacts/genesis`, `artifacts/keys`,
   `artifacts/web`, `artifacts/manifests`) are outputs, not source of truth.
-  `artifacts/release/FreeWorld-Agent-Pack/` is a frozen historical snapshot.
+  Release archives are build outputs under gitignored `artifacts/release/`, never committed.
 - Historical evidence/reports/acceptance/results move intact under `verification/`.
 - Commands are exposed through root npm scripts and a `justfile`; protocol and
   contract identity checks remain mandatory before release/publication.
@@ -39,5 +39,6 @@ work unclear.
 - Existing v1 contract artifacts stay byte-identical; no contract identity change.
 - `SHA256SUMS` and `artifacts/manifests/release-manifest.json` are regenerated
   from the new layout with updated source paths; release stays NO-GO per P16.
-- The frozen agent pack is no longer an active source tree; it remains under
-  `artifacts/release/` for history.
+- The historical agent-pack snapshot was removed from the working tree on
+  2026-12-29; it is recoverable from git history and future release archives
+  belong under the gitignored `artifacts/release/`.

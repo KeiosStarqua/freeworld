@@ -8,17 +8,17 @@ tier/profile evidence gate driver. No network, no publication, no Rust build.
 
 ## Ownership
 
-- `manifest.mjs` — writes deterministic `artifacts/manifests/release-manifest.json` from current build artifacts/inputs and `--check` verifies it; validates v1 contract exports/atlas bytes/key format.
+- `manifest.ts` — writes deterministic `artifacts/manifests/release-manifest.json` from current build artifacts/inputs and `--check` verifies it; validates v1 contract exports/atlas bytes/key format.
 - `build-clean.sh` — two clean-directory offline JS builds via esbuild; compares build1/build2/repo `artifacts/web/` and `artifacts/web/FreeWorld.html`.
 - `update-checksums.sh` — regenerates root `SHA256SUMS` over the candidate tree excluding VCS/deps/input pack/secret/transient files and itself.
 - `verify-release.sh` — offline checks: v1 fixture, root checksums, local gate, manifest check, contract exports/atlas bytes, fdev-derived key when available.
 - `gate-all.sh` — runs `tools/verification/gate.py` for open/stewarded × local/pilot/canary/broad with `results-*.csv`; exits non-zero while any tier is NO-GO.
-- `sbom.mjs` — offline lockfile/notice inventory written to `verification/evidence/P16/sbom.json` (not a vulnerability audit).
+- `sbom.ts` — offline lockfile/notice inventory written to `verification/evidence/P16/sbom.json` (not a vulnerability audit).
 
 ## Local Contracts
 
-- Never publish, call network, run local cargo/rustc, edit `fixtures/v1-baseline/`, or hand-edit manifests/checksums.
-- Regenerate order after assembly: artifacts → `update-checksums.sh` → `manifest.mjs`; `verify-release.sh` must pass before recording gate results.
+- Never publish, call network, run local cargo/rustc, edit `tests/fixtures/legacy/v1/`, or hand-edit manifests/checksums.
+- Regenerate order after assembly: artifacts → `manifest.ts` → `update-checksums.sh` (checksums cover the written manifest); `verify-release.sh` must pass before recording gate results.
 - Gate output is evidence inventory only, never publication authorization; `releaseAuthorized` stays false until explicit human approval.
 - Keep scripts POSIX/bash + Node ESM, no new dependencies; heavy builds/tests run via pueue per project rules.
 

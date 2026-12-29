@@ -88,7 +88,7 @@ export const selectors = {
 export const TEXT = {
   chatDeviceTab: 'This device',
   chatWorldTab: 'World',
-  soloNotice: /Play multiplayer: host a local node with bash play-freenet\.sh/,
+  soloNotice: /Play multiplayer: host a local node with bash scripts\/freenet\/play-freenet\.sh/,
   travelerLink: 'Save or restore traveler',
   inventoryHeading: 'Your inventory',
   panelHeadings: {

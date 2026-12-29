@@ -13,7 +13,7 @@ P09 restore/archive CLI for SnapshotV2 archives and Stewarded certified bundles.
 - Validate archives/bundles completely before writing; activation uses temp+fsync+atomic rename and keeps one good predecessor.
 - Interrupted/truncated/corrupted archives are never activated; recovery promotes only a valid predecessor and never resurrects a stale backup over valid newer state.
 - Rollback after new writes requires a reconciliation report (`freeworld.rollback-reconciliation.v1`) and retains both branch archives; no silent pointer rewind.
-- Uses shared modules under `tools/migrate/`; never edits legacy v1 saves or publishes.
+- Uses shared modules under `tools/migration/`; never edits legacy v1 saves or publishes.
 
 ## Work Guidance
 
