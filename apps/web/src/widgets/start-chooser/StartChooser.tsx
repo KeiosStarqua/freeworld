@@ -99,7 +99,19 @@ function StartScreen() {
           >
             {runtime.tr('journey.reed')}
           </button>
+          <button
+            type="button"
+            className="alt"
+            data-start="legacy"
+            data-testid="start-legacy"
+            onClick={() => void runtime.commands.chooseStart('legacy')}
+          >
+            {runtime.tr('journey.legacyV1')}
+          </button>
         </div>
+        <p>
+          <small>{runtime.tr('journey.legacyV1Note')}</small>
+        </p>
       </div>
     </section>
   )

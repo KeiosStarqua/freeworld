@@ -7,7 +7,7 @@ import {
   type GameRuntime,
   type RuntimePorts,
 } from '@freeworld/game-runtime'
-import { createWorldRenderer } from '@freeworld/renderer-three'
+import { createWorldRenderer, type WorldRendererOptions } from '@freeworld/renderer-three'
 
 import { bootWebVault } from './vault.ts'
 
@@ -50,8 +50,30 @@ function saveFile(data: string, filename: string): void {
   setTimeout(() => URL.revokeObjectURL(anchor.href), 5000)
 }
 
+function base64Bytes(value: string): Uint8Array | null {
+  if (!value) return null
+  try {
+    return Uint8Array.from(atob(value), (c) => c.charCodeAt(0))
+  } catch {
+    return null
+  }
+}
+
+function ws1Ports(): RuntimePorts['ws1'] | undefined {
+  const game = base64Bytes(typeof FW_WS1_GAME_WASM === 'undefined' ? '' : FW_WS1_GAME_WASM)
+  const engine = base64Bytes(typeof FW_WS1_ENGINE_WASM === 'undefined' ? '' : FW_WS1_ENGINE_WASM)
+  const worldgen = base64Bytes(
+    typeof FW_WS1_WORLDGEN_WASM === 'undefined' ? '' : FW_WS1_WORLDGEN_WASM,
+  )
+  if (!game || !engine || !worldgen) return undefined
+  return { gameContractWasm: game, engineWasm: engine, worldgenWasm: worldgen }
+}
+
 export function browserPorts(): RuntimePorts {
+  const ws1 = ws1Ports()
   return {
+    worldMode: ws1 ? 'ws1' : 'v1',
+    ...(ws1 ? { ws1 } : {}),
     storage: safeStorage(),
     clock: {
       now: () => Date.now(),
@@ -74,12 +96,17 @@ export function browserPorts(): RuntimePorts {
           ? globalThis.BroadcastChannel
           : undefined,
     },
-    createRenderer: ({ container, runtime: engineRuntime, onChange }) =>
+    createRenderer: ({ container, runtime: engineRuntime, onChange, stream }) =>
       // renderer-three implements the runtime renderer port; its stats.frame type is looser.
       createWorldRenderer({
         canvas: container as HTMLCanvasElement,
         runtime: { engine: engineRuntime.engine },
         onChange,
+        ...(stream
+          ? {
+              stream: stream as unknown as NonNullable<WorldRendererOptions['stream']>,
+            }
+          : {}),
       }) as unknown as GameRenderer,
     sound: chimePort,
     confirm: (message) => window.confirm(message),

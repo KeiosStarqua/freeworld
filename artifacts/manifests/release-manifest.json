@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "54a9aff9291132d31d5fed18be7ce46e7fb98430445e8181c22b68ffa24df4e4",
+  "sourceDigest": "7c8df64a494a896987cce667d5ee4617154330ae76d637b8e2a03083a388a8c9",
   "profiles": {
     "open": {
       "default": true,
@@ -62,8 +62,8 @@
   },
   "artifacts": {
     "artifacts/web/FreeWorld.html": {
-      "sha256": "b79a2246dd22615ddccde61b802dc414a081360289eb1b49a0f5dca3e577b737",
-      "bytes": 2716120
+      "sha256": "ce5c2bcc92bfe0cda31f5bdc99893992c01efc7b7cbc88bd6a24b07d0735aa09",
+      "bytes": 3966618
     },
     "artifacts/web/index.html": {
       "sha256": "dcbdb9cfb3c7b16415c468fd600958e7a7e0abbf693e2788a071426f1e9843fb",
@@ -74,8 +74,8 @@
       "bytes": 25798
     },
     "artifacts/web/world.js": {
-      "sha256": "ed426b05ae3454c258f251b27aaf7989fd45fbe2fed59637eccd109fb2a5dd91",
-      "bytes": 2689948
+      "sha256": "c4ad479ad55c17454168bea457376296fda64f0595b54841728c559ec983af87",
+      "bytes": 3940446
     },
     "artifacts/genesis/atlas": {
       "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
@@ -106,24 +106,32 @@
       "bytes": 151821
     },
     "artifacts/wasm/world-storage-head.wasm": {
-      "sha256": "87b3164c2c524ca3cfe008d7021bb8c2aaf87a133738cce87c04e4d73ef5b79c",
-      "bytes": 151761
+      "sha256": "490945deb66034bc080e8a08dc4828674740d7b3672dd089abfc253d30cf8a82",
+      "bytes": 150446
     },
     "artifacts/wasm/world-storage-epoch.wasm": {
-      "sha256": "f8edf77486a4c41ff6b842481b581f5b33d9ee5e389aed67de711b5783bb1238",
-      "bytes": 157368
+      "sha256": "b479401d8d61030eb294a886e50e090d3f6ac8056093b0833d801ce159c24f53",
+      "bytes": 155433
     },
     "artifacts/wasm/world-storage-terrain.wasm": {
-      "sha256": "4c53f6390e6d3bb3de83615b933ff46f15ef88ba0f33a916427745795e3fd0f2",
-      "bytes": 177937
+      "sha256": "1d5f8d7870fcf92332b7d2037068c1f028347567e2dd38b67fb5d073e1901315",
+      "bytes": 176383
     },
     "artifacts/wasm/world-storage-entities.wasm": {
-      "sha256": "c5c4d6a19d642ac45ec6860fcbd9298a3571e31bb1dc706eb00ed78c44ebe87b",
-      "bytes": 178161
+      "sha256": "60a9b2df689ebf11192b15b36d86e623f3a7ccd9a5b52ed5919fe1559a3cf615",
+      "bytes": 176412
     },
     "artifacts/wasm/world-storage-manifest.wasm": {
-      "sha256": "69f96b6b01adb2124ee3517b3389209c22e67fa263f413b50236ed6065287e58",
-      "bytes": 153725
+      "sha256": "83222472bcfc43a1d537a888a61d7c72b4dd4c7508c990a596281bbd36edb61d",
+      "bytes": 152363
+    },
+    "artifacts/wasm/world-storage-game.wasm": {
+      "sha256": "67df69a744b59e0f6a7ca7afe5241846631c97c6be4f5fcfa1c9b04e767596eb",
+      "bytes": 396613
+    },
+    "artifacts/wasm/world-storage-engine.wasm": {
+      "sha256": "280f5ab5e16dadc3783090a66e8a0bb610b2c51c09b3df1b47eb9f43d497bf21",
+      "bytes": 365125
     },
     "artifacts/genesis/genesis.json": {
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -140,12 +148,12 @@
   },
   "locks": {
     "Cargo.lock": {
-      "sha256": "c192e58dfa2fef1b090c86021db317360baf9c31f8515ac328641980dcd2d72c",
-      "bytes": 35747
+      "sha256": "64240a38359cce045c4cd791ec506964d14deb0b15ff6fae2bad1a719273954b",
+      "bytes": 35912
     },
     "pnpm-lock.yaml": {
-      "sha256": "937ac92e3e05acbbab9915f28b9f137476a246f02359bd9df870c06b05257b3c",
-      "bytes": 193920
+      "sha256": "39a26c9d031685efe0a4c3634238c327a0868c490f7c5194568796992d644f7c",
+      "bytes": 194024
     },
     "package.json": {
       "sha256": "5c42d04e3f49cb13a212b6efb64f6422678d8839333aada6525c1d12dba7a09d",
@@ -168,7 +176,7 @@
   },
   "dependencies": {
     "npmLockPackages": 15,
-    "cargoLockPackages": 155,
+    "cargoLockPackages": 156,
     "noticesCratesListed": 128,
     "cargoPackagesMissingNotice": [
       "android_system_properties-0.1.7",

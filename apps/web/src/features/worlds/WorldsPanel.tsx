@@ -70,10 +70,40 @@ export function WorldsPanel() {
     }
   }
 
+  const worldInfo = state.worldInfo
   return (
     <>
       <h2>Atlas · {session.mode}</h2>
       <small>World contract · {session.key}</small>
+      {worldInfo?.kind === 'ws1' ? (
+        <>
+          <h2>{runtime.tr('worlds.ws1Title')}</h2>
+          <p>
+            <small>
+              {runtime.tr('worlds.ws1Detail', {
+                id: worldInfo.worldId.slice(0, 16),
+                epoch: worldInfo.epoch,
+              })}
+            </small>
+          </p>
+          <small>{worldInfo.domain}</small>
+        </>
+      ) : worldInfo ? (
+        <>
+          <h2>{runtime.tr('worlds.legacyTitle')}</h2>
+          <p>
+            <small>{runtime.tr('journey.legacyActive')}</small>
+          </p>
+          <div className="buttons">
+            <button
+              type="button"
+              onClick={() => runCommand(runtime, () => runtime.commands.useWorldStorage())}
+            >
+              {runtime.tr('journey.backToWorldStorage')}
+            </button>
+          </div>
+        </>
+      ) : null}
       <p>
         {shared
           ? 'This shared session publishes signed actions and approximate positions to your Freenet node.'

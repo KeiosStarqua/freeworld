@@ -69,6 +69,25 @@ import type {
   StoredSession,
 } from './types.ts'
 import type { StringKey } from '@freeworld/ui'
+import { openDurableStorage, type Identity } from '@freeworld/world-client'
+import {
+  WorldGenerator,
+  WorldStorageNode,
+  WorldStreamer,
+  codeHash,
+  contractKeyBase58,
+  deriveWorldForIdentity,
+  encodeParams,
+  gameDomain,
+  gameParams,
+  openWorldCache,
+  resolveChunk,
+  toHex,
+} from '@freeworld/world-storage'
+import type {
+  RuntimeWorldInfo,
+  StreamChunkDataLike,
+} from './types.ts'
 import * as selectors from './selectors.ts'
 
 const TAB_ORDER = ['Pack', 'Craft', 'Build', 'Village', 'Market', 'Map', 'Worlds', 'Journal']
@@ -150,7 +169,8 @@ export interface RuntimeCommands {
   // lifecycle & session
   start(): Promise<void>
   startSession(options?: { profileKind?: string; reed?: boolean; sharedOverride?: boolean | null }): Promise<void>
-  chooseStart(action: 'solo' | 'shared' | 'restore' | 'reed'): Promise<void>
+  chooseStart(action: 'solo' | 'shared' | 'restore' | 'reed' | 'legacy'): Promise<void>
+  useWorldStorage(): Promise<void>
   openStart(): void
   closeStart(): void
   openPanel(name: string): void
@@ -396,6 +416,11 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let lastOutboxPending = 0
   let confirmedBagCache: Record<string, number> | null = null
   let currentSession: StoredSession | null = null
+  let worldMode: 'ws1' | 'v1' = ports.worldMode ?? (ports.ws1 ? 'ws1' : 'v1')
+  let ws1Info: RuntimeWorldInfo | null = null
+  let ws1Identity: Identity | null = null
+  let ws1Stream: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike> } | null = null
+  let rendererHasStream: boolean | null = null
   let renderer: GameRenderer | null = null
   let rendererContainer: unknown = null
   let actionsAdapter: ActionAdapterLocal | null = null
@@ -431,6 +456,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     journey: initialJourney,
     gate,
     session: emptySession(),
+    worldInfo: null,
     view: null,
     realm: '',
     rendererInfo: null,
@@ -641,7 +667,9 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
         container: rendererContainer,
         runtime: { engine },
         onChange: handleRendererChange,
+        ...(ws1Stream ? { stream: ws1Stream } : {}),
       })
+      rendererHasStream = !!ws1Stream
     } catch (error) {
       set({ error: error instanceof Error ? error.message : String(error) })
       throw error
@@ -1498,6 +1526,108 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     )
   }
 
+  async function resolveWs1Identity(options: Record<string, unknown>): Promise<Identity> {
+    const deny = DENY_STORAGE || options.denyStorage === true
+    let storage: Awaited<ReturnType<typeof openDurableStorage>> | null = null
+    try {
+      storage = await openDurableStorage({
+        indexedDB: options.indexedDB as IDBFactory | null | undefined,
+        scope: 'ws1-identity',
+        forceDeny: deny,
+      })
+      const stored = await storage.getIdentity().catch(() => null)
+      if (stored) return stored
+      const fresh = ports.crypto?.newIdentity
+        ? await ports.crypto.newIdentity()
+        : await newIdentity()
+      if (storage.available) await storage.putIdentity(fresh).catch(() => {})
+      return fresh
+    } finally {
+      storage?.close?.()
+    }
+  }
+
+  async function ensureWs1GameContract(
+    options: Record<string, unknown>,
+    world: { worldId: Uint8Array; epoch: number; owner: Uint8Array },
+    sharedOverride: boolean | null | undefined,
+  ): Promise<void> {
+    const loc = ports.location
+    const shared =
+      typeof sharedOverride === 'boolean'
+        ? sharedOverride
+        : !!(
+            loc &&
+            loc.pathname.startsWith('/v1/contract/web/') &&
+            ['http:', 'https:'].includes(loc.protocol)
+          )
+    if (!shared || !ports.ws1 || !loc) return
+    const url = `${loc.protocol === 'https:' ? 'wss:' : 'ws:'}//${loc.host}/v1/contract/command`
+    const node = new WorldStorageNode({ url, timeoutMs: 15000 })
+    const params = gameParams(world.worldId, world.epoch, world.owner)
+    const paramBytes = encodeParams(params)
+    const wasm = ports.ws1.gameContractWasm
+    const existing = await node.get(wasm, paramBytes)
+    if (!existing) {
+      await node.put(wasm, paramBytes, new TextEncoder().encode('[]'))
+    }
+    void options
+  }
+
+  async function prepareWs1(
+    sessionOptions: Record<string, unknown>,
+    sharedOverride: boolean | null | undefined,
+  ): Promise<{ stream: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike> } | null }> {
+    const ws1 = ports.ws1
+    if (!ws1) return { stream: null }
+    let identity = sessionOptions.identity as Identity | undefined
+    if (!identity) {
+      identity = await resolveWs1Identity(sessionOptions)
+      sessionOptions.identity = identity
+    }
+    ws1Identity = identity
+    const world = deriveWorldForIdentity(identity.pk)
+    const params = gameParams(world.worldId, world.epoch, world.owner)
+    const key = contractKeyBase58(codeHash(ws1.gameContractWasm), encodeParams(params))
+    const domain = gameDomain(world.worldId, world.epoch)
+    sessionOptions.domain = domain
+    sessionOptions.key = key
+    sessionOptions.wasmBytes = ws1.engineWasm
+    sessionOptions.skipLegacy = true
+    try {
+      await ensureWs1GameContract(sessionOptions, world, sharedOverride)
+    } catch (error) {
+      notice(
+        'World Storage v1 game contract could not be published to the node: ' +
+          (error instanceof Error ? error.message : String(error)),
+        true,
+      )
+    }
+    const generator = await WorldGenerator.fromBytes(ws1.worldgenWasm as unknown as BufferSource)
+    const cache = await openWorldCache(
+      sessionOptions.indexedDB as IDBFactory | null | undefined,
+    )
+    const streamer = new WorldStreamer({
+      generator,
+      world: { worldId: world.worldId, epoch: world.epoch, seed: world.seed },
+      cache,
+    })
+    ws1Info = {
+      kind: 'ws1',
+      worldId: toHex(world.worldId),
+      epoch: world.epoch,
+      seed: toHex(world.seed),
+      key,
+      domain,
+    }
+    return {
+      stream: {
+        loadChunk: async (cx: number, cz: number) =>
+          resolveChunk(await streamer.loadChunk(cx, cz)) as unknown as StreamChunkDataLike,
+      },
+    }
+  }
+
   async function startSession(opts: {
     profileKind?: string
     reed?: boolean
@@ -1535,6 +1665,24 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     if (ports.session?.clearIntervalFn) sessionOptions.clearIntervalFn = ports.session.clearIntervalFn
     if (DENY_STORAGE) sessionOptions.denyStorage = true
     if (typeof sharedOverride === 'boolean') sessionOptions.shared = sharedOverride
+    const useWs1 = worldMode === 'ws1' && !!ports.ws1 && !reed
+    if (useWs1) {
+      const { stream } = await prepareWs1(sessionOptions, sharedOverride)
+      ws1Stream = stream
+    } else {
+      ws1Stream = null
+      ws1Info =
+        worldMode === 'v1'
+          ? {
+              kind: 'v1',
+              worldId: '',
+              epoch: 0,
+              seed: '',
+              key: typeof sessionOptions.key === 'string' ? sessionOptions.key : '',
+              domain: typeof sessionOptions.domain === 'string' ? sessionOptions.domain : '',
+            }
+          : null
+    }
     if (reed) {
       const fresh = ports.crypto?.newIdentity ? await ports.crypto.newIdentity() : await newIdentity()
       const scope =
@@ -1552,11 +1700,31 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     ) => Promise<StoredSession>
     const nextStore = await sessionFn(updateView as (view: RuntimeView) => void, notice, sessionOptions)
     currentSession = nextStore as StoredSession
+    if (useWs1 && ws1Identity && nextStore.storage?.available) {
+      const storage = nextStore.storage as unknown as {
+        getIdentity?(): Promise<Identity | null>
+        putIdentity?(identity: Identity): Promise<void>
+      }
+      const existing = await storage
+        .getIdentity?.()
+        .catch(() => null) as Identity | null
+      if (!existing) await storage.putIdentity?.(ws1Identity).catch(() => {})
+    }
     const book = nextStore.engine('book') as RuntimeBook
-    set({ book, ...syncSessionPatch() })
+    if (ws1Info && ws1Info.kind === 'v1') {
+      ws1Info = { ...ws1Info, key: nextStore.key, domain: nextStore.domain }
+    }
+    set({ book, worldInfo: ws1Info, ...syncSessionPatch() })
     bindChat()
     profileKind = reed ? 'reed' : nextStore.shared ? 'shared' : kind || 'solo'
     const hadRenderer = !!renderer
+    if (renderer && rendererHasStream !== !!ws1Stream) {
+      try {
+        renderer.dispose?.()
+      } catch {}
+      renderer = null
+      rendererHasStream = null
+    }
     if (!renderer) {
       createRendererIfReady()
     } else {
@@ -1589,6 +1757,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       profileKind,
       gate,
       journey,
+      worldInfo: ws1Info,
       view: null,
       realm: '',
       rendererInfo: null,
@@ -1615,7 +1784,20 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     }
   }
 
-  async function chooseStart(action: 'solo' | 'shared' | 'restore' | 'reed'): Promise<void> {
+  async function chooseStart(
+    action: 'solo' | 'shared' | 'restore' | 'reed' | 'legacy',
+  ): Promise<void> {
+    if (action === 'legacy') {
+      worldMode = 'v1'
+      closeStart()
+      try {
+        await startSession({ profileKind: 'legacy' })
+        notice(tr('journey.legacyActive'), true)
+      } catch (err) {
+        notice(errText(err), true)
+      }
+      return
+    }
     if (action === 'solo') {
       if (currentSession && !currentSession.shared && profileKind === 'solo') {
         closeStart()
@@ -1654,6 +1836,21 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       await startSession({ profileKind: 'reed', reed: true })
     } catch (err) {
       notice(tr('journey.reedFailed', { reason: errText(err) }), true)
+    }
+  }
+
+  async function useWorldStorage(): Promise<void> {
+    const shared = !!currentSession?.shared
+    worldMode = 'ws1'
+    closePanel()
+    try {
+      await startSession({
+        profileKind: shared ? 'shared' : 'solo',
+        sharedOverride: shared,
+      })
+      if (ws1Info?.kind === 'ws1') notice(tr('journey.worldStorage'), false)
+    } catch (err) {
+      notice(errText(err), true)
     }
   }
 
@@ -1854,6 +2051,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     start,
     startSession,
     chooseStart,
+    useWorldStorage,
     openStart,
     closeStart,
     openPanel,

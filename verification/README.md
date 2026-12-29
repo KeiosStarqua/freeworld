@@ -40,6 +40,16 @@ Tested on Linux x86-64 on 27 December 2026 with the Freenet 1.0.0 release, fdev 
 | Clean directory and recovery | Installed pinned npm dependencies, rebuilt the browser bundle, ran rules and node tests. Published the 41-action starter map, stopped the local node, restarted it, updated the website and retrieved all 41 actions with the read-only map subscriber. |
 | Linux installer | Downloaded and verified both pinned release archives and checked tool versions. |
 
+### World Storage v1 UI cutover (local, 29 December 2026)
+
+| Check | Observed result |
+| --- | --- |
+| WSv1 game contract + engine build | `bash scripts/build/compile-world-storage.sh` built six contract WASMs (`world-storage-{head,epoch,terrain,entities,manifest,game}.wasm`) and `world-storage-engine.wasm`; exports verified. |
+| Rust WSv1 game/protocol tests | `cargo test --offline --locked -p freeworld-world-types -p freeworld-world-game -p freeworld-world-protocol` passed (4/11/1). |
+| TS client + renderer/runtime tests | `node --test tests/world-storage/*.test.ts tests/runtime/*.test.ts` passed (21 pass): params kind 6/domain key vectors, streamed chunk renderer helpers, headless runtime WSv1 default + legacy fallback warning. |
+| Typecheck/arch/build | `pnpm run typecheck`, `pnpm run check:arch`, `pnpm build:vite` passed. |
+| Browser e2e baseline | `pnpm test:e2e` 10/10 passed after persisting the WSv1 identity in the session IndexedDB; headless browsers cleaned up. |
+
 ### P02 v2 protocol verification (local, 27 December 2026)
 
 | Check | Observed result |

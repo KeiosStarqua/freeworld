@@ -23,6 +23,9 @@ const chatKeyPath = root + 'artifacts/keys/worldchat.id'
 const chatKey = fs.existsSync(chatKeyPath) ? read(chatKeyPath).trim() : ''
 if (chatKey && !KEY_RE.test(chatKey)) throw Error('Invalid world-chat key')
 
+const optionalBase64 = (file: string): string =>
+  fs.existsSync(file) ? fs.readFileSync(file).toString('base64') : ''
+
 const notices = (
   read(repoRoot + 'LICENSE') +
   '\n' +
@@ -85,6 +88,10 @@ export default defineConfig({
     FW_VAULT_DELEGATE_WASM: JSON.stringify(
       fs.readFileSync(root + 'artifacts/wasm/identity-vault-delegate.wasm').toString('base64'),
     ),
+    // Optional World Storage v1 artifacts (empty when absent so older release trees still build).
+    FW_WS1_GAME_WASM: JSON.stringify(optionalBase64(root + 'artifacts/wasm/world-storage-game.wasm')),
+    FW_WS1_ENGINE_WASM: JSON.stringify(optionalBase64(root + 'artifacts/wasm/world-storage-engine.wasm')),
+    FW_WS1_WORLDGEN_WASM: JSON.stringify(optionalBase64(root + 'artifacts/wasm/worldgen.wasm')),
   },
   build: {
     target: 'es2022',

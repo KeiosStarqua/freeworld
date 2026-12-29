@@ -14,6 +14,7 @@
     "@freeworld/ui": "workspace:*",
     "@freeworld/wasm-bindings": "workspace:*",
     "@freeworld/world-client": "workspace:*",
+    "@freeworld/world-storage": "workspace:*",
     "zustand": "^5.1.1"
   }
 }

@@ -1,8 +1,12 @@
 # World Storage Protocol v1 — implementation architecture
 
-Status: MVP core implemented and unit-tested (2026-12-29); legacy v1 world and
-existing app flows remain unchanged and playable. Not yet wired into the web
-router/start flow and not yet exercised on a live multi-node Freenet run.
+Status: wired into the browser UI as the default world path. The game runtime
+creates a deterministic World Storage v1 world from the traveler identity, uses
+the new `world-storage-game` contract for the ported game action log, and renders
+streamed 32×32 chunks through `packages/renderer-three/src/streamRenderer.ts`.
+The legacy v1 atlas is kept only as an explicit fallback button in the start
+chooser/worlds panel and is labeled unmaintained. Not yet exercised on a live
+multi-node Freenet run; shared mode publishes the game contract lazily.
 
 Specification: `protocols/world-storage/v1/specification.md` (geometry/storage
 rules) and `protocols/world-storage/v1/binary-codec.md` (canonical bytes).
@@ -13,11 +17,12 @@ Decision: `docs/decisions/0012-world-storage-v1.md`.
 ```
 crates/world-types ─┐
 crates/world-spatial┼─ crates/worldgen ── artifacts/wasm/worldgen.wasm
+                    │                 └─ artifacts/wasm/world-storage-engine.wasm (crates/world-game browser ABI)
+crates/world-game  ─┤
+crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl. world-storage-game)
                     │
-crates/world-protocol ── contracts/world-storage (5 feature-gated WASMs)
-                    │
-                    └─ packages/world-storage (TS client, codec, cache, sync)
-                         └─ packages/renderer-three/src/streamWorld.ts (mesh builders)
+                    └─ packages/world-storage (TS client, codec, cache, sync, game params/domain)
+                         └─ packages/renderer-three/src/streamWorld.ts + streamRenderer.ts
 ```
 
 - `crates/world-types`: constants, bounds, `BLAKE3` domain-separated hashing, `world_id`.
@@ -33,9 +38,14 @@ crates/world-protocol ── contracts/world-storage (5 feature-gated WASMs)
   IDs; spawn candidates sorted by stable ID.
 - `crates/world-protocol`: params, records, epoch config, writers ACL, Ed25519
   verification, per-key max merge, summary/delta, validation/rejection rules.
-- `contracts/world-storage`: one crate, five feature-selected Freenet ABIs:
-  `world-storage-{head,epoch,terrain,entities,manifest}.wasm`. All logic is shared;
-  ABI is a thin `ContractInterface`.
+- `crates/world-game`: ported legacy game rules (`Game`/`Action`/`Packet`/`Log`
+  structures) owned by WSv1, with a browser JSON ABI compiled to
+  `artifacts/wasm/world-storage-engine.wasm` and used by `world-storage-game`.
+- `contracts/world-storage`: one crate, six feature-selected Freenet ABIs:
+  `world-storage-{head,epoch,terrain,entities,manifest,game}.wasm`. The game
+  contract uses params kind 6 (`world_id`, `epoch`, `owner`), domain
+  `freeworld/v1/ws1-<world-prefix>-e<epoch>`, and the legacy wire-compatible
+  signed packet log. All logic is shared; ABI is a thin `ContractInterface`.
 - `packages/world-storage`: TypeScript client. Mirrors codecs byte-for-byte; wraps the
   generator WASM; IndexedDB cache (`base`/`snapshots`/`pending`); `WorldStreamer`
   resolves base + overrides + reset markers; `syncTerrainShard` performs
@@ -86,10 +96,13 @@ node --test tests/world-storage/*.test.ts
 
 ## Not yet done
 
-- Web app route/start integration for creating/opening World Storage worlds and streaming
-  chunks into `renderer-three` (the renderer builders exist; legacy game is default).
 - Live local-node two-client PUT/UPDATE/subscribe/restart verification, archive/export
   `.freeworld` package, epoch migration pilot, entity write/slot allocation UI.
+- Shared terrain/entity patch loading and editing from the UI (base generation streams
+  now; shared game contract publish is best-effort; chunk patches are next).
+- Gameplay economy rules still use the ported legacy tile generator inside `world-game`
+  while the world is rendered from WSv1 worldgen; move resource yields to WSv1 biomes
+  in a later protocol revision.
 - Subscription/notification relay in `WorldStorageNode` (currently GET/PUT/UPDATE per
   operation; polling/reconcile is caller-driven).
 - Measured capacity/admission envelope; public write remains disabled.

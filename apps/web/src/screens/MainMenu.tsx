@@ -18,7 +18,7 @@ export function MainMenu() {
           Settings
         </Link>
         <Link to="/play/$worldId" params={{ worldId: 'atlas' }} className="fw-link">
-          Enter the Archipelago
+          Legacy v1 atlas (unmaintained)
         </Link>
       </nav>
     </main>

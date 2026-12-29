@@ -1,6 +1,7 @@
 import { createScene } from './scene.ts'
+import { createStreamRenderer } from './streamRenderer.ts'
 import type { WorldRenderer, WorldRendererOptions } from './types.ts'
-export { createScene }
+export { createScene, createStreamRenderer }
 export * from './types.ts'
 export * from './art.ts'
 
@@ -17,7 +18,14 @@ export function createWorldRenderer(options: WorldRendererOptions): WorldRendere
     canvas = container.ownerDocument.createElement('canvas')
     container.append(canvas)
   }
-  const handle = createScene(canvas, runtime.engine, onChange ?? (() => {}))
+  const handle = options.stream
+    ? createStreamRenderer(
+        canvas,
+        runtime.engine,
+        onChange ?? (() => {}),
+        options.stream,
+      )
+    : createScene(canvas, runtime.engine, onChange ?? (() => {}))
   if (!owned) return handle
   const dispose = handle.dispose
   const created = canvas
@@ -31,3 +39,4 @@ export function createWorldRenderer(options: WorldRendererOptions): WorldRendere
 }
 
 export * from './streamWorld.ts'
+export * from './streamRenderer.ts'

@@ -2,6 +2,10 @@
 
 A playable open-world building game for small communities. The browser draws the islands in Three.js. The same Rust rules run in a browser WebAssembly module and a Freenet contract. All game art is original procedural geometry. No paid services, account, external asset host or gameplay server required.
 
+## World Storage v1 (default)
+
+The browser client now uses **World Storage Protocol v1** by default: a deterministic world derived from your traveler identity is generated on demand as 32×32 chunks from a 128-bit seed, streamed around the player, and its game actions are stored in the ported `world-storage-game` contract (`freeworld/v1/ws1-<world>-e<epoch>`). The old fixed 145×145 atlas is still reachable from the start chooser via **Use legacy v1 atlas (unmaintained)**; it is kept only for existing worlds and is no longer maintained. World Storage v1 gameplay currently reuses the ported legacy tile rules (see `docs/architecture/world-storage.md` for the remaining WSv1 terrain-economy follow-up).
+
 ## Play in one minute
 
 Open **artifacts/web/FreeWorld.html** in a recent desktop browser. The single file includes the art, JavaScript and game rules. If file URLs are restricted, run `pnpm start` with Node 24 and open [the local game](http://127.0.0.1:8080/). This is solo mode. Use WebGL 2, WebAssembly and Web Crypto with Ed25519 support. The renderer was tested in Chromium.

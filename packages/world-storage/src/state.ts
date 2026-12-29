@@ -269,6 +269,7 @@ function isWriter(params: Params, writer: Uint8Array): boolean {
     return params.writers.some((k) => bytesEqual(k, writer))
   if (params.kind === 1 || params.kind === 2) return bytesEqual(params.owner, writer)
   if (params.kind === 5) return bytesEqual(params.author, writer)
+  if (params.kind === 6) return true
   return false
 }
 

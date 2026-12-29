@@ -41,6 +41,7 @@ export type Params =
       writers: Uint8Array[]
     }
   | { kind: 5; worldId: Uint8Array; author: Uint8Array; slot: number }
+  | { kind: 6; worldId: Uint8Array; epoch: number; owner: Uint8Array }
 
 function validWriters(writers: Uint8Array[]): boolean {
   if (!writers.length || writers.length > MAX_WRITERS) return false
@@ -100,6 +101,9 @@ export function encodeParams(p: Params): Uint8Array {
     case 5:
       w.bytes(p.worldId).bytes(p.author).u16(p.slot)
       break
+    case 6:
+      w.bytes(p.worldId).u32(p.epoch).bytes(p.owner)
+      break
   }
   return w.finish()
 }
@@ -153,6 +157,12 @@ export function decodeParams(bytes: Bytes): Params {
     const slot = r.u16()
     r.finish()
     return { kind: 5, worldId: world, author, slot }
+  }
+  if (kind === 6) {
+    const epoch = r.u32()
+    const owner = r.take(32)
+    r.finish()
+    return { kind: 6, worldId: world, epoch, owner }
   }
   throw Error('Unknown params kind')
 }

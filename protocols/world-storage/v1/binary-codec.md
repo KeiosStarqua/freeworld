@@ -27,6 +27,14 @@ Prefix `FWWS1` (5 bytes) + `kind u8` then:
 | 3 Terrain | worldId32, epoch u32, cx i32, cz i32, page u16 (0..3), layer u8 (0..3), owner32, count u8, writers[count]32 |
 | 4 Entities | worldId32, epoch u32, cx i32, cz i32, page u16, owner32, count u8, writers[count]32 |
 | 5 Manifest | worldId32, author32, slot u16 |
+| 6 Game | worldId32, epoch u32, owner32 (open-write; packet domain `freeworld/v1/ws1-<worldId first 8 bytes hex>-e<epoch>`) |
+
+**Game** contract state is the legacy wire-compatible signed packet log: initial state
+`[]`; stored/projected state is JSON `{"events":[{"m","s"}...],"seal":...}` with
+`s = Ed25519(msg)` and `seal = sha256(projection)[..16]` hex. `validate_state` requires
+the exact canonical projection; `update_state` merges State/Delta/StateAndDelta JSON
+packet arrays after verifying kind-6 params, derived domain, envelope bounds and each
+signature; summaries/deltas use the first 16 bytes of `sha256(json(packet))` per packet.
 
 ## Records
 

@@ -2,6 +2,7 @@
 import type { QualityGovernor } from './render/quality.ts'
 import type { Keymap, KeymapJSON } from './render/accessibility.ts'
 import type { StructureBuilding } from './art.ts'
+import type { StreamChunkData } from './streamWorld.ts'
 
 /** Terrain tile: `[heightEighths, resourceKind]` (kind 0 = none, 1..5 resources). */
 export type GridTile = readonly [number, number]
@@ -113,6 +114,11 @@ export interface WorldRenderer {
   dispose(): void
 }
 
+/** Chunk source for the streamed World Storage v1 renderer. */
+export interface RenderStream {
+  loadChunk(cx: number, cz: number): Promise<StreamChunkData>
+}
+
 export interface WorldRendererOptions {
   /** Existing canvas to draw on. When omitted a canvas is created inside `container`. */
   canvas?: HTMLCanvasElement
@@ -122,4 +128,6 @@ export interface WorldRendererOptions {
   runtime: { engine: WorldEngine }
   /** Called when HUD-relevant state (target, minimap) changed. */
   onChange?: () => void
+  /** World Storage v1 chunk stream; when set, uses the streamed renderer. */
+  stream?: RenderStream
 }

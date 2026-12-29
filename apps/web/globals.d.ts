@@ -7,3 +7,6 @@ declare const FW_CHAT_KEY: string
 declare const FW_WASM: string
 declare const FW_VAULT_WASM: string
 declare const FW_VAULT_DELEGATE_WASM: string
+declare const FW_WS1_GAME_WASM: string
+declare const FW_WS1_ENGINE_WASM: string
+declare const FW_WS1_WORLDGEN_WASM: string

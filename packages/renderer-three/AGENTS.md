@@ -6,6 +6,8 @@ P12 rendering optimization and governance helpers: 16 x 16 static chunks, tile d
 
 ## Ownership
 
+- `src/streamRenderer.ts` — `createStreamRenderer`: infinite streamed chunk renderer for World Storage v1 (`streamWorld.ts` builders), radius 2 load / radius 3 keep, camera/pointer movement, map drawing and `WorldRenderer` API. `createWorldRenderer` picks it when `options.stream` is provided; legacy fixed-grid `scene.ts` otherwise.
+
 - `chunks.ts` — pure world/chunk math (`floor((tile + 72) / 16)`) and seam invalidation.
 - `worldDiff.ts` — changed tile IDs and stable revisions (no full world JSON stringify).
 - `instanceIndex.ts` — key/index lookup with swap-delete and moved-index update.

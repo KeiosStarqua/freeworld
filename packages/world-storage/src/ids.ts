@@ -2,6 +2,7 @@ import { blake3 } from '@noble/hashes/blake3.js'
 import { bytesConcat, toHex } from './codec.ts'
 import type { Bytes } from './codec.ts'
 import { fromHex } from './crypto.ts'
+import type { Params } from './protocol.ts'
 
 function lengthPart(p: Bytes): Bytes {
   const len = new Uint8Array(4)
@@ -34,4 +35,45 @@ export function contractKey(
 
 export function codeHash(wasm: Bytes): Bytes {
   return blake3(wasm)
+}
+
+const BASE58_ALPHABET = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'
+
+export function base58Encode(bytes: Uint8Array): string {
+  let zeros = 0
+  while (zeros < bytes.length && bytes[zeros] === 0) zeros++
+  let n = 0n
+  for (const b of bytes) n = (n << 8n) | BigInt(b)
+  let out = ''
+  while (n > 0n) {
+    out = BASE58_ALPHABET[Number(n % 58n)]! + out
+    n /= 58n
+  }
+  return '1'.repeat(zeros) + out
+}
+
+/** Freenet contract ID string (base58) for exact code hash and encoded params. */
+export function contractKeyBase58(codeHash: Bytes, params: Bytes): string {
+  return base58Encode(blake3(bytesConcat([codeHash, params])))
+}
+
+export function gameDomain(worldId: Uint8Array | string, epoch: number): string {
+  const id = typeof worldId === 'string' ? fromHex(worldId) : worldId
+  return `freeworld/v1/ws1-${toHex(id).slice(0, 16)}-e${epoch}`
+}
+
+export function gameParams(worldId: Uint8Array, epoch: number, owner: Uint8Array): Params {
+  return { kind: 6, worldId, epoch, owner }
+}
+
+export function deriveWorldForIdentity(identityPk: Uint8Array | string): {
+  worldId: Uint8Array
+  epoch: number
+  seed: Uint8Array
+  owner: Uint8Array
+} {
+  const pk = typeof identityPk === 'string' ? fromHex(identityPk) : identityPk
+  const seed = hashDomain('freeworld/world-storage/1/ui-seed', [pk]).slice(0, 16)
+  const nonce = hashDomain('freeworld/world-storage/1/ui-nonce', [pk])
+  return { worldId: worldId(pk, nonce), epoch: 1, seed, owner: pk }
 }

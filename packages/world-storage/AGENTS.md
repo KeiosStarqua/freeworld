@@ -8,7 +8,7 @@ TypeScript client package for World Storage Protocol v1: canonical parity with R
 
 - `src/constants.ts`, `types.ts` — protocol constants and world/chunk types.
 - `src/crypto.ts`, `codec.ts`, `protocol.ts` — WebCrypto Ed25519 helpers, binary writer/reader, params/records/epoch/summary codecs byte-aligned with Rust.
-- `src/ids.ts` — domain-separated world ID and Freenet contract key helper (`BLAKE3(codeHash || params)`).
+- `src/ids.ts` — domain-separated world ID, Freenet contract key helpers (`BLAKE3(codeHash || params)` hex + base58), `gameDomain`/`gameParams` (params kind 6) for the WSv1 game contract, and deterministic `deriveWorldForIdentity` UI world derivation.
 - `src/generator.ts` — `WorldGenerator` wrapper over `artifacts/wasm/worldgen.wasm` JSON ABI.
 - `src/state.ts` — merge/rank, state lists, summaries/deltas and async record validation/verification.
 - `src/cache.ts` — IndexedDB stores `base`, `snapshots`, `pending` in `freeworld-world-storage-v1` (injectable/fake-friendly).

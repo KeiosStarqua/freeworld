@@ -40,7 +40,19 @@ export interface MatchMediaPort {
   (query: string): { matches: boolean } | null | undefined
 }
 
+export interface Ws1Ports {
+  /** World Storage Protocol v1 game contract WASM (for contract key derivation / publishing). */
+  gameContractWasm: Uint8Array
+  /** Browser rules engine WASM compiled from the same ported game rules. */
+  engineWasm: Uint8Array
+  /** Deterministic worldgen WASM (`worldgen.wasm`). */
+  worldgenWasm: Uint8Array
+}
+
 export interface RuntimePorts {
+  /** Default world backend; browser app selects 'ws1', headless tests default 'v1'. */
+  worldMode?: 'ws1' | 'v1'
+  ws1?: Ws1Ports
   storage?: StoragePort | null
   clock?: ClockPort
   crypto?: CryptoPort

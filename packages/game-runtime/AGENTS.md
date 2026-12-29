@@ -17,6 +17,7 @@ Framework-agnostic FreeWorld game runtime extracted from the legacy imperative `
 ## Local Contracts
 
 - `createGameRuntime({ ports })` is synchronous; `attachRenderer(container)` + `await start()` own boot; `dispose()` closes session/timers/renderer.
+- World modes: `ports.worldMode` selects `'ws1'` (default when `ports.ws1` is provided; browser app passes WSv1 WASM bytes) or `'v1'` (legacy). WSv1 derives the world deterministically from the traveler identity (`deriveWorldForIdentity`), sets the session domain/key to the `world-storage-game` contract (`gameDomain`/`gameParams`), best-effort publishes the game contract when shared, and passes a streamed chunk loader (`WorldGenerator` + `WorldStreamer`) to the renderer factory. `worldInfo` in the store describes the active world. `chooseStart('legacy')` returns to the unmaintained v1 atlas with an explicit hold notice; `useWorldStorage()` switches back to WSv1.
 - Every gameplay command calls `createActionAdapter` / `store.act` → local WASM validation → sign → outbox → optimistic projection. Never call rules packages or duplicate Rust rules.
 - Store state is serializable presentation state; the live `StoredSession` is exposed via `runtime.session` and never stored in the zustand state.
 - Browser APIs are injected ports only (storage, clock, crypto, location, window, matchMedia, createRenderer, sound, confirm, download). Do not read `localStorage`, `location`, `window`, `document` or `crypto` directly.

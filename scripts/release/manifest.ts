@@ -87,6 +87,8 @@ const artifactPaths = [
   'artifacts/wasm/world-storage-terrain.wasm',
   'artifacts/wasm/world-storage-entities.wasm',
   'artifacts/wasm/world-storage-manifest.wasm',
+  'artifacts/wasm/world-storage-game.wasm',
+  'artifacts/wasm/world-storage-engine.wasm',
   'artifacts/genesis/genesis.json',
   'examples/Reed-Landing.json',
   'third_party/NOTICES.txt',

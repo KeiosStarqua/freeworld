@@ -165,10 +165,41 @@ export interface GameRenderer {
   dispose?(): void
 }
 
+export interface StreamChunkDataLike {
+  cx: number
+  cz: number
+  size: number
+  halo: number
+  heights: ArrayLike<number>
+  biomes: ArrayLike<number>
+  materials: ArrayLike<number>
+  water: ArrayLike<number>
+  entities: readonly {
+    id: string
+    template: number
+    x: number
+    y: number
+    z: number
+    rot: number
+    scale: number
+  }[]
+}
+
 export interface RendererFactoryOptions {
   container: unknown
   runtime: { engine: EngineFn }
   onChange: () => void
+  /** Present for World Storage v1 streamed worlds; absent for legacy fixed-grid worlds. */
+  stream?: { loadChunk(cx: number, cz: number): Promise<StreamChunkDataLike> }
+}
+
+export interface RuntimeWorldInfo {
+  kind: 'ws1' | 'v1'
+  worldId: string
+  epoch: number
+  seed: string
+  key: string
+  domain: string
 }
 
 /** Chat snapshot shown by the UI. */
@@ -267,6 +298,7 @@ export interface RuntimeState {
   journey: JourneyState
   gate: IdentityGate
   session: SessionSummary
+  worldInfo: RuntimeWorldInfo | null
   view: RuntimeView | null
   realm: string
   rendererInfo: RendererInfo | null

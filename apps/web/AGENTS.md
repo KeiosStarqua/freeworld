@@ -12,7 +12,8 @@ Playable FreeWorld browser application. It wires the client packages into a sing
 
 ## Local Contracts
 
-- The browser runs shared rules via `artifacts/wasm/engine.wasm` (currently preserved v1 baseline); never duplicate durable game-rule logic in JS. v2 Rust authority is uncompiled here; P08/P10/P11 UI panels are previews with durable mutation/reward/contribution controls disabled.
+- Default world path is World Storage Protocol v1: `bootstrap.ts` passes `worldMode: 'ws1'` plus WSv1 WASM bytes (`FW_WS1_GAME_WASM`, `FW_WS1_ENGINE_WASM`, `FW_WS1_WORLDGEN_WASM`) through `RuntimePorts`; streamed terrain renders via `createStreamRenderer`. Legacy v1 atlas remains reachable only through the explicit start-chooser/Worlds fallback and must show the "no longer maintained" notice.
+- The browser runs shared rules via WASM (`artifacts/wasm/world-storage-engine.wasm` for WSv1; legacy `artifacts/wasm/engine.wasm` for the fallback); never duplicate durable game-rule logic in JS. v2 Rust authority is uncompiled here; P08/P10/P11 UI panels are previews with durable mutation/reward/contribution controls disabled.
 - Solo mode must keep working without a socket; shared play must verify and replay incoming packets before rendering/persisting; reject unauthenticated/invalid packets and tolerate bad stored rows on reload.
 - UI text is escaped for display; signed action messages stay within documented limits. Personal preferences/reports stay local and never enter replicated saves/exports.
 - Solo sessions auto-show a persistent, click-dismissable notice to host a local node (`bash scripts/freenet/play-freenet.sh`) for multiplayer; shared sessions do not show it.
