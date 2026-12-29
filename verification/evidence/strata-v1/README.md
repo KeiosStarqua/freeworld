@@ -44,12 +44,14 @@ listed in `artifacts.sha256` and unchanged from `main`.
 Built with `pnpm build` (Vite + inlined worker/esbuild defines), regenerated
 with `node scripts/release/manifest.ts` then
 `bash scripts/release/update-checksums.sh`; `bash scripts/release/verify-release.sh`
-must report `RELEASE VERIFY: PASS` (see release log). Hashes:
-`artifacts.sha256` — `artifacts/web/FreeWorld.html`,
-`artifacts/web/index.html`, `artifacts/web/world.css`,
-`artifacts/web/world.js`. Live served hash is recorded in the top-level
-`README.md` / `verification/README.md` / `docs/architecture/overview.md`
-after deploy.
+reported `RELEASE VERIFY: PASS` (manifest sha256
+`46ebcd7bec5d8b78bbf96167eb4fbd2fbb2be49cc74358d6905520d35397d5fc`) and
+`bash scripts/release/build-clean.sh` printed `CLEAN BUILD DETERMINISM: PASS`
+(two clean builds byte-identical and match repo artifacts). Hashes:
+`artifacts.sha256` — `artifacts/web/FreeWorld.html` `5037e8a9…`,
+`artifacts/web/index.html` `dcbdb9cf…`, `artifacts/web/world.css`
+`f3412f1d…`, `artifacts/web/world.js` `1db40962deb8976ae34e070790aeb4fd10cc7fee55de41d8d28b7dc3f211bd8a`
+(4,042,085 bytes).
 
 ## Commands actually run
 
@@ -205,13 +207,26 @@ generated in-memory. Results (`network.json`, `clients.json`):
    available. Mobile was tested at a touch viewport with Software WebGL, not a
    physical device.
 
+## Deployment (2026-12-29)
+
+`FW_PORT=7509 bash scripts/freenet/publish.sh --network` republished website
+`8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` (version `1798555440`), atlas
+`4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, World chat contract
+`GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt` — all unchanged identifiers and
+unchanged contract WASMs. Live node verification: outer gateway page `200`;
+sandbox page `200` (23,374 bytes) with `src="./world.js"`; served `world.js`
+sha256 `1db40962deb8976ae34e070790aeb4fd10cc7fee55de41d8d28b7dc3f211bd8a`
+(4,042,085 bytes) byte-identical to `artifacts/web/world.js`; served bundle
+contains `Strata Surface`. Live hosted-browser visit was not performed (no
+throwaway vault identity bound on the shared node); standalone/split browser
+checks above cover the app bundle.
+
 ## Decision
 
 - **GO** for deploying this visual-only opt-in **Strata Surface** release on
   existing shared-world/contract identities, with **Original default** and
   instant style rollback, under the repository's standing Keios auto-deploy
-  rule after these checks. (Deployment identifiers/hashes appended to README
-  and verification log after the publish step.)
+  rule after these checks; **deployed 2026-12-29** (see Deployment above).
 - **NO-GO / HOLD** for making Strata the default renderer until human visual
   review signs off.
 - **NO-GO / OUT OF SCOPE** for true geometric terraces in existing worlds
