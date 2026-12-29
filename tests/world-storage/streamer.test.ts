@@ -91,6 +91,20 @@ test('streamer caches base chunks, resolves overrides and reset markers', async 
   assert.equal(resolved.heights[0], baseVal)
 })
 
+test('openWorldCache falls back to an unavailable cache when IndexedDB open throws', async () => {
+  const denied = {
+    open() {
+      throw new DOMException('The operation is insecure', 'SecurityError')
+    },
+  } as unknown as IDBFactory
+  const cache = await openWorldCache(denied)
+  assert.equal(cache.available, false)
+  const gen = await WorldGenerator.fromBytes(wasm)
+  const streamer = new WorldStreamer({ generator: gen, world, cache })
+  const chunk = await streamer.loadChunk(0, 0)
+  assert.equal(chunk.status, 'generated')
+})
+
 test('syncTerrainShard PUTs missing shard, reconciles with max register and validates remote', async () => {
   const store = new Map<string, Uint8Array>()
   let puts = 0

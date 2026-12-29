@@ -21,7 +21,7 @@ TypeScript client package for World Storage Protocol v1: canonical parity with R
 - No UI/DOM/Three.js imports; renderer data is plain typed arrays/objects. Do not import `apps/` or contract source.
 - Every incoming shard record is validated (binding, writer allowlist, bounds, signature) before applying; absence is not proof of empty.
 - Revision order is `(revision u64, writer bytes, record-hash)`; never use wall clock for ordering.
-- Cache is local only and not authoritative; pending records are stored separately from verified snapshots.
+- Cache is local only and not authoritative; pending records are stored separately from verified snapshots. `openWorldCache` falls back to an unavailable cache when `indexedDB` is missing or `open()` throws (the Freenet website sandbox has an opaque origin), so WSv1 still boots without local persistence.
 - TS source must be erasable TypeScript (no enums/parameter properties) so Node 24 strip-types tests can run.
 
 ## Work Guidance

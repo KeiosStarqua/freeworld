@@ -67,10 +67,27 @@ function txDone(tx: IDBTransaction): Promise<void> {
 }
 
 export async function openWorldCache(
-  idb: IDBFactory | null | undefined = typeof indexedDB !== 'undefined' ? indexedDB : undefined,
+  idb?: IDBFactory | null,
   name = DB_NAME,
 ): Promise<WorldCache> {
-  if (!idb) {
+  // Sandboxed Freenet windows have an opaque origin where indexedDB.open throws.
+  let factory: IDBFactory | null = idb ?? null
+  if (idb === undefined) {
+    try {
+      factory = typeof indexedDB !== 'undefined' ? indexedDB : null
+    } catch {
+      factory = null
+    }
+  }
+  let db: IDBDatabase | null = null
+  if (factory) {
+    try {
+      db = await indexedDBOpen(factory, name)
+    } catch {
+      db = null
+    }
+  }
+  if (!db) {
     return {
       available: false,
       async putBase() {},
@@ -88,8 +105,6 @@ export async function openWorldCache(
       },
     }
   }
-  const open = indexedDBOpen(idb, name)
-  const db = await open
   return {
     available: true,
     async putBase(worldId, epoch, cx, cz, chunk) {
