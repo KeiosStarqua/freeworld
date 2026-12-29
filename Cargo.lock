@@ -449,11 +449,23 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeworld-world-game"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "freeworld-world-protocol"
 version = "0.1.0"
 dependencies = [
  "blake3",
  "ed25519-dalek",
+ "freeworld-world-game",
  "freeworld-world-types",
  "hex",
  "serde_json",

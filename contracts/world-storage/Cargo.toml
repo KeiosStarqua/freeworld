@@ -19,6 +19,7 @@ contract-epoch = []
 contract-terrain = []
 contract-entities = []
 contract-manifest = []
+contract-game = []
 
 [dependencies]
 freeworld-world-protocol = { path = "../../crates/world-protocol" }

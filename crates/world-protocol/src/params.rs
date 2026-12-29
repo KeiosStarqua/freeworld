@@ -7,6 +7,7 @@ pub const KIND_EPOCH: u8 = 2;
 pub const KIND_TERRAIN: u8 = 3;
 pub const KIND_ENTITIES: u8 = 4;
 pub const KIND_MANIFEST: u8 = 5;
+pub const KIND_GAME: u8 = 6;
 
 pub const MAX_TERRAIN_PAGE: u16 = 3;
 
@@ -46,6 +47,11 @@ pub enum Params {
         author: [u8; 32],
         slot: u16,
     },
+    Game {
+        world_id: [u8; 32],
+        epoch: u32,
+        owner: [u8; 32],
+    },
 }
 
 fn valid_writers(writers: &[[u8; 32]]) -> bool {
@@ -63,6 +69,7 @@ impl Params {
             Params::Terrain { .. } => KIND_TERRAIN,
             Params::Entities { .. } => KIND_ENTITIES,
             Params::Manifest { .. } => KIND_MANIFEST,
+            Params::Game { .. } => KIND_GAME,
         }
     }
 
@@ -72,7 +79,8 @@ impl Params {
             | Params::Epoch { world_id, .. }
             | Params::Terrain { world_id, .. }
             | Params::Entities { world_id, .. }
-            | Params::Manifest { world_id, .. } => *world_id,
+            | Params::Manifest { world_id, .. }
+            | Params::Game { world_id, .. } => *world_id,
         }
     }
 
@@ -152,6 +160,15 @@ impl Params {
                 out.extend_from_slice(world_id);
                 out.extend_from_slice(author);
                 out.extend_from_slice(&slot.to_be_bytes());
+            }
+            Params::Game {
+                world_id,
+                epoch,
+                owner,
+            } => {
+                out.extend_from_slice(world_id);
+                out.extend_from_slice(&epoch.to_be_bytes());
+                out.extend_from_slice(owner);
             }
         }
         Ok(out)
@@ -259,6 +276,14 @@ impl Params {
                     slot: u16be(&b[64..66]),
                 })
             }
+            KIND_GAME => {
+                need(68)?;
+                Ok(Params::Game {
+                    world_id: arr32(&b[..32]),
+                    epoch: u32be(&b[32..36]),
+                    owner: arr32(&b[36..68]),
+                })
+            }
             _ => Err("Unknown params kind"),
         }
     }
@@ -270,6 +295,8 @@ impl Params {
                 writers.binary_search(writer).is_ok()
             }
             Params::Manifest { author, .. } => author == writer,
+            // Open-write game log: packets carry their own Ed25519 author signature.
+            Params::Game { .. } => true,
         }
     }
 }
@@ -315,6 +342,11 @@ mod tests {
                 world_id: [7; 32],
                 author: [2; 32],
                 slot: 5,
+            },
+            Params::Game {
+                world_id: [8; 32],
+                epoch: 3,
+                owner: [2; 32],
             },
         ];
         for p in samples {

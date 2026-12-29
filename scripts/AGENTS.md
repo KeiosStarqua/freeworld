@@ -12,7 +12,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
 - `build/compile-vault.sh` — builds `contracts/identity-vault*` into `artifacts/wasm/identity-vault.wasm` and `identity-vault-delegate.wasm` (frozen once published; run cargo through pueue).
 - `build/compile-worldgen.sh` — builds `crates/worldgen` into `artifacts/wasm/worldgen.wasm` (raw JSON ABI: `reserve`/`run`/`size`).
-- `build/compile-world-storage.sh` — builds the five World Storage v1 contract WASMs (`artifacts/wasm/world-storage-{head,epoch,terrain,entities,manifest}.wasm`) and verifies exports.
+- `build/compile-world-storage.sh` — builds the six World Storage v1 contract WASMs (`artifacts/wasm/world-storage-{head,epoch,terrain,entities,manifest,game}.wasm`) plus the browser game-rules engine (`artifacts/wasm/world-storage-engine.wasm`) and verifies exports.
 - `build/world-storage-fixtures.ts` — regenerates `tests/fixtures/world-storage/v1/worldgen-golden.json` from the generator WASM (native Rust golden test asserts parity).
 - `dev/serve.ts` — local HTTP server (`pnpm start`) serving `artifacts/web/` (honours `FW_WEB_DIR`, `FW_PORT`/`PORT`).
 - `dev/example.mjs` — example script.

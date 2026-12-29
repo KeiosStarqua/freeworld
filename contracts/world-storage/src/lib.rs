@@ -2,7 +2,7 @@
 //!
 //! Each feature selects one reusable contract type compiled to its own WASM:
 //! `contract-head`, `contract-epoch`, `contract-terrain`, `contract-entities`,
-//! `contract-manifest`. All validation and merge logic lives in
+//! `contract-manifest`, `contract-game`. All validation and merge logic lives in
 //! `freeworld-world-protocol`; this crate is a thin Freenet ABI only.
 use freeworld_world_protocol::*;
 
@@ -11,7 +11,8 @@ use freeworld_world_protocol::*;
     feature = "contract-epoch",
     feature = "contract-terrain",
     feature = "contract-entities",
-    feature = "contract-manifest"
+    feature = "contract-manifest",
+    feature = "contract-game"
 ))]
 mod abi {
     use super::*;
@@ -242,6 +243,58 @@ mod manifest_contract {
         ) -> C<StateDelta<'static>> {
             let params = params(&p)?;
             let out = manifest_state_delta(&params, s.as_ref(), summary.as_ref())
+                .map_err(|_| ContractError::InvalidState)?;
+            Ok(out.into())
+        }
+    }
+}
+
+#[cfg(feature = "contract-game")]
+mod game_contract {
+    use super::abi::*;
+    use super::*;
+    use freenet_stdlib::prelude::*;
+
+    pub struct WorldStorageGame;
+
+    #[contract(update_validates)]
+    impl ContractInterface for WorldStorageGame {
+        fn validate_state(
+            p: Parameters<'static>,
+            s: State<'static>,
+            _: RelatedContracts<'static>,
+        ) -> C<ValidateResult> {
+            let params = params(&p)?;
+            validate_game_state(&params, s.as_ref()).map_err(|_| ContractError::InvalidState)?;
+            Ok(ValidateResult::Valid)
+        }
+        fn update_state(
+            p: Parameters<'static>,
+            s: State<'static>,
+            data: Vec<UpdateData<'static>>,
+        ) -> C<UpdateModification<'static>> {
+            let params = params(&p)?;
+            let list = updates(data).map_err(|_| ContractError::InvalidUpdate)?;
+            let next = update_game_state(&params, s.as_ref(), &list)
+                .map_err(|_| ContractError::InvalidUpdate)?;
+            Ok(UpdateModification::valid(next.into()))
+        }
+        fn summarize_state(
+            p: Parameters<'static>,
+            s: State<'static>,
+        ) -> C<StateSummary<'static>> {
+            let params = params(&p)?;
+            let out = summarize_game_state(&params, s.as_ref())
+                .map_err(|_| ContractError::InvalidState)?;
+            Ok(out.into())
+        }
+        fn get_state_delta(
+            p: Parameters<'static>,
+            s: State<'static>,
+            summary: StateSummary<'static>,
+        ) -> C<StateDelta<'static>> {
+            let params = params(&p)?;
+            let out = game_state_delta(&params, s.as_ref(), summary.as_ref())
                 .map_err(|_| ContractError::InvalidState)?;
             Ok(out.into())
         }

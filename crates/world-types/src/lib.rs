@@ -61,6 +61,11 @@ pub fn world_id(creator_pk: &[u8; 32], nonce: &[u8; 32]) -> Hash32 {
     hash_domain("freeworld/world-storage/1/world-id", &[creator_pk, nonce])
 }
 
+/// Signature/projection domain for a WSv1 game contract instance.
+pub fn game_domain(world_id: &[u8; 32], epoch: u32) -> String {
+    format!("freeworld/v1/ws1-{}-e{}", hex::encode(&world_id[..8]), epoch)
+}
+
 pub fn valid_coord(v: i32) -> bool {
     (MIN_COORD..=MAX_COORD).contains(&v)
 }
@@ -95,5 +100,24 @@ impl Bounds {
     }
     pub fn contains(&self, x: i32, z: i32) -> bool {
         x >= self.min_x && x <= self.max_x && z >= self.min_z && z <= self.max_z
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn game_domain_format() {
+        let mut id = [0u8; 32];
+        id[..8].copy_from_slice(&[0x01, 0x23, 0x45, 0x67, 0x89, 0xab, 0xcd, 0xef]);
+        assert_eq!(
+            game_domain(&id, 1),
+            "freeworld/v1/ws1-0123456789abcdef-e1"
+        );
+        assert_eq!(
+            game_domain(&id, 42),
+            "freeworld/v1/ws1-0123456789abcdef-e42"
+        );
     }
 }
