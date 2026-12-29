@@ -158,6 +158,8 @@ const manifest = {
   sourceState:
     'uncommitted candidate working tree based on sourceCommit; no commit/stage by P16',
   sourceDigest: listDigest(sourceFiles),
+  strataCatalog: fileDigest('packages/renderer-three/src/procedural/catalog.json'),
+  strataBiomes: fileDigest('packages/renderer-three/src/terrain/biomes.json'),
   profiles: {
     open: {
       default: true,
