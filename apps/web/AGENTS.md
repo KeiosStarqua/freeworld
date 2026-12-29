@@ -22,7 +22,7 @@ Playable FreeWorld browser application. It wires the client packages into a sing
 - No browser IndexedDB: `openDurableStorage` and `openWorldCache` are per-session memory; durability comes from Freenet contracts over WebSocket (`identity-vault`, `world-storage-game` / v1 atlas, `worldchat`); legacy v1 events are read-only and opened only with explicit opt-in; map import requires explicit confirmation; staged restore commits identity atomically and resumes outbox.
 - Deployed truth: the published website still serves the v1 atlas (`freeworld/v1/archipelago`, key `4JHzcwwiyor9…`, v1 `engine.wasm`); the React UI and separate `identity-vault`/`worldchat` contracts do not make it v2. Verify live `world.js` hash/embedded constants against `artifacts/web/world.js` before stating what runs; see `docs/architecture/overview.md` "Deployed runtime truth".
 - Chat is ephemeral and never enters rules/WASM, outbox, saves, exports or roots; World tab uses contract `contracts/world-chat/` (key `FW_CHAT_KEY`) plus a This-device tab; no offline queue.
-- Presence is separate from durable state/roots; local-only presence fallback unless a separate transport is injected.
+- Presence is separate from durable state/roots; the session heartbeat publishes signed v1 `Here` packets to the shared game log so other browsers see travelers, while the v2 `PresenceChannel` remains a same-page fallback.
 
 ## Work Guidance
 

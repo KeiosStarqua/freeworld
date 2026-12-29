@@ -6,7 +6,7 @@ Browser durable world client: saved world state (`store.ts`), sync/outbox/storag
 
 ## Ownership
 
-- `src/store.ts` — `session` app state, `freeworld-v2-*` saves, outbox/sync integration, staged traveler restore, explicit-confirmation map import, legacy v1 read-only opt-in, replay against the shared rules engine. Exports the public `WorldSession` interface.
+- `src/store.ts` — `session` app state, `freeworld-v2-*` saves, outbox/sync integration, staged traveler restore, explicit-confirmation map import, legacy v1 read-only opt-in, replay against the shared rules engine. Shared heartbeat publishes signed v1 `Here` presence packets to the contract log (respecting `presence.enabled`, throttled when static) while local v2 `PresenceChannel` stays a same-page fallback. Exports the public `WorldSession` interface.
 - `src/types.ts` — local public/session/store/sync types (re-exported from `src/index.ts`); `TODO(protocol-types)` tracks convergence with `packages/protocol-types` once that package is final.
 - `src/sync/` — P04 storage/outbox/coordination/presence/map-import/v2-adapter/projection/verify helpers + `atomic-file.ts`/`map-file.ts` for Node host-map tooling. `presence.ts` exports `PresenceBook`, `PresenceChannel`, `LocalPresenceTransport` and their options/result types.
 - Transport (`DurableTransportClient`), packet, and batch primitives are owned by `packages/freenet-client/` and re-exported through `src/sync/index.ts` for compatibility.

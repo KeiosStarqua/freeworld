@@ -887,6 +887,27 @@ export async function session(
     requireLock: options.requireLock,
   })
 
+  let lastHere = ''
+  let lastHereAt = 0
+  async function publishHere(realm: string, x: number, z: number, yaw: number): Promise<void> {
+    // Shared-game-log v1 Here packets are what cross browsers; the v2
+    // PresenceChannel transport only reaches this page.
+    if (!wire || wire.closed || !wire.ready || !domain || !presence.enabled) return
+    const hx = Math.round(x * 100)
+    const hz = Math.round(z * 100)
+    const hyaw = Math.round(yaw)
+    if (Math.abs(hx) > 7200 || Math.abs(hz) > 7200 || Math.abs(hyaw) > 360) return
+    const action = { Here: [hx, hz, hyaw] as [number, number, number] }
+    const where = realm + JSON.stringify(action)
+    const at = now()
+    if (lastHere === where && at - lastHereAt < 6000) return
+    lastHere = where
+    lastHereAt = at
+    const packet = await sign(identity, domain, realm, String(at), action)
+    if (!wire || wire.closed || !wire.ready) return
+    await wire.send([packet])
+  }
+
   async function heartbeat(
     position: readonly number[],
     yaw: number,
@@ -914,6 +935,7 @@ export async function session(
       // Local display of own sample is filtered by renderer/store.pk.
       refreshPresenceView()
     }
+    await publishHere(realm, x, z, yaw).catch(() => {})
     return result
   }
 

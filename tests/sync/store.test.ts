@@ -460,11 +460,15 @@ test('inject a parent after saving an orphan: signed orphan is recovered and app
   reloaded.close()
 })
 
-test('presence heartbeat is separate local fallback: zero durable replays, sends and full serializations', async () => {
+test('presence heartbeat publishes a signed Here packet to the shared log and peers see it', async () => {
   const world = new MockContractWorld()
   const win = makeWindow()
   const store = await session(() => {}, () => {}, baseOptions(null, world, win))
-  await waitFor(() => store.mode.startsWith('Freenet'), 'connected')
+  const peer = await session(() => {}, () => {}, baseOptions(null, world, win))
+  await waitFor(
+    () => store.mode.startsWith('Freenet') && peer.mode.startsWith('Freenet'),
+    'connected',
+  )
   await store.act({ Name: 'Presence Host' })
   await store.flush()
   await waitFor(() => store.outbox.outstanding().length === 0, 'observed')
@@ -479,10 +483,20 @@ test('presence heartbeat is separate local fallback: zero durable replays, sends
   assert.ok(result.seq >= 1)
   assert.equal(store.stats.durableReplays, before.durableReplays)
   assert.equal(store.stats.fullWorldSerializations, before.fullWorldSerializations)
-  assert.equal(world.sends, before.worldSends)
+  assert.equal(world.sends, before.worldSends + 1)
   assert.equal(store.state.view.game.history.length, before.history)
   assert.equal(store.presence.stats.published, 1)
   assert.ok(Object.hasOwn(store.state.view.visitors, store.pk))
   assert.match(store.presence.disclosure, /last published sample/i)
+  await waitFor(
+    () => Object.hasOwn(peer.state.view.visitors, store.pk),
+    'peer sees presence',
+  )
+  const sample = peer.state.view.visitors[store.pk] as unknown[]
+  assert.equal(sample[1], 'haven')
+  assert.equal(sample[2], 325)
+  assert.equal(sample[3], -450)
+  assert.equal(sample[4], 47)
   store.close()
+  peer.close()
 })

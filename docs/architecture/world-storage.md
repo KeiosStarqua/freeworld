@@ -87,6 +87,10 @@ crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl
    records; only then are local pending entries deleted.
 5. Missing contracts never mean verified empty; the base terrain renders with a sync
    status. Public writes remain NOT ready for MVP; default policy is fixed allowlist.
+6. Shared presence uses signed v1 `Here` packets in the same game log (heartbeat,
+   latest sample per author, 13-digit timestamp parent bounded to ±72 tiles / ±360°).
+   Receivers turn them into 15-second-visibility visitor samples; out-of-range
+   positions are skipped rather than rejected by the contract.
 
 ## Commands
 
