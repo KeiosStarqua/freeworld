@@ -2,6 +2,8 @@
 
 A playable open-world building game for small communities. The browser draws the islands in Three.js. The same Rust rules run in a browser WebAssembly module and a Freenet contract. All game art is original procedural geometry. No paid services, account, external asset host or gameplay server required.
 
+Published website identifier: `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR` (serves the World Storage v1 default bundle; legacy v1 atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3` remains reachable as the unmaintained fallback).
+
 ## World Storage v1 (default)
 
 The browser client now uses **World Storage Protocol v1** by default: a deterministic world derived from your traveler identity is generated on demand as 32×32 chunks from a 128-bit seed, streamed around the player, and its game actions are stored in the ported `world-storage-game` contract (`freeworld/v1/ws1-<world>-e<epoch>`). The old fixed 145×145 atlas is still reachable from the start chooser via **Use legacy v1 atlas (unmaintained)**; it is kept only for existing worlds and is no longer maintained. World Storage v1 gameplay currently reuses the ported legacy tile rules (see `docs/architecture/world-storage.md` for the remaining WSv1 terrain-economy follow-up).

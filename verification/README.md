@@ -49,6 +49,7 @@ Tested on Linux x86-64 on 27 December 2026 with the Freenet 1.0.0 release, fdev 
 | TS client + renderer/runtime tests | `node --test tests/world-storage/*.test.ts tests/runtime/*.test.ts` passed (21 pass): params kind 6/domain key vectors, streamed chunk renderer helpers, headless runtime WSv1 default + legacy fallback warning. |
 | Typecheck/arch/build | `pnpm run typecheck`, `pnpm run check:arch`, `pnpm build:vite` passed. |
 | Browser e2e baseline | `pnpm test:e2e` 10/10 passed after persisting the WSv1 identity in the session IndexedDB; headless browsers cleaned up. |
+| Network publication | `FW_PORT=7509 bash scripts/freenet/publish.sh --network` published website `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR`, legacy atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, world-chat `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`; live sandbox page + `world.js` sha256 `c4ad479ad55c17454168bea457376296fda64f0595b54841728c559ec983af87` matched the local bundle. Live multi-node WSv1 shared contract test pending. |
 
 ### P02 v2 protocol verification (local, 27 December 2026)
 
