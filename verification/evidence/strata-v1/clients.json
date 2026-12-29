@@ -1,0 +1,70 @@
+{
+  "phase": "finished",
+  "restartDigest": true,
+  "results": [
+    {
+      "count": 2,
+      "root": "511ba4999acb76a884d7e32cbbddf95505753835a976f0f531361f8fbfe07be9",
+      "sessions": 2,
+      "errors": 0,
+      "notified": 2,
+      "updateP95": 6.180320999999822,
+      "bytes": 1204,
+      "ms": 510.72092900000007
+    },
+    {
+      "count": 8,
+      "root": "a4f657ca12193a60474fa5db9133c686d978bbc53219df60b2a621731d205f7a",
+      "sessions": 8,
+      "errors": 0,
+      "notified": 8,
+      "updateP95": 55.23649899999964,
+      "bytes": 4227,
+      "ms": 2128.3445889999994
+    },
+    {
+      "count": 16,
+      "root": "f56cb3dc12b26a013d4b1660bc1a4049a385fe4bd1da6e47c6c32023e462af4a",
+      "sessions": 16,
+      "errors": 0,
+      "notified": 16,
+      "updateP95": 56.06795299999976,
+      "bytes": 7275,
+      "ms": 2709.349096
+    },
+    {
+      "count": 32,
+      "root": "ddc6a41d2bff8489840b9c648d225757984cf0171c3205133ab335f0ab10e292",
+      "sessions": 32,
+      "errors": 0,
+      "notified": 32,
+      "updateP95": 151.44766600000003,
+      "bytes": 14564,
+      "ms": 4274.01417
+    },
+    {
+      "count": 64,
+      "root": "238bbd79d59535963235ed9e2ae7825f8811d308c1faabd5eee294d187d1df05",
+      "sessions": 64,
+      "errors": 0,
+      "notified": 64,
+      "updateP95": 423.53928799999994,
+      "bytes": 29156,
+      "ms": 17101.51831
+    },
+    {
+      "count": 100,
+      "root": "797d249a51041336a5cdad74b02c80a160a10bdd7bb4b05572846ba24633a880",
+      "sessions": 100,
+      "errors": 0,
+      "notified": 100,
+      "updateP95": 1009.9739550000013,
+      "bytes": 41400,
+      "ms": 41287.687085000005
+    }
+  ],
+  "errors": 0,
+  "base": [
+    "33ce585c3ee2d8aa1d0df1de7d658fd748c75c3f25db468407f98ed02a9fcc54"
+  ]
+}

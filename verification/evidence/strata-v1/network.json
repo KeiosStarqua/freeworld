@@ -1,41 +1,42 @@
 {
-  "phase": "restart C",
+  "phase": "finished",
+  "restartDigest": true,
   "results": [
     {
       "count": 2,
-      "root": "0662430eefd457b857386172f4b4194a5dedd95b8256c606dbf250b711ef4378",
+      "root": "46e658baa73763b0ee823f95a6322307665c2ba8eabff83bba4ba20b275faca4",
       "bytes": 1204,
-      "ms": 52.95811300000014
+      "ms": 49.709726000000046
     },
     {
       "count": 8,
-      "root": "3ad277bd6fcd9a91c9fdb91ae28801c588f35275f053dd5aacc6ca95a399ca21",
+      "root": "a80e83d3c7e8424eb2e03fe4fe562e6ba08742caa77ecba8fc8a49df7b708497",
       "bytes": 4227,
-      "ms": 567.6934380000002
+      "ms": 567.1178690000002
     },
     {
       "count": 16,
-      "root": "c09f529a07536fda21591dd5f7e3b1ea010f3b958fc0b9c58754fe1bdc977720",
+      "root": "295085a9e9b9ef64b41353aa7b373e84a5b223822ce88fec37b3ad5798f6deb6",
       "bytes": 7275,
-      "ms": 612.7075679999998
+      "ms": 600.3969899999993
     },
     {
       "count": 32,
-      "root": "ff8e3db6d44542c269fc584b6ba739f999ef6517c0c8fb3b5fc3d0ff10f87aa5",
+      "root": "5144d5c80a8d04bf2ad0bb3d305a53ae868fd071759fe81ecbd8c52ab1aaa0f9",
       "bytes": 14564,
-      "ms": 732.2989850000004
+      "ms": 749.8691150000004
     },
     {
       "count": 64,
-      "root": "402e76ecc2d395f105b00722b5a683a97f47563fb895b3723df5a754e0086b7a",
+      "root": "ae3b57386a3ded35c78f4342cbca5ffe701b6d8714460099f50bb8e7032c5bd2",
       "bytes": 29156,
-      "ms": 1522.61766
+      "ms": 1215.6075550000005
     },
     {
       "count": 100,
-      "root": "c0dfe25a67879848785c0821ccf2e6355a8bedb2024b34ebaaaf458c48b143a5",
+      "root": "cb3a94dbdf666d4782f67a43da8226fa0f4a5063d63b397e7aaf8d8c49398bb2",
       "bytes": 41400,
-      "ms": 2085.3861780000007
+      "ms": 1864.3093709999994
     }
   ]
 }

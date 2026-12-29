@@ -30,6 +30,10 @@
     "build:worldgen": "bash scripts/build/compile-worldgen.sh",
     "build:world-storage": "bash scripts/build/compile-world-storage.sh",
     "fixtures:world-storage": "node scripts/build/world-storage-fixtures.ts",
+    "art:validate": "node scripts/art/validate.ts",
+    "art:preview": "node scripts/art/preview.ts",
+    "art:fixtures": "node scripts/art/preview.ts --fixtures",
+    "art:browser": "node scripts/art/browser.ts",
     "test:world-storage": "node --test tests/world-storage/*.test.ts"
   },
   "keywords": [],
