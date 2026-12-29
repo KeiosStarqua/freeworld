@@ -10,7 +10,7 @@ Pure, UI-independent ephemeral chat: signed message envelope, verification, send
 - `limits.ts` — `SendThrottle` (1 s gap, 5 per 10 s), per-author `InboundLimiter`, `ChatHistory` (last 100, view applies mute/block at read time).
 - `transport.ts` — `publish/subscribe/close` transports: `LocalChatTransport`, same-origin `TabChatTransport` (BroadcastChannel).
 - `world.ts` — `WorldChatTransport`: World channel over the `contracts/world-chat/` contract using `openTransport` + `DurableTransportClient` (GET->subscribe->GET, `idOf` override), `status/onStatus/canPublish`, jittered reconnect, no offline queue; initial/bootstrap packets are flagged `history`.
-- `channel.ts` — `ChatChannel`: validate -> offline check -> throttle -> sign -> publish -> history (`OFFLINE`/`SEND_FAILED` errors), and serialised verify -> block/stale/rate checks -> history (own lines from room history/echo are kept).
+- `channel.ts` — `ChatChannel`: validate -> offline check -> throttle -> sign -> publish -> history (`OFFLINE`/`SEND_FAILED` errors), and serialised verify -> block/stale/rate checks -> history (own lines from room history/echo are kept). `send()` tracks the highest verified room seq and keeps the new seq inside the world contract's 5-minute future window (advancing with real elapsed time after a quiet room so contract burst admission still matches the client throttle).
 - `report.ts` — `chatReportInput` builds a local `createLocalReport` (subject `chat:<author>:<id16>`, no message text).
 - `index.ts` — public export surface.
 - Shared wire types (`SignedPacket`, `SigningIdentity`, `ChatMessage`, `VerifiedChat`) are imported type-only from `packages/protocol-types`; transport/preferences interfaces are exported from `transport.ts`/`limits.ts`.

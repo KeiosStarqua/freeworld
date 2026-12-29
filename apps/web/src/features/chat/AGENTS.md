@@ -9,10 +9,13 @@ chat panel, ported from legacy `view.js` chat DOM (`renderChat`, `initChat`, `su
 
 - `ChatToggle.tsx` — `data-testid="chat-toggle"` button with unread badge; toggles
   `commands.setChatOpen`.
-- `ChatDock.tsx` — `data-testid="chat-panel"`: header with title/status/close, Radix `Tabs`
-  for `chat-tabs` (`chat-tab-world`, `chat-tab-device`), `role="log"` message list
-  (`chat-log`, aria-live polite), per-message Mute/Block/Report actions, and the composer
-  form. Mirrors legacy `data-testid` ids (`chatToggle`, `chatPanel`, `chatStatus`, `chatLog`).
+- `ChatDock.tsx` — `data-testid="chat-panel"`: header with title/status dot (`data-tone`)/close,
+  Radix `Tabs` for `chat-tabs` (`chat-tab-world`, `chat-tab-device`), static notice/tab banner,
+  `role="log"` message list (`chat-log`, aria-live polite) with the empty state, per-message
+  Mute/Block/Report actions, a static privacy caption, and the composer form with an inline
+  `chat-error` alert (`role="alert"`, linked via `aria-describedby`; draft stays in the input).
+  Composer max length is 200 (matches `MAX_CHAT_CHARS` in `packages/chat-client`); the send
+  button is disabled while the trimmed draft is empty.
 - `index.ts` — public surface: `ChatDock`, `ChatToggle` (both take no props).
 
 ## Local Contracts
@@ -22,6 +25,10 @@ chat panel, ported from legacy `view.js` chat DOM (`renderChat`, `initChat`, `su
   `sendChat`, `reportFromChat`, `selectChatLabel`). Chat never touches saves, outbox or rules.
 - Labels come from `runtime.tr` (`chat.*` keys): World tab text "World", device tab text
   "This device" (`tests/e2e/selectors.ts` `TEXT`). Solo defaults to the device tab.
+- Send failures are reported inline in the chat dock (`ChatTabSnapshot.error`) instead of a
+  detached global toast; notices (offline/unavailable) and the privacy caption live outside
+  `role="log"` so screen readers only announce messages. `#chatInput` keeps light text on its
+  dark field with an explicit placeholder/selection color.
 - React escapes all message/name text; no `dangerouslySetInnerHTML`. Escape closes the dock
   and returns focus to the toggle; opening focuses the input when sendable. Tabs use Radix
   `Tabs` for arrow-key/roving focus.

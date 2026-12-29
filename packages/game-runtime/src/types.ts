@@ -188,6 +188,7 @@ export interface ChatTabSnapshot {
   canSend: boolean
   statusKey: string
   noticeKey: string | null
+  error: string | null
 }
 
 export interface ChatSnapshot {

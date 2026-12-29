@@ -26,6 +26,11 @@ import type {
 const errorCode = (error: unknown): string | undefined =>
   (error as { code?: string } | null | undefined)?.code
 
+// The world-chat contract rejects a delta whose seq is more than 5 minutes
+// past the room's newest seq (contracts/world-chat/src/room.rs). Keep a margin
+// so a quiet room can still be posted to without changing the contract.
+const SEQ_HEADROOM_MS = 240_000
+
 export interface ChatChannelStats {
   sent: number
   received: number
@@ -66,6 +71,8 @@ export class ChatChannel {
   throttle: SendThrottle
   inbound: InboundLimiter
   ownSeq: number
+  maxSeq: number
+  lastSendAt: number | null
   queue: Promise<unknown>
   lastSeq: Map<string, number>
   listeners: Set<(entry: ChatMessage) => void>
@@ -91,6 +98,8 @@ export class ChatChannel {
     this.throttle = throttle
     this.inbound = inbound
     this.ownSeq = 0
+    this.maxSeq = 0
+    this.lastSendAt = null
     this.queue = Promise.resolve()
     this.lastSeq = new Map()
     this.listeners = new Set()
@@ -126,11 +135,20 @@ export class ChatChannel {
     const clean = normalizeChatText(text)
     if (this.transport.canPublish && !this.transport.canPublish()) throw new ChatError('OFFLINE')
     const cleanName = normalizeChatName(name, this.identity.pk)
+    // Let room history verification land first so maxSeq knows the room head.
+    await this.queue
     const gate = this.throttle.check()
     if (!gate.ok) throw new ChatError('THROTTLED', { retryAfterMs: gate.retryAfterMs })
-    this.ownSeq = Math.max(this.ownSeq + 1, this.now())
+    const nowMs = this.now()
+    const elapsed = this.lastSendAt === null ? 0 : Math.max(0, nowMs - this.lastSendAt)
+    const desired = this.lastSendAt === null ? nowMs : this.ownSeq + Math.max(1, elapsed)
+    const head = this.maxSeq
+    const limit = head > 0 ? head + SEQ_HEADROOM_MS : Number.MAX_SAFE_INTEGER
+    const seq = Math.max(this.ownSeq + 1, head + 1, Math.min(desired, limit))
+    this.ownSeq = seq
+    this.lastSendAt = nowMs
     const packet = await signChat(this.identity, this.context, {
-      seq: this.ownSeq,
+      seq,
       name: cleanName,
       text: clean,
     })
@@ -142,6 +160,7 @@ export class ChatChannel {
       this.throttle.forget()
       throw new ChatError('SEND_FAILED', { cause: error })
     }
+    if (seq > this.maxSeq) this.maxSeq = seq
     // The echo from a shared room may already have added this line.
     const entry = this._entry(sample, true)
     if (this.history.add(entry)) {
@@ -169,6 +188,7 @@ export class ChatChannel {
       this.stats.rejected++
       return { accepted: false, reason: errorCode(error) || 'BAD_CHAT' }
     }
+    if (sample.seqNum > this.maxSeq) this.maxSeq = sample.seqNum
     if (this.history.has(sample.id)) return { accepted: false, reason: 'duplicate' }
     if (sample.author === this.identity.pk) {
       // Own lines seen first via a shared room (echo or history) still count.

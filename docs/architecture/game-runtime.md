@@ -116,7 +116,7 @@ update reactively. Legacy DOM code may also use `ports.onNotice`.
 | `pendingRestorePk` | `string \| null` | identity pending consent after a restore |
 | `adapter` | `AdapterStateSnapshot` | `selectedListingId, pendingImport, stagedRestore, selectedTarget, lastActionId` |
 | `encounter` | `{ activeId, view, journal }` | local P10 preview snapshot |
-| `chat` | `ChatSnapshot` | `open, tab, unread, active/world/device tabs, messages` |
+| `chat` | `ChatSnapshot` | `open, tab, unread, active/world/device tabs (incl. error), messages` |
 | `renderEpoch` | `number` | bumps whenever the legacy view must re-render its panel |
 | `preventUnload` | `boolean` | reserved; unload guard is owned by session |
 

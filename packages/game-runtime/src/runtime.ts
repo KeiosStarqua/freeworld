@@ -312,6 +312,7 @@ function emptyChat(): ChatSnapshot {
     canSend: false,
     statusKey,
     noticeKey,
+    error: null,
   })
   return {
     open: false,
@@ -412,6 +413,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let chatOpen = false
   let chatTab: 'world' | 'device' = 'world'
   let chatUnread = { world: 0, device: 0 }
+  let chatErrors: { world: string | null; device: string | null } = { world: null, device: null }
   let chatOffs: (() => void)[] = []
 
   const initialJourney = journey
@@ -675,7 +677,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       const noticeKey = solo ? 'chat.soloNotice' : 'chat.tabsNotice'
       return {
         channel,
-        tab: { id, available: !!channel, status: channel?.status || '', canSend: !solo, statusKey, noticeKey },
+        tab: { id, available: !!channel, status: channel?.status || '', canSend: !solo, statusKey, noticeKey, error: chatErrors[id] },
       }
     }
     if (!channel) {
@@ -688,6 +690,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
           canSend: false,
           statusKey: 'chat.soloStatus',
           noticeKey: currentSession?.shared ? 'chat.worldUnavailable' : 'chat.soloNotice',
+          error: chatErrors[id],
         },
       }
     }
@@ -701,6 +704,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
         canSend: live,
         statusKey: live ? 'chat.liveStatus' : channel.status === 'offline' ? 'chat.worldOffline' : 'chat.worldConnecting',
         noticeKey: live ? null : 'chat.worldOfflineNotice',
+        error: chatErrors[id],
       },
     }
   }
@@ -743,6 +747,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     }
     chatOffs = []
     chatUnread = { world: 0, device: 0 }
+    chatErrors = { world: null, device: null }
     chatTab = currentSession?.worldChat ? 'world' : 'device'
     for (const id of ['world', 'device'] as const) {
       const channel = chatChannel(id)
@@ -1443,6 +1448,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     chatOpen = open
     if (open) {
       chatUnread[chatTab] = 0
+      chatErrors[chatTab] = null
       try {
         renderer?.stop()
       } catch {}
@@ -1452,26 +1458,32 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   function setChatTab(tab: 'world' | 'device'): void {
     chatTab = tab
     chatUnread[tab] = 0
+    chatErrors[tab] = null
     syncChat()
   }
   async function sendChat(text: string): Promise<{ ok: boolean; clearInput: boolean }> {
     if (!currentSession) return { ok: false, clearInput: false }
-    const st = chatTabState(chatTab)
+    const tabId = chatTab
+    const st = chatTabState(tabId)
     if (!st.tab.canSend || !st.channel) return { ok: false, clearInput: false }
     const name = get().view?.game.players[currentSession.pk]?.name || ''
+    chatErrors[tabId] = null
     try {
       await st.channel.send(text, { name })
+      chatErrors[tabId] = null
       syncChat()
       return { ok: true, clearInput: true }
     } catch (e) {
+      let message: string | null = null
       if (e instanceof ChatError) {
         const err = e as unknown as { code: string; retryAfterMs?: number }
-        if (err.code === 'THROTTLED') notice(tr('chat.throttled', { seconds: Math.ceil((err.retryAfterMs || 0) / 1000) }))
-        else if (err.code === 'OFFLINE') notice(tr('chat.worldOfflineNotice'))
-        else if (err.code === 'SEND_FAILED') notice(tr('chat.notDelivered'))
-        else if (err.code === 'TOO_LONG' || err.code === 'TOO_LARGE') notice(tr('chat.tooLong'))
-        else if (err.code !== 'EMPTY') notice(tr('chat.badText'))
-      } else notice(errText(e))
+        if (err.code === 'THROTTLED') message = tr('chat.throttled', { seconds: Math.ceil((err.retryAfterMs || 0) / 1000) })
+        else if (err.code === 'OFFLINE') message = tr('chat.sendOffline')
+        else if (err.code === 'SEND_FAILED') message = tr('chat.notDelivered')
+        else if (err.code === 'TOO_LONG' || err.code === 'TOO_LARGE') message = tr('chat.tooLong')
+        else if (err.code !== 'EMPTY') message = tr('chat.badText')
+      } else message = errText(e)
+      if (message) chatErrors[tabId] = message
       syncChat()
       return { ok: false, clearInput: false }
     }

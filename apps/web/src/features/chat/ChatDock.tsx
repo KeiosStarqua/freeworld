@@ -1,4 +1,4 @@
-import { PaperPlaneRight, X } from '@phosphor-icons/react'
+import { PaperPlaneRight, WarningCircle, X } from '@phosphor-icons/react'
 import { Tabs } from 'radix-ui'
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
@@ -80,6 +80,12 @@ export function ChatDock() {
 
   const active = chat.active
   const disabled = !active.canSend
+  const tone =
+    active.statusKey === 'chat.liveStatus' || active.statusKey === 'chat.tabsStatus'
+      ? 'on'
+      : active.statusKey === 'chat.worldConnecting'
+        ? 'pending'
+        : 'off'
   const tabLabel = (id: 'world' | 'device') => {
     const count = chat.tab === id ? 0 : chat.unread[id]
     return (
@@ -120,7 +126,7 @@ export function ChatDock() {
         <>
           <header>
             <strong id="chatTitle">{runtime.tr('chat.title')}</strong>
-            <small id="chatStatus" data-testid="chat-status">
+            <small id="chatStatus" data-testid="chat-status" data-tone={tone}>
               {runtime.tr(active.statusKey)}
             </small>
             <button
@@ -149,6 +155,11 @@ export function ChatDock() {
               </Tabs.Trigger>
             </Tabs.List>
           </Tabs.Root>
+          {active.noticeKey ? (
+            <p id="chatNotice" className="chat-notice" role="status">
+              {runtime.tr(active.noticeKey)}
+            </p>
+          ) : null}
           <ol
             id="chatLog"
             ref={logRef}
@@ -158,16 +169,23 @@ export function ChatDock() {
             aria-relevant="additions text"
             aria-label={runtime.tr('chat.title')}
           >
-            {active.noticeKey ? <li className="chat-empty">{runtime.tr(active.noticeKey)}</li> : null}
             {!chat.messages.length && active.available ? (
               <li className="chat-empty">{runtime.tr('chat.empty')}</li>
             ) : null}
             {chat.messages.map((entry) => (
               <ChatMessageRow key={entry.id} entry={entry} />
             ))}
-            <li className="chat-empty">{runtime.tr('chat.privacy')}</li>
           </ol>
+          <p id="chatPrivacy" className="chat-privacy">
+            {runtime.tr('chat.privacy')}
+          </p>
           <form id="chatForm" autoComplete="off" onSubmit={submit}>
+            {active.error ? (
+              <p id="chatError" className="chat-error" role="alert">
+                <WarningCircle size={16} weight="fill" aria-hidden="true" />
+                <span>{active.error}</span>
+              </p>
+            ) : null}
             <input
               id="chatInput"
               ref={inputRef}
@@ -179,12 +197,14 @@ export function ChatDock() {
               autoComplete="off"
               placeholder={runtime.tr('chat.placeholder')}
               aria-label={runtime.tr('chat.inputLabel')}
+              aria-invalid={active.error ? true : undefined}
+              aria-describedby={active.error ? 'chatError' : undefined}
               onFocus={() => runtime.commands.stopMovement()}
             />
             <button
               id="chatSend"
               type="submit"
-              disabled={disabled}
+              disabled={disabled || !draft.trim()}
               aria-label={runtime.tr('chat.send')}
               title={runtime.tr('chat.send')}
             >

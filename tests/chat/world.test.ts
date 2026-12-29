@@ -24,6 +24,7 @@ class FakeRoom {
     this.calls = []
     this.failOpen = false
     this.failSend = false
+    this.futureWindowMs = 0
   }
   open = async (handlers) => {
     if (this.failOpen) throw Error('Node unavailable')
@@ -43,6 +44,13 @@ class FakeRoom {
       async send(payload) {
         room.calls.push('send')
         if (room.failSend) throw Error('update rejected')
+        if (room.futureWindowMs) {
+          const newest = room.packets.reduce((max, p) => Math.max(max, Number(JSON.parse(p.m)[3])), 0)
+          for (const p of payload) {
+            const seq = Number(JSON.parse(p.m)[3])
+            if (seq > newest + room.futureWindowMs) throw Error('update rejected: future')
+          }
+        }
         room.push(payload)
       },
       close() {
@@ -190,6 +198,37 @@ test('dropped socket goes offline, backs off, reconnects and reloads history', a
   await until(() => a.transport.status === 'connected', 'a back')
   await until(() => a.channel.messages().some((m) => m.text === 'while away'), 'caught up')
   assert.equal(a.channel.messages().find((m) => m.text === 'while away').history, true)
+})
+
+test('sends into a quiet room by staying inside the contract future window', async () => {
+  const room = new FakeRoom()
+  room.futureWindowMs = 300_000
+  const old = await newIdentity()
+  let nowMs = 1_700_000_100_000
+  room.packets.push(await signChat(old, ctx, { seq: nowMs, name: 'Old', text: 'old' }))
+  // Eight quiet hours later the room head is far behind wall-clock time.
+  nowMs += 8 * 60 * 60 * 1000
+  const identity = await newIdentity()
+  const timers = []
+  const transport = new WorldChatTransport({
+    key: 'k',
+    open: room.open,
+    timeoutMs: 500,
+    backoff: { delayMs: (n) => 100 * 2 ** n },
+    setTimeoutFn: (fn, ms) => (timers.push({ fn, ms }), timers.length),
+    clearTimeoutFn: () => {},
+  })
+  const channel = new ChatChannel({ context: ctx, identity, transport, now: () => nowMs })
+  await transport.start()
+  await channel.send('after quiet', { name: 'A' })
+  assert.equal(room.packets.length, 2)
+  // Steady sends past the contract burst window keep working at real-time pace.
+  for (let i = 0; i < 6; i++) {
+    nowMs += 10_000
+    await channel.send('m' + i, { name: 'A' })
+  }
+  assert.equal(room.packets.length, 8)
+  channel.close()
 })
 
 test('rejected update surfaces SEND_FAILED and frees the throttle slot', async () => {
