@@ -19,13 +19,15 @@ freeworld/
 │   ├── encounters/           client encounter helpers/content/engine mirror
 │   ├── ui/                   action adapter, string tables, UI projections
 │   ├── game-runtime/         framework-agnostic session, zustand store, selectors, commands, ports
-│   └── wasm-bindings/        WebAssembly bridge + Web Crypto signing helpers
+│   ├── wasm-bindings/        WebAssembly bridge + Web Crypto signing helpers
+│   └── world-storage/        World Storage v1 codec, generator adapter, IndexedDB cache, streamer, sync
 ├── contracts/
 │   ├── world/                existing rules engine + browser/contract ABIs (package freeworld)
 │   ├── world-chat/           separate World-channel Freenet contract
 │   ├── identity-vault/       encrypted traveler identity contract
-│   └── identity-vault-delegate/ node vault-token secret delegate
-├── crates/                   future reusable Rust crates (currently README only)
+│   ├── identity-vault-delegate/ node vault-token secret delegate
+│   └── world-storage/        World Storage v1 contracts (Head/Epoch/Terrain/Entities/Manifest)
+├── crates/                   reusable Rust crates: world-types, world-spatial, world-protocol, worldgen
 ├── protocols/                normative specs (world/v2, world-storage/v1)
 ├── content/                  data-driven content (encounters, seasons, economy)
 ├── assets/                   future runtime 3D/audio assets (currently procedural only)
@@ -37,7 +39,7 @@ freeworld/
 ├── verification/             evidence, reports, acceptance, results
 ├── artifacts/                wasm, genesis, keys, web, manifests (release/ is gitignored)
 ├── third_party/              license texts and Freenet crate sources
-├── Cargo.toml / Cargo.lock   Cargo workspace (contracts/*)
+├── Cargo.toml / Cargo.lock   Cargo workspace (contracts/*, crates/*)
 ├── package.json / pnpm-lock  pnpm workspaces (apps/*, packages/*) + Turborepo
 └── justfile                  unified command entry points
 ```
@@ -46,7 +48,7 @@ freeworld/
 
 1. `apps/` and `packages/` may depend on Rust only through WASM artifacts in
    `artifacts/wasm/`; `contracts/`/`crates/` never import JS application code.
-2. World generation (future `crates/worldgen`) must not depend on Freenet,
+2. World generation (`crates/worldgen`) must not depend on Freenet,
    Three.js, the browser or UI.
 3. `packages/renderer-three` does not own persistent world state or networking.
 4. `packages/freenet-client` contains transport primitives, never game rules.
@@ -78,6 +80,7 @@ freeworld/
 | `@freeworld/chat-client` | chat message/limits/transport/channel/world client | freenet-client, protocol-types, safety |
 | `@freeworld/ui` | machine/strings/corrections/economy/progression/encounters/action adapter | safety, encounters, content data |
 | `@freeworld/game-runtime` | framework-agnostic session lifecycle, zustand vanilla store, pure selectors, typed commands, runtime ports | zustand, ui, safety, identity, chat-client, wasm-bindings, world-client |
+| `@freeworld/world-storage` | World Storage v1 canonical codec, ids, generator WASM adapter, IndexedDB cache, streamer, shard sync, node adapter | @noble/hashes, @freenetorg/freenet-stdlib |
 | `@freeworld/web` | app shell, HUD, start chooser, menu wiring, bundled build | all packages |
 
 ## Rust workspace
@@ -85,9 +88,11 @@ freeworld/
 `contracts/world` is the existing `freeworld` crate relocated intact
 (source path `src/lib.rs`); its package name is intentionally unchanged so the
 preserved WASM/build output naming and contract identity stay stable.
-`contracts/world-chat` is a separate workspace member. `Cargo.toml` at root is a
-workspace manifest with shared release profile; `crates/` documents future
-boundaries only until a compiled split can be verified against contract IDs.
+`contracts/world-chat`, `contracts/identity-vault*`, `contracts/world-storage` and
+`crates/{world-types,world-spatial,world-protocol,worldgen}` are workspace members.
+`Cargo.toml` at root is a workspace manifest with shared release profile; legacy v1
+stays a single crate to preserve its shipped contract identity, while World Storage v1
+uses the new split crates and five feature-gated contract WASMs.
 
 ## Contract compatibility (reorganization)
 
@@ -131,9 +136,10 @@ WASM artifact was rebuilt. Verified byte-identical preserved artifacts:
   dependency rules.
 - `biome.json` intentionally stays at the repository root: it is the Biome linter/formatter
   configuration, not game biome data (`content/biomes/` remains reserved for future content).
-- Rust crate modularization (Phase 4/5) is deliberately deferred until a permitted Rust/WASM
-  build can reproduce the preserved contract identity and migration tests; no Rust logic or
-  WASM artifact changed in this cleanup.
+- Legacy `contracts/world` Rust crate modularization (Phase 4/5) is deliberately deferred until
+  a permitted Rust/WASM build can reproduce the preserved contract identity and migration tests;
+  no legacy Rust logic or WASM artifact changed in this cleanup. World Storage v1 adds separate
+  `crates/*` members and `contracts/world-storage` without touching the legacy contract.
 
 ## Commands
 

@@ -340,6 +340,15 @@ importers:
 
   packages/world-client: {}
 
+  packages/world-storage:
+    dependencies:
+      '@freenetorg/freenet-stdlib':
+        specifier: ^0.4.0
+        version: 0.4.0
+      '@noble/hashes':
+        specifier: 2.5.1
+        version: 2.5.1
+
 packages:
 
   '@babel/code-frame@7.29.20':

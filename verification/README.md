@@ -167,3 +167,25 @@ Re-published after cleanup (unchanged contract identities): website
 `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt`; served `world.js` matched local
 `ed426b05ae3454c258f251b27aaf7989fd45fbe2fed59637eccd109fb2a5dd91` and `world.css`
 `37e3e20efd179d1840d58aeb2d788cbb9397e86156cbe4218a3d718fb2ca4059`.
+
+### World Storage Protocol v1 core (local, 29 December 2026)
+
+Status: core MVP implemented and unit-tested; no live multi-node Freenet run,
+no web router/UI cutover, public writes disabled.
+
+| Check | Observed result |
+| --- | --- |
+| Rust crates | `cargo test --offline -p freeworld-worldgen -p freeworld-world-protocol` (via pueue): 8 + 9 + 1 golden test pass. Covers floor-div negative coords, deterministic region/cell generation, shared border portals, adjacent-chunk halo equality, entity stable IDs/templates, params/record/epoch round-trips, signature/authorization/value/bounds rejection, max-register merge commutativity/idempotence/associativity, summary/delta parity, immutable epoch. |
+| Native/WASM generator parity | `crates/worldgen/tests/golden.rs` asserts native output equals `tests/fixtures/world-storage/v1/worldgen-golden.json` generated from `artifacts/wasm/worldgen.wasm` (`scripts/build/world-storage-fixtures.ts`, ~100 ms/chunk debug-checked; fixture includes macro samples, region digest, `(0,0)`, `(-1,-1)` and `(32767,-32768)` chunks). |
+| Rust/TS codec parity | `crates/world-protocol/examples/vectors.rs` generated `tests/fixtures/world-storage/v1/codec-vectors.json`; `tests/world-storage/codec.test.ts` matches params/records/epoch/state/summary/delta bytes and verifies Rust Ed25519 signatures with WebCrypto. |
+| Contract WASMs | `bash scripts/build/compile-world-storage.sh` (via pueue) built `world-storage-{head,epoch,terrain,entities,manifest}.wasm` with `validate_state`, `update_state`, `summarize_state`, `get_state_delta` exports; `bash scripts/build/compile-worldgen.sh` built `artifacts/wasm/worldgen.wasm` with `reserve`, `run`, `size`. Legacy v1/identity-vault/world-chat artifacts untouched. |
+| TS client/renderer | `node --test tests/world-storage/*.test.ts` — 8 pass: codec/generator golden vectors, halo seams, negative/far chunks, 33×33 mesh + instancing, fake IndexedDB cache and override/reset resolution, `syncTerrainShard` PUT/UPDATE/reconcile and tampered-remote rejection. |
+| Derivation | Freenet contract ID check: `fdev get-contract-id` for `world-storage-terrain.wasm` + encoded params equals base58 of `BLAKE3(codeHash \|\| params)` used by `@freeworld/world-storage`. |
+| Not run / follow-up | Live local-node two-client PUT/UPDATE/subscribe/restart, archive/export `.freeworld`, epoch migration pilot, App route/UI integration, cross-machine replication, capacity/admission measurement. |
+| Network deploy | `FW_PORT=7509 bash scripts/freenet/publish.sh --network` (2026-12-29) from the `feat/world-storage-v1` branch succeeded with unchanged IDs website `8bfSiLB3am2ubgsW6Xj4EYnuFo2QUmpUsimaNqda4ovR`, atlas `4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3`, World `GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt` (website version `1798521013`). New World Storage contracts are not published: they are per-world/params instances created lazily and not yet wired to a UI flow. |
+
+### World Storage Protocol v1 merged into main (local, 29 December 2026)
+
+- `main` fast-forwarded from `44bce1e` to the React/TS/Vite tip `678c97a`, then merged `feat/world-storage-v1` with conflicts resolved for the protocol-first layout (`contracts/world`, `docs/architecture/overview.md`, `verification/README.md`).
+- Verified after resolution: `pnpm install --frozen-lockfile`; `pnpm typecheck`; `pnpm check:arch` (0 errors, 20 pre-existing warnings); `cargo test --offline -p freeworld-world-types -p freeworld-world-spatial -p freeworld-world-protocol -p freeworld-worldgen -p freeworld-world-storage` (all pass; includes 8 worldgen, 9 protocol, floor-div, golden vectors); `node --test tests/world-storage/*.test.ts` (8/8); `pnpm test` (11/11); `node --test tests/render/*.test.ts` (19/19).
+- Committed World Storage WASM artifacts were unchanged by this merge and passed the fixture/golden tests above. A full release-mode rebuild via `scripts/build/compile-worldgen.sh` + `compile-world-storage.sh` was queued in pueue (task 757) but killed by the system after ~38 minutes before completion; existing artifacts remained byte-identical (`sha256sum -c` OK).

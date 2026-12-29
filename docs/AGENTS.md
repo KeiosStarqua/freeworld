@@ -8,22 +8,24 @@ ledger, build manifest and operational runbooks.
 ## Ownership
 
 - `architecture/monorepo.md` — monorepo layout, package/contract dependency rules, contract compatibility and generated-artifact ownership.
+- `architecture/world-storage.md` — World Storage Protocol v1 implementation architecture: crates, contracts, TS client, cache/sync, renderer builders, status and follow-ups.
 - `architecture/vite-shell.md` — parallel Vite/React/TS application shell (`artifacts/web-vite/`): build parity, hash routing, legacy URL-flag migration notes and cutover status.
 - `architecture/frontend.md` — target React/TS frontend architecture: layer map, import rules, state-ownership table, e2e selector/testid contract and quality tooling.
-- `decisions/` — accepted decision records (`0001`–`0011`); changes require a new record.
+- `decisions/` — accepted decision records (`0001`–`0012`); changes require a new record.
 - `module-ownership.md` — module ownership, central files and shared-seam/integration status (historical P00–P16 map; current paths updated).
 - `dependency-ledger.md` — immutable input references, task dependencies, interface handoffs, tool inventory.
 - `build-manifest.md` — release manifest status, artifact identity and local gate commands.
 - `runbooks/` — operator, rollback/recovery, WAN/canary ticket, incident/moderation, migration, Vietnamese player guide and consent/support procedures.
 - `architecture/overview.md` — repo-wide architecture and trust rules (formerly root `ARCHITECTURE.md`).
 - `specifications/FreeWorld-Agent-Specs.md` — original agent-pack specification (historical input).
-- Normative protocol specs live in `protocols/` (`world/v1`, `world/v2`, `world-storage/v1`).
+- Normative protocol specs live in `protocols/` (`world/v1`, `world/v2`, `world-storage/v1`); world-storage canonical bytes are frozen in `protocols/world-storage/v1/binary-codec.md`.
 
 ## Local Contracts
 
 - Decisions are binding for P01+ work: Open is default, Stewarded conditional/off, v1 packets/domain/saves preserved, one economy contract per atlas, independent presence, immutable game rules, new v2 save namespace, opt-in v1 import, zero automatic public deployment, open rollback vs trusted settlement, protocol-first monorepo.
 - Do not edit v1 baseline contracts to reinterpret old packets; changes to action meaning need a new domain, release manifest and contract ID.
 - `protocols/world/v2/specification.md` and `tests/fixtures/v2/` fixture version 1 are the P02 interface freeze for P03+; P03 sync framing (`p03-sync-vectors.json`, sync format version 1) is additive and must remain byte-identical between Rust and JS. Changing action meaning, wire shape or roots requires a new protocol/fixture version and namespace/profile ID. P16 owns the actual release manifest.
+- World Storage v1 canonical bytes, generator semantics and merge order are frozen in `protocols/world-storage/v1/`; changing them requires a new protocol/generator version and fixtures. Legacy v1 (`contracts/world`) remains untouched.
 - No live secrets, node data or real traces in docs or manifests.
 - Deployed-runtime truth lives in `architecture/overview.md` ("Deployed runtime truth"): the published site serves the v1 atlas (`4JHz…`, `freeworld/v1/archipelago`, v1 engine); `freeworld-v2-*` storage and client v2 mirrors do not mean v2 is deployed. Verify served `world.js`/embedded constants before claiming what is live.
 - Release candidate remains NO-GO; runbooks never authorize publication or substitute for explicit human approval.

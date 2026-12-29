@@ -1,0 +1,25 @@
+[package]
+name = "freeworld-world-storage"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+# Separate Freenet contracts for World Storage Protocol v1. One reusable WASM per
+# contract type, selected at build time by feature (see scripts/build/compile-world-storage.sh).
+[lib]
+crate-type = ["cdylib", "rlib"]
+path = "src/lib.rs"
+
+[features]
+default = []
+freenet-main-contract = []
+contract-head = []
+contract-epoch = []
+contract-terrain = []
+contract-entities = []
+contract-manifest = []
+
+[dependencies]
+freeworld-world-protocol = { path = "../../crates/world-protocol" }
+freenet-stdlib = { version = "=0.12.4", features = ["contract"] }

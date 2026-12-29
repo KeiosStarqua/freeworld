@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "b376bb6b8f3ca45577b06c4aaa8d9eaa626c95fc2623beff06b5a7331401fb76",
+  "sourceDigest": "54a9aff9291132d31d5fed18be7ce46e7fb98430445e8181c22b68ffa24df4e4",
   "profiles": {
     "open": {
       "default": true,
@@ -101,6 +101,30 @@
       "sha256": "1640789fd1aaa389c307b93052bd82a1966af89833bbb8c2ec8a4f93279f41ed",
       "bytes": 128268
     },
+    "artifacts/wasm/worldgen.wasm": {
+      "sha256": "dba96d7b09dfba9f5aca168b13fd2c943104ebf10fd96e943fb7796b26fb2c86",
+      "bytes": 151821
+    },
+    "artifacts/wasm/world-storage-head.wasm": {
+      "sha256": "87b3164c2c524ca3cfe008d7021bb8c2aaf87a133738cce87c04e4d73ef5b79c",
+      "bytes": 151761
+    },
+    "artifacts/wasm/world-storage-epoch.wasm": {
+      "sha256": "f8edf77486a4c41ff6b842481b581f5b33d9ee5e389aed67de711b5783bb1238",
+      "bytes": 157368
+    },
+    "artifacts/wasm/world-storage-terrain.wasm": {
+      "sha256": "4c53f6390e6d3bb3de83615b933ff46f15ef88ba0f33a916427745795e3fd0f2",
+      "bytes": 177937
+    },
+    "artifacts/wasm/world-storage-entities.wasm": {
+      "sha256": "c5c4d6a19d642ac45ec6860fcbd9298a3571e31bb1dc706eb00ed78c44ebe87b",
+      "bytes": 178161
+    },
+    "artifacts/wasm/world-storage-manifest.wasm": {
+      "sha256": "69f96b6b01adb2124ee3517b3389209c22e67fa263f413b50236ed6065287e58",
+      "bytes": 153725
+    },
     "artifacts/genesis/genesis.json": {
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
       "bytes": 2
@@ -116,20 +140,20 @@
   },
   "locks": {
     "Cargo.lock": {
-      "sha256": "1445157d271af15d96e804bd146359ecd094a3f590c9be3f87c113e3b335c37a",
-      "bytes": 35059
+      "sha256": "c192e58dfa2fef1b090c86021db317360baf9c31f8515ac328641980dcd2d72c",
+      "bytes": 35747
     },
     "pnpm-lock.yaml": {
-      "sha256": "998249f96d0f2e668b5547226731230b412223252b163802512ff253e9c39737",
-      "bytes": 193719
+      "sha256": "937ac92e3e05acbbab9915f28b9f137476a246f02359bd9df870c06b05257b3c",
+      "bytes": 193920
     },
     "package.json": {
-      "sha256": "ef4f576d707b35443cb1710eb0899e7391c7e4810a5bf2f1a2a59f324eda4839",
-      "bytes": 2260
+      "sha256": "5c42d04e3f49cb13a212b6efb64f6422678d8839333aada6525c1d12dba7a09d",
+      "bytes": 2547
     },
     "Cargo.toml": {
-      "sha256": "41b956f7d28a70ed5b183dd22cef585f9e8e48d615f727ba5958a1f79ebcaddd",
-      "bytes": 128
+      "sha256": "8c434b14262b583e7c9cee899e72e42cf0aff64d7ee482cbbb9d6fafb7c591c7",
+      "bytes": 140
     }
   },
   "v1Baseline": {
@@ -144,7 +168,7 @@
   },
   "dependencies": {
     "npmLockPackages": 15,
-    "cargoLockPackages": 150,
+    "cargoLockPackages": 155,
     "noticesCratesListed": 128,
     "cargoPackagesMissingNotice": [
       "android_system_properties-0.1.7",

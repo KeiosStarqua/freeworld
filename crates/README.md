@@ -1,18 +1,16 @@
-# crates/ — reusable Rust core (planned boundaries)
+# crates/ — reusable Rust core
 
-Existing Rust code lives in `contracts/world/` as one crate (`freeworld`)
-because the browser WASM and Freenet contract share the same v1 projection and
-its preserved WASM bytes are the live contract identity. Do not split it until
-a permitted Rust/WASM build and `fdev` contract-identity check can verify the
+Legacy v1 Rust code stays in `contracts/world/` as one crate (`freeworld`)
+to preserve its shipped WASM/contract identity. Do not split it until a
+permitted Rust/WASM build and `fdev` contract-identity check can verify the
 split (see `docs/architecture/monorepo.md`).
 
-Planned crate boundaries for future world-generation/storage work:
+Implemented World Storage Protocol v1 crates:
 
-- `world-types` — shared value types and canonical encodings.
-- `world-protocol` — versioned schemas, codec and validation.
-- `worldgen` — deterministic procedural terrain/climate/biome/hydrology/settlement generation.
-- `world-spatial` — coordinates, regions, chunks, bounds.
-- `world-state` / `world-crdt` — persistent state, merges and summaries.
-- `world-simulation`, `game-rules`, `world-identity`, `world-archive`, `world-wasm`.
+- `world-types` — constants, bounds, domain-separated BLAKE3 hashing and `world_id`.
+- `world-spatial` — floor division/modulo, chunk/region addressing and halo indices.
+- `world-protocol` — canonical params/records/epoch, signatures, mergeable shards, summaries/deltas.
+- `worldgen` — `fw-geography-1` deterministic terrain/climate/biome/hydrology/settlement/vegetation generator (native + WASM JSON ABI).
 
-Create a crate only when real code needs that boundary; no empty crates.
+Planned later crates (create only when real code needs the boundary): `world-state`/`world-crdt`
+extensions, `world-simulation`, `game-rules`, `world-identity`, `world-archive`, `world-wasm`.

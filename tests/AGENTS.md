@@ -23,6 +23,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
 - `architecture/` — monorepo dependency-boundary checks (`architecture/AGENTS.md`): legacy graph checks plus dependency-cruiser rules.
 - `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract (`e2e/AGENTS.md`).
+- `world-storage/` — World Storage v1 codec parity with Rust vectors, generator WASM golden/halo/negative tests, streamed renderer mesh builders and cache/streamer/shard-sync tests (`world-storage/AGENTS.md`).
 - `identity/` — vault crypto unit tests (`vault.test.ts`), live isolated-node vault contract integration (`vault-node.ts`, driven by `scripts/freenet/test-vault-node.sh`) and Freenet website E2E (`vault-website.ts`, driven by `scripts/freenet/test-vault-website.sh`).
 
 ## Local Contracts
@@ -45,6 +46,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `npm run test:node` — local node integration suite (requires node; not run in P16).
 - Full Node suite: `node --test $(find tests -name '*.test.mjs' | sort)` — 190 pass / 0 fail baseline on Node v22.23.4 (P15 remediation; P16 rerun evidence in `verification/evidence/P16/all-node-tests.txt`).
 - `node --test tests/fixtures/reed-landing.test.ts` — P01 fixtures, FW-002 and FW-003 negative control.
+- `node --test tests/world-storage/*.test.ts` — World Storage v1 tests (8 pass).
 - `node --test tests/regression/*.test.mjs` — P15 remediation regressions/controls (all pass; 15 tests).
 - `node --test tests/lab/model.test.ts` — P14 offline model suite.
 - `node --test tests/architecture/*.test.mjs` — monorepo boundary graph and dependency-cruiser error-severity checks.
@@ -72,4 +74,5 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `lab/AGENTS.md` — P14 offline model tests.
 - `regression/AGENTS.md` — P15 security review regressions and controls.
 - `architecture/AGENTS.md` — monorepo dependency-boundary checks and dependency-cruiser rules.
+- `world-storage/AGENTS.md` — World Storage v1 codec/generator/renderer/streamer tests.
 - `e2e/AGENTS.md` — Playwright browser e2e baseline, selector/testid contract and harness.

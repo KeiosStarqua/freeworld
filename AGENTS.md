@@ -146,15 +146,19 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 - `contracts/world-chat/AGENTS.md` — separate World-channel Rust/WASM contract (bounded signed public room); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/keys/worldchat.id`.
 - `contracts/identity-vault/AGENTS.md` — per-vault-key encrypted traveler identity contract (`artifacts/wasm/identity-vault.wasm`); `contracts/identity-vault-delegate/AGENTS.md` — node secret-store vault-token delegate (`artifacts/wasm/identity-vault-delegate.wasm`).
 - `contracts/world/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
-- `packages/` — reusable JS packages (freenet-client, world-client, renderer-three, motion, identity, chat-client, safety, encounters, ui, wasm-bindings); each has its own AGENTS.md.
-- `protocols/README.md` — normative protocol specifications (world/v2, world-storage/v1).
+- `contracts/world-storage/AGENTS.md` — five Freenet contract ABIs for World Storage Protocol v1: Head, Epoch, ChunkTerrain, ChunkEntities, SaveManifest.
+- `packages/world-storage/AGENTS.md` — World Storage v1 TS client: canonical codec, generator WASM adapter, IndexedDB cache, streamer and shard sync.
+- `packages/` — reusable JS packages (protocol-types, freenet-client, world-client, renderer-three, motion, identity, chat-client, safety, encounters, ui, game-runtime, wasm-bindings, world-storage); each has its own AGENTS.md.
+- `protocols/README.md` — normative protocol specifications (world/v2, world-storage/v1 + binary codec freeze).
 - `docs/architecture/monorepo.md` — monorepo layout, dependency rules and contract compatibility report.
+- `docs/architecture/world-storage.md` — World Storage Protocol v1 implementation architecture, status and commands.
 - `apps/web/AGENTS.md` — Browser client: UI, Three.js scene, local store, passport identity, and network layer; bundles into `artifacts/web/` and `artifacts/web/FreeWorld.html`.
 - `scripts/AGENTS.md` — Build, compile, host, publish, and local-node tooling.
 - `tests/AGENTS.md` — Rule tests, node integration script, and browser checks.
 - `artifacts/AGENTS.md` — Compiled WASM artifacts, atlas domain, public contract IDs, genesis states, built web bundle and release manifest (generated outputs).
 - `verification/README.md` — acceptance, results, evidence and reports archive.
-- `crates/README.md`, `assets/README.md` — planned reusable Rust crates and future runtime assets (no placeholder code).
+- `crates/AGENTS.md` — implemented reusable Rust crates (`world-types`, `world-spatial`, `world-protocol`, `worldgen`) for World Storage Protocol v1.
+- `assets/README.md` — future runtime assets (currently procedural only).
 - `examples/AGENTS.md` — Shipped starter map data.
 - `docs/AGENTS.md` — Release boundaries: decision records, module ownership, dependency ledger and build manifest plan.
 - `verification/reports/AGENTS.md` — Task handoff reports (`Pxx.md`/`Pxx.json`) with claim statuses, evidence and rollback.

@@ -449,6 +449,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "freeworld-world-protocol"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "ed25519-dalek",
+ "freeworld-world-types",
+ "hex",
+ "serde_json",
+]
+
+[[package]]
+name = "freeworld-world-spatial"
+version = "0.1.0"
+dependencies = [
+ "freeworld-world-types",
+]
+
+[[package]]
+name = "freeworld-world-storage"
+version = "0.1.0"
+dependencies = [
+ "freenet-stdlib",
+ "freeworld-world-protocol",
+]
+
+[[package]]
+name = "freeworld-world-types"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "hex",
+ "serde",
+]
+
+[[package]]
 name = "freeworld-worldchat"
 version = "0.1.0"
 dependencies = [
@@ -458,6 +493,18 @@ dependencies = [
  "serde",
  "serde_json",
  "sha2",
+]
+
+[[package]]
+name = "freeworld-worldgen"
+version = "0.1.0"
+dependencies = [
+ "blake3",
+ "freeworld-world-spatial",
+ "freeworld-world-types",
+ "hex",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

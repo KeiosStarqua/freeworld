@@ -1,5 +1,5 @@
 # FreeWorld — World Storage & Procedural Generation Protocol v1
-**Status:** Proposed design, not implemented or tested.  
+**Status:** Proposed design (2026-12-29); MVP core implemented and unit-tested per `docs/architecture/world-storage.md`, not yet wired into the web UI or exercised on a live multi-node Freenet run.  
 **Goal:** Player-created, persistent, continuously explorable 3D worlds on Freenet with no central game server required for basic terrain reconstruction and editing.
 
 ## 1. Scope and existing baseline
