@@ -69,6 +69,10 @@ export function gameParams(worldId: Uint8Array, epoch: number, owner: Uint8Array
 // Flip to true to re-enable private per-identity worlds instead of the shared default world.
 export const IDENTITY_WORLDS_ENABLED = false
 
+// Pinned default seed: origin (0, 0) is a grassy forest with nearby trees so new
+// travelers spawn on land instead of open ocean. Keep worldId/owner/nonce fixed.
+const DEFAULT_SEED_HEX = 'd56b7daf01ec5e1b588878362a2cc47c'
+
 // Frozen shared-world constants: changing these domains forks the shared world once published.
 export function defaultWorld(): {
   worldId: Uint8Array
@@ -78,7 +82,7 @@ export function defaultWorld(): {
 } {
   const owner = hashDomain('freeworld/world-storage/1/default-owner', [])
   const nonce = hashDomain('freeworld/world-storage/1/default-nonce', [])
-  const seed = hashDomain('freeworld/world-storage/1/default-seed', []).slice(0, 16)
+  const seed = fromHex(DEFAULT_SEED_HEX)
   return { worldId: worldId(owner, nonce), epoch: 1, seed, owner }
 }
 

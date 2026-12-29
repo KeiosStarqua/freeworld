@@ -98,7 +98,7 @@ test('defaultWorld is a deterministic fixed-shape shared world', () => {
   assert.deepEqual(a.owner, ids.hashDomain('freeworld/world-storage/1/default-owner', []))
   assert.deepEqual(
     a.seed,
-    ids.hashDomain('freeworld/world-storage/1/default-seed', []).slice(0, 16),
+    codec.fromHex('d56b7daf01ec5e1b588878362a2cc47c'),
   )
   // Fresh arrays on every call so callers cannot mutate the shared constants.
   assert.notEqual(a.worldId, b.worldId)

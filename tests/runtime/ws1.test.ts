@@ -128,6 +128,13 @@ test('default ws1 session uses shared default world and stream renderer', async 
     assert.equal(chunk.halo, 33)
     assert.equal(chunk.heights.length, 1089)
     assert.equal(chunk.heights.length, 33 * 33)
+    // Shared spawn tile (0, 0) must be dry land with trees nearby.
+    assert.ok((chunk.heights[0] ?? 0) > 0, 'origin spawn tile is land')
+    assert.notEqual(chunk.materials[0], 0, 'origin spawn tile is not water')
+    assert.ok(
+      chunk.entities.some((e) => e.template === 5 || e.template === 6),
+      'trees exist in the origin chunk',
+    )
   } finally {
     runtime.dispose()
   }
