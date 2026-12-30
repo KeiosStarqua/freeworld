@@ -150,7 +150,28 @@ Pure functions `(state: RuntimeState) => value`:
 - `selectTr(state)` → bound translator, `selectErrorText(state, error)`
 - constants: `RESOURCES`, `ITEM_DESCRIPTIONS`, `CATEGORIES`, `reasonCodesFor`
 
-### Commands (`runtime.commands`)
+### Authoritative gameplay-wire extensions
+
+`runtime.ts` adds typed action wrappers for the gameplay-wire JSON in
+`gameplay-wire.md`: inventory/equipment (`moveStack`, `splitStack`, `mergeStack`,
+`equip`, `unequip`, `useItem`, `repair`, `salvage`, `dropItem`, `pickupItem`,
+`chestStore`, `chestTake`), authoritative encounters (`startWorldEncounter`,
+`joinEncounter`, `beginEncounter`, `encounterChoice`, `resolveEncounterAction`,
+`retreatEncounter`, `peacefulEncounter`, `settleEncounter`, `claimEncounter`,
+`missingEncounter`, `respawnEncounter`; local preview commands stay panel-only),
+villages/projects (`foundVillage` … `completeVillageProject`), parties
+(`createParty`/`inviteParty`/`acceptParty`/`kickParty`/`leaveParty`), markets
+(`depositMarket`/`withdrawMarket`/`createMarketOrder`/`fillMarketOrder`/
+`cancelMarketOrder`/`expireMarketOrder`) and signed handoffs (`openHandoff`,
+`depositHandoff`, `withdrawHandoff`, `proposeHandoff`, `acceptHandoff`,
+`cancelHandoff`). Spatial commands reuse renderer-target reach validation.
+`runtime.sitesNear(x,z,r)` / `runtime.wildlifeInChunk(cx,cz)` wrap the canonical
+engine ABI queries. Selectors add `selectInventory(...).inventory`
+(`selectInventoryModel`), `selectTargetTile`, `selectWorldEncounters`
+(`selectEncounters(...).world`), `selectVillages`, `selectParties`,
+`selectMarkets` and `selectHandoffs`; legacy views remain null/absent-safe.
+
+## Commands (`runtime.commands`)
 
 Every gameplay command routes through `createActionAdapter` and `store.act`,
 which validates locally against the WASM engine, signs, writes the outbox and
