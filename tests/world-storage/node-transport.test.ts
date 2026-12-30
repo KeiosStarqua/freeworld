@@ -17,6 +17,7 @@ import {
   type PersistentSocketHandlers,
   type Params,
 } from '../../packages/world-storage/src/index.ts'
+import { isRemoteOperationError } from '../../packages/world-storage/src/node.ts'
 
 const world = {
   worldId: new Uint8Array(32).fill(0x2a),
@@ -154,6 +155,48 @@ test('persistent transport timeouts drop the socket, reconnect boundedly, and cl
   assert.equal(attempts, 4)
   await node.close()
   await assert.rejects(() => node.get(wasm, params), /closed/)
+})
+
+test('persistent transport keeps its socket after remote operation errors', async () => {
+  let opens = 0
+  const node = new WorldStorageNode({
+    url: 'ws://node.test/v1/contract/command',
+    persistent: true,
+    timeoutMs: 100,
+    openPersistentSocket: async (_url, handlers) => {
+      opens++
+      return fakeSocket(handlers, {
+        get: async () => ({ state: [7] }),
+        subscribe: async () => {
+          throw Error(
+            'client error: error while executing operation in the network: Node error: Cannot subscribe: contract WASM/parameters not cached locally',
+          )
+        },
+      })
+    },
+  })
+  try {
+    const wasm = new Uint8Array([8, 9])
+    const params = encodeParams({ kind: 6, worldId: world.worldId, epoch: 1, owner: new Uint8Array(32).fill(6) })
+    await assert.rejects(() => node.subscribe(wasm, params, () => {}), /Cannot subscribe/)
+    assert.equal(opens, 1)
+    assert.deepEqual(Array.from((await node.get(wasm, params))!), [7])
+    assert.equal(opens, 1)
+  } finally {
+    await node.close()
+  }
+})
+
+test('persistent transport ignores remote operation errors as disconnects', () => {
+  assert.equal(
+    isRemoteOperationError({
+      cause:
+        'client error: error while executing operation in the network: Node error: Cannot subscribe: contract WASM/parameters not cached locally',
+    }),
+    true,
+  )
+  assert.equal(isRemoteOperationError(Error('Connection closed: 1005')), false)
+  assert.equal(isRemoteOperationError(Error('Freenet disconnected: offline')), false)
 })
 
 test('persistent transport reconnects after disconnect and dispatches subscribed notifications', async () => {

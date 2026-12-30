@@ -87,11 +87,21 @@ interface QueuedRequest {
 }
 
 const NOT_FOUND = /not found|missing contract/i
+const REMOTE_OPERATION_ERROR = /Node error:|operation in the network/i
 const TRANSPORT_ERROR = /timeout|timed out|closed|disconnect|offline|network|connection|websocket|ECONN|ENOTFOUND|EPIPE/i
 
+function errorMessage(error: unknown): string {
+  if (error instanceof Error) return error.message
+  return String((error as { cause?: unknown } | null)?.cause ?? error ?? '')
+}
+
+export function isRemoteOperationError(error: unknown): boolean {
+  return REMOTE_OPERATION_ERROR.test(errorMessage(error))
+}
+
 function isTransportError(error: unknown): boolean {
-  const message = error instanceof Error ? error.message : String(error ?? '')
-  return TRANSPORT_ERROR.test(message)
+  if (isRemoteOperationError(error)) return false
+  return TRANSPORT_ERROR.test(errorMessage(error))
 }
 
 function delayMs(ms: number): Promise<void> {
@@ -142,9 +152,9 @@ export async function openPersistentNodeSocket(
         else if (!closedByUs) handlers.onDisconnect(err)
       },
       onErr: (error: unknown) => {
-        const err = Error(String((error as { cause?: unknown } | null)?.cause ?? error))
+        const err = Error(errorMessage(error))
         if (!opened) fail(err)
-        else if (!closedByUs) handlers.onDisconnect(err)
+        else if (!closedByUs && !isRemoteOperationError(error)) handlers.onDisconnect(err)
       },
       onContractPut() {},
       onContractGet() {},
