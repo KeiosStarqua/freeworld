@@ -3443,5 +3443,14 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     wildlifeInChunk,
   }
   void chime
+  const localHost = ports.location?.host || ''
+  if (
+    FW_TEST ||
+    localHost.startsWith('127.0.0.1') ||
+    localHost.startsWith('localhost')
+  ) {
+    const g = globalThis as unknown as Record<string, unknown>
+    g.__fwRuntime = runtime
+  }
   return runtime
 }

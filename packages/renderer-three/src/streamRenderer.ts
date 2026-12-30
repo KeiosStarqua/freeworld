@@ -864,7 +864,9 @@ export function createStreamRenderer(
     for(const [key,sample] of Object.entries(visitors)){
       if(out.length>=2048)break
       const [stamp,id,a,b,yaw]=sample
-      const when=Number(stamp)
+      // Presence book stamps are "seq:idPrefix" (or a bare numeric stamp).
+      const rawWhen=typeof stamp==='string'?stamp.split(':')[0]:stamp
+      const when=Number(rawWhen)
       if(key===pk||realmId!==id||key.length>128||![when,a,b,yaw].every(Number.isFinite)||Math.abs(a)>104_857_500||Math.abs(b)>104_857_500||Math.abs(yaw)>360)continue
       let seen=peerSeen.get(key)
       if(!seen||seen.when<when){

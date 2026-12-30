@@ -113,9 +113,45 @@ try {
   // Each browser sees the other traveler via presence.
   await a.frame.locator('[data-testid=menu-map]').click()
   await b.frame.locator('[data-testid=menu-map]').click()
+  let presenceVerified = false
   await until(async () => {
     const textA = await a.frame.locator('[data-testid=side-panel-body]').innerText()
-    return /Travelers here/i.test(textA) && /Walk/.test(textA) ? true : null
+    if (!/Travelers here/i.test(textA) || !/Walk/.test(textA)) return null
+    if (!presenceVerified) {
+      for (const frame of a.page.frames()) {
+        const info = await frame
+          .evaluate(() => {
+            const rt = (globalThis as any).__fwRuntime
+            if (!rt) return null
+            const s = rt.session
+            const st = rt.store?.getState?.()
+            const visitors = st?.view?.visitors || {}
+            const others = Object.keys(visitors).filter((pk) => pk !== s?.pk)
+            return {
+              others,
+              regional: s?.regionalPresence
+                ? {
+                    published: s.regionalPresence.stats?.published ?? 0,
+                    accepted: s.regionalPresence.stats?.accepted ?? 0,
+                    active: [...(s.regionalPresence.activeSubs?.keys?.() || [])],
+                    transportStats: s.regionalPresence.transport?.stats ?? null,
+                  }
+                : null,
+            }
+          })
+          .catch(() => null)
+        if (info) {
+          assert.ok(info.others.length >= 1, 'presence book has the other traveler')
+          assert.ok(info.regional, 'regional presence manager active')
+          assert.ok((info.regional?.published ?? 0) > 0, 'presence published through region contract')
+          assert.ok((info.regional?.transportStats?.published ?? 0) > 0, 'real presence contract transport used')
+          assert.ok((info.regional?.active?.length ?? 0) >= 1, 'region subscription active')
+          presenceVerified = true
+          break
+        }
+      }
+    }
+    return presenceVerified ? true : null
   }, 'player A map traveler row', 30000)
   await until(async () => {
     const rows = await b.frame.locator('[data-testid=side-panel-body] [data-peer]').count()
