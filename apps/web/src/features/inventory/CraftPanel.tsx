@@ -55,6 +55,8 @@ export function CraftPanel() {
           `${selectPlainItem(state, item)} ${selectors.selectHave(state, item)}/${need}`,
       )
       .join(' · ')
+  const canCraft = (cost: readonly (readonly [string, number])[]) =>
+    cost.every(([item, need]) => selectors.selectHave(state, item) >= need)
   return (
     <>
       <h2>Field recipes</h2>
@@ -76,7 +78,11 @@ export function CraftPanel() {
             </>
           }
         >
-          <button type="button" onClick={() => run(() => runtime.commands.craft(recipe))}>
+          <button
+            type="button"
+            disabled={!canCraft(cost)}
+            onClick={() => run(() => runtime.commands.craft(recipe))}
+          >
             Craft
           </button>
         </Row>
@@ -103,7 +109,11 @@ export function CraftPanel() {
             </>
           }
         >
-          <button type="button" onClick={() => run(() => runtime.commands.craft(design))}>
+          <button
+            type="button"
+            disabled={!canCraft([[data.material, data.amount]])}
+            onClick={() => run(() => runtime.commands.craft(design))}
+          >
             Craft
           </button>
         </Row>

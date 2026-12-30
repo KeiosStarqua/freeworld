@@ -99,20 +99,23 @@ Required `data-testid` values (React rewrite):
 
 - Boot/shell: `boot`, `game-canvas` (WebGL canvas), `hud`, `game-menu-bar`, `side-panel`,
   `side-panel-heading`, `side-panel-body`, `side-panel-close`.
-- Start/onboarding: `start-chooser`, `start-solo`, `start-shared`, `start-restore`, `start-reed`,
-  `welcome-form`, `welcome-name`, `welcome-submit`, `welcome-skip`.
+- Start/onboarding: `start-chooser` (optional setup sheet), `start-close`, `start-solo`,
+  `start-shared`, `start-restore`, `start-reed`; `goal-card` (HUD next-step card). The blocking
+  first-run name form was removed: the game enters with a generated `Scout <id>` name editable
+  from Profile → Traveler.
 - Game controls: `profile-button`, `map-button`, `menu-pack`, `menu-map`, `map-coords`,
   `bearing`, `realm`, `mode`, `toast`.
 - Panels: `display-name`, `traveler-save`, `traveler-passphrase`, `map-canvas`.
 - Chat: `chat-toggle`, `chat-room`, `chat-panel`, `chat-tabs`, `chat-tab-world`,
   `chat-tab-device`, `chat-log`, `chat-status`.
 
-Semantics the specs rely on: start chooser shown on local/solo loads; solo WebGL canvas + HUD
-mount; WASD/arrow movement updates HUD coordinates; Pack/Map/Profile panels open from the menu
-or profile button; Profile exposes the "Save or restore traveler" button which opens Traveler
-with "Save traveler" + passphrase input; solo chat shows the "This device" tab; solo local-node
-notice (`Play multiplayer: host a local node with bash scripts/freenet/play-freenet.sh…`) is visible and
-click-dismissable; solo state is in-memory only (no IndexedDB).
+Semantics the specs rely on: the game auto-enters the world on load (no blocking start chooser
+or name form); WebGL canvas + HUD mount with a generated `Scout <id>` name; WASD/arrow movement
+updates HUD coordinates; the optional setup sheet opens from Profile ("Choose how to play") and
+closes back to the game; Pack/Map/Profile panels open from the menu or profile button; Profile
+exposes the "Save or restore traveler" button which opens Traveler with "Save traveler" +
+passphrase input; solo chat shows the "This device" tab; solo play shows no multiplayer nag
+toast (the local-node hint is in Worlds); solo state is in-memory only (no IndexedDB).
 Labels come from `packages/ui/src/strings.ts` — keep them stable or update `TEXT` in
 `tests/e2e/selectors.ts`. The static server maps only `/`, so specs never use query strings.
 
@@ -155,11 +158,11 @@ Wave 2 R0 shell landed in `apps/web/src/{app,shared,widgets,screens,routes,main.
   `minimap` (`map-button` + `map-coords`), `side-panel` (`data-testid` side-panel/heading/body/
   close; maps `activePanel` to Traveler/Profile/Pack/Craft/Build/Village/Market/Map/Worlds/
   Workshop/Journal/Guide feature components), `toast` (`data-testid="toast"`, hold notices stay
-  click-dismissable, timed notices clear after 3.4 s), `start-chooser` (`start-chooser`,
-  `start-solo`, `start-shared`, `start-restore`, `start-reed`, locale select, plus welcome form
-  `welcome-form`/`welcome-name`/`welcome-submit`/`welcome-skip` when the default Scout name is
-  still active), `network-status` (shared/pending/failures sync summary, reconcile and presence
-  toggle), `corrections` (journal/retry/dismiss banner), `key-capture` (global keydown wiring
+  click-dismissable, timed notices clear after 3.4 s), `start-chooser` (optional setup sheet
+  opened from Profile: `start-chooser`, `start-close`, `start-solo`, `start-shared`,
+  `start-restore`, collapsible details, `start-reed`, legacy option, locale select),
+  `network-status` (compact save pill for shared/pending/failures; click expands sync summary and
+  reconcile/presence controls), `corrections` (bottom-center journal/retry/dismiss card), `key-capture` (global keydown wiring
   `commands.handleKeyDown` incl. editable/canvas detection and focus-chat handoff).
 - `GameScreen` composes the canvas, HUD (with menu bar/hotbar/toast/corrections/network-status/
   chat dock+toggle inside `#hud`), side panel, start chooser and keyboard capture; chat lives in

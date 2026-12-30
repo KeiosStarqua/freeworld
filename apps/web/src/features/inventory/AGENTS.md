@@ -9,7 +9,7 @@ Pack and Craft side-panel features ported from the legacy `view.js` `Pack`/`Craf
 - `index.ts` — public surface: `PackPanel`, `CraftPanel` (both take no props).
 - `PackPanel.tsx` — legacy Pack tab: `SurvivalStatus` (from `../character/index.ts`), inventory counts (predicted/confirmed) with item descriptions/durability and Eat buttons for berries/bread/stew (`commands.eat`), `EquipmentList`, parked items, tools, movement/action cost, available action, session phase, sync section, own traveler row, nearby travelers (via `../social/index.ts` `PeerSafetyRow`).
 - `EquipmentList.tsx` — equipped/carried unique items with durability bars (`selectEquipment`) and item descriptions; renders nothing when the projection is absent; exports `DurabilityBar` reused by PackPanel bag rows.
-- `CraftPanel.tsx` — legacy Craft tab: field recipes from `store.book.craft`, community designs from `view.game.designs`.
+- `CraftPanel.tsx` — legacy Craft tab: field recipes from `store.book.craft`, community designs from `view.game.designs`; Craft buttons are disabled until projected counts cover the recipe cost so no dead-end rejected action is submitted.
 - `ConsentBlock.tsx`, `SyncSection.tsx` — internal parity components for legacy `consentBlock` / `syncSection` (not exported from `index.ts`).
 - `DESIGN_STYLES` in `CraftPanel.tsx` mirrors `packages/renderer-three/src/art.ts` style names because features may not import `renderer-three`; move it to a runtime label export if design styles change.
 
@@ -25,7 +25,7 @@ Pack and Craft side-panel features ported from the legacy `view.js` `Pack`/`Craf
 ## Work Guidance
 
 - Keep `Row`/`Buttons` markup aligned with `world.css`; use Phosphor icons if adding icons.
-- Craft submits through `commands.craft(recipe)` (same action as legacy `doAction({ Craft })`); never validate materials in React.
+- Craft submits through `commands.craft(recipe)` (same action as legacy `doAction({ Craft })`); Rust owns the rules — the disabled state only mirrors the projected `have/need` counts already shown in the row and never fakes success.
 - No `dangerouslySetInnerHTML`; React escapes item/design/player text.
 
 ## Verification

@@ -1810,12 +1810,6 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     }
     updateView(nextStore.state.view)
     set({ ...syncSessionPatch(), ...syncAdapterPatch() })
-    if (!nextStore.shared && !reed) {
-      notice(
-        'Play multiplayer: host a local node with bash scripts/freenet/play-freenet.sh, then open the URL it prints in two browser profiles.',
-        true,
-      )
-    }
   }
 
   async function chooseStart(
@@ -1916,12 +1910,9 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       renderer?.start()
     } catch {}
     set({ ...syncAdapterPatch(), ...syncSessionPatch() })
-    if (!initialReed && !currentSession?.shared) openStart()
-    else if (!initialReed) closeStart()
-    else {
-      closeStart()
-      notice(tr('journey.reedLoaded'))
-    }
+    // Auto-config: start straight into the world. Setup stays available from Profile.
+    closeStart()
+    if (initialReed) notice(tr('journey.reedLoaded'))
     const intervalFn = setIntervalFn
     heartbeatTimer = intervalFn(() => {
       if (!currentSession || disposed) return

@@ -54,6 +54,11 @@ export function GuidePanel() {
   const me = selectMe(state)
   const goal = state.goal as GoalView | null
   const tr = (key: string, params: Record<string, unknown> = {}) => runtime.tr(key, params)
+  const doneCount = goal?.steps?.filter((step) => step.done).length ?? 0
+  const totalCount = goal?.steps?.length ?? 3
+  const woodTried =
+    Number((goal as (GoalView & { stats?: { woodGathered?: number } }) | null)?.stats?.woodGathered ?? 0) >
+      0 || (me.bag?.wood ?? 0) > 0
   const jump = (key: string) => (
     <button type="button" className="alt" onClick={() => runtime.commands.openPanel(key)}>
       {key}
@@ -64,38 +69,60 @@ export function GuidePanel() {
       <h2>{tr('goals.title')}</h2>
       {goal ? (
         <>
-          {goal.steps?.map((step) => {
-            const label =
-              step.code === 'gather_wood'
-                ? tr('goals.stepGatherWood')
-                : step.code === 'craft_planks'
-                  ? tr('goals.stepCraftPlanks')
-                  : tr('goals.stepBuildHut')
-            const detail =
-              step.code === 'gather_wood'
-                ? tr('goals.stepNeedsWood', { have: me.bag?.wood || 0, need: 2 })
-                : step.code === 'craft_planks'
-                  ? tr('goals.stepNeedsPlanks', { have: me.bag?.plank || 0, need: 2 })
-                  : tr('goals.stepNeedsStone', { have: me.bag?.stone || 0, need: 2 })
-            return (
-              <Row
-                key={step.code}
-                title={
-                  <>
-                    <StepIcon done={step.done} active={step.active} /> {label}
-                  </>
-                }
-                detail={detail}
-              />
-            )
-          })}
-          {goal.alternative?.kind === 'renewable_starter' ? (
+          <p className="goal-progress">{tr('goals.progress', { done: doneCount, total: totalCount })}</p>
+          <div className="goal-step-list">
+            {goal.steps?.map((step) => {
+              const label =
+                step.code === 'gather_wood'
+                  ? tr('goals.stepGatherWood')
+                  : step.code === 'craft_planks'
+                    ? tr('goals.stepCraftPlanks')
+                    : tr('goals.stepBuildHut')
+              const detail =
+                step.code === 'gather_wood'
+                  ? tr('goals.stepNeedsWood', { have: me.bag?.wood || 0, need: 2 })
+                  : step.code === 'craft_planks'
+                    ? tr('goals.stepNeedsPlanks', { have: me.bag?.plank || 0, need: 2 })
+                    : tr('goals.stepNeedsStone', { have: me.bag?.stone || 0, need: 2 })
+              const panel = step.code === 'craft_planks' ? 'Craft' : step.code === 'build_hut' ? 'Build' : null
+              const cta =
+                panel === 'Craft'
+                  ? tr('goals.openCraft')
+                  : panel === 'Build'
+                    ? tr('goals.openBuild')
+                    : ''
+              return (
+                <div
+                  key={step.code}
+                  className={`goal-step${step.done ? ' is-done' : ''}${step.active ? ' is-active' : ''}`}
+                >
+                  <span className="goal-step-icon" aria-hidden="true">
+                    <StepIcon done={step.done} active={step.active} />
+                  </span>
+                  <div className="goal-step-copy">
+                    <b>{label}</b>
+                    <small>{detail}</small>
+                  </div>
+                  {step.active && panel ? (
+                    <button
+                      type="button"
+                      className="goal-step-cta"
+                      onClick={() => runtime.commands.openPanel(panel)}
+                    >
+                      {cta}
+                    </button>
+                  ) : null}
+                </div>
+              )
+            })}
+          </div>
+          {woodTried && goal.alternative?.kind === 'renewable_starter' ? (
             <p>
               <small>
                 {tr('goals.alternativeRenewable')} ({tr('goals.renewableShort')})
               </small>
             </p>
-          ) : goal.alternative?.kind === 'nearest_resource' ? (
+          ) : woodTried && goal.alternative?.kind === 'nearest_resource' ? (
             <p>
               <small>
                 {tr('goals.alternativeNearest', {

@@ -20,10 +20,7 @@ const browser = await chromium.launch({
 async function open(page) {
   await page.goto(url)
   const frame = page.frameLocator('#app')
-  await frame
-    .locator('[data-testid=hud], [data-testid=welcome-form], [data-testid=start-chooser]')
-    .first()
-    .waitFor({ timeout: 60000 })
+  await frame.locator('[data-testid=hud]').waitFor({ timeout: 60000 })
   return frame
 }
 
@@ -37,30 +34,23 @@ async function connected(frame) {
 async function assertSavedIdentity(frame, page, label) {
   await connected(frame)
   await page.waitForTimeout(6000)
-  const welcome = await frame
-    .locator('[data-testid=welcome-form]')
-    .isVisible()
-    .catch(() => false)
-  assert.equal(welcome, false, label + ': saved identity should not ask for a name again')
+  await frame.locator('[data-testid=profile-button]').click()
+  const name = await frame.locator('[data-testid=display-name]').inputValue()
+  assert.equal(name, 'Keios', label + ': saved identity keeps the traveler name')
+  await frame.locator('[data-testid=side-panel-close]').click()
 }
 
 try {
   const page = await browser.newPage({ viewport: { width: 1280, height: 800 } })
   const f = await open(page)
-  const welcome = f.locator('[data-testid=welcome-form]')
-  await welcome.waitFor({ timeout: 60000 })
   await connected(f)
-  await f.locator('[data-testid=welcome-name]').fill('Keios')
-  await f.locator('[data-testid=welcome-submit]').click()
-  await welcome.waitFor({ state: 'hidden', timeout: 30000 })
+  await f.locator('[data-testid=profile-button]').click()
+  await f.locator('[data-testid=display-name]').fill('Keios')
+  await f.locator('[data-testid=side-panel-body]').getByRole('button', { name: 'Save name' }).click()
   await page.waitForFunction(() => /^#vault=k\.[A-Za-z0-9_-]{43}$/.test(location.hash), null, {
     timeout: 30000,
   })
   const hash = await page.evaluate(() => location.hash)
-  await f
-    .locator('[data-testid=network-status]')
-    .filter({ hasText: 'confirmed' })
-    .waitFor({ timeout: 60000 })
   console.log('OK: first visit creates the encrypted vault and announces #vault=k.<token>')
 
   await page.reload()

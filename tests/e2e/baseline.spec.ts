@@ -21,21 +21,16 @@ async function openApp(page: Page): Promise<void> {
   await expect(page.locator(selectors.boot)).toBeHidden({ timeout: 45_000 })
 }
 
-async function startSolo(page: Page, { skipWelcome = true } = {}): Promise<void> {
-  await expect(page.locator(selectors.startChooser)).toBeVisible()
-  await page.locator(selectors.startSolo).click()
-  await expect(page.locator(selectors.startChooser)).toBeHidden()
-  if (skipWelcome && (await page.locator(selectors.welcomeForm).isVisible())) {
-    await page.locator(selectors.welcomeSkip).click()
-    await expect(page.locator(selectors.welcomeForm)).toBeHidden()
-  }
+async function startSolo(page: Page): Promise<void> {
+  // The game auto-configures and enters the world directly; no blocking setup or name form.
   await expect(page.locator(selectors.hud)).toBeVisible()
+  await expect(page.locator(selectors.startChooser)).toBeHidden()
 }
 
 test('vault capability fragment does not break app routing', async ({ page }) => {
   const errors = collectErrors(page)
   await page.goto('/#vault=k.D6FZD5WMn_Y71yRT-s82EJbJi9FAClBMDxnwJ3wSv5U')
-  await expect(page.locator(selectors.startChooser)).toBeVisible({ timeout: 45_000 })
+  await expect(page.locator(selectors.hud)).toBeVisible({ timeout: 45_000 })
   await expect(page.getByText('Not Found')).toHaveCount(0)
   expect(errors).toEqual([])
 })
@@ -43,18 +38,16 @@ test('vault capability fragment does not break app routing', async ({ page }) =>
 test('page loads without console errors', async ({ page }) => {
   const errors = collectErrors(page)
   await openApp(page)
-  await expect(page.locator(selectors.startChooser)).toBeVisible()
+  await expect(page.locator(selectors.hud)).toBeVisible()
   await expect(page.locator(selectors.gameCanvas)).toBeVisible()
   expect(errors).toEqual([])
 })
 
-test('solo shows the start chooser and starting solo mounts the WebGL canvas and HUD', async ({
-  page,
-}) => {
+test('auto-config enters the world directly with the WebGL canvas and HUD', async ({ page }) => {
   const errors = collectErrors(page)
   await openApp(page)
-  await expect(page.locator(selectors.startChooser)).toBeVisible()
-  await expect(page.locator(selectors.startSolo)).toBeVisible()
+  await expect(page.locator(selectors.startChooser)).toBeHidden()
+  await expect(page.locator(selectors.welcomeForm)).toBeHidden()
 
   await startSolo(page)
 
@@ -144,25 +137,26 @@ test('chat shows the This device tab in solo', async ({ page }) => {
   await expect(page.locator(selectors.chatLog)).toBeVisible()
 })
 
-test('solo local-node notice is visible and click-dismissable', async ({ page }) => {
+test('setup sheet stays reachable from Profile and closes without leaving the game', async ({
+  page,
+}) => {
   await openApp(page)
   await startSolo(page)
   const toast = page.locator(selectors.toast)
-  await expect(toast).toBeVisible()
-  await expect(toast).toContainText(TEXT.soloNotice)
-  await expect(toast).toContainText('bash scripts/freenet/play-freenet.sh')
-  await toast.click()
-  await expect(toast).toHaveText('')
+  await expect(toast).not.toContainText(TEXT.soloNotice)
+  await page.locator(selectors.profileButton).click()
+  await page.locator(selectors.panelBody).getByRole('button', { name: 'Choose how to play' }).click()
+  await expect(page.locator(selectors.startChooser)).toBeVisible()
+  await expect(page.locator('[data-testid="start-close"]')).toBeVisible()
+  await page.locator('[data-testid="start-close"]').click()
+  await expect(page.locator(selectors.startChooser)).toBeHidden()
+  await expect(page.locator(selectors.hud)).toBeVisible()
 })
 
 test('solo state stays in memory and never opens IndexedDB', async ({ page }) => {
   const errors = collectErrors(page)
   await openApp(page)
-  await startSolo(page, { skipWelcome: false })
-  await expect(page.locator(selectors.welcomeForm)).toBeVisible()
-  await page.locator(selectors.welcomeName).fill('Scout Tester')
-  await page.locator(selectors.welcomeSubmit).click()
-  await expect(page.locator(selectors.welcomeForm)).toBeHidden()
+  await startSolo(page)
 
   const names = await page.evaluate(async () =>
     typeof indexedDB.databases === 'function'
@@ -173,6 +167,8 @@ test('solo state stays in memory and never opens IndexedDB', async ({ page }) =>
 
   await page.locator(selectors.profileButton).click()
   await expect(page.locator(selectors.panelHeading)).toHaveText(TEXT.panelHeadings.profile)
+  await page.locator(selectors.displayName).fill('Scout Tester')
+  await page.locator(selectors.panelBody).getByRole('button', { name: 'Save name' }).click()
   await expect(page.locator(selectors.displayName)).toHaveValue('Scout Tester')
   expect(errors).toEqual([])
 })

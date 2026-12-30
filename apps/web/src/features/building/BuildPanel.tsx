@@ -30,6 +30,9 @@ export function BuildPanel() {
   const worldName = (id: string) => selectors.selectWorldName(state, id)
   const prices = (cost: readonly (readonly [string, number])[]) =>
     cost.map(([k, n]) => `${plainItem(k)} ${have(k)}/${n}`).join(' · ')
+  const missing = (cost: readonly (readonly [string, number])[]) =>
+    cost.filter(([k, n]) => have(k) < n)
+  const craftBook = (book?.craft || {}) as Record<string, unknown>
   const realmList = Object.entries(game?.realms ?? {})
     .filter(([id, w]) => id !== realm && Boolean(w))
     .map(([id, w]) => [id, `${w?.name ?? ''} · ${id.slice(0, 5)}`] as const)
@@ -138,13 +141,29 @@ export function BuildPanel() {
                     </>
                   }
                   action={
-                    <button
-                      type="button"
-                      title={`Build ${plainItem(k)}`}
-                      onClick={() => runCommand(runtime, () => buildAction(k))}
-                    >
-                      Build
-                    </button>
+                    missing(cost).length ? (
+                      <button
+                        type="button"
+                        className="alt"
+                        onClick={() =>
+                          runtime.commands.openPanel(
+                            missing(cost).some(([item]) => item in craftBook) ? 'Craft' : 'Guide',
+                          )
+                        }
+                      >
+                        {missing(cost).some(([item]) => item in craftBook)
+                          ? runtime.tr('goals.craftFirst')
+                          : runtime.tr('goals.gatherFirst')}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        title={`Build ${plainItem(k)}`}
+                        onClick={() => runCommand(runtime, () => buildAction(k))}
+                      >
+                        Build
+                      </button>
+                    )
                   }
                 />
               </Fragment>

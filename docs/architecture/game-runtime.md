@@ -66,10 +66,10 @@ DOM implementations.
 2. `attachRenderer(container)` — stores the host canvas/container. The renderer
    is created lazily once a session provides `store.engine`.
 3. `await start()` — start the initial session (`?sample=reed` selects the
-   isolated Reed Landing demo), start the renderer, open the start chooser for
-   solo/hosted rules (hosted shared skips it), install the 1800 ms heartbeat and
-   position persistence, set `status: 'ready'`. Throws on boot failure
-   (`status: 'error'`, `error` message).
+   isolated Reed Landing demo), start the renderer, close the start sheet
+   (auto-entry for every mode; `openStart()`/`closeStart()` expose setup from
+   Profile), install the 1800 ms heartbeat and position persistence, set
+   `status: 'ready'`. Throws on boot failure (`status: 'error'`, `error` message).
 4. `dispose()` — close session, clear heartbeat, unsubscribe chat, dispose the
    renderer. Idempotent.
 
@@ -85,7 +85,7 @@ update reactively. Legacy DOM code may also use `ports.onNotice`.
 | `error` | `string \| null` | boot error message |
 | `locale` | `'en' \| 'vi'` | player copy locale |
 | `profileKind` | `'solo' \| 'shared' \| 'reed' \| 'restored' \| string` | active profile kind |
-| `startOpen` | `boolean` | start chooser visible |
+| `startOpen` | `boolean` | optional setup sheet visible (false after auto-entry) |
 | `activePanel` | `string` | open panel tab (`''` when closed) |
 | `sound` | `boolean` | chimes on successful actions |
 | `reducedMotion` | `boolean` | motion preference |

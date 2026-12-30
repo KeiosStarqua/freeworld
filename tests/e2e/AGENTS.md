@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Playwright browser baseline for FreeWorld. The specs run against the built React/Vite `artifacts/web/` bundle (override the directory with `FW_WEB_DIR`). They pin the behaviours the rewrite must keep: no console errors, solo start chooser, WebGL canvas/HUD mount, keyboard movement render loop, Pack/Map/Profile/Traveler panels, solo chat "This device" tab, click-dismissable solo local-node notice, and solo in-memory state with no IndexedDB databases.
+Playwright browser baseline for FreeWorld. The specs run against the built React/Vite `artifacts/web/` bundle (override the directory with `FW_WEB_DIR`). They pin the behaviours the rewrite must keep: no console errors, auto-entry into the world (no blocking start chooser/welcome form), WebGL canvas/HUD mount, keyboard movement render loop, Pack/Map/Profile/Traveler panels, optional setup sheet from Profile, solo chat "This device" tab, no solo multiplayer nag toast, and solo in-memory state with no IndexedDB databases.
 
 ## Ownership
 

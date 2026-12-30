@@ -21,7 +21,7 @@ test('HTML/CSS surface carries P12/P13 accessibility hooks and preserves v1 sele
   assert.ok(html.includes('start-chooser') || html.includes('id="start"'))
   assert.ok(html.includes('correction') || html.includes("'correction'"))
   assert.ok(html.includes("'live'") || html.includes('id="live"'))
-  for (const id of ['hud', 'act', 'bar', 'panel', 'passport', 'welcome', 'big', 'restore', 'passphrase'])
+  for (const id of ['hud', 'act', 'bar', 'panel', 'passport', 'big', 'restore', 'passphrase'])
     assert.ok(html.includes('id="' + id + '"') || main.includes("'" + id + "'") || html.includes("\"" + id + "\""), id)
   assert.match(css, /prefers-reduced-motion:\s*reduce/)
   assert.match(css, /max-width:\s*420px/)

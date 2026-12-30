@@ -106,13 +106,11 @@ test('runtime boots headless solo, exposes store/selectors and disposes cleanly'
     assert.ok(state.view?.game?.realms?.haven)
     assert.ok(state.book?.craft)
     assert.equal(rendererRef.current.calls.start, 1)
-    assert.equal(state.startOpen, true, 'solo start chooser opens first')
+    assert.equal(state.startOpen, false, 'auto-starts straight into the world')
     assert.ok(runtime.selectors.selectHud(state).realmName)
     assert.ok(runtime.selectors.selectWorld(state))
     assert.equal(intervals[0]?.ms, 1800)
-
-    await runtime.commands.chooseStart('solo')
-    assert.equal(runtime.store.getState().startOpen, false)
+    assert.ok(!state.notice?.message?.includes('Play multiplayer'), 'no solo nag toast')
 
     const nameRes = await runtime.commands.setName('Test Traveler')
     assert.equal(nameRes.ok, true)
@@ -165,15 +163,17 @@ test('runtime commands validate reach, safety prefs, locale and notices', async 
     assert.equal(runtime.store.getState().reducedMotion, true)
     assert.equal(storage.getItem('fw-reduced-motion'), 'on')
 
-    assert.equal(runtime.store.getState().startOpen, true)
-    assert.equal(runtime.commands.handleKeyDown({ key: '2', code: 'Digit2' }).handled, false)
-    await runtime.commands.chooseStart('solo')
+    assert.equal(runtime.store.getState().startOpen, false)
     const res = runtime.commands.handleKeyDown({ key: '2', code: 'Digit2' })
     assert.equal(res.handled, true)
     assert.equal(runtime.store.getState().activePanel, 'Craft')
     const esc = runtime.commands.handleKeyDown({ key: 'Escape', code: 'Escape' })
     assert.equal(esc.handled, true)
     assert.equal(runtime.store.getState().activePanel, '')
+    runtime.commands.openStart()
+    assert.equal(runtime.store.getState().startOpen, true)
+    runtime.commands.closeStart()
+    assert.equal(runtime.store.getState().startOpen, false)
   } finally {
     runtime.dispose()
   }

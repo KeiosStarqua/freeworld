@@ -274,7 +274,16 @@ export interface HudModel {
   promptLabel: string
   promptKey: string
   note: string
-  task: { title: string; text: string; complete: boolean } | null
+  task: {
+    title: string
+    text: string
+    complete: boolean
+    step: string
+    done: number
+    total: number
+    panel: string | null
+    cta: string
+  } | null
 }
 
 export function selectHud(state: RuntimeState): HudModel {
@@ -288,24 +297,36 @@ export function selectHud(state: RuntimeState): HudModel {
   let task: HudModel['task'] = null
   const goal = state.goal as GoalModel | null
   if (!state.taskDismissed && goal) {
+    const steps = Array.isArray(goal.steps) ? goal.steps : []
+    const done = steps.filter((s) => s.done).length
+    const total = steps.length || 3
     if (goal.step === 'complete') {
       const next = NEXT_GOALS.find((g) => g.code === state.goalState.nextGoal)
       task = {
         title: tr(state, 'goals.title'),
         text: next ? tr(state, next.titleKey) : tr(state, 'goals.complete'),
         complete: true,
+        step: goal.step,
+        done,
+        total,
+        panel: 'Guide',
+        cta: tr(state, 'goals.chooseNext'),
       }
     } else {
       let text: string
+      const woodTried =
+        Number((goal as { stats?: { woodGathered?: number } }).stats?.woodGathered ?? 0) > 0 ||
+        (state.view?.game.players[state.session.pk]?.bag?.wood ?? 0) > 0
       if (goal.step === 'gather_wood') {
-        if (goal.alternative?.kind === 'nearest_resource')
+        // Fresh spawns show the plain instruction; scarcity hints only after a real attempt.
+        if (woodTried && goal.alternative?.kind === 'nearest_resource')
           text = tr(state, 'goals.alternativeNearest', {
             resource: goal.alternative.resource,
             x: goal.alternative.tile?.x,
             z: goal.alternative.tile?.z,
             distance: goal.alternative.distance,
           })
-        else if (goal.alternative?.kind === 'renewable_starter')
+        else if (woodTried && goal.alternative?.kind === 'renewable_starter')
           text = tr(state, 'goals.alternativeRenewable')
         else text = tr(state, 'goals.stepGatherWood')
       } else if (goal.step === 'craft_planks') {
@@ -313,7 +334,15 @@ export function selectHud(state: RuntimeState): HudModel {
       } else {
         text = tr(state, 'goals.stepBuildHut')
       }
-      task = { title: tr(state, 'goals.title'), text, complete: false }
+      const panel =
+        goal.step === 'craft_planks' ? 'Craft' : goal.step === 'build_hut' ? 'Build' : 'Guide'
+      const cta =
+        panel === 'Craft'
+          ? tr(state, 'goals.openCraft')
+          : panel === 'Build'
+            ? tr(state, 'goals.openBuild')
+            : tr(state, 'goals.openGuide')
+      task = { title: tr(state, 'goals.title'), text, complete: false, step: goal.step, done, total, panel, cta }
     }
   }
   const targetKey = String(info?.target ?? '')

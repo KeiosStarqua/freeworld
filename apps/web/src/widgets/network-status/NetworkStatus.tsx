@@ -12,8 +12,7 @@ function failureLabel(failure: unknown): string {
   return String(failure)
 }
 
-// Compact sync status for shared sessions and pending/failed outbox rows. Solo local-node
-// notice stays in the click-dismissable Toast; sync detail panels live in Profile/Worlds.
+// Compact save-state pill for shared sessions. Click expands presence/reconcile controls.
 export function NetworkStatus() {
   const runtime = useRuntime()
   const sync = useRuntimeStore(selectSync)
@@ -24,43 +23,47 @@ export function NetworkStatus() {
     enabled: boolean
     disclosure: string
   }
+  const state = failures.length ? 'error' : sync.pending > 0 ? 'pending' : 'saved'
   return (
-    <div
-      id="network-status"
-      data-testid="network-status"
-      role="status"
-      className="absolute right-4 bottom-28 z-10 flex max-w-xs flex-wrap items-center gap-2 rounded-xl border border-panel-edge bg-panel/90 px-3 py-2 text-xs text-ink shadow-lg"
-    >
-      {sync.pending > 0 ? (
-        <span>{runtime.tr('sync.unsent', { n: sync.pending })}</span>
-      ) : sync.shared ? (
-        <span>{runtime.tr('sync.synced')}</span>
-      ) : null}
-      {failures.length > 0 ? (
-        <span title={failures.map(failureLabel).join(' · ')}>
-          {runtime.tr('sync.failures')}: {failures.slice(0, 3).map(failureLabel).join(' · ')}
+    <details id="network-status" data-testid="network-status" className="network-pill">
+      <summary aria-label={runtime.tr('sync.title')}>
+        <i className={`network-dot is-${state}`} aria-hidden="true" />
+        <span>
+          {failures.length
+            ? runtime.tr('sync.failures')
+            : sync.pending > 0
+              ? runtime.tr('sync.pending', { n: sync.pending })
+              : runtime.tr('sync.saved')}
         </span>
-      ) : null}
-      {presence.available ? (
-        <button
-          type="button"
-          className="alt"
-          onClick={() => runtime.commands.togglePresence()}
-        >
-          {presence.enabled
-            ? runtime.tr('sync.presenceOptOut')
-            : runtime.tr('sync.presenceOptIn')}
-        </button>
-      ) : null}
-      {sync.shared ? (
-        <button
-          type="button"
-          className="alt"
-          onClick={() => void runtime.commands.reconcile()}
-        >
-          {runtime.tr('sync.reconcile')}
-        </button>
-      ) : null}
-    </div>
+      </summary>
+      <div className="network-pop">
+        <small>
+          {sync.pending > 0
+            ? runtime.tr('sync.unsent', { n: sync.pending })
+            : sync.shared
+              ? runtime.tr('sync.synced')
+              : runtime.tr('sync.none')}
+        </small>
+        {failures.length > 0 ? (
+          <small title={failures.map(failureLabel).join(' · ')}>
+            {runtime.tr('sync.failures')}: {failures.slice(0, 3).map(failureLabel).join(' · ')}
+          </small>
+        ) : null}
+        <div className="network-actions">
+          {presence.available ? (
+            <button type="button" className="alt" onClick={() => runtime.commands.togglePresence()}>
+              {presence.enabled
+                ? runtime.tr('sync.presenceOptOut')
+                : runtime.tr('sync.presenceOptIn')}
+            </button>
+          ) : null}
+          {sync.shared ? (
+            <button type="button" className="alt" onClick={() => void runtime.commands.reconcile()}>
+              {runtime.tr('sync.reconcile')}
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </details>
   )
 }

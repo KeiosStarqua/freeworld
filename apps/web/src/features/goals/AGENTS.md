@@ -7,7 +7,7 @@ Full Guide side-panel feature ported from the legacy `view.js` `Guide` case: sta
 ## Ownership
 
 - `index.ts` — public surface: `GuidePanel` (takes no props).
-- `GuidePanel.tsx` — renders starter steps with Phosphor status icons (`Check`/`CaretRight`/`Circle`, `aria-hidden`), alternative wood hints, `NEXT_GOALS` rows when complete, the durable quest board (`QuestBoard` from `../character/index.ts`, hidden when the engine omits `progress`), zoom/hide-tip/open-panel actions and static help copy.
+- `GuidePanel.tsx` — renders starter steps as a progress checklist with Phosphor status icons (`Check`/`CaretRight`/`Circle`, `aria-hidden`), an active-step CTA opening Craft or Build, alternative wood hints (shown only after the player has gathered wood), `NEXT_GOALS` rows when complete, the durable quest board (`QuestBoard` from `../character/index.ts`, hidden when the engine omits `progress`), zoom/hide-tip/open-panel actions and static help copy.
 
 ## Local Contracts
 
@@ -19,7 +19,7 @@ Full Guide side-panel feature ported from the legacy `view.js` `Guide` case: sta
 ## Work Guidance
 
 - Keep next-goal list driven by `selectors.NEXT_GOALS` from runtime so new goals added in `packages/ui` appear automatically.
-- Keep step codes (`gather_wood`, `craft_planks`, else build) and needs counts (2 wood/planks/stone) in sync with legacy Guide.
+- Keep step codes (`gather_wood`, `craft_planks`, else build) and needs counts (2 wood/planks/stone) sync with legacy Guide. Keep `goals.progress` and CTA keys (`goals.openCraft`/`openBuild`) in sync with the HUD goal card, which reads `selectHud(state).task`.
 
 ## Verification
 

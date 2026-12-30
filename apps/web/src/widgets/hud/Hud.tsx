@@ -1,4 +1,4 @@
-import { CompassRose, Diamond } from '@phosphor-icons/react'
+import { ArrowRight, CompassRose, Diamond } from '@phosphor-icons/react'
 import { selectHud } from '@freeworld/game-runtime'
 import { type ReactNode, useEffect, useState } from 'react'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
@@ -62,14 +62,40 @@ export function Hud({ children }: { children?: ReactNode }) {
         </span>
       </div>
 
-      <div id="task">
-        {hud.task ? (
-          <>
+      {hud.task ? (
+        <button
+          id="task"
+          type="button"
+          data-testid="goal-card"
+          aria-label={`${hud.task.title}: ${hud.task.text}. ${hud.task.cta}`}
+          onClick={() => runtime.commands.openPanel(hud.task?.panel || 'Guide')}
+        >
+          <span className="goal-head">
             <b>{hud.task.title}</b>
-            {hud.task.text}
-          </>
-        ) : null}
-      </div>
+            <span className="goal-count">
+              {runtime.tr('goals.progress', { done: hud.task.done, total: hud.task.total })}
+            </span>
+          </span>
+          <span className="goal-text">{hud.task.text}</span>
+          <span className="goal-foot">
+            <span className="goal-steps" aria-hidden="true">
+              {Array.from({ length: hud.task.total }, (_, i) => (
+                <i
+                  key={i}
+                  className={
+                    i < hud.task!.done ? 'is-done' : i === hud.task!.done ? 'is-active' : undefined
+                  }
+                />
+              ))}
+            </span>
+            {hud.task.panel ? (
+              <span className="goal-cta">
+                {hud.task.cta} <ArrowRight size={13} weight="bold" aria-hidden="true" />
+              </span>
+            ) : null}
+          </span>
+        </button>
+      ) : null}
 
       <button
         id="passport"

@@ -1,3 +1,4 @@
+import { WarningCircle } from '@phosphor-icons/react'
 import { selectCorrections } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 
@@ -15,30 +16,28 @@ export function Corrections() {
   const changes = correction.changes || []
   return (
     <div id="correction" role="alert">
-      <b>{runtime.tr('correction.title')}</b>
-      <div>{correction.message || runtime.tr(correction.messageKey, correction.params || {})}</div>
-      {changes.length ? (
-        <small>
-          {runtime.tr('correction.changes')}:{' '}
-          {changes
-            .map((change) =>
-              runtime.tr('correction.bagDelta', {
-                item: change.item,
-                before: change.before,
-                after: change.after,
-              }),
-            )
-            .join(' · ')}
-        </small>
-      ) : null}
+      <div className="correction-head">
+        <WarningCircle className="correction-icon" size={20} weight="fill" aria-hidden="true" />
+        <div>
+          <b>{runtime.tr('correction.title')}</b>
+          <p>{correction.message || runtime.tr(correction.messageKey, correction.params || {})}</p>
+          {changes.length ? (
+            <small>
+              {runtime.tr('correction.changes')}:{' '}
+              {changes
+                .map((change) =>
+                  runtime.tr('correction.bagDelta', {
+                    item: change.item,
+                    before: change.before,
+                    after: change.after,
+                  }),
+                )
+                .join(' · ')}
+            </small>
+          ) : null}
+        </div>
+      </div>
       <div className="correction-actions">
-        <button
-          type="button"
-          className="alt"
-          onClick={() => runtime.commands.openPanel('Journal')}
-        >
-          {runtime.tr('correction.journalLink')}
-        </button>
         {correction.retry?.action ? (
           <button
             type="button"
@@ -54,12 +53,19 @@ export function Corrections() {
         <button
           type="button"
           className="alt"
+          onClick={() => runtime.commands.openPanel('Journal')}
+        >
+          {runtime.tr('correction.journalLink')}
+        </button>
+        <button
+          type="button"
+          className="alt"
           onClick={() => runtime.commands.dismissCorrection()}
         >
           {runtime.tr('correction.dismiss')}
         </button>
+        <small className="correction-keep">{runtime.tr('correction.draftKept')}</small>
       </div>
-      <small>{runtime.tr('correction.draftKept')}</small>
     </div>
   )
 }
