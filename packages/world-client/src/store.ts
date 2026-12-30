@@ -64,6 +64,7 @@ import type {
   LegacySave,
   OutboxRecord,
   PresenceTransport,
+  RegionalPresenceTransportLike,
   PreparedImport,
   ReceiveOptions,
   ReconcileStats,
@@ -509,11 +510,14 @@ export async function session(
   const regionalDomain = parseWs1Domain(domain)
   let regional: {
     manager: RegionalPresenceManager
-    transport: SharedContractRegionalTransport
+    transport: RegionalPresenceTransportLike
+    /** Present only for the filtered shared-game-log fallback transport. */
+    fallback: SharedContractRegionalTransport | null
     realm: string
     identityPk: string
     authors: Map<string, string>
   } | null = null
+  const externalRegionalTransport = presenceOptions.regionalTransport ?? null
 
   function disposeRegional(): void {
     if (!regional) return
@@ -522,9 +526,11 @@ export async function session(
     try {
       current.manager.close()
     } catch {}
-    try {
-      current.transport.close()
-    } catch {}
+    if (current.fallback) {
+      try {
+        current.fallback.close()
+      } catch {}
+    }
     for (const author of current.authors.keys()) {
       book.entries.delete(author)
     }
@@ -560,21 +566,28 @@ export async function session(
       return regional
     }
     disposeRegional()
-    const transport = new SharedContractRegionalTransport({
-      publish: async (_regionKey, packet) => {
-        if (!presence.enabled) {
-          const error = Error('presence opted out') as Error & { code?: string }
-          error.code = 'OPTED_OUT'
-          throw error
-        }
-        if (!wire || wire.closed || !wire.ready) {
-          const error = Error('transport not connected') as Error & { code?: string }
-          error.code = 'NOT_CONNECTED'
-          throw error
-        }
-        return wire.send([packet])
-      },
-    })
+    let fallback: SharedContractRegionalTransport | null = null
+    let transport: RegionalPresenceTransportLike
+    if (externalRegionalTransport) {
+      transport = externalRegionalTransport
+    } else {
+      fallback = new SharedContractRegionalTransport({
+        publish: async (_regionKey, packet) => {
+          if (!presence.enabled) {
+            const error = Error('presence opted out') as Error & { code?: string }
+            error.code = 'OPTED_OUT'
+            throw error
+          }
+          if (!wire || wire.closed || !wire.ready) {
+            const error = Error('transport not connected') as Error & { code?: string }
+            error.code = 'NOT_CONNECTED'
+            throw error
+          }
+          return wire.send([packet])
+        },
+      })
+      transport = fallback
+    }
     const manager = new RegionalPresenceManager({
       identity,
       worldId: regionalDomain.worldId,
@@ -595,6 +608,7 @@ export async function session(
     regional = {
       manager,
       transport,
+      fallback,
       realm,
       identityPk: identity.pk,
       authors: new Map(),
@@ -605,6 +619,8 @@ export async function session(
   function routeRegionalPresence(packet: SignedPacket, info: VerifiedPacket): boolean {
     if (!regional || info.version !== 1) return false
     const current = regional
+    const fallback = current.fallback
+    if (!fallback) return false
     if (info.realm !== current.manager.realm) return false
     const action = info.body[4]
     if (!action || typeof action !== 'object' || !('Here' in action)) return false
@@ -632,7 +648,7 @@ export async function session(
     } catch {
       return false
     }
-    return current.transport.deliver(regionKey, packet) > 0
+    return fallback.deliver(regionKey, packet) > 0
   }
 
   async function tickRegionalPresence(nowMs = now()): Promise<void> {
@@ -683,7 +699,13 @@ export async function session(
           // Regional presence is live-only: GET/bootstrap snapshots must not
           // resurrect stale UI samples after reconnect.
           const presenceFresh = opts.fresh ?? source !== 'get'
-          if (presenceFresh && routeRegionalPresence(packet, info)) presenceActivity = true
+          if (
+            presenceFresh &&
+            !externalRegionalTransport &&
+            routeRegionalPresence(packet, info)
+          ) {
+            presenceActivity = true
+          }
           continue
         }
         if (
@@ -1126,7 +1148,7 @@ export async function session(
       const removed = presence.sweep(nowMs)
       if (regional) {
         syncRegionalPresenceView(nowMs)
-        if (presence.enabled && wire && wire.ready) {
+        if (presence.enabled && (!regional.fallback || (wire && wire.ready))) {
           void tickRegionalPresence(nowMs)
         }
       }

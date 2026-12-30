@@ -368,8 +368,16 @@ export class WorldStreamer {
     key: string,
     incoming: { sig: Uint8Array }[],
   ): void {
-    const set = this.pendingSet(kind, key)
-    for (const record of incoming) set.delete(toHex(record.sig))
+    const map = kind === 'terrain' ? this.pendingTerrain : this.pendingEntity
+    const set = map.get(key)
+    if (set) {
+      for (const record of incoming) {
+        const id = toHex(record.sig)
+        set.delete(id)
+        if (this.cache?.available) void this.cache.deletePending(id).catch(() => {})
+      }
+      if (!set.size) map.delete(key)
+    }
   }
 
   private hasPending(key: string): boolean {
@@ -629,5 +637,27 @@ export class WorldStreamer {
   resolved(cx: number, cz: number): ResolvedChunk | null {
     const chunk = this.chunks.get(chunkKey(cx, cz))
     return chunk ? resolveChunk(chunk) : null
+  }
+
+  /** Raw loaded chunk record set (undefined when the chunk is not loaded). */
+  chunk(cx: number, cz: number): StreamedChunk | undefined {
+    return this.chunks.get(chunkKey(cx, cz))
+  }
+
+  /** Local edits still awaiting a verified write, used by the edit controller for retry. */
+  pendingRecords(cx: number, cz: number): { terrain: TerrainRecord[]; entities: EntityRecord[] } {
+    const key = chunkKey(cx, cz)
+    const chunk = this.chunks.get(key)
+    if (!chunk) return { terrain: [], entities: [] }
+    const terrainPending = this.pendingTerrain.get(key)
+    const entityPending = this.pendingEntity.get(key)
+    return {
+      terrain: terrainPending
+        ? chunk.records.filter((r) => terrainPending.has(toHex(r.sig)))
+        : [],
+      entities: entityPending
+        ? (chunk.entityRecords ?? []).filter((r) => entityPending.has(toHex(r.sig)))
+        : [],
+    }
   }
 }

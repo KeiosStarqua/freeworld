@@ -12,7 +12,9 @@ export * from './patches.ts'
 export * from './reconcile.ts'
 export * from './sync.ts'
 export * from './writer.ts'
+export * from './editor.ts'
 export * from './browserRuntime.ts'
+export * from './presence.ts'
 export {
   WorldStorageNode,
   openPersistentNodeSocket,

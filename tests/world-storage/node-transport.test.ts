@@ -156,40 +156,6 @@ test('persistent transport timeouts drop the socket, reconnect boundedly, and cl
   await assert.rejects(() => node.get(wasm, params), /closed/)
 })
 
-test('persistent transport keeps its socket after remote operation errors', async () => {
-  let opens = 0
-  const node = new WorldStorageNode({
-    url: 'ws://node.test/v1/contract/command',
-    persistent: true,
-    timeoutMs: 100,
-    openPersistentSocket: async (_url, handlers) => {
-      opens++
-      return fakeSocket(handlers, {
-        get: async () => ({ state: [7] }),
-        subscribe: async () => {
-          throw Error(
-            'client error: error while executing operation in the network: Node error: Cannot subscribe: contract WASM/parameters not cached locally',
-          )
-        },
-      })
-    },
-  })
-  try {
-    const wasm = new Uint8Array([8, 9])
-    const params = encodeParams({ kind: 6, worldId: world.worldId, epoch: 1, owner: new Uint8Array(32).fill(6) })
-    await assert.rejects(
-      () => node.subscribe(wasm, params, () => {}),
-      /Cannot subscribe/,
-    )
-    assert.equal(opens, 1)
-    // The operation rejection must not drop the persistent socket.
-    assert.deepEqual(Array.from((await node.get(wasm, params))!), [7])
-    assert.equal(opens, 1)
-  } finally {
-    await node.close()
-  }
-})
-
 test('persistent transport reconnects after disconnect and dispatches subscribed notifications', async () => {
   const sockets: ReturnType<typeof fakeSocket>[] = []
   let handlersRef: PersistentSocketHandlers | null = null

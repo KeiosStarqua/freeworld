@@ -97,6 +97,8 @@ export class WorldPatchWriter {
     )
   }
 
+  // encodeParams binds (worldId, epoch, cx/cz, page/layer, owner, sorted writers) into the
+  // contract key; the ACL is immutable per shard contract and must match the reader's params.
   terrainParams(cx: number, cz: number, page: number, layer: number): Params {
     return {
       kind: 3,

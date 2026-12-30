@@ -89,6 +89,9 @@ export interface BrowserWorldStorage {
   readonly reader: NodePatchReader
   readonly writer: WorldPatchWriter
   readonly node: WorldStorageNodeLike
+  readonly world: Pick<WorldConfig, 'worldId' | 'epoch'>
+  readonly owner: Uint8Array
+  readonly writers: Uint8Array[]
   readonly status: BrowserWorldStorageStatus
   /** Read verified shards for one chunk through NodePatchReader. */
   readTerrain(cx: number, cz: number, page: number, layer: number): Promise<PatchReadResult<TerrainRecord>>
@@ -126,6 +129,13 @@ export async function openBrowserWorldStorage(
   if (!options.terrainWasm?.length || !options.entityWasm?.length)
     throw Error('Browser World Storage terrain/entity contract WASM required')
   if (!options.node && !options.url) throw Error('Browser World Storage URL or node required')
+  // Terrain/entity params encode (worldId, epoch, cx/cz, page/layer, owner, sorted writers).
+  // Changing the owner or writers allowlist changes the encoded params and therefore the
+  // contract key; reader, writer, watcher and edit controller must all share the same ACL.
+  if (!(options.owner instanceof Uint8Array) || options.owner.length !== 32)
+    throw Error('Browser World Storage owner must be a 32-byte public key')
+  const writers = normalizeWriters(options.writers)
+  if (writers.length > 16) throw Error('Browser World Storage allows at most 16 writers')
   const timeoutMs = clampInt(options.timeoutMs, 15000, 1, 120000)
   const node: WorldStorageNodeLike =
     options.node ??
@@ -141,8 +151,6 @@ export async function openBrowserWorldStorage(
       openPersistentSocket: options.openPersistentSocket,
     })
   const ownsNode = options.ownsNode ?? !options.node
-  const writers = normalizeWriters(options.writers)
-  if (writers.length > 16) throw Error('Browser World Storage allows at most 16 writers')
   const reader = new NodePatchReader({
     node,
     terrainWasm: options.terrainWasm,
@@ -270,7 +278,6 @@ export async function openBrowserWorldStorage(
     page: number,
     layer: number,
     onUpdate: (update: ChunkPatchUpdate) => void,
-    isActive: () => boolean = () => true,
   ) =>
     openShardReconcile<TerrainRecord>({
       transport,
@@ -282,7 +289,6 @@ export async function openBrowserWorldStorage(
         return records
       },
       onState: (state) => {
-        if (!isActive()) return
         updateStatus('terrain', state.status, state.error)
         onUpdate({
           kind: 'terrain',
@@ -298,7 +304,6 @@ export async function openBrowserWorldStorage(
         })
       },
       onError: (error) => {
-        if (!isActive()) return
         status.lastError = error.message
         status.mode = 'degraded'
         emitStatus()
@@ -316,7 +321,6 @@ export async function openBrowserWorldStorage(
     cz: number,
     page: number,
     onUpdate: (update: ChunkPatchUpdate) => void,
-    isActive: () => boolean = () => true,
   ) =>
     openShardReconcile<EntityRecord>({
       transport,
@@ -328,7 +332,6 @@ export async function openBrowserWorldStorage(
         return records
       },
       onState: (state) => {
-        if (!isActive()) return
         updateStatus('entity', state.status, state.error)
         onUpdate({
           kind: 'entity',
@@ -343,7 +346,6 @@ export async function openBrowserWorldStorage(
         })
       },
       onError: (error) => {
-        if (!isActive()) return
         status.lastError = error.message
         status.mode = 'degraded'
         emitStatus()
@@ -441,20 +443,13 @@ export async function openBrowserWorldStorage(
           opens.push(
             openGated(
               () =>
-                openTerrainShard(
-                  cx,
-                  cz,
-                  page,
-                  layer,
-                  (update) => {
-                    if (!watch.stopped && !closed) {
-                      try {
-                        onUpdate(update)
-                      } catch {}
-                    }
-                  },
-                  () => !watch.stopped && !closed,
-                ) as Promise<ShardReconcileHandle<unknown>>,
+                openTerrainShard(cx, cz, page, layer, (update) => {
+                  if (!watch.stopped && !closed) {
+                    try {
+                      onUpdate(update)
+                    } catch {}
+                  }
+                }) as Promise<ShardReconcileHandle<unknown>>,
             ),
           )
         }
@@ -463,19 +458,13 @@ export async function openBrowserWorldStorage(
         opens.push(
           openGated(
             () =>
-              openEntityShard(
-                cx,
-                cz,
-                page,
-                (update) => {
-                  if (!watch.stopped && !closed) {
-                    try {
-                      onUpdate(update)
-                    } catch {}
-                  }
-                },
-                () => !watch.stopped && !closed,
-              ) as Promise<ShardReconcileHandle<unknown>>,
+              openEntityShard(cx, cz, page, (update) => {
+                if (!watch.stopped && !closed) {
+                  try {
+                    onUpdate(update)
+                  } catch {}
+                }
+              }) as Promise<ShardReconcileHandle<unknown>>,
           ),
         )
       }
@@ -506,6 +495,9 @@ export async function openBrowserWorldStorage(
     reader,
     writer,
     node,
+    world: { worldId: Uint8Array.from(options.world.worldId), epoch: options.world.epoch },
+    owner: Uint8Array.from(options.owner),
+    writers: writers.map((key) => Uint8Array.from(key)),
     get status() {
       return { ...status }
     },

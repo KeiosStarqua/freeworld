@@ -405,6 +405,17 @@ export interface SessionStats {
   temporaryReason?: string
 }
 
+export type RegionalPresenceUnsubscribeLike = () => unknown | PromiseLike<unknown> | void
+
+/** Structural transport seam for real per-region presence contracts. */
+export interface RegionalPresenceTransportLike {
+  publish(regionKey: string, packet: SignedPacket): unknown | PromiseLike<unknown>
+  subscribe(
+    regionKey: string,
+    handler: (packet: unknown) => void,
+  ): RegionalPresenceUnsubscribeLike | PromiseLike<RegionalPresenceUnsubscribeLike>
+}
+
 export interface SessionPresenceOptions {
   transport?: PresenceTransport
   book?: PresenceBookLike
@@ -417,6 +428,8 @@ export interface SessionPresenceOptions {
   now?: () => number
   setIntervalFn?: (fn: () => void, ms: number) => ReturnType<typeof setInterval>
   clearIntervalFn?: (timer: ReturnType<typeof setInterval>) => void
+  /** Optional real per-region presence transport; falls back to filtered shared-log transport. */
+  regionalTransport?: RegionalPresenceTransportLike
 }
 
 /** Handlers passed to a session transport opener (subset of freenet-client handlers). */
