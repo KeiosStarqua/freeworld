@@ -12,6 +12,7 @@ Node tests for World Storage Protocol v1: Rust/TS codec parity, generator WASM/n
 - `renderer.test.ts` — terrain mesh, shared template geometry, ID deduplication and ground cover offsets on dry and flooded chunks.
 - `streamer.test.ts` — in-memory cache, overrides/reset, PUT/UPDATE sync and tampered remote rejection.
 - `patch-sync.test.ts` — `NodePatchReader` terrain/entity verification, explicit not-found vs offline/timeout/invalid errors, bounded retries and page fan-out, streamer atomic patch apply/pending preservation/deterministic entity resolution, shard snapshot/version roots, and `openShardReconcile` subscribe→gap GET/dedup/generation fencing/polling backoff with a fake transport.
+- `canonical-rules.test.ts` — WSv1 engine `tile`/`resources` parity with canonical `worldgen`, canonical gather/craft/build beyond the legacy ±72 map, contested gather convergence, and preserved legacy finite-map behavior.
 
 ## Local Contracts
 

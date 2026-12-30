@@ -23,7 +23,10 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
 - `architecture/` — monorepo dependency-boundary checks (`architecture/AGENTS.md`): legacy graph checks plus dependency-cruiser rules.
 - `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract, including local Graphics style/lighting/detail switching (`e2e/AGENTS.md`).
-- `world-storage/` — World Storage v1 codec parity with Rust vectors, generator WASM golden/halo/negative tests, streamed renderer mesh builders and cache/streamer/shard-sync tests (`world-storage/AGENTS.md`).
+- `world-storage/` — World Storage v1 codec parity with Rust vectors, generator WASM golden/halo/negative tests, streamed renderer mesh builders, cache/streamer/shard-sync/patch-reader/reconcile tests and canonical WSv1 rules (`canonical-rules.test.ts`, `patch-sync.test.ts`; `world-storage/AGENTS.md`).
+- `content/` — `content/gameplay-v1` registry validation, digest pinning, reference/cycle/net-gain checks.
+- `motion/collision-nav.test.ts` — fixed-point collision, slope/water/reach/build/teleport checks and bounded octile A*.
+- `sync/regional-presence.test.ts` — bounded regional presence transport, cadence, hysteresis and expiry (UI hint only).
 - `identity/` — vault crypto unit tests (`vault.test.ts`), live isolated-node vault contract integration (`vault-node.ts`, driven by `scripts/freenet/test-vault-node.sh`) and Freenet website E2E (`vault-website.ts`, driven by `scripts/freenet/test-vault-website.sh`).
 
 ## Local Contracts

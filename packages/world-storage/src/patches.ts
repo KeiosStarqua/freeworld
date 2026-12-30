@@ -71,7 +71,12 @@ export function clampEntityPages(value: number | undefined): number {
 
 export interface NodePatchReaderOptions {
   node: Pick<WorldStorageNode, 'get'>
-  wasm: Uint8Array
+  /** Fallback WASM for both shard kinds (tests/single-build deployments). */
+  wasm?: Uint8Array
+  /** Terrain contract WASM (world-storage-terrain.wasm); falls back to `wasm`. */
+  terrainWasm?: Uint8Array
+  /** Entities contract WASM (world-storage-entities.wasm); falls back to `wasm`. */
+  entityWasm?: Uint8Array
   world: Pick<WorldConfig, 'worldId' | 'epoch'>
   owner: Uint8Array
   writers: Uint8Array[]
@@ -107,7 +112,8 @@ function withTimeout<T>(promise: Promise<T>, ms: number, shard: string): Promise
 export class NodePatchReader implements PatchReader {
   readonly maxEntityPages: number
   private readonly node: Pick<WorldStorageNode, 'get'>
-  private readonly wasm: Uint8Array
+  private readonly terrainWasm: Uint8Array
+  private readonly entityWasm: Uint8Array
   private readonly world: Pick<WorldConfig, 'worldId' | 'epoch'>
   private readonly owner: Uint8Array
   private readonly writers: Uint8Array[]
@@ -123,7 +129,11 @@ export class NodePatchReader implements PatchReader {
     if (!Array.isArray(options.writers) || !options.writers.length)
       throw Error('NodePatchReader writers allowlist required')
     this.node = options.node
-    this.wasm = options.wasm
+    const terrain = options.terrainWasm ?? options.wasm
+    const entity = options.entityWasm ?? options.wasm
+    if (!terrain || !entity) throw Error('NodePatchReader contract WASM required')
+    this.terrainWasm = terrain
+    this.entityWasm = entity
     this.world = options.world
     this.owner = options.owner
     this.writers = sortedWriters(
@@ -173,6 +183,7 @@ export class NodePatchReader implements PatchReader {
   }
 
   private async fetchState(
+    wasm: Uint8Array,
     params: Params,
     shard: string,
   ): Promise<{ status: PatchReadStatus; bytes: Uint8Array | null }> {
@@ -181,7 +192,7 @@ export class NodePatchReader implements PatchReader {
     for (let attempt = 0; attempt <= this.retries; attempt++) {
       try {
         const bytes = await withTimeout(
-          this.node.get(this.wasm, paramBytes),
+          this.node.get(wasm, paramBytes),
           this.timeoutMs,
           shard,
         )
@@ -226,7 +237,7 @@ export class NodePatchReader implements PatchReader {
       throw new PatchReadError('invalid', 'Terrain layer out of range', `terrain:${page}:${layer}`)
     const shard = `terrain:${cx},${cz}:${page}:${layer}`
     const params = this.terrainParams(cx, cz, page, layer)
-    const { status, bytes } = await this.fetchState(params, shard)
+    const { status, bytes } = await this.fetchState(this.terrainWasm, params, shard)
     if (status === 'not-found' || bytes === null) return { status: 'not-found', records: [] }
     let records: TerrainRecord[]
     try {
@@ -251,7 +262,7 @@ export class NodePatchReader implements PatchReader {
       )
     const shard = `entity:${cx},${cz}:${page}`
     const params = this.entityParams(cx, cz, page)
-    const { status, bytes } = await this.fetchState(params, shard)
+    const { status, bytes } = await this.fetchState(this.entityWasm, params, shard)
     if (status === 'not-found' || bytes === null) return { status: 'not-found', records: [] }
     let records: EntityRecord[]
     try {
