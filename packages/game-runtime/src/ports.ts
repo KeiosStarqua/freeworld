@@ -67,6 +67,8 @@ export interface Ws1Ports {
   terrainWasm?: Uint8Array
   /** Optional entities shard contract WASM (world-storage-entities.wasm); falls back to gameContractWasm. */
   entityWasm?: Uint8Array
+  /** Optional per-region presence contract WASM (world-presence.wasm); missing falls back to filtered game-log transport. */
+  presenceContractWasm?: Uint8Array
   /** Optional writers allowlist override for shard contracts (defaults to [world.owner]). */
   writers?: Uint8Array[]
   /** Optional injected node transport for tests/headless runtimes instead of opening a websocket. */

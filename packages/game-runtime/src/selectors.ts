@@ -119,6 +119,10 @@ export function selectWorld(state: RuntimeState): RuntimeRealm | null {
   return ((state.view?.game.realms[realm] as RuntimeRealm | undefined) || null)
 }
 
+export function selectWorldEdit(state: RuntimeState) {
+  return state.worldEdit ?? { available: false, authorized: false, reason: null }
+}
+
 export function selectPlayerName(state: RuntimeState, pk: string): string {
   const player = state.view?.game.players[pk]
   return player?.name || 'Scout ' + String(pk).slice(0, 5)

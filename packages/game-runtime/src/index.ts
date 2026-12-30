@@ -50,6 +50,7 @@ export type {
   RuntimeVillage,
   RuntimeVillagePolicy,
   RuntimeVillages,
+  RuntimeWorldEditStatus,
   RuntimeWildlifeDescriptor,
   RuntimeNation,
   RuntimePlayer,
@@ -138,5 +139,6 @@ export {
   selectWho,
   selectWhoLabel,
   selectWorld,
+  selectWorldEdit,
   selectWorldName,
 } from './selectors.ts'

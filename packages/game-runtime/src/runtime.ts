@@ -81,6 +81,7 @@ import {
   codeHash,
   contractKeyBase58,
   openBrowserWorldStorage,
+  PresenceContractTransport,
   resolveWorld,
   encodeParams,
   gameDomain,
@@ -88,11 +89,16 @@ import {
   openWorldCache,
   resolveChunk,
   toHex,
+  fromHex,
+  canWrite as canWriteWorld,
+  createWorldEditController,
   type BrowserWorldStorage,
   type PatchReader,
+  type WorldEditController,
   type WorldStorageNodeLike,
 } from '@freeworld/world-storage'
 import type {
+  RuntimeWorldEditStatus,
   RuntimeWorldInfo,
   StreamChunkDataLike,ChunkSource,LightPreset,
 } from './types.ts'
@@ -277,6 +283,24 @@ export interface RuntimeCommands {
   claimEncounter(id: string): Promise<ActionOut>
   missingEncounter(id: string): Promise<ActionOut>
   respawnEncounter(id: string): Promise<ActionOut>
+  // bounded terrain/entity edits (when the world's writers allowlist includes this traveler)
+  editWorldTerrain(input: { layer: number; value: number; tile?: [number, number] }): Promise<{
+    ok: true
+    layer: number
+    value: number
+    tile: [number, number]
+  }>
+  editWorldEntity(input: {
+    template: number
+    state: 0 | 1
+    slot?: number
+    page?: number
+    rot?: number
+    scale?: number
+    entityId?: string
+    tile?: [number, number]
+  }): Promise<{ ok: true; slot: number; page: number; state: 0 | 1; tile: [number, number] }>
+  retryWorldEdits(tile?: [number, number]): Promise<{ ok: true; terrain: number; entities: number }>
   // villages, projects and governance
   foundVillage(input: { id?: string; name?: string; x?: number; z?: number; w?: number; h?: number }): Promise<ActionOut>
   expandVillage(village: string, x: number, z: number, w: number, h: number): Promise<ActionOut>
@@ -552,6 +576,12 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let signingIdentity: Identity | null = ports.session?.identity ?? null
   let ws1Stream: ChunkSource | null = null
   let ws1Storage: BrowserWorldStorage | null = null
+  let ws1Streamer: WorldStreamer | null = null
+  let ws1Editor: WorldEditController | null = null
+  let ws1Writers: Uint8Array[] = []
+  let ws1PresenceTransport: PresenceContractTransport | null = null
+  let ws1PresenceNode: WorldStorageNodeLike | null = null
+  let ws1PresenceNodeOwned = false
   let ws1Status: Ws1PatchStatus = { mode: 'disabled', terrain: 'unknown', entities: 'unknown' }
   let ws1StatusNoticeShown = false
   let rendererHasStream: boolean | null = null
@@ -591,6 +621,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     gate,
     session: emptySession(),
     worldInfo: null,
+    worldEdit: { available: false, authorized: false, reason: null },
     view: null,
     realm: '',
     rendererInfo: null,
@@ -1710,6 +1741,175 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     return doAction({ EncounterRespawn: textArg(id, 'Encounter') })
   }
 
+  function requireWorldEditor(): WorldEditController {
+    if (!ws1Editor) {
+      const status = get().worldEdit
+      throw coded(
+        status.reason === 'NOT_A_WRITER' ? 'WORLD_READ_ONLY' : 'WORLD_EDIT_UNAVAILABLE',
+        status.reason === 'NOT_A_WRITER'
+          ? 'This world is read-only for your traveler'
+          : 'World editing requires verified shared world storage',
+      )
+    }
+    return ws1Editor
+  }
+  function worldTile(tile?: [number, number]): [number, number] {
+    const [x, z] = Array.isArray(tile)
+      ? [Math.round(Number(tile[0])), Math.round(Number(tile[1]))]
+      : targetTile(false)
+    if (!Number.isFinite(x) || !Number.isFinite(z))
+      throw coded('NO_TARGET', 'Select a tile first')
+    reachTile(x, z)
+    return [x, z]
+  }
+  function chunkLocal(x: number, z: number): { cx: number; cz: number; lx: number; lz: number } {
+    const cx = Math.floor(x / 32)
+    const cz = Math.floor(z / 32)
+    return {
+      cx,
+      cz,
+      lx: ((x % 32) + 32) % 32,
+      lz: ((z % 32) + 32) % 32,
+    }
+  }
+  function updateWorldEditAfter(
+    cx: number,
+    cz: number,
+    patch: Partial<RuntimeWorldEditStatus>,
+  ): void {
+    const prev = get().worldEdit
+    let pendingTerrain = prev.pendingTerrain ?? 0
+    let pendingEntities = prev.pendingEntities ?? 0
+    try {
+      if (ws1Editor) {
+        const pending = ws1Editor.pendingStatus(cx, cz)
+        pendingTerrain = pending.pendingTerrain
+        pendingEntities = pending.pendingEntities
+      }
+    } catch {}
+    set({ worldEdit: { ...prev, pendingTerrain, pendingEntities, ...patch } })
+  }
+  async function editWorldTerrain(input: {
+    layer: number
+    value: number
+    tile?: [number, number]
+  }): Promise<{ ok: true; layer: number; value: number; tile: [number, number] }> {
+    const editor = requireWorldEditor()
+    const [x, z] = worldTile(input?.tile)
+    const layer = intArg(input?.layer, 'Layer', 0)
+    const value = Number(input?.value)
+    if (!Number.isFinite(value) || !Number.isInteger(value))
+      throw coded('NUMBER_RANGE', 'Terrain value must be a whole number')
+    const { cx, cz, lx, lz } = chunkLocal(x, z)
+    try {
+      await editor.editable(cx, cz, layer, { lx, lz }, value)
+      updateWorldEditAfter(cx, cz, {
+        lastEdit: `terrain ${layer}:${value} at ${x},${z}`,
+        lastError: null,
+      })
+      return { ok: true, layer, value, tile: [x, z] }
+    } catch (error) {
+      updateWorldEditAfter(cx, cz, {
+        lastError: error instanceof Error ? error.message : String(error),
+      })
+      throw error
+    }
+  }
+  async function editWorldEntity(input: {
+    template: number
+    state: 0 | 1
+    slot?: number
+    page?: number
+    rot?: number
+    scale?: number
+    entityId?: string
+    tile?: [number, number]
+  }): Promise<{ ok: true; slot: number; page: number; state: 0 | 1; tile: [number, number] }> {
+    const editor = requireWorldEditor()
+    const [x, z] = worldTile(input?.tile)
+    const { cx, cz } = chunkLocal(x, z)
+    const page = input?.page === undefined ? 0 : intArg(input.page, 'Page', 0)
+    const state: 0 | 1 = Number(input?.state) === 1 ? 1 : 0
+    const chunk = ws1Streamer?.chunk(cx, cz)
+    let slot: number
+    if (input?.slot !== undefined) {
+      slot = intArg(input.slot, 'Slot', 0)
+    } else {
+      const used = new Set<number>()
+      for (const r of chunk?.entityRecords ?? []) if (r.page === page) used.add(r.slot)
+      slot = -1
+      for (let i = 0; i < 64; i++) {
+        if (!used.has(i)) {
+          slot = i
+          break
+        }
+      }
+      if (slot < 0) throw coded('WORLD_SLOT_FULL', 'Entity page is full')
+    }
+    let entityId: Uint8Array
+    const rawId = typeof input?.entityId === 'string' ? input.entityId.trim() : ''
+    if (rawId) {
+      try {
+        entityId = fromHex(rawId)
+      } catch {
+        throw coded('INVALID_INPUT', 'Entity id must be 32 hex characters')
+      }
+      if (entityId.length !== 16)
+        throw coded('INVALID_INPUT', 'Entity id must be 32 hex characters')
+    } else {
+      entityId = codeHash(
+        new TextEncoder().encode(
+          `world-edit:${ws1Info?.worldId ?? ''}:${cx},${cz}:${page}:${slot}`,
+        ),
+      ).slice(0, 16)
+    }
+    const info = renderer?.info() || get().rendererInfo
+    const y = Math.round(Number(info?.height ?? 0) * 8)
+    try {
+      await editor.editEntity({
+        cx,
+        cz,
+        page,
+        slot,
+        template: intArg(input?.template, 'Template', 1),
+        entityId,
+        x: x * 8,
+        y,
+        z: z * 8,
+        rot: input?.rot === undefined ? 0 : intArg(input.rot, 'Rotation', 0),
+        scale: input?.scale === undefined ? 1024 : intArg(input.scale, 'Scale', 1),
+        state,
+      })
+      updateWorldEditAfter(cx, cz, {
+        lastEdit: `entity template ${input.template} ${state ? 'removed' : 'placed'} at ${x},${z}`,
+        lastError: null,
+      })
+      return { ok: true, slot, page, state, tile: [x, z] }
+    } catch (error) {
+      updateWorldEditAfter(cx, cz, {
+        lastError: error instanceof Error ? error.message : String(error),
+      })
+      throw error
+    }
+  }
+  async function retryWorldEdits(
+    tile?: [number, number],
+  ): Promise<{ ok: true; terrain: number; entities: number }> {
+    const editor = requireWorldEditor()
+    const [x, z] = worldTile(tile)
+    const { cx, cz } = chunkLocal(x, z)
+    try {
+      const result = await editor.retryPending(cx, cz)
+      updateWorldEditAfter(cx, cz, { lastError: null })
+      return { ok: true, terrain: result.terrain.length, entities: result.entities.length }
+    } catch (error) {
+      updateWorldEditAfter(cx, cz, {
+        lastError: error instanceof Error ? error.message : String(error),
+      })
+      throw error
+    }
+  }
+
   async function foundVillage(input: {
     id?: string
     name?: string
@@ -2321,15 +2521,35 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   }
 
   async function closeWs1Storage(): Promise<void> {
+    const presenceTransport = ws1PresenceTransport
+    ws1PresenceTransport = null
+    if (presenceTransport) {
+      try {
+        await presenceTransport.close()
+      } catch {}
+    }
+    const presenceNode = ws1PresenceNode
+    const presenceNodeOwned = ws1PresenceNodeOwned
+    ws1PresenceNode = null
+    ws1PresenceNodeOwned = false
     const storage = ws1Storage
     ws1Storage = null
+    ws1Editor = null
+    ws1Streamer = null
+    ws1Writers = []
     ws1StatusNoticeShown = false
     if (storage) {
       try {
         await storage.close()
       } catch {}
     }
+    if (presenceNodeOwned && presenceNode) {
+      try {
+        await presenceNode.close?.()
+      } catch {}
+    }
     setWs1PatchStatus({ mode: 'disabled', terrain: 'unknown', entities: 'unknown' })
+    set({ worldEdit: { available: false, authorized: false, reason: null } })
   }
 
   async function ensureWs1GameContract(
@@ -2368,6 +2588,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     sessionOptions.wasmBytes = ws1.engineWasm
     sessionOptions.skipLegacy = true
     const shared = isWs1Shared(sharedOverride)
+    let sharedWriters: Uint8Array[] = []
     if (shared) {
       let node = ws1.node ?? null
       let nodeOwned = false
@@ -2401,6 +2622,8 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       const terrainWasm = ws1.terrainWasm
       const entityWasm = ws1.entityWasm
       const writers = ws1.writers?.length ? ws1.writers : [world.owner]
+      sharedWriters = writers
+      ws1Writers = writers
       if (ws1.patchReader) setWs1PatchStatus({ mode: 'active', terrain: 'unknown', entities: 'unknown' })
       if (node && terrainWasm && entityWasm && !ws1.patchReader) {
         try {
@@ -2462,6 +2685,36 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
           )
         }
       }
+      const presenceWasm = ws1.presenceContractWasm
+      const presenceNode = ws1Storage?.node ?? node
+      if (presenceNode && presenceWasm && presenceWasm.length) {
+        try {
+          const transport = new PresenceContractTransport({
+            node: presenceNode,
+            wasm: presenceWasm,
+            worldId: toHex(world.worldId).slice(0, 16),
+            epoch: world.epoch,
+          })
+          // A created node not handed to shard storage stays alive for presence
+          // and is closed exactly once in closeWs1Storage().
+          if (!ws1Storage && nodeOwned) {
+            ws1PresenceNode = node
+            ws1PresenceNodeOwned = true
+            node = null
+            nodeOwned = false
+          }
+          ws1PresenceTransport = transport
+          const presenceOptions =
+            (sessionOptions.presence as Record<string, unknown> | undefined) ?? {}
+          sessionOptions.presence = { ...presenceOptions, regionalTransport: transport }
+        } catch (error) {
+          notice(
+            'Per-region presence contract unavailable; using filtered fallback: ' +
+              (error instanceof Error ? error.message : String(error)),
+            true,
+          )
+        }
+      }
       if (node && nodeOwned) {
         try {
           await node.close?.()
@@ -2479,6 +2732,52 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
         ? { patches: (ws1.patchReader ?? ws1Storage!.reader) as PatchReader }
         : {}),
     })
+    ws1Streamer = streamer
+    ws1Editor = null
+    let worldEdit: RuntimeWorldEditStatus
+    if (shared && ws1Storage && identity && ws1Identity) {
+      if (!canWriteWorld(sharedWriters, identity.pk)) {
+        worldEdit = { available: true, authorized: false, reason: 'NOT_A_WRITER' }
+      } else {
+        try {
+          ws1Editor = createWorldEditController({
+            storage: { writer: ws1Storage.writer, reader: ws1Storage.reader },
+            streamer,
+            world: { worldId: world.worldId, epoch: world.epoch, seed: world.seed },
+            writers: sharedWriters,
+            signer: identity,
+            owner: world.owner,
+          })
+          worldEdit = {
+            available: true,
+            authorized: true,
+            pendingTerrain: 0,
+            pendingEntities: 0,
+            lastEdit: null,
+            lastError: null,
+          }
+        } catch (error) {
+          ws1Editor = null
+          worldEdit = {
+            available: true,
+            authorized: false,
+            reason:
+              error && typeof error === 'object' && 'code' in error
+                ? String((error as { code?: unknown }).code)
+                : error instanceof Error
+                  ? error.message
+                  : String(error),
+          }
+        }
+      }
+    } else {
+      worldEdit = {
+        available: false,
+        authorized: false,
+        reason: shared ? 'NO_PERSISTENCE' : 'SOLO',
+      }
+    }
+    set({ worldEdit })
     ws1Info = {
       kind: 'ws1',
       worldId: toHex(world.worldId),
@@ -3050,6 +3349,9 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     claimEncounter,
     missingEncounter,
     respawnEncounter,
+    editWorldTerrain,
+    editWorldEntity,
+    retryWorldEdits,
     foundVillage,
     expandVillage,
     joinVillage,

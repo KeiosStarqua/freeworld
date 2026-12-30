@@ -8,8 +8,9 @@ archive export, restore-traveler link and the save/sync section.
 
 ## Ownership
 
-- `WorldsPanel.tsx` — Atlas overview, realms list, map share/import preview, archive/restore and
-  sync rows.
+- `WorldsPanel.tsx` — Atlas overview, realms list, map share/import preview, archive/restore,
+  sync rows, and the shared-world editor (terrain/entity edits via `editWorldTerrain`,
+  `editWorldEntity`, `retryWorldEdits`, gated by `selectWorldEdit`).
 - `index.ts` — public surface (`WorldsPanel`).
 
 ## Local Contracts

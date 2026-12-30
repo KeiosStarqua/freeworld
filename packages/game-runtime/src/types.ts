@@ -651,6 +651,16 @@ export interface RuntimeWorldInfo {
   domain: string
 }
 
+export interface RuntimeWorldEditStatus {
+  available: boolean
+  authorized: boolean
+  reason?: string | null
+  pendingTerrain?: number
+  pendingEntities?: number
+  lastEdit?: string | null
+  lastError?: string | null
+}
+
 /** Chat snapshot shown by the UI. */
 export interface ChatMessageEntry {
   id: string
@@ -748,6 +758,7 @@ export interface RuntimeState {
   gate: IdentityGate
   session: SessionSummary
   worldInfo: RuntimeWorldInfo | null
+  worldEdit: RuntimeWorldEditStatus
   view: RuntimeView | null
   realm: string
   rendererInfo: RendererInfo | null

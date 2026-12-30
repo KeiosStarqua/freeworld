@@ -105,6 +105,9 @@ export default defineConfig({
     FW_WS1_ENTITIES_WASM: JSON.stringify(
       optionalBase64(root + 'artifacts/wasm/world-storage-entities.wasm'),
     ),
+    FW_WS1_PRESENCE_WASM: JSON.stringify(
+      optionalBase64(root + 'artifacts/wasm/world-presence.wasm'),
+    ),
   },
   build: {
     target: 'es2022',

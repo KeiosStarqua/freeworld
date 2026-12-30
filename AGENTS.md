@@ -145,6 +145,7 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 
 - `contracts/world-chat/AGENTS.md` — separate World-channel Rust/WASM contract (bounded signed public room); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/keys/worldchat.id`.
 - `contracts/identity-vault/AGENTS.md` — per-vault-key encrypted traveler identity contract (`artifacts/wasm/identity-vault.wasm`); `contracts/identity-vault-delegate/AGENTS.md` — node secret-store vault-token delegate (`artifacts/wasm/identity-vault-delegate.wasm`).
+- `contracts/presence/` — separate bounded per-region presence Rust/WASM contract (latest signed `Here` sample per author for one world/epoch/realm/region; outputs `artifacts/wasm/world-presence.wasm` via `scripts/build/compile-presence.sh`).
 - `contracts/world/AGENTS.md` — Rust rules engine: deterministic game projection, signed packet log, browser WASM and Freenet contract adapters.
 - `contracts/world-storage/AGENTS.md` — five Freenet contract ABIs for World Storage Protocol v1: Head, Epoch, ChunkTerrain, ChunkEntities, SaveManifest.
 - `packages/world-storage/AGENTS.md` — World Storage v1 TS client: canonical codec, generator WASM adapter, in-memory chunk cache, streamer and shard sync.
