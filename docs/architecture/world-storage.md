@@ -104,9 +104,13 @@ crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl
    resolved (`resolveOverrides`). Node failures surface status/notice and keep the
    locally generated base playable.
 3. Loaded chunks start bounded `openShardReconcile` watchers (GET→subscribe→gap-GET,
-   polling fallback, max watched chunks cap). Verified shard callbacks feed
-   `streamer.applyRemoteRecords`/`applyRemoteEntityRecords`, which notify renderer
-   subscribers; notifications from the persistent socket fan out by contract key.
+   polling fallback, max watched chunks cap); absent (`not-found`) shards neither subscribe
+   nor poll. When every writer in the allowlist is the fixed shared world's synthetic owner
+   (no signing key exists, so valid shard records can never exist) chunk watchers are skipped
+   so the browser does not flood the node with pointless GETs or trip the degraded notice.
+   Verified shard callbacks feed `streamer.applyRemoteRecords`/`applyRemoteEntityRecords`,
+   which notify renderer subscribers; notifications from the persistent socket fan out by
+   contract key.
 4. A local edit is signed (`signTerrainRecord`/`signEntityRecord`), applied
    optimistically and stored in the separate `pending` store; status is `pending`.
 5. `WorldEditController` signs bounded terrain/entity records for a signer in the

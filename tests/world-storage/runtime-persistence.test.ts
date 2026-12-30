@@ -5,6 +5,7 @@ import { createGameRuntime } from '../../packages/game-runtime/src/index.ts'
 import type { Ws1PatchStatus } from '../../packages/game-runtime/src/ports.ts'
 import {
   TERRAIN_LAYERS,
+  decodeParams,
   defaultWorld,
   encodeParams,
   encodeTerrainState,
@@ -260,6 +261,41 @@ test('runtime falls back safely to local generation when the node is unavailable
     assert.match(notice, /game contract|verified terrain\/entity storage/i)
     await waitFor(() => runtime.getWs1PatchStatus().mode === 'degraded', 'degraded status')
     assert.equal(runtime.getWs1PatchStatus().mode, 'degraded')
+  } finally {
+    runtime.dispose()
+  }
+})
+
+test('runtime skips shard probes for the read-only shared default world', async () => {
+  const id = await newIdentity()
+  const { node, calls } = makeNode()
+  const statuses: Ws1PatchStatus[] = []
+  const { runtime, renderers } = await boot(
+    id,
+    {
+      terrainWasm: new Uint8Array(terrainWasm),
+      entityWasm: new Uint8Array(entityWasm),
+      node,
+    },
+    statuses,
+  )
+  try {
+    await runtime.start()
+    const chunk = await renderers[0]!.options.stream.loadChunk(0, 0)
+    assert.equal(chunk.status, 'generated')
+    await new Promise((r) => setTimeout(r, 30))
+    const shardGets = calls.get.filter((key) => {
+      const kind = decodeParams(fromHex(key)).kind
+      return kind === 3 || kind === 4
+    })
+    assert.deepEqual(shardGets, [])
+    assert.equal(calls.subscribe, 0)
+    assert.equal(statuses.some((s) => s.mode === 'degraded'), false)
+    assert.doesNotMatch(
+      runtime.store.getState().notice?.message || '',
+      /verified terrain\/entity storage/i,
+    )
+    assert.equal(runtime.store.getState().worldEdit.reason, 'NOT_A_WRITER')
   } finally {
     runtime.dispose()
   }

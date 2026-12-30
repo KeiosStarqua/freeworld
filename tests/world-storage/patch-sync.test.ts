@@ -796,7 +796,7 @@ test('reconcile does not poll absent shards after not-found', async () => {
   assert.equal(handle.mode, 'poll')
   await new Promise((r) => setTimeout(r, 30))
   assert.equal(gets, 1)
-  assert.equal(subscribes, 1)
+  assert.equal(subscribes, 0)
   assert.deepEqual(seen, ['not-found'])
   await handle.stop()
 })

@@ -413,7 +413,7 @@ test('browser storage watches shards with GET->subscribe->gap GET and verified u
     const values = updates.map((u) => `${u.source}:${u.value}`)
     assert.ok(values.includes('initial:24'), 'initial verified GET: ' + values.join(','))
     assert.ok(values.includes('gap:32'), 'gap GET after subscribe: ' + values.join(','))
-    assert.ok(targetSubscribed && subCalls >= 17)
+    assert.ok(targetSubscribed && subCalls === 1, `absent shards must not subscribe (subs=${subCalls})`)
     assert.equal(storage.status.terrain, 'verified')
     assert.equal(storage.status.mode, 'active')
 
@@ -439,6 +439,10 @@ test('browser storage watches shards with GET->subscribe->gap GET and verified u
     await storage.close()
   }
   assert.ok(statuses.length > 0)
+  assert.equal(
+    statuses.some((s) => s.mode === 'degraded' || s.terrain === 'error'),
+    false,
+  )
 })
 
 test('browser storage gates watched shard opens under node queue limits', async () => {
@@ -516,11 +520,12 @@ test('browser storage gates watched shard opens under node queue limits', async 
     storage.watchChunk(0, 0, () => {})
     storage.watchChunk(1, 0, () => {})
     const deadline = Date.now() + 5000
-    while (subs < 2 * 17) {
+    while (gets < 2 * 17) {
       if (Date.now() > deadline) throw Error(`timed out: gets=${gets} subs=${subs}`)
       await new Promise((r) => setTimeout(r, 5))
     }
     await new Promise((r) => setTimeout(r, 20))
+    assert.equal(subs, 0, 'absent shards must not subscribe')
     assert.equal(storage.status.mode, 'active')
     assert.equal(
       statuses.some((s) => s.mode === 'degraded' || s.terrain === 'error' || s.error),

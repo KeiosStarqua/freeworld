@@ -275,8 +275,9 @@ export async function openShardReconcile<T>(
     }
   }
 
-  // 2. Subscribe when the transport supports it; 3. gap GET after subscribing.
-  if (options.transport.subscribe) {
+  // 2. Subscribe when the transport supports it; absent shards cannot be
+  // subscribed before cached and stop polling anyway.
+  if (options.transport.subscribe && (lastStatus as ReconcileStatus) !== 'not-found') {
     try {
       const off = await options.transport.subscribe(options.wasm, paramBytes, () => {
         if (stopped) return

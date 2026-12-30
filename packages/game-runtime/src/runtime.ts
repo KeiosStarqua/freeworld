@@ -90,6 +90,8 @@ import {
   resolveChunk,
   toHex,
   fromHex,
+  bytesEqual,
+  defaultWorld,
   canWrite as canWriteWorld,
   createWorldEditController,
   type BrowserWorldStorage,
@@ -2589,6 +2591,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     sessionOptions.skipLegacy = true
     const shared = isWs1Shared(sharedOverride)
     let sharedWriters: Uint8Array[] = []
+    let shardsHaveRecords = true
     if (shared) {
       let node = ws1.node ?? null
       let nodeOwned = false
@@ -2624,6 +2627,11 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       const writers = ws1.writers?.length ? ws1.writers : [world.owner]
       sharedWriters = writers
       ws1Writers = writers
+      // The shared default world's synthetic owner has no signing key, so its
+      // shard contracts can never hold records; probing them only floods the
+      // node and trips the storage-unavailable notice.
+      const defaultOwner = defaultWorld().owner
+      shardsHaveRecords = writers.some((w) => !bytesEqual(w, defaultOwner))
       if (ws1.patchReader) setWs1PatchStatus({ mode: 'active', terrain: 'unknown', entities: 'unknown' })
       if (node && terrainWasm && entityWasm && !ws1.patchReader) {
         try {
@@ -2797,7 +2805,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
             cz,
             storage ? { withPatches: false } : undefined,
           )
-          if (storage && !disposed && ws1Storage === storage) {
+          if (storage && shardsHaveRecords && !disposed && ws1Storage === storage) {
             try {
               storage.watchChunk(cx, cz, (update) => {
                 if (disposed || ws1Storage !== storage) return
