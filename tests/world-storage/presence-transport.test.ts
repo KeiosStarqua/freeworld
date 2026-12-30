@@ -361,13 +361,27 @@ test('subscribe baseline suppresses old state, notifications deliver only new pa
   await publisher.publish(key, p1)
   assert.ok(states.get(node.keyOf(params)))
 
-  // Baseline subscription must not deliver the persisted p1.
+  // Baseline subscription must not deliver the persisted p1 and must fetch
+  // the contract before subscribing so uncached nodes can subscribe.
+  const order: string[] = []
+  const originalGet = node.get
+  const originalSubscribe = node.subscribe!
+  node.get = async (wasm, params) => {
+    order.push('get')
+    return originalGet(wasm, params)
+  }
+  node.subscribe = async (wasm, params, onNotify, options) => {
+    order.push('subscribe')
+    return originalSubscribe(wasm, params, onNotify, options)
+  }
   const subscriber = new PresenceContractTransport({ node, wasm: presenceWasm, worldId: WORLD, epoch: EPOCH })
   const got: Array<{ m: string; s: string }> = []
   const unsub = await subscriber.subscribe(key, (packet) => got.push(packet as { m: string; s: string }))
   await new Promise((resolve) => setTimeout(resolve, 30))
   assert.equal(got.length, 0)
   assert.equal(calls.subscribe, 1)
+  assert.equal(order[0], 'get')
+  assert.ok(order.indexOf('get') < order.indexOf('subscribe'))
 
   const p2 = await signed(alice, 1_800_000_000_001, 1, 1, 45)
   await publisher.publish(key, p2)

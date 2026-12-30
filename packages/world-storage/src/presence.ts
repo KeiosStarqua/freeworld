@@ -365,6 +365,19 @@ export class PresenceContractTransport {
     }
     this.regions.set(regionKey, entry)
     try {
+      // Baseline GET first: it caches the contract/WASM locally (subscribe
+      // rejects uncached contracts) and marks persisted samples seen without
+      // delivering them (presence is live-only and must not resurrect stale
+      // samples).
+      let baseline: Uint8Array | null
+      try {
+        baseline = await this.node.get(this.wasm, params)
+      } catch (error) {
+        if (!isNotFound(error)) throw error
+        baseline = null
+      }
+      if (entry.stopped) return () => false
+      for (const packet of decodeEvents(baseline)) this.markSeen(entry, packet)
       const nodeUnsub = await this.node.subscribe(this.wasm, params, () => {
         this.stats.notifications++
         if (entry.stopped) return
@@ -382,16 +395,6 @@ export class PresenceContractTransport {
         await Promise.resolve(nodeUnsub()).catch(() => {})
         return () => false
       }
-      // Baseline: mark currently persisted packets seen without delivering them
-      // (presence is live-only and must not resurrect stale samples).
-      let baseline: Uint8Array | null
-      try {
-        baseline = await this.node.get(this.wasm, params)
-      } catch (error) {
-        if (!isNotFound(error)) throw error
-        baseline = null
-      }
-      for (const packet of decodeEvents(baseline)) this.markSeen(entry, packet)
       entry.ready = true
       this.stats.subscribed++
       if (entry.pending && !entry.stopped) {

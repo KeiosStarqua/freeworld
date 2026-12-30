@@ -816,6 +816,7 @@ export interface StoredSession {
   readonly mode: string
   act(action: unknown): Promise<unknown>
   heartbeat(pos: readonly number[], dir: number, extra?: Record<string, unknown>): Promise<unknown>
+  presenceUpdate?(pos: readonly number[], dir: number): Promise<unknown>
   reconcile(trigger?: string, opts?: Record<string, unknown>): Promise<unknown>
   export(): string
   previewImport(text: string, opts?: Record<string, unknown>): Promise<{ preview: MapImportPreview; commit?: () => Promise<unknown> }>

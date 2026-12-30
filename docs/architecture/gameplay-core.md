@@ -136,7 +136,8 @@ roadmap and ADR 0014 for canonical WSv1 rules.
   owner is read-only). Live-node read/write/overwrite/removal/unauthorized/reload
   E2E passed in `scripts/freenet/test-world-storage-node.sh`.
 - **Presence** (`packages/world-client`): shared WSv1 sessions wire
-  `RegionalPresenceManager` into `store.ts`: heartbeat feeds its position, the
+  `RegionalPresenceManager` into `store.ts`: heartbeat and the fast
+  `presenceUpdate` feed (runtime 250 ms presence timer) feed its position, the
   sweep ticks interest/expiry, and `view.visitors` shows only maintained-region
   samples via the presence book. It provides bounded region-grid interest with
   subscribe/unsubscribe hysteresis, adaptive 2 Hz moving / 6 s idle cadence,

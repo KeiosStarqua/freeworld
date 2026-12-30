@@ -110,6 +110,7 @@ test('runtime boots headless solo, exposes store/selectors and disposes cleanly'
     assert.ok(runtime.selectors.selectHud(state).realmName)
     assert.ok(runtime.selectors.selectWorld(state))
     assert.equal(intervals[0]?.ms, 1800)
+    assert.equal(intervals[1]?.ms, 250)
     assert.ok(!state.notice?.message?.includes('Play multiplayer'), 'no solo nag toast')
 
     const nameRes = await runtime.commands.setName('Test Traveler')

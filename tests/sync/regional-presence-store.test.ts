@@ -205,6 +205,30 @@ test('WSv1 heartbeat publishes region-scoped Here samples at moving 2Hz and idle
   }
 })
 
+test('presenceUpdate feeds moving regional samples at 2 Hz without local presence publish', async () => {
+  const world = new MockContractWorld()
+  const clock: Clock = { value: BASE_TIME }
+  const store = await openSession(world, clock)
+  try {
+    await connected(store, 'connected')
+    const localPublished = store.presence.stats.published
+    for (let i = 1; i <= 8; i++) {
+      clock.value = BASE_TIME + i * 250
+      await store.presenceUpdate([i * 0.5, 0], i * 10)
+    }
+    const manager = store.regionalPresence as RegionalPresenceManager
+    await waitFor(() => !manager.publishPending, 'presenceUpdate publish settle')
+    const sent = sentHere(world).filter((entry) => entry.author === store.pk)
+    assert.ok(sent.length >= 2 && sent.length <= 5, `moving publishes ${sent.length}`)
+    for (let i = 1; i < sent.length; i++) {
+      assert.ok(sent[i].seq - sent[i - 1].seq >= 500)
+    }
+    assert.equal(store.presence.stats.published, localPublished)
+  } finally {
+    store.close()
+  }
+})
+
 test('WSv1 region interest adds new regions immediately and unsubscribes after hysteresis', async () => {
   const world = new MockContractWorld()
   const clock: Clock = { value: BASE_TIME }

@@ -169,6 +169,7 @@ export interface WorldSession {
   cancelRestore(staged: StagedRestore): boolean
   act(action: V1Action): Promise<unknown>
   heartbeat(position: readonly number[], yaw: number, extra?: HeartbeatOptions): Promise<HeartbeatResult>
+  presenceUpdate(position: readonly number[], yaw: number): Promise<void>
   flush(): Promise<void>
   reconcile(trigger?: string, opts?: { force?: boolean }): Promise<SessionReconcileResult>
   close(): void
@@ -1140,6 +1141,22 @@ export async function session(
     return result
   }
 
+  // Fast position feed for WSv1 regions; the 1800 ms heartbeat stays the
+  // legacy/local presence and persistence cadence.
+  async function presenceUpdate(position: readonly number[], yaw: number): Promise<void> {
+    if (closed || !shared || !presence.enabled || !regionalDomain) return
+    const [x, z] = position
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return
+    const realm = state.view.game.players[identity.pk]?.realm || 'haven'
+    const current = ensureRegionalPresence(realm)
+    if (!current) return
+    try {
+      await current.manager.update({ x, z, yaw })
+    } catch {}
+    syncRegionalPresenceView(now())
+    refreshPresenceView()
+  }
+
   function startPresenceSweep(): void {
     if (sweepTimer) return
     const intervalFn = options.setIntervalFn ?? setInterval
@@ -1334,6 +1351,7 @@ export async function session(
     cancelRestore: (staged) => cancelRestoreFn(staged),
     act,
     heartbeat,
+    presenceUpdate,
     flush: async () => {
       await queue
       await sendQueue

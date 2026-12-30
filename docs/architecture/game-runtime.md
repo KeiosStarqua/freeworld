@@ -45,7 +45,7 @@ DOM implementations.
 | Port | Shape | Purpose |
 | --- | --- | --- |
 | `storage` | `{ getItem, setItem, removeItem? }` | `fw-locale`, `fw-presence`, `fw-reduced-motion`, `fw-pos-*`, keymap, safety prefs |
-| `clock` | `{ now?, setTimeout?, clearTimeout?, setInterval?, clearInterval? }` | heartbeat (1800 ms), session timers |
+| `clock` | `{ now?, setTimeout?, clearTimeout?, setInterval?, clearInterval? }` | heartbeat (1800 ms), presence feed (250 ms), session timers |
 | `crypto` | `{ newIdentity?, random? }` | Reed sample identity + scope randomness |
 | `websocket` | `{ openTransport?, BroadcastChannel? }` | passed to `session()` |
 | `location` | `{ pathname, protocol, host, search }` | hosted/shared detection, query flags (`lang`, `sample`, `denyStorage`, `fwtest`), canOpenShared |
@@ -68,9 +68,10 @@ DOM implementations.
 3. `await start()` — start the initial session (`?sample=reed` selects the
    isolated Reed Landing demo), start the renderer, close the start sheet
    (auto-entry for every mode; `openStart()`/`closeStart()` expose setup from
-   Profile), install the 1800 ms heartbeat and position persistence, set
+   Profile), install the 1800 ms heartbeat and position persistence plus the
+   250 ms `presenceUpdate` feed for WSv1 presence, set
    `status: 'ready'`. Throws on boot failure (`status: 'error'`, `error` message).
-4. `dispose()` — close session, clear heartbeat, unsubscribe chat, dispose the
+4. `dispose()` — close session, clear heartbeat and presence timers, unsubscribe chat, dispose the
    renderer. Idempotent.
 
 Events are exposed through the store: `notice`/`announcement` carry monotonic
@@ -292,7 +293,7 @@ only bridge: feature components never call engine/store packages directly.
 | Ask-name welcome (2459–2482) | `commands.setName`, `selectPlayerName`, `selectMe` | `features/character` |
 | Session start + hosted detection (2484–2580) | `commands.startSession`, `commands.chooseStart`, `store.session`, `store.startOpen` | `screens/MainMenu` / `features/worlds` |
 | Chat (2582–2834) | `store.chat`, `commands.setChatOpen/setChatTab/sendChat/reportFromChat/openPanel`, `selectChatLabel` | `features/chat` |
-| Main bootstrap, DOM events, keys, stick, heartbeat (2836–3107) | `start()`, `commands.handleKeyDown/moveKey/setStick/zoom/stopMovement/interact`, `ports.createRenderer/clock/storage/location` | `app/bootstrap` + `features/settings` + `features/hotbar` |
+| Main bootstrap, DOM events, keys, stick, heartbeat/presence timers (2836–3107) | `start()`, `commands.handleKeyDown/moveKey/setStick/zoom/stopMovement/interact`, `ports.createRenderer/clock/storage/location` | `app/bootstrap` + `features/settings` + `features/hotbar` |
 
 ## Legacy DOM view
 

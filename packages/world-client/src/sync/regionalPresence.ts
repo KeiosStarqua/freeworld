@@ -31,7 +31,7 @@ export const DEFAULT_UNSUB_DEBOUNCE_MS = 1_000
 export const DEFAULT_MAX_INFLIGHT = 2
 export const DEFAULT_MAX_QUEUED_OPS = 16
 export const DEFAULT_RETRY_BASE_MS = 250
-export const DEFAULT_RETRY_MAX_MS = 4_000
+export const DEFAULT_RETRY_MAX_MS = 1_000
 
 export class RegionalPresenceError extends Error {
   code: string

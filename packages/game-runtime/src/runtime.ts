@@ -599,6 +599,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let started = false
   let disposed = false
   let heartbeatTimer: unknown = null
+  let presenceTimer: unknown = null
 
   // Chat state (ephemeral; memory only).
   let chatOpen = false
@@ -3111,6 +3112,17 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
         writeStored('fw-pos-' + currentSession.pk + '-' + get().realm, JSON.stringify(pos))
       } catch {}
     }, 1800)
+    // Position presence runs ahead of the heartbeat so moving samples reach
+    // the manager's 500 ms publish cadence instead of the 1800 ms heartbeat.
+    presenceTimer = intervalFn(() => {
+      if (!currentSession || disposed) return
+      const update = currentSession.presenceUpdate
+      if (typeof update !== 'function') return
+      try {
+        const { pos, dir } = renderer ? renderer.info() : { pos: [0, 0] as [number, number], dir: 0 }
+        update.call(currentSession, pos, dir).catch(() => {})
+      } catch {}
+    }, 250)
   }
 
   function dispose(): void {
@@ -3123,6 +3135,12 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
         clearIntervalFn(heartbeatTimer)
       } catch {}
       heartbeatTimer = null
+    }
+    if (presenceTimer !== null) {
+      try {
+        clearIntervalFn(presenceTimer)
+      } catch {}
+      presenceTimer = null
     }
     for (const off of chatOffs) {
       try {
