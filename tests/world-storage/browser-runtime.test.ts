@@ -441,6 +441,95 @@ test('browser storage watches shards with GET->subscribe->gap GET and verified u
   assert.ok(statuses.length > 0)
 })
 
+test('browser storage gates watched shard opens under node queue limits', async () => {
+  const id = await newIdentity()
+  const pk = fromHex(id.pk)
+  const maxInFlight = 2
+  const maxQueue = 2
+  let active = 0
+  let gets = 0
+  let subs = 0
+  const waiters: Array<() => void> = []
+  const limited = async <T>(fn: () => T): Promise<T> => {
+    if (active >= maxInFlight) {
+      if (waiters.length >= maxQueue) throw Error('Freenet request queue full')
+      await new Promise<void>((resolve) => waiters.push(resolve))
+    } else active++
+    try {
+      await new Promise((r) => setTimeout(r, 2))
+      return fn()
+    } finally {
+      const next = waiters.shift()
+      if (next) next()
+      else active--
+    }
+  }
+  const fakeNode: WorldStorageNodeLike = {
+    async get() {
+      gets++
+      return limited(() => null)
+    },
+    async put() {
+      throw Error('unexpected put')
+    },
+    async update() {
+      throw Error('unexpected update')
+    },
+    async subscribe() {
+      subs++
+      await limited(() => undefined)
+      return async () => {}
+    },
+  }
+  const statuses: Array<{ mode: string; terrain: string; error?: string }> = []
+  const storage = await openBrowserWorldStorage({
+    node: fakeNode,
+    ownsNode: false,
+    terrainWasm,
+    entityWasm,
+    world,
+    owner: pk,
+    writers: [pk],
+    retries: 0,
+    timeoutMs: 100,
+    pollIntervalMs: 100000,
+    maxPollIntervalMs: 100000,
+    maxInFlight,
+    maxQueue,
+    maxEntityPages: 1,
+    onStatus: (status) =>
+      statuses.push({
+        mode: status.mode,
+        terrain: status.terrain,
+        ...(status.lastError ? { error: status.lastError } : {}),
+      }),
+  })
+  try {
+    // A stopped watch must not keep opening queued shards.
+    const closedHandle = storage.watchChunk(9, 9, () => {})
+    await closedHandle.close()
+    await new Promise((r) => setTimeout(r, 20))
+    assert.equal(gets, 0)
+    assert.equal(subs, 0)
+
+    storage.watchChunk(0, 0, () => {})
+    storage.watchChunk(1, 0, () => {})
+    const deadline = Date.now() + 5000
+    while (subs < 2 * 17) {
+      if (Date.now() > deadline) throw Error(`timed out: gets=${gets} subs=${subs}`)
+      await new Promise((r) => setTimeout(r, 5))
+    }
+    await new Promise((r) => setTimeout(r, 20))
+    assert.equal(storage.status.mode, 'active')
+    assert.equal(
+      statuses.some((s) => s.mode === 'degraded' || s.terrain === 'error' || s.error),
+      false,
+    )
+  } finally {
+    await storage.close()
+  }
+})
+
 test('NodePatchReader rejects tampered bytes from an injected transport', async () => {
   const id = await newIdentity()
   const pk = fromHex(id.pk)

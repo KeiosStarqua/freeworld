@@ -179,6 +179,23 @@ export async function openBrowserWorldStorage(
   }
   let closed = false
   const watches = new Map<string, ActiveWatch>()
+  // Watchers open 16 terrain + bounded entity shard reconciles per chunk; gate
+  // them so a chunk burst cannot overrun the node's in-flight/queue bounds.
+  const maxConcurrentOpens = clampInt(options.maxInFlight, 4, 1, 16)
+  let freeOpenSlots = maxConcurrentOpens
+  const openSlotWaiters: Array<() => void> = []
+  const acquireOpenSlot = (): Promise<void> => {
+    if (freeOpenSlots > 0) {
+      freeOpenSlots--
+      return Promise.resolve()
+    }
+    return new Promise((resolve) => openSlotWaiters.push(resolve))
+  }
+  const releaseOpenSlot = () => {
+    const next = openSlotWaiters.shift()
+    if (next) next()
+    else freeOpenSlots++
+  }
 
   const emitStatus = () => {
     options.onStatus?.({ ...status })
@@ -399,39 +416,51 @@ export async function openBrowserWorldStorage(
     status.watchedChunks = watches.size
     emitStatus()
     watch.promise = (async () => {
-      const tasks: Promise<ShardReconcileHandle<unknown>>[] = []
+      const openGated = async (
+        open: () => Promise<ShardReconcileHandle<unknown>>,
+      ): Promise<void> => {
+        await acquireOpenSlot()
+        try {
+          if (watch.stopped || closed) return
+          const handle = await open()
+          if (watch.stopped || closed) await handle.stop().catch(() => {})
+          else watch.handles.push(handle)
+        } finally {
+          releaseOpenSlot()
+        }
+      }
+      const opens: Promise<void>[] = []
       for (let page = 0; page <= 3; page++) {
         for (let layer = 0; layer <= 3; layer++) {
-          tasks.push(
-            openTerrainShard(cx, cz, page, layer, (update) => {
-              if (!watch.stopped && !closed) {
-                try {
-                  onUpdate(update)
-                } catch {}
-              }
-            }) as Promise<ShardReconcileHandle<unknown>>,
+          opens.push(
+            openGated(
+              () =>
+                openTerrainShard(cx, cz, page, layer, (update) => {
+                  if (!watch.stopped && !closed) {
+                    try {
+                      onUpdate(update)
+                    } catch {}
+                  }
+                }) as Promise<ShardReconcileHandle<unknown>>,
+            ),
           )
         }
       }
       for (let page = 0; page < entityPages; page++) {
-        tasks.push(
-          openEntityShard(cx, cz, page, (update) => {
-            if (!watch.stopped && !closed) {
-              try {
-                onUpdate(update)
-              } catch {}
-            }
-          }) as Promise<ShardReconcileHandle<unknown>>,
+        opens.push(
+          openGated(
+            () =>
+              openEntityShard(cx, cz, page, (update) => {
+                if (!watch.stopped && !closed) {
+                  try {
+                    onUpdate(update)
+                  } catch {}
+                }
+              }) as Promise<ShardReconcileHandle<unknown>>,
+          ),
         )
       }
-      const settled = await Promise.allSettled(tasks)
-      for (const result of settled) {
-        if (result.status === 'fulfilled') {
-          const handle = result.value
-          if (watch.stopped || closed) void handle.stop().catch(() => {})
-          else watch.handles.push(handle)
-        }
-      }
+      await Promise.allSettled(opens)
     })().catch((error) => {
       if (!closed)
         updateStatus(
