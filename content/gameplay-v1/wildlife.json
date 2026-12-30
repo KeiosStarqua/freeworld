@@ -1,0 +1,105 @@
+{
+  "schema": "freeworld.gameplay.v1.wildlife",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "wildlife": [
+    {
+      "id": "rabbit",
+      "name": "Rabbit",
+      "species": "rabbit",
+      "behavior": "passive",
+      "biomes": ["meadow", "forest"],
+      "maxPerChunk": 2,
+      "maxPerRegion": 8,
+      "hp": 10,
+      "damageMin": 0,
+      "damageMax": 0,
+      "drops": [{ "itemId": "hide", "qty": 1 }],
+      "skillId": "combat",
+      "xp": 2,
+      "encounterTemplateId": "small_game"
+    },
+    {
+      "id": "deer",
+      "name": "Deer",
+      "species": "deer",
+      "behavior": "passive",
+      "biomes": ["meadow", "forest"],
+      "maxPerChunk": 1,
+      "maxPerRegion": 4,
+      "hp": 18,
+      "damageMin": 0,
+      "damageMax": 0,
+      "drops": [{ "itemId": "hide", "qty": 2 }],
+      "skillId": "combat",
+      "xp": 3,
+      "encounterTemplateId": "small_game"
+    },
+    {
+      "id": "boar",
+      "name": "Boar",
+      "species": "boar",
+      "behavior": "territorial",
+      "biomes": ["meadow", "forest"],
+      "maxPerChunk": 1,
+      "maxPerRegion": 4,
+      "hp": 45,
+      "damageMin": 6,
+      "damageMax": 10,
+      "drops": [{ "itemId": "hide", "qty": 2 }],
+      "skillId": "combat",
+      "xp": 5,
+      "encounterTemplateId": "boar_charge"
+    },
+    {
+      "id": "stone_guardian",
+      "name": "Stone Guardian",
+      "species": "guardian",
+      "behavior": "hostile",
+      "biomes": ["highland", "crystal_cavern"],
+      "maxPerChunk": 1,
+      "maxPerRegion": 2,
+      "hp": 100,
+      "damageMin": 8,
+      "damageMax": 12,
+      "drops": [{ "itemId": "crystal", "qty": 1 }],
+      "skillId": "combat",
+      "xp": 12,
+      "encounterTemplateId": "ruin_guardian"
+    }
+  ],
+  "encounterTemplates": [
+    {
+      "id": "small_game",
+      "name": "Small Game Hunt",
+      "wildlifeId": "rabbit",
+      "hp": 20,
+      "maxTurns": 12,
+      "maxParticipants": 4,
+      "rewardItems": [{ "itemId": "hide", "qty": 1 }],
+      "skillId": "combat",
+      "xp": 2
+    },
+    {
+      "id": "boar_charge",
+      "name": "Boar Charge",
+      "wildlifeId": "boar",
+      "hp": 45,
+      "maxTurns": 12,
+      "maxParticipants": 4,
+      "rewardItems": [{ "itemId": "hide", "qty": 2 }],
+      "skillId": "combat",
+      "xp": 5
+    },
+    {
+      "id": "ruin_guardian",
+      "name": "Ruin Guardian",
+      "wildlifeId": "stone_guardian",
+      "hp": 100,
+      "maxTurns": 24,
+      "maxParticipants": 4,
+      "rewardItems": [{ "itemId": "crystal", "qty": 1 }],
+      "skillId": "combat",
+      "xp": 12
+    }
+  ]
+}

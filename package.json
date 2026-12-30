@@ -30,6 +30,7 @@
     "build:worldgen": "bash scripts/build/compile-worldgen.sh",
     "build:world-storage": "bash scripts/build/compile-world-storage.sh",
     "fixtures:world-storage": "node scripts/build/world-storage-fixtures.ts",
+    "content:validate": "node scripts/content/validate.ts",
     "art:validate": "node scripts/art/validate.ts",
     "art:preview": "node scripts/art/preview.ts",
     "art:fixtures": "node scripts/art/preview.ts --fixtures",

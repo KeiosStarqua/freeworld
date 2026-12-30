@@ -1,0 +1,82 @@
+{
+  "schema": "freeworld.gameplay.v1.survival",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "tuning": {
+    "maxHp": 100,
+    "maxHunger": 100,
+    "maxStamina": 100,
+    "startingHp": 100,
+    "startingHunger": 80,
+    "startingStamina": 100,
+    "effortPerHungerPoint": 10,
+    "starveHpCostPerAction": 1,
+    "foodActionEffort": 1,
+    "effortCosts": {
+      "gather": 4,
+      "mining": 6,
+      "build": 8,
+      "craft": 2,
+      "tend": 2,
+      "movementPer4Tiles": 1,
+      "sprintPer4Tiles": 2,
+      "combatMin": 5,
+      "combatMax": 12
+    },
+    "rest": {
+      "buildingIds": ["campfire", "tent", "hut", "community_hall"],
+      "rationItemIds": ["berries", "bread", "stew"],
+      "staminaRestore": 40,
+      "hpRestore": 5,
+      "effortCost": 2,
+      "cooldownEffort": 60
+    },
+    "respawn": {
+      "hp": 25,
+      "hunger": 30,
+      "stamina": 50,
+      "durabilityLossPercent": 10,
+      "dropInventory": false,
+      "xpPenalty": 0,
+      "effortCooldown": 100
+    },
+    "farm": {
+      "buildingId": "farm",
+      "stages": 4,
+      "careEffort": 2,
+      "waterItemId": "water",
+      "waterPerCare": 1,
+      "harvestItemId": "grain",
+      "harvestQuantity": 3,
+      "seedItemId": "seed",
+      "seedReturn": 1,
+      "harvestEffort": 4
+    },
+    "healing": {
+      "bandageItemId": "bandage",
+      "bandageHeal": 15
+    }
+  },
+  "foods": [
+    {
+      "id": "berries",
+      "itemId": "berries",
+      "hunger": 8,
+      "hp": 0,
+      "stamina": 0
+    },
+    {
+      "id": "bread",
+      "itemId": "bread",
+      "hunger": 20,
+      "hp": 0,
+      "stamina": 0
+    },
+    {
+      "id": "stew",
+      "itemId": "stew",
+      "hunger": 35,
+      "hp": 0,
+      "stamina": 0
+    }
+  ]
+}

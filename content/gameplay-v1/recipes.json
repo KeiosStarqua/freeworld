@@ -1,0 +1,265 @@
+{
+  "schema": "freeworld.gameplay.v1.recipes",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "recipes": [
+    {
+      "id": "plank",
+      "name": "Cut Planks",
+      "station": "hand",
+      "inputs": [{ "itemId": "wood", "qty": 2 }],
+      "outputs": [{ "itemId": "plank", "qty": 2 }],
+      "effortCost": 2,
+      "skillId": "construction",
+      "xp": 3,
+      "actionStages": 1,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "cloth",
+      "name": "Weave Cloth",
+      "station": "hand",
+      "inputs": [{ "itemId": "fiber", "qty": 2 }],
+      "outputs": [{ "itemId": "cloth", "qty": 1 }],
+      "effortCost": 2,
+      "skillId": "crafting",
+      "xp": 3,
+      "actionStages": 1,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "stone_axe",
+      "name": "Stone Axe",
+      "station": "hand",
+      "inputs": [
+        { "itemId": "stone", "qty": 3 },
+        { "itemId": "wood", "qty": 2 }
+      ],
+      "outputs": [{ "itemId": "stone_axe", "qty": 1 }],
+      "effortCost": 4,
+      "skillId": "crafting",
+      "xp": 3,
+      "actionStages": 1,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "stone_pick",
+      "name": "Stone Pick",
+      "station": "hand",
+      "inputs": [
+        { "itemId": "stone", "qty": 3 },
+        { "itemId": "wood", "qty": 2 }
+      ],
+      "outputs": [{ "itemId": "stone_pick", "qty": 1 }],
+      "effortCost": 4,
+      "skillId": "crafting",
+      "xp": 3,
+      "actionStages": 1,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "fuel",
+      "name": "Burn Fuel",
+      "station": "campfire",
+      "inputs": [{ "itemId": "wood", "qty": 2 }],
+      "outputs": [{ "itemId": "fuel", "qty": 1 }],
+      "effortCost": 2,
+      "skillId": "crafting",
+      "xp": 2,
+      "actionStages": 1,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "bread",
+      "name": "Bake Bread",
+      "station": "campfire",
+      "alternateStations": ["mill"],
+      "inputs": [{ "itemId": "grain", "qty": 2 }],
+      "outputs": [{ "itemId": "bread", "qty": 1 }],
+      "effortCost": 2,
+      "skillId": "cooking",
+      "xp": 3,
+      "actionStages": 1,
+      "salvagePolicy": "none"
+    },
+    {
+      "id": "stew",
+      "name": "Cook Stew",
+      "station": "campfire",
+      "inputs": [
+        { "itemId": "berries", "qty": 2 },
+        { "itemId": "grain", "qty": 1 }
+      ],
+      "outputs": [{ "itemId": "stew", "qty": 1 }],
+      "effortCost": 3,
+      "skillId": "cooking",
+      "xp": 3,
+      "actionStages": 1,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "bandage",
+      "name": "Wrap Bandage",
+      "station": "hand",
+      "inputs": [
+        { "itemId": "cloth", "qty": 1 },
+        { "itemId": "fiber", "qty": 1 }
+      ],
+      "outputs": [{ "itemId": "bandage", "qty": 2 }],
+      "effortCost": 2,
+      "skillId": "crafting",
+      "xp": 2,
+      "actionStages": 1,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "cloth_tunic",
+      "name": "Sew Cloth Tunic",
+      "station": "workbench",
+      "inputs": [{ "itemId": "cloth", "qty": 2 }],
+      "outputs": [{ "itemId": "cloth_tunic", "qty": 1 }],
+      "effortCost": 4,
+      "skillId": "crafting",
+      "xp": 3,
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "leather_boots",
+      "name": "Stitch Leather Boots",
+      "station": "workbench",
+      "inputs": [{ "itemId": "hide", "qty": 2 }],
+      "outputs": [{ "itemId": "leather_boots", "qty": 1 }],
+      "effortCost": 4,
+      "skillId": "crafting",
+      "xp": 3,
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "copper_ingot",
+      "name": "Smelt Copper Ingot",
+      "station": "furnace",
+      "inputs": [
+        { "itemId": "copper_ore", "qty": 3 },
+        { "itemId": "fuel", "qty": 1 }
+      ],
+      "outputs": [{ "itemId": "copper_ingot", "qty": 1 }],
+      "effortCost": 4,
+      "skillId": "crafting",
+      "xp": 3,
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "copper_axe",
+      "name": "Copper Axe",
+      "station": "workbench",
+      "inputs": [
+        { "itemId": "copper_ingot", "qty": 2 },
+        { "itemId": "wood", "qty": 2 }
+      ],
+      "outputs": [{ "itemId": "copper_axe", "qty": 1 }],
+      "effortCost": 6,
+      "skillId": "crafting",
+      "xp": 3,
+      "skillReq": { "skillId": "crafting", "level": 2 },
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "copper_pick",
+      "name": "Copper Pick",
+      "station": "workbench",
+      "inputs": [
+        { "itemId": "copper_ingot", "qty": 2 },
+        { "itemId": "wood", "qty": 2 }
+      ],
+      "outputs": [{ "itemId": "copper_pick", "qty": 1 }],
+      "effortCost": 6,
+      "skillId": "crafting",
+      "xp": 3,
+      "skillReq": { "skillId": "crafting", "level": 2 },
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "iron_ingot",
+      "name": "Smelt Iron Ingot",
+      "station": "furnace",
+      "inputs": [
+        { "itemId": "iron_ore", "qty": 3 },
+        { "itemId": "fuel", "qty": 1 }
+      ],
+      "outputs": [{ "itemId": "iron_ingot", "qty": 1 }],
+      "effortCost": 6,
+      "skillId": "crafting",
+      "xp": 3,
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "iron_axe",
+      "name": "Iron Axe",
+      "station": "workbench",
+      "inputs": [
+        { "itemId": "iron_ingot", "qty": 3 },
+        { "itemId": "wood", "qty": 2 }
+      ],
+      "outputs": [{ "itemId": "iron_axe", "qty": 1 }],
+      "effortCost": 8,
+      "skillId": "crafting",
+      "xp": 3,
+      "skillReq": { "skillId": "crafting", "level": 3 },
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "iron_pick",
+      "name": "Iron Pick",
+      "station": "workbench",
+      "inputs": [
+        { "itemId": "iron_ingot", "qty": 3 },
+        { "itemId": "wood", "qty": 2 }
+      ],
+      "outputs": [{ "itemId": "iron_pick", "qty": 1 }],
+      "effortCost": 8,
+      "skillId": "crafting",
+      "xp": 3,
+      "skillReq": { "skillId": "crafting", "level": 3 },
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "crystal_axe",
+      "name": "Crystal Axe",
+      "station": "advanced_forge",
+      "inputs": [
+        { "itemId": "crystal", "qty": 2 },
+        { "itemId": "iron_ingot", "qty": 2 }
+      ],
+      "outputs": [{ "itemId": "crystal_axe", "qty": 1 }],
+      "effortCost": 10,
+      "skillId": "crafting",
+      "xp": 3,
+      "skillReq": { "skillId": "crafting", "level": 4 },
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    },
+    {
+      "id": "crystal_pick",
+      "name": "Crystal Pick",
+      "station": "advanced_forge",
+      "inputs": [
+        { "itemId": "crystal", "qty": 2 },
+        { "itemId": "iron_ingot", "qty": 2 }
+      ],
+      "outputs": [{ "itemId": "crystal_pick", "qty": 1 }],
+      "effortCost": 10,
+      "skillId": "crafting",
+      "xp": 3,
+      "skillReq": { "skillId": "crafting", "level": 4 },
+      "actionStages": 2,
+      "salvagePolicy": "loss_only"
+    }
+  ]
+}

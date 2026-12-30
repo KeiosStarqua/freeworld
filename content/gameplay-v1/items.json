@@ -1,0 +1,316 @@
+{
+  "schema": "freeworld.gameplay.v1.items",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "items": [
+    {
+      "id": "wood",
+      "name": "Wood",
+      "category": "raw",
+      "maxStack": 64,
+      "weight100": 50,
+      "rarity": "common",
+      "tags": ["wood", "raw"]
+    },
+    {
+      "id": "stone",
+      "name": "Stone",
+      "category": "raw",
+      "maxStack": 64,
+      "weight100": 100,
+      "rarity": "common",
+      "tags": ["stone", "raw"]
+    },
+    {
+      "id": "fiber",
+      "name": "Fiber",
+      "category": "raw",
+      "maxStack": 64,
+      "weight100": 10,
+      "rarity": "common",
+      "tags": ["fiber", "raw"]
+    },
+    {
+      "id": "seed",
+      "name": "Seed",
+      "category": "seed",
+      "maxStack": 64,
+      "weight100": 1,
+      "rarity": "common",
+      "tags": ["seed", "farm"]
+    },
+    {
+      "id": "grain",
+      "name": "Grain",
+      "category": "raw",
+      "maxStack": 32,
+      "weight100": 5,
+      "rarity": "common",
+      "tags": ["grain", "farm"]
+    },
+    {
+      "id": "berries",
+      "name": "Berries",
+      "category": "food",
+      "maxStack": 32,
+      "weight100": 5,
+      "rarity": "common",
+      "tags": ["food", "berry"],
+      "useEffect": { "hunger": 8 }
+    },
+    {
+      "id": "clay",
+      "name": "Clay",
+      "category": "raw",
+      "maxStack": 64,
+      "weight100": 50,
+      "rarity": "common",
+      "tags": ["clay", "raw"]
+    },
+    {
+      "id": "water",
+      "name": "Water",
+      "category": "raw",
+      "maxStack": 64,
+      "weight100": 20,
+      "rarity": "common",
+      "tags": ["water", "farm"]
+    },
+    {
+      "id": "hide",
+      "name": "Hide",
+      "category": "raw",
+      "maxStack": 32,
+      "weight100": 30,
+      "rarity": "common",
+      "tags": ["hide", "wildlife"]
+    },
+    {
+      "id": "copper_ore",
+      "name": "Copper Ore",
+      "category": "raw",
+      "maxStack": 64,
+      "weight100": 100,
+      "rarity": "uncommon",
+      "tags": ["ore", "copper"]
+    },
+    {
+      "id": "iron_ore",
+      "name": "Iron Ore",
+      "category": "raw",
+      "maxStack": 64,
+      "weight100": 150,
+      "rarity": "rare",
+      "tags": ["ore", "iron"]
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal",
+      "category": "raw",
+      "maxStack": 32,
+      "weight100": 50,
+      "rarity": "epic",
+      "tags": ["crystal", "raw"]
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "category": "refined",
+      "maxStack": 64,
+      "weight100": 40,
+      "rarity": "common",
+      "tags": ["wood", "construction"]
+    },
+    {
+      "id": "cloth",
+      "name": "Cloth",
+      "category": "refined",
+      "maxStack": 64,
+      "weight100": 20,
+      "rarity": "common",
+      "tags": ["cloth", "fiber"]
+    },
+    {
+      "id": "fuel",
+      "name": "Fuel",
+      "category": "refined",
+      "maxStack": 64,
+      "weight100": 30,
+      "rarity": "common",
+      "tags": ["fuel", "crafted"]
+    },
+    {
+      "id": "copper_ingot",
+      "name": "Copper Ingot",
+      "category": "refined",
+      "maxStack": 64,
+      "weight100": 80,
+      "rarity": "uncommon",
+      "tags": ["ingot", "copper"]
+    },
+    {
+      "id": "iron_ingot",
+      "name": "Iron Ingot",
+      "category": "refined",
+      "maxStack": 64,
+      "weight100": 120,
+      "rarity": "rare",
+      "tags": ["ingot", "iron"]
+    },
+    {
+      "id": "bread",
+      "name": "Bread",
+      "category": "food",
+      "maxStack": 32,
+      "weight100": 10,
+      "rarity": "common",
+      "tags": ["food", "baked"],
+      "useEffect": { "hunger": 20 }
+    },
+    {
+      "id": "stew",
+      "name": "Stew",
+      "category": "food",
+      "maxStack": 32,
+      "weight100": 25,
+      "rarity": "uncommon",
+      "tags": ["food", "cooked"],
+      "useEffect": { "hunger": 35 }
+    },
+    {
+      "id": "bandage",
+      "name": "Bandage",
+      "category": "consumable",
+      "maxStack": 32,
+      "weight100": 5,
+      "rarity": "common",
+      "tags": ["medical", "cloth"],
+      "useEffect": { "hp": 15 }
+    },
+    {
+      "id": "stone_axe",
+      "name": "Stone Axe",
+      "category": "tool",
+      "maxStack": 1,
+      "weight100": 150,
+      "rarity": "common",
+      "tags": ["tool", "axe", "stone"],
+      "durabilityMax": 120,
+      "equipmentSlot": "mainHand",
+      "toolType": "axe",
+      "toolTier": 1
+    },
+    {
+      "id": "stone_pick",
+      "name": "Stone Pick",
+      "category": "tool",
+      "maxStack": 1,
+      "weight100": 150,
+      "rarity": "common",
+      "tags": ["tool", "pick", "stone"],
+      "durabilityMax": 120,
+      "equipmentSlot": "mainHand",
+      "toolType": "pick",
+      "toolTier": 1
+    },
+    {
+      "id": "copper_axe",
+      "name": "Copper Axe",
+      "category": "tool",
+      "maxStack": 1,
+      "weight100": 150,
+      "rarity": "uncommon",
+      "tags": ["tool", "axe", "copper"],
+      "durabilityMax": 240,
+      "equipmentSlot": "mainHand",
+      "toolType": "axe",
+      "toolTier": 2
+    },
+    {
+      "id": "copper_pick",
+      "name": "Copper Pick",
+      "category": "tool",
+      "maxStack": 1,
+      "weight100": 150,
+      "rarity": "uncommon",
+      "tags": ["tool", "pick", "copper"],
+      "durabilityMax": 240,
+      "equipmentSlot": "mainHand",
+      "toolType": "pick",
+      "toolTier": 2
+    },
+    {
+      "id": "iron_axe",
+      "name": "Iron Axe",
+      "category": "tool",
+      "maxStack": 1,
+      "weight100": 150,
+      "rarity": "rare",
+      "tags": ["tool", "axe", "iron"],
+      "durabilityMax": 400,
+      "equipmentSlot": "mainHand",
+      "toolType": "axe",
+      "toolTier": 3
+    },
+    {
+      "id": "iron_pick",
+      "name": "Iron Pick",
+      "category": "tool",
+      "maxStack": 1,
+      "weight100": 150,
+      "rarity": "rare",
+      "tags": ["tool", "pick", "iron"],
+      "durabilityMax": 400,
+      "equipmentSlot": "mainHand",
+      "toolType": "pick",
+      "toolTier": 3
+    },
+    {
+      "id": "crystal_axe",
+      "name": "Crystal Axe",
+      "category": "tool",
+      "maxStack": 1,
+      "weight100": 150,
+      "rarity": "epic",
+      "tags": ["tool", "axe", "crystal"],
+      "durabilityMax": 640,
+      "equipmentSlot": "mainHand",
+      "toolType": "axe",
+      "toolTier": 4
+    },
+    {
+      "id": "crystal_pick",
+      "name": "Crystal Pick",
+      "category": "tool",
+      "maxStack": 1,
+      "weight100": 150,
+      "rarity": "epic",
+      "tags": ["tool", "pick", "crystal"],
+      "durabilityMax": 640,
+      "equipmentSlot": "mainHand",
+      "toolType": "pick",
+      "toolTier": 4
+    },
+    {
+      "id": "cloth_tunic",
+      "name": "Cloth Tunic",
+      "category": "equipment",
+      "maxStack": 1,
+      "weight100": 60,
+      "rarity": "common",
+      "tags": ["equipment", "cloth", "body"],
+      "durabilityMax": 80,
+      "equipmentSlot": "body"
+    },
+    {
+      "id": "leather_boots",
+      "name": "Leather Boots",
+      "category": "equipment",
+      "maxStack": 1,
+      "weight100": 80,
+      "rarity": "common",
+      "tags": ["equipment", "leather", "feet"],
+      "durabilityMax": 100,
+      "equipmentSlot": "feet"
+    }
+  ]
+}

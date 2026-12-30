@@ -1,0 +1,153 @@
+{
+  "schema": "freeworld.gameplay.v1.quests",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "quests": [
+    {
+      "id": "welcome_to_the_frontier",
+      "version": 1,
+      "title": "Welcome to the Frontier",
+      "prerequisites": [],
+      "objectives": [
+        { "id": "gather_wood", "kind": "gather", "target": "wood", "count": 2 }
+      ],
+      "rewardBundle": {
+        "items": [{ "itemId": "berries", "qty": 2 }],
+        "xp": [{ "skillId": "exploration", "amount": 5 }],
+        "unlocks": [{ "kind": "recipe", "id": "plank" }]
+      },
+      "scope": "player",
+      "repeatPolicy": "once",
+      "sourceNpcOrBoard": "harbor_guide"
+    },
+    {
+      "id": "first_tools",
+      "version": 1,
+      "title": "First Tools",
+      "prerequisites": ["welcome_to_the_frontier"],
+      "objectives": [
+        { "id": "gather_wood", "kind": "gather", "target": "wood", "count": 3 },
+        { "id": "gather_stone", "kind": "gather", "target": "stone", "count": 3 },
+        { "id": "craft_axe", "kind": "craft", "target": "stone_axe", "count": 1 },
+        { "id": "equip_axe", "kind": "equip", "target": "stone_axe", "count": 1 }
+      ],
+      "rewardBundle": {
+        "items": [{ "itemId": "bandage", "qty": 1 }],
+        "xp": [
+          { "skillId": "woodcutting", "amount": 5 },
+          { "skillId": "mining", "amount": 5 }
+        ],
+        "unlocks": [{ "kind": "recipe", "id": "stone_pick" }]
+      },
+      "scope": "player",
+      "repeatPolicy": "once",
+      "sourceNpcOrBoard": "harbor_guide"
+    },
+    {
+      "id": "a_place_to_rest",
+      "version": 1,
+      "title": "A Place to Rest",
+      "prerequisites": ["first_tools"],
+      "objectives": [
+        { "id": "build_campfire", "kind": "build", "target": "campfire", "count": 1 },
+        { "id": "build_tent", "kind": "build", "target": "tent", "count": 1 }
+      ],
+      "rewardBundle": {
+        "items": [{ "itemId": "bandage", "qty": 1 }],
+        "xp": [{ "skillId": "construction", "amount": 10 }],
+        "unlocks": [{ "kind": "recipe", "id": "bread" }]
+      },
+      "scope": "player",
+      "repeatPolicy": "once",
+      "sourceNpcOrBoard": "harbor_guide"
+    },
+    {
+      "id": "food_for_tomorrow",
+      "version": 1,
+      "title": "Food for Tomorrow",
+      "prerequisites": ["a_place_to_rest"],
+      "objectives": [
+        { "id": "build_farm", "kind": "build", "target": "farm", "count": 1 },
+        { "id": "plant_crop", "kind": "plant", "target": "farm", "count": 1 },
+        { "id": "tend_crop", "kind": "tend", "target": "farm", "count": 2 },
+        { "id": "harvest_grain", "kind": "harvest", "target": "grain", "count": 3 },
+        { "id": "cook_bread", "kind": "cook", "target": "bread", "count": 1 },
+        { "id": "eat_bread", "kind": "eat", "target": "bread", "count": 1 }
+      ],
+      "rewardBundle": {
+        "items": [{ "itemId": "seed", "qty": 2 }],
+        "xp": [
+          { "skillId": "farming", "amount": 10 },
+          { "skillId": "cooking", "amount": 5 }
+        ],
+        "unlocks": [{ "kind": "recipe", "id": "stew" }]
+      },
+      "scope": "player",
+      "repeatPolicy": "once",
+      "sourceNpcOrBoard": "village_elder"
+    },
+    {
+      "id": "a_workshop",
+      "version": 1,
+      "title": "A Workshop",
+      "prerequisites": ["food_for_tomorrow"],
+      "objectives": [
+        { "id": "build_workbench", "kind": "build", "target": "workbench", "count": 1 },
+        { "id": "build_chest", "kind": "build", "target": "chest", "count": 1 },
+        { "id": "repair_axe", "kind": "repair", "target": "stone_axe", "count": 1 }
+      ],
+      "rewardBundle": {
+        "items": [{ "itemId": "plank", "qty": 2 }],
+        "xp": [
+          { "skillId": "construction", "amount": 15 },
+          { "skillId": "crafting", "amount": 10 }
+        ],
+        "unlocks": [{ "kind": "building", "id": "furnace" }]
+      },
+      "scope": "player",
+      "repeatPolicy": "once",
+      "sourceNpcOrBoard": "village_elder"
+    },
+    {
+      "id": "beyond_the_shore",
+      "version": 1,
+      "title": "Beyond the Shore",
+      "prerequisites": ["a_workshop"],
+      "objectives": [
+        { "id": "discover_coast", "kind": "discover_biome", "target": "coast", "count": 1 },
+        { "id": "discover_camp", "kind": "discover", "target": "abandoned_camp", "count": 1 }
+      ],
+      "rewardBundle": {
+        "items": [{ "itemId": "water", "qty": 1 }],
+        "xp": [{ "skillId": "exploration", "amount": 15 }],
+        "unlocks": [{ "kind": "site_template", "id": "ruins" }]
+      },
+      "scope": "player",
+      "repeatPolicy": "once",
+      "sourceNpcOrBoard": "harbor_guide"
+    },
+    {
+      "id": "neighbor_in_need",
+      "version": 1,
+      "title": "Neighbor in Need",
+      "prerequisites": ["beyond_the_shore"],
+      "objectives": [
+        { "id": "visit_elder", "kind": "visit", "target": "village_elder", "count": 1 },
+        {
+          "id": "deliver_bread",
+          "kind": "deliver",
+          "target": "village_elder",
+          "itemId": "bread",
+          "count": 1
+        }
+      ],
+      "rewardBundle": {
+        "items": [{ "itemId": "plank", "qty": 2 }],
+        "xp": [{ "skillId": "exploration", "amount": 5 }],
+        "unlocks": [{ "kind": "npc", "id": "trader_mira" }]
+      },
+      "scope": "player",
+      "repeatPolicy": "once",
+      "sourceNpcOrBoard": "village_elder"
+    }
+  ]
+}

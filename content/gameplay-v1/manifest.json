@@ -1,0 +1,19 @@
+{
+  "schema": "freeworld.gameplay.manifest.v1",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "registryVersion": 1,
+  "digestAlgorithm": "sha256",
+  "pinnedDigest": "480fddab076e883234b9fc88ffc5d5379ba8c2c552900a821f0cf17dba94737d",
+  "files": [
+    "biomes.json",
+    "buildings.json",
+    "items.json",
+    "npcs.json",
+    "quests.json",
+    "recipes.json",
+    "sites.json",
+    "skills.json",
+    "survival.json",
+    "wildlife.json"
+  ]
+}

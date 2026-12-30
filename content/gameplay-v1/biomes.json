@@ -1,0 +1,173 @@
+{
+  "schema": "freeworld.gameplay.v1.biomes",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "biomes": [
+    {
+      "id": "meadow",
+      "name": "Meadow",
+      "kind": "starter",
+      "tier": 0
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "kind": "forest",
+      "tier": 0
+    },
+    {
+      "id": "highland",
+      "name": "Highland",
+      "kind": "highland",
+      "tier": 2
+    },
+    {
+      "id": "wetland",
+      "name": "Wetland",
+      "kind": "wetland",
+      "tier": 1
+    },
+    {
+      "id": "coast",
+      "name": "Coast",
+      "kind": "coast",
+      "tier": 0
+    },
+    {
+      "id": "crystal_cavern",
+      "name": "Crystal Cavern",
+      "kind": "cavern",
+      "tier": 3
+    }
+  ],
+  "resources": [
+    {
+      "id": "pine_tree",
+      "name": "Pine Tree",
+      "biomes": ["meadow", "forest"],
+      "yields": [{ "itemId": "wood", "qty": 1 }, { "itemId": "seed", "qty": 1 }],
+      "skillId": "woodcutting",
+      "xp": 1,
+      "staminaCost": 4,
+      "toolType": "axe",
+      "minToolTier": 0,
+      "renewable": true,
+      "renewalEffort": 30,
+      "maxPerChunk": 6
+    },
+    {
+      "id": "broadleaf_tree",
+      "name": "Broadleaf Tree",
+      "biomes": ["meadow", "forest"],
+      "yields": [{ "itemId": "wood", "qty": 1 }, { "itemId": "seed", "qty": 1 }],
+      "skillId": "woodcutting",
+      "xp": 1,
+      "staminaCost": 4,
+      "toolType": "axe",
+      "minToolTier": 0,
+      "renewable": true,
+      "renewalEffort": 30,
+      "maxPerChunk": 6
+    },
+    {
+      "id": "rock_outcrop",
+      "name": "Rock Outcrop",
+      "biomes": ["meadow", "forest", "highland", "coast"],
+      "yields": [{ "itemId": "stone", "qty": 1 }],
+      "skillId": "mining",
+      "xp": 1,
+      "staminaCost": 6,
+      "toolType": "pick",
+      "minToolTier": 0,
+      "renewable": true,
+      "renewalEffort": 40,
+      "maxPerChunk": 8
+    },
+    {
+      "id": "reed_patch",
+      "name": "Reed Patch",
+      "biomes": ["meadow", "wetland"],
+      "yields": [{ "itemId": "fiber", "qty": 1 }, { "itemId": "seed", "qty": 1 }],
+      "skillId": "farming",
+      "xp": 1,
+      "staminaCost": 4,
+      "renewable": true,
+      "renewalEffort": 20,
+      "maxPerChunk": 8
+    },
+    {
+      "id": "berry_bush",
+      "name": "Berry Bush",
+      "biomes": ["meadow", "forest"],
+      "yields": [{ "itemId": "berries", "qty": 2 }],
+      "skillId": "farming",
+      "xp": 1,
+      "staminaCost": 4,
+      "renewable": true,
+      "renewalEffort": 24,
+      "maxPerChunk": 6
+    },
+    {
+      "id": "spring",
+      "name": "Fresh Spring",
+      "biomes": ["meadow", "wetland"],
+      "yields": [{ "itemId": "water", "qty": 1 }],
+      "skillId": "farming",
+      "xp": 1,
+      "staminaCost": 4,
+      "renewable": true,
+      "renewalEffort": 10,
+      "maxPerChunk": 4
+    },
+    {
+      "id": "clay_bank",
+      "name": "Clay Bank",
+      "biomes": ["wetland", "coast"],
+      "yields": [{ "itemId": "clay", "qty": 1 }],
+      "skillId": "mining",
+      "xp": 1,
+      "staminaCost": 6,
+      "renewable": true,
+      "renewalEffort": 30,
+      "maxPerChunk": 6
+    },
+    {
+      "id": "copper_ore",
+      "name": "Copper Ore Vein",
+      "biomes": ["highland"],
+      "yields": [{ "itemId": "copper_ore", "qty": 1 }],
+      "skillId": "mining",
+      "xp": 2,
+      "staminaCost": 6,
+      "toolType": "pick",
+      "minToolTier": 1,
+      "renewable": false,
+      "maxPerChunk": 4
+    },
+    {
+      "id": "iron_ore",
+      "name": "Iron Ore Vein",
+      "biomes": ["highland", "crystal_cavern"],
+      "yields": [{ "itemId": "iron_ore", "qty": 1 }],
+      "skillId": "mining",
+      "xp": 3,
+      "staminaCost": 6,
+      "toolType": "pick",
+      "minToolTier": 2,
+      "renewable": false,
+      "maxPerChunk": 3
+    },
+    {
+      "id": "crystal_spire",
+      "name": "Crystal Spire",
+      "biomes": ["crystal_cavern"],
+      "yields": [{ "itemId": "crystal", "qty": 1 }],
+      "skillId": "mining",
+      "xp": 4,
+      "staminaCost": 6,
+      "toolType": "pick",
+      "minToolTier": 3,
+      "renewable": false,
+      "maxPerChunk": 2
+    }
+  ]
+}

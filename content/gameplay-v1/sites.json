@@ -1,0 +1,88 @@
+{
+  "schema": "freeworld.gameplay.v1.sites",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "sites": [
+    {
+      "id": "village",
+      "name": "Village",
+      "biomes": ["meadow", "coast"],
+      "minDistance": 64,
+      "footprint": { "width": 5, "depth": 5 },
+      "discoveryRadius": 10,
+      "safeZone": true,
+      "serviceNpcTemplates": ["village_elder", "trader_mira", "harbor_guide"],
+      "resourceSpawns": [
+        { "resourceId": "berry_bush", "minCount": 1, "maxCount": 3 },
+        { "resourceId": "spring", "minCount": 1, "maxCount": 2 }
+      ]
+    },
+    {
+      "id": "abandoned_camp",
+      "name": "Abandoned Camp",
+      "biomes": ["meadow", "forest"],
+      "minDistance": 48,
+      "footprint": { "width": 3, "depth": 3 },
+      "discoveryRadius": 6,
+      "safeZone": true,
+      "serviceNpcTemplates": [],
+      "resourceSpawns": [
+        { "resourceId": "broadleaf_tree", "minCount": 1, "maxCount": 2 }
+      ]
+    },
+    {
+      "id": "ore_deposit",
+      "name": "Ore Deposit",
+      "biomes": ["highland", "crystal_cavern"],
+      "minDistance": 64,
+      "footprint": { "width": 3, "depth": 3 },
+      "discoveryRadius": 6,
+      "safeZone": false,
+      "serviceNpcTemplates": [],
+      "resourceSpawns": [
+        { "resourceId": "copper_ore", "minCount": 1, "maxCount": 3 },
+        { "resourceId": "iron_ore", "minCount": 1, "maxCount": 2 },
+        { "resourceId": "crystal_spire", "minCount": 1, "maxCount": 2 }
+      ]
+    },
+    {
+      "id": "ruins",
+      "name": "Ruins",
+      "biomes": ["highland", "forest", "crystal_cavern"],
+      "minDistance": 80,
+      "footprint": { "width": 4, "depth": 4 },
+      "discoveryRadius": 8,
+      "safeZone": false,
+      "serviceNpcTemplates": [],
+      "resourceSpawns": [
+        { "resourceId": "crystal_spire", "minCount": 1, "maxCount": 1 }
+      ],
+      "encounterTemplateId": "ruin_guardian"
+    },
+    {
+      "id": "scenic_viewpoint",
+      "name": "Scenic Viewpoint",
+      "biomes": ["coast", "highland"],
+      "minDistance": 40,
+      "footprint": { "width": 1, "depth": 1 },
+      "discoveryRadius": 10,
+      "safeZone": true,
+      "serviceNpcTemplates": [],
+      "resourceSpawns": []
+    },
+    {
+      "id": "forest_grove",
+      "name": "Forest Grove",
+      "biomes": ["forest"],
+      "minDistance": 40,
+      "footprint": { "width": 3, "depth": 3 },
+      "discoveryRadius": 6,
+      "safeZone": true,
+      "serviceNpcTemplates": [],
+      "resourceSpawns": [
+        { "resourceId": "pine_tree", "minCount": 1, "maxCount": 2 },
+        { "resourceId": "broadleaf_tree", "minCount": 1, "maxCount": 2 },
+        { "resourceId": "berry_bush", "minCount": 1, "maxCount": 2 }
+      ]
+    }
+  ]
+}

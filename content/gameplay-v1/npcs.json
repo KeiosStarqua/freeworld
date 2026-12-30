@@ -1,0 +1,99 @@
+{
+  "schema": "freeworld.gameplay.v1.npcs",
+  "contentVersion": "gameplay-2026-12-30.1",
+  "npcs": [
+    {
+      "id": "harbor_guide",
+      "name": "Mara Tidewrit",
+      "role": "guide",
+      "services": [
+        { "kind": "guide" },
+        { "kind": "quest_board" }
+      ],
+      "dialogue": {
+        "entry": "welcome",
+        "nodes": [
+          {
+            "id": "welcome",
+            "textKey": "npc.harbor_guide.welcome",
+            "options": [
+              { "id": "guide", "action": "open_guide", "next": "welcome" },
+              { "id": "quests", "action": "open_quest_board", "next": "welcome" },
+              { "id": "leave", "action": "close", "next": null }
+            ]
+          }
+        ]
+      },
+      "scheduleMode": "static_anchor",
+      "inventoryPolicy": "none"
+    },
+    {
+      "id": "village_elder",
+      "name": "Elder Rowan",
+      "role": "steward",
+      "services": [
+        { "kind": "quest_board" },
+        { "kind": "guide" }
+      ],
+      "dialogue": {
+        "entry": "welcome",
+        "nodes": [
+          {
+            "id": "welcome",
+            "textKey": "npc.village_elder.welcome",
+            "options": [
+              { "id": "quests", "action": "open_quest_board", "next": "welcome" },
+              { "id": "deliver", "action": "deliver_quest", "next": "welcome" },
+              { "id": "leave", "action": "close", "next": null }
+            ]
+          }
+        ]
+      },
+      "scheduleMode": "static_anchor",
+      "inventoryPolicy": "none"
+    },
+    {
+      "id": "trader_mira",
+      "name": "Mira Fen",
+      "role": "merchant",
+      "services": [
+        {
+          "kind": "trade",
+          "trades": [
+            {
+              "id": "seeds_for_berries",
+              "giveItemId": "berries",
+              "giveQty": 2,
+              "receiveItemId": "seed",
+              "receiveQty": 1,
+              "stockLimit": 12
+            },
+            {
+              "id": "cloth_for_plank",
+              "giveItemId": "plank",
+              "giveQty": 1,
+              "receiveItemId": "cloth",
+              "receiveQty": 1,
+              "stockLimit": 6
+            }
+          ]
+        }
+      ],
+      "dialogue": {
+        "entry": "welcome",
+        "nodes": [
+          {
+            "id": "welcome",
+            "textKey": "npc.trader_mira.welcome",
+            "options": [
+              { "id": "trade", "action": "open_trades", "next": "welcome" },
+              { "id": "leave", "action": "close", "next": null }
+            ]
+          }
+        ]
+      },
+      "scheduleMode": "static_anchor",
+      "inventoryPolicy": "bounded_stock"
+    }
+  ]
+}
