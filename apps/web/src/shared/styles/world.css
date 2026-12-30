@@ -1175,6 +1175,7 @@ textarea {
   pointer-events: none;
 }
 #chatToggle,
+.chat-room-link,
 #chatPanel {
   pointer-events: auto;
   background: #132f31ed;
@@ -1183,6 +1184,47 @@ textarea {
     inset 0 0 0 1px #fff2bd33;
   border: 1px solid #0f2b2b;
   backdrop-filter: blur(9px);
+}
+.chat-launchers {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.chat-room-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 44px;
+  padding: 0 13px;
+  border-radius: 22px;
+  color: #ffe9b8;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+  touch-action: manipulation;
+  transition:
+    transform 150ms ease-out,
+    filter 150ms ease-out;
+}
+.chat-room-link svg {
+  flex: 0 0 auto;
+  color: #ffd38a;
+}
+.chat-room-link svg:last-child {
+  color: #ffe0a1;
+  opacity: 0.8;
+}
+.chat-room-link:hover {
+  filter: brightness(1.13);
+}
+.chat-room-link:active {
+  transform: translateY(1px);
+}
+.chat-room-link:focus-visible {
+  outline: 3px solid #ffce6a;
+  outline-offset: 2px;
 }
 #chatToggle {
   position: relative;

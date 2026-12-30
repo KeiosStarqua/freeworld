@@ -104,8 +104,8 @@ Required `data-testid` values (React rewrite):
 - Game controls: `profile-button`, `map-button`, `menu-pack`, `menu-map`, `map-coords`,
   `bearing`, `realm`, `mode`, `toast`.
 - Panels: `display-name`, `traveler-save`, `traveler-passphrase`, `map-canvas`.
-- Chat: `chat-toggle`, `chat-panel`, `chat-tabs`, `chat-tab-world`, `chat-tab-device`,
-  `chat-log`, `chat-status`.
+- Chat: `chat-toggle`, `chat-room`, `chat-panel`, `chat-tabs`, `chat-tab-world`,
+  `chat-tab-device`, `chat-log`, `chat-status`.
 
 Semantics the specs rely on: start chooser shown on local/solo loads; solo WebGL canvas + HUD
 mount; WASD/arrow movement updates HUD coordinates; Pack/Map/Profile panels open from the menu

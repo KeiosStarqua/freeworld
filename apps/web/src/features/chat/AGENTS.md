@@ -7,8 +7,10 @@ chat panel, ported from legacy `view.js` chat DOM (`renderChat`, `initChat`, `su
 
 ## Ownership
 
-- `ChatToggle.tsx` — `data-testid="chat-toggle"` button with unread badge; toggles
-  `commands.setChatOpen`.
+- `ChatToggle.tsx` — chat launcher row: `data-testid="chat-toggle"` button with unread badge toggles
+  `commands.setChatOpen`; beside it `data-testid="chat-room"` is an `<a target="_blank"
+  rel="noopener noreferrer">` to the shared external Freenet community room (URL constant in the
+  component), visible with the chat closed or open and labelled via `chat.room`/`chat.roomAria`.
 - `ChatDock.tsx` — `data-testid="chat-panel"`: header with title/status dot (`data-tone`)/close,
   Radix `Tabs` for `chat-tabs` (`chat-tab-world`, `chat-tab-device`), static notice/tab banner,
   `role="log"` message list (`chat-log`, aria-live polite) with the empty state, per-message

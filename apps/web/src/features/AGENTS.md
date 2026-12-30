@@ -18,7 +18,8 @@ no-props public surface through `index.ts`; components read runtime state only t
 - `world-map/` — `MapPanel` (big map, travelers, home, landmarks; includes `EncounterSection`).
 - `combat/` — `EncounterSection` (local P10 preview embedded in Map).
 - `social/` — `TravelerList`, `PeerSafetyRow` (shared traveler rows and local mute/block actions).
-- `chat/` — `ChatDock`, `ChatToggle` (ephemeral World/This-device chat).
+- `chat/` — `ChatDock`, `ChatToggle` (ephemeral World/This-device chat plus the external
+  Community room link).
 - `character/` — `TravelerPanel`, `JournalPanel`.
 - `settings/` — `ProfilePanel`, `SettingsScreen`, `CharacterScreen`.
 

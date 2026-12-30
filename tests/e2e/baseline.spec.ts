@@ -126,6 +126,14 @@ test('opens Profile and the traveler export control', async ({ page }) => {
 test('chat shows the This device tab in solo', async ({ page }) => {
   await openApp(page)
   await startSolo(page)
+  const room = page.locator(selectors.chatRoom)
+  await expect(room).toBeVisible()
+  await expect(room).toHaveAttribute(
+    'href',
+    'http://freenet.localhost/v1/contract/web/HY5wV8vCmrUbdsDSyyfoUA3P3eiGLi1Wwo2hVVETzQUF/#/room/FSEDETpEQw2URaJJzxdgDzDSv5CtVoTQcAixkMXW87yu',
+  )
+  await expect(room).toHaveAttribute('target', '_blank')
+  await expect(room).toHaveAttribute('rel', /noopener/)
   await page.locator(selectors.chatToggle).click()
   await expect(page.locator(selectors.chatPanel)).toBeVisible()
   await expect(page.locator(selectors.chatTabWorld)).toHaveText(TEXT.chatWorldTab)
