@@ -180,22 +180,26 @@ export async function openBrowserWorldStorage(
   let closed = false
   const watches = new Map<string, ActiveWatch>()
   // Watchers open 16 terrain + bounded entity shard reconciles per chunk; gate
-  // them so a chunk burst cannot overrun the node's in-flight/queue bounds.
+  // both the opens and the node operations so chunk bursts and poll fallbacks
+  // cannot overrun the node's in-flight/queue bounds.
   const maxConcurrentOpens = clampInt(options.maxInFlight, 4, 1, 16)
-  let freeOpenSlots = maxConcurrentOpens
-  const openSlotWaiters: Array<() => void> = []
-  const acquireOpenSlot = (): Promise<void> => {
-    if (freeOpenSlots > 0) {
-      freeOpenSlots--
-      return Promise.resolve()
+  const createGate = (limit: number) => {
+    let free = limit
+    const waiters: Array<() => void> = []
+    return async <T>(fn: () => Promise<T>): Promise<T> => {
+      if (free > 0) free--
+      else await new Promise<void>((resolve) => waiters.push(resolve))
+      try {
+        return await fn()
+      } finally {
+        const next = waiters.shift()
+        if (next) next()
+        else free++
+      }
     }
-    return new Promise((resolve) => openSlotWaiters.push(resolve))
   }
-  const releaseOpenSlot = () => {
-    const next = openSlotWaiters.shift()
-    if (next) next()
-    else freeOpenSlots++
-  }
+  const openGate = createGate(maxConcurrentOpens)
+  const networkGate = createGate(maxConcurrentOpens)
 
   const emitStatus = () => {
     options.onStatus?.({ ...status })
@@ -222,11 +226,11 @@ export async function openBrowserWorldStorage(
   }
 
   const transport: ReconcileTransport = {
-    get: (wasm, params) => node.get(wasm, params),
+    get: (wasm, params) => networkGate(() => node.get(wasm, params)),
     ...(node.subscribe
       ? {
           subscribe: (wasm, params, onNotify) =>
-            node.subscribe!(wasm, params, onNotify, { timeoutMs }),
+            networkGate(() => node.subscribe!(wasm, params, onNotify, { timeoutMs })),
         }
       : {}),
   }
@@ -416,19 +420,15 @@ export async function openBrowserWorldStorage(
     status.watchedChunks = watches.size
     emitStatus()
     watch.promise = (async () => {
-      const openGated = async (
+      const openGated = (
         open: () => Promise<ShardReconcileHandle<unknown>>,
-      ): Promise<void> => {
-        await acquireOpenSlot()
-        try {
+      ): Promise<void> =>
+        openGate(async () => {
           if (watch.stopped || closed) return
           const handle = await open()
           if (watch.stopped || closed) await handle.stop().catch(() => {})
           else watch.handles.push(handle)
-        } finally {
-          releaseOpenSlot()
-        }
-      }
+        })
       const opens: Promise<void>[] = []
       for (let page = 0; page <= 3; page++) {
         for (let layer = 0; layer <= 3; layer++) {

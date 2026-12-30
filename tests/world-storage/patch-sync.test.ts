@@ -757,3 +757,46 @@ test('reconcile polling fallback backs off and stops at maxPolls', async () => {
   await new Promise((r) => setTimeout(r, 20))
   assert.equal(calls, 4)
 })
+
+test('reconcile does not poll absent shards after not-found', async () => {
+  const params: Params = {
+    kind: 3,
+    worldId: world.worldId,
+    epoch: 1,
+    cx: 5,
+    cz: 6,
+    page: 0,
+    layer: 0,
+    owner: new Uint8Array(32).fill(4),
+    writers: [new Uint8Array(32).fill(4)],
+  }
+  let gets = 0
+  let subscribes = 0
+  const seen: string[] = []
+  const handle = await openShardReconcile({
+    transport: {
+      async get() {
+        gets++
+        return null
+      },
+      async subscribe() {
+        subscribes++
+        throw Error('contract WASM not cached locally')
+      },
+    },
+    wasm: new Uint8Array([4]),
+    params,
+    decode: (bytes) => textDecoder(bytes),
+    onState: (state) => seen.push(state.status),
+    retries: 0,
+    timeoutMs: 100,
+    pollIntervalMs: 2,
+    maxPollIntervalMs: 8,
+  })
+  assert.equal(handle.mode, 'poll')
+  await new Promise((r) => setTimeout(r, 30))
+  assert.equal(gets, 1)
+  assert.equal(subscribes, 1)
+  assert.deepEqual(seen, ['not-found'])
+  await handle.stop()
+})

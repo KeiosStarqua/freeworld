@@ -505,12 +505,13 @@ test('browser storage gates watched shard opens under node queue limits', async 
       }),
   })
   try {
-    // A stopped watch must not keep opening queued shards.
+    // A stopped watch must not keep opening queued shards (only the at most
+    // maxInFlight in-flight opens, each GET + gap GET, may finish).
     const closedHandle = storage.watchChunk(9, 9, () => {})
     await closedHandle.close()
     await new Promise((r) => setTimeout(r, 20))
-    assert.equal(gets, 0)
-    assert.equal(subs, 0)
+    assert.ok(gets <= maxInFlight * 2, `gets=${gets}`)
+    assert.ok(subs <= maxInFlight, `subs=${subs}`)
 
     storage.watchChunk(0, 0, () => {})
     storage.watchChunk(1, 0, () => {})

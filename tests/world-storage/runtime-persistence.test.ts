@@ -66,13 +66,14 @@ function fakeRenderer(options: any) {
   }
 }
 
-function makeNode(options: { fail?: boolean } = {}) {
+function makeNode(options: { fail?: boolean; delayGetMs?: number } = {}) {
   const store = new Map<string, Uint8Array>()
   const calls = { get: [] as string[], put: [] as string[], subscribe: 0 }
   const fail = () => Error('Freenet disconnected')
   const node: WorldStorageNodeLike = {
     async get(_wasm, params) {
       if (options.fail) throw fail()
+      if (options.delayGetMs) await new Promise((r) => setTimeout(r, options.delayGetMs))
       const key = toHex(params)
       calls.get.push(key)
       const state = store.get(key)
@@ -183,7 +184,7 @@ test('runtime loads verified terrain shards through persistent node adapter when
   const pk = fromHex(id.pk)
   const world = defaultWorld()
   const record = await chunkRecord(id, 44)
-  const { node, store, calls } = makeNode()
+  const { node, store, calls } = makeNode({ delayGetMs: 20 })
   const params = {
     kind: 3 as const,
     worldId: world.worldId,
@@ -211,12 +212,16 @@ test('runtime loads verified terrain shards through persistent node adapter when
     await runtime.start()
     const stream = renderers[0]!.options.stream
     assert.ok(stream, 'stream passed to renderer')
+    // Generated terrain is returned immediately; verified shards arrive via watchers.
     const chunk = await stream.loadChunk(0, 0)
-    assert.equal(chunk.patchStatus, 'verified')
-    assert.equal(chunk.heights[1], 44)
-    assert.equal(chunk.status, 'synced')
-    assert.ok(calls.get.includes(toHex(encodeParams(params))))
+    assert.equal(chunk.status, 'generated')
+    assert.equal(chunk.heights.length, 33 * 33)
     await waitFor(() => runtime.getWs1PatchStatus().terrain === 'verified', 'verified patch status')
+    const updated = await stream.loadChunk(0, 0)
+    assert.equal(updated.patchStatus, 'verified')
+    assert.equal(updated.heights[1], 44)
+    assert.equal(updated.status, 'synced')
+    assert.ok(calls.get.includes(toHex(encodeParams(params))))
     const status = runtime.getWs1PatchStatus()
     assert.equal(status.mode, 'active')
     assert.ok(statuses.some((s) => s.mode === 'active' && s.terrain === 'verified'))
@@ -246,8 +251,8 @@ test('runtime falls back safely to local generation when the node is unavailable
     const stream = renderers[0]!.options.stream
     const chunk = await stream.loadChunk(0, 0)
     assert.equal(chunk.heights.length, 33 * 33)
-    assert.equal(chunk.patchStatus, 'offline')
-    assert.equal(chunk.status, 'offline')
+    assert.equal(chunk.status, 'generated')
+    assert.equal(chunk.patchStatus, 'not-loaded')
     // Generated base terrain/entities are still usable for offline play.
     assert.ok(chunk.heights.some((h: number) => h !== 0))
     assert.ok(Array.isArray(chunk.entities))

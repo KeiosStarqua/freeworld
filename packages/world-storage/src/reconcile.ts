@@ -95,6 +95,7 @@ export async function openShardReconcile<T>(
   let generation = 1
   let stopped = false
   let lastKey: string | null = null
+  let lastStatus: ReconcileStatus = 'offline'
   let inFlight: Promise<ShardReconcileState<T>> | null = null
   let queued = false
   let timer: ReturnType<typeof setTimeout> | null = null
@@ -210,7 +211,10 @@ export async function openShardReconcile<T>(
     let tracked: Promise<ShardReconcileState<T>>
     const body = (async () => {
       const state = await fetchOnce(source, gen)
-      if (!stopped && gen === generation) deliver(state)
+      if (!stopped && gen === generation) {
+        lastStatus = state.status
+        deliver(state)
+      }
       return state
     })()
     tracked = body.finally(() => {
@@ -238,6 +242,10 @@ export async function openShardReconcile<T>(
           return
         }
         pollCount++
+        // shortcut: absent shards stop polling; a shard created after chunk load
+        // is discovered on reload/revisit. Polling 160+ absent shard contracts
+        // each costs a full Freenet GET and saturates the local node.
+        if (state.status === 'not-found') return
         if (state.status === 'offline' || state.status === 'error') {
           pollFailures++
           const next = Math.min(
@@ -292,7 +300,7 @@ export async function openShardReconcile<T>(
   if (!stopped) {
     if (mode === 'subscribe') {
       if (periodicIntervalMs !== undefined) schedulePoll(periodicIntervalMs, true)
-    } else {
+    } else if ((lastStatus as ReconcileStatus) !== 'not-found') {
       schedulePoll(pollIntervalMs, false)
     }
   }

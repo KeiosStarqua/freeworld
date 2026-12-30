@@ -2413,7 +2413,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
             world: { worldId: world.worldId, epoch: world.epoch },
             owner: world.owner,
             writers,
-            timeoutMs: 5000,
+            timeoutMs: 30000,
             retries: 1,
             retryDelayMs: 50,
             maxInFlight: 4,
@@ -2492,7 +2492,12 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       stream: {
         subscribe: (receive:(chunk:StreamChunkDataLike)=>void) => streamer.subscribe(chunk=>receive(chunk as unknown as StreamChunkDataLike)),
         loadChunk: async (cx: number, cz: number) => {
-          const chunk = await streamer.loadChunk(cx, cz)
+          // Render local chunks now; verified shards arrive asynchronously via watchChunk.
+          const chunk = await streamer.loadChunk(
+            cx,
+            cz,
+            storage ? { withPatches: false } : undefined,
+          )
           if (storage && !disposed && ws1Storage === storage) {
             try {
               storage.watchChunk(cx, cz, (update) => {
@@ -2504,12 +2509,14 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
                       cx,
                       cz,
                       update.records as Parameters<WorldStreamer['applyRemoteRecords']>[2],
+                      { verified: true },
                     )
                   } else {
                     streamer.applyRemoteEntityRecords(
                       cx,
                       cz,
                       update.records as Parameters<WorldStreamer['applyRemoteEntityRecords']>[2],
+                      { verified: true },
                     )
                   }
                 } catch {}

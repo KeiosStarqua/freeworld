@@ -577,7 +577,12 @@ export class WorldStreamer {
     return chunk
   }
 
-  applyRemoteRecords(cx: number, cz: number, incoming: TerrainRecord[]): StreamedChunk | null {
+  applyRemoteRecords(
+    cx: number,
+    cz: number,
+    incoming: TerrainRecord[],
+    options: { verified?: boolean } = {},
+  ): StreamedChunk | null {
     const key = chunkKey(cx, cz)
     const chunk = this.chunks.get(key)
     if (!chunk) return null
@@ -585,6 +590,7 @@ export class WorldStreamer {
       checkTerrainBinding(record, this.world, cx, cz, record.page, record.layer)
     this.settlePending('terrain', key, incoming)
     chunk.records = mergeChunkTerrain(chunk.records, incoming)
+    if (options.verified) chunk.patchStatus = 'verified'
     chunk.status = this.hasPending(key) ? 'pending' : 'synced'
     this.notify(chunk)
     return chunk
@@ -594,6 +600,7 @@ export class WorldStreamer {
     cx: number,
     cz: number,
     incoming: EntityRecord[],
+    options: { verified?: boolean } = {},
   ): StreamedChunk | null {
     const key = chunkKey(cx, cz)
     const chunk = this.chunks.get(key)
@@ -602,6 +609,7 @@ export class WorldStreamer {
       checkEntityBinding(record, this.world, cx, cz, record.page)
     this.settlePending('entity', key, incoming)
     chunk.entityRecords = mergeChunkEntities(chunk.entityRecords ?? [], incoming)
+    if (options.verified) chunk.entityPatchStatus = 'verified'
     chunk.status = this.hasPending(key) ? 'pending' : 'synced'
     this.notify(chunk)
     return chunk
