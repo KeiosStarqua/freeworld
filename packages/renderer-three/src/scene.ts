@@ -1064,8 +1064,11 @@ export function createScene(
   function visiblePeers() {
     const now = Date.now(),
       out: [string, number, number, number][] = []
-    for (const [key, [when, id, a, b, yaw]] of Object.entries(peers)) {
+    for (const [key, [stamp, id, a, b, yaw]] of Object.entries(peers)) {
       if (key === pk || worldId !== id) continue
+      // Presence book stamps may be "seq:idPrefix" (or a bare numeric stamp).
+      const rawWhen = typeof stamp === 'string' ? stamp.split(':')[0] : stamp
+      const when = Number(rawWhen)
       let seen = peerSeen.get(key)
       if (!seen || seen.when !== when) {
         seen = { when, at: now }

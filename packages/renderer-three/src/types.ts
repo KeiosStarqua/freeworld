@@ -28,8 +28,8 @@ export interface ScenePlayer {
   homes: Record<string, readonly [number, number]>
   [key: string]: unknown
 }
-/** `[receivedAt, realmId, x*100, z*100, yawDegrees]` presence sample. */
-export type VisitorSample = readonly [number, string, number, number, number]
+/** `[receivedAt, realmId, x*100, z*100, yawDegrees]` presence sample; receivedAt may be a `seq:id` stamp. */
+export type VisitorSample = readonly [number | string, string, number, number, number]
 /** Game view handed to `WorldRenderer.set`. */
 export interface SceneView {
   game: {
