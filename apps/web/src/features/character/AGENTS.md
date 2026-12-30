@@ -15,15 +15,28 @@ panels `Traveler` and `Journal` and the `askName`/restore handlers.
   `selectBackupReminder` / `selectConsent`.
 - `JournalPanel.tsx` — `Chronicle · N actions`, Guide/Workshop jumps, encounter preview
   journal, `selectJournalRows` (safety-filtered, `selectWho`/`selectWorldName`), rejected
-  actions and the `selectProgression` preview (level bar, first-session steps, quests,
-  season objectives, community projects with disabled contribution buttons, unlock tiers).
-- `index.ts` — public surface: `TravelerPanel`, `JournalPanel` (both take no props).
+  actions, `CharacterProgress` (durable skills/quests) and the `selectProgression` preview
+  (level bar, first-session steps, quests, season objectives, community projects with
+  disabled contribution buttons, unlock tiers).
+- `SurvivalStatus.tsx` — survival HUD section (`selectSurvival`): HP/hunger/stamina bars with
+  numeric text and `role="progressbar"` ARIA values, low-stat/downed warnings (text + icon,
+  never color alone), spawn anchor and the `commands.rest()` action. Renders nothing when a
+  legacy engine omits `survival`.
+- `CharacterProgress.tsx` — `SkillsSection` (`selectSkills`: per-skill level, XP and progress
+  bar from gameplay-v1 thresholds), `QuestBoard` (`selectQuests`: active objectives/counters,
+  Accept → `commands.acceptQuest`, Claim → `commands.claimQuest`, completed/unlocked lists)
+  and `CharacterProgress` combining both. Exports `QuestBoard` for `features/goals`.
+- `index.ts` — public surface: `TravelerPanel`, `JournalPanel`, `SurvivalStatus`,
+  `CharacterProgress`, `QuestBoard`, `SkillsSection` (all take no props).
 
 ## Local Contracts
 
 - No game logic: reads runtime store/selectors via `useRuntime` / `useRuntimeStore` from
   `src/app/runtime.tsx` and `@freeworld/game-runtime`; all mutations go through
   `runtime.commands`. File/text restore keeps the legacy 4 KB guard and confirmation flow.
+  Survival/quest UI renders only when `selectSurvival`/`selectSkills`/`selectQuests` report
+  `present: true` (legacy v1 engines stay unchanged); errors are surfaced with
+  `runtime.notice(runtime.errText(error))` and success is never faked locally.
 - Copy comes from `runtime.tr` (`traveler.*`, `safety.consent*`, `progression.*`); legacy
   hardcoded copy (Chronicle heading, conflict heading, empty chronicle line, Guide/Workshop
   buttons) is kept verbatim. React escapes all text; no `dangerouslySetInnerHTML`.

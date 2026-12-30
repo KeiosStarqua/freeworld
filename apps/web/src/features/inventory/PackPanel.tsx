@@ -1,3 +1,4 @@
+import { ForkKnife } from '@phosphor-icons/react'
 import {
   ITEM_DESCRIPTIONS,
   selectInventory,
@@ -7,9 +8,13 @@ import {
   selectors,
 } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
+import { SurvivalStatus } from '../character/index.ts'
 import { PeerSafetyRow } from '../social/index.ts'
 import { ConsentBlock } from './ConsentBlock.tsx'
+import { DurabilityBar, EquipmentList } from './EquipmentList.tsx'
 import { SyncSection } from './SyncSection.tsx'
+
+const FOOD_ITEMS = new Set(['berries', 'bread', 'stew'])
 
 function toolLine(): string {
   return selectors
@@ -26,9 +31,13 @@ export function PackPanel() {
   const runtime = useRuntime()
   const state = useRuntimeStore((s) => s)
   const inv = selectInventory(state)
+  const equipment = selectors.selectEquipment(state)
   const pk = selectPk(state)
   const promptLabel = selectPrompt(state).label
   const tr = (key: string, params: Record<string, unknown> = {}) => runtime.tr(key, params)
+  const run = (fn: () => Promise<unknown>) => {
+    Promise.resolve(fn()).catch((error: unknown) => runtime.notice(runtime.errText(error)))
+  }
   const jump = (key: string, label = key) => (
     <button type="button" className="alt" onClick={() => runtime.commands.openPanel(key)}>
       {label}
@@ -38,6 +47,7 @@ export function PackPanel() {
     <>
       <div className="buttons">{jump('Traveler', 'Save or restore traveler')}</div>
       <ConsentBlock />
+      <SurvivalStatus />
       <h2>{tr('economy.inventory')}</h2>
       {inv.showPredicted ? (
         <p>
@@ -47,22 +57,40 @@ export function PackPanel() {
       {inv.rows.length ? (
         inv.rows.map((entry) => {
           const desc = ITEM_DESCRIPTIONS[entry.item] || ''
+          const label = selectPlainItem(state, entry.item)
           const countText = entry.differs
             ? `${tr('state.predicted')} ${entry.predicted} · ${tr('state.confirmed')} ${entry.confirmed}`
             : String(entry.predicted)
           return (
             <div className="row" key={entry.item}>
               <div>
-                <b>{selectPlainItem(state, entry.item)}</b>
-                <small>{desc}</small>
+                <b>{label}</b>
+                {desc ? <small>{desc}</small> : null}
+                <DurabilityBar
+                  item={entry.item}
+                  label={label}
+                  durability={equipment.durabilityByItem[entry.item] ?? null}
+                />
               </div>
-              {countText}
+              <div className="buttons" style={{ margin: 0, alignItems: 'center' }}>
+                <span>{countText}</span>
+                {FOOD_ITEMS.has(entry.item) ? (
+                  <button
+                    type="button"
+                    aria-label={tr('survival.eat', { item: label })}
+                    onClick={() => run(() => runtime.commands.eat(entry.item))}
+                  >
+                    <ForkKnife size={14} aria-hidden="true" /> {tr('survival.eat', { item: label })}
+                  </button>
+                ) : null}
+              </div>
             </div>
           )
         })
       ) : (
         <p>Your pack is empty. Select a nearby tree or rock and press E.</p>
       )}
+      <EquipmentList />
       <p>
         <small>
           {tr('economy.tools')}: {toolLine()}

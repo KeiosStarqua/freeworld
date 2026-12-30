@@ -1,5 +1,6 @@
 import { type ChangeEvent, type ReactNode, useRef, useState } from 'react'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
+import { SurvivalStatus } from './SurvivalStatus.tsx'
 
 function Row({
   title,
@@ -80,6 +81,7 @@ export function TravelerPanel() {
       <p>
         <small>{tr('traveler.active', { pk })}</small>
       </p>
+      <SurvivalStatus />
       <label htmlFor="passphrase">
         {tr('traveler.passphrase')}
         <input

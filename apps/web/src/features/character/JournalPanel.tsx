@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { selectProgression } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
+import { CharacterProgress } from './CharacterProgress.tsx'
 
 interface EncounterJournal {
   hidden?: boolean
@@ -110,6 +111,7 @@ export function JournalPanel() {
           ))}
         </>
       ) : null}
+      <CharacterProgress />
       <h2>{tr('progression.title')}</h2>
       <p>
         <small>{tr('progression.previewNote')}</small>

@@ -27,6 +27,44 @@ export type { Locale }
 /** Engine callable exposed by the durable store (`store.engine`). */
 export type EngineFn = (op: string, params?: Record<string, unknown>) => unknown
 
+/** Optional additive survival projection from newer rules engines. */
+export interface RuntimeSurvival {
+  hp?: number
+  hunger?: number
+  stamina?: number
+  status?: string
+  effort_counter?: number
+  spawn_anchor?: { realm?: string; x?: number; z?: number } | unknown
+  [key: string]: unknown
+}
+
+export interface RuntimeSkillProgress {
+  skill_id?: string
+  xp?: number
+  unlocked_milestones?: readonly string[] | unknown
+  [key: string]: unknown
+}
+
+export interface RuntimeQuestProgress {
+  quest_id?: string
+  version?: number
+  objective_counters?: Record<string, number>
+  objective_requirements?: Record<string, number>
+  completed?: boolean
+  claimed?: boolean
+  claim_effect_id?: string | null
+  [key: string]: unknown
+}
+
+/** Optional additive progression projection from newer rules engines. */
+export interface RuntimeProgress {
+  skills?: Record<string, RuntimeSkillProgress | undefined>
+  active_quests?: Record<string, RuntimeQuestProgress | undefined>
+  completed_quests?: readonly string[] | Record<string, unknown>
+  unlocked?: readonly string[] | Record<string, unknown>
+  [key: string]: unknown
+}
+
 /** Runtime view shapes (loose where the WASM engine projection is dynamic). */
 export interface RuntimePlayer {
   name?: string
@@ -38,6 +76,12 @@ export interface RuntimePlayer {
   economyGroup?: string
   activeGroup?: string
   homeGroup?: string
+  survival?: RuntimeSurvival
+  progress?: RuntimeProgress
+  equipment?: Record<string, unknown>
+  inventory?: Record<string, unknown>
+  unique_items?: Record<string, unknown>
+  durability?: Record<string, unknown>
   [key: string]: unknown
 }
 

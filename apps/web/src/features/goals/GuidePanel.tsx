@@ -2,6 +2,7 @@ import { CaretRight, Check, Circle } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { selectMe, selectors } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
+import { QuestBoard } from '../character/index.ts'
 
 interface GoalStep {
   code: string
@@ -145,6 +146,7 @@ export function GuidePanel() {
           </div>
         </>
       ) : null}
+      <QuestBoard />
       <h2>Travel</h2>
       <p>
         WASD to walk, Shift to run, Space to jump. Tap a tile to select it or walk closer. Drag to

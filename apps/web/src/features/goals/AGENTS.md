@@ -7,7 +7,7 @@ Full Guide side-panel feature ported from the legacy `view.js` `Guide` case: sta
 ## Ownership
 
 - `index.ts` — public surface: `GuidePanel` (takes no props).
-- `GuidePanel.tsx` — renders starter steps with Phosphor status icons (`Check`/`CaretRight`/`Circle`, `aria-hidden`), alternative wood hints, `NEXT_GOALS` rows when complete, zoom/hide-tip/open-panel actions and static help copy.
+- `GuidePanel.tsx` — renders starter steps with Phosphor status icons (`Check`/`CaretRight`/`Circle`, `aria-hidden`), alternative wood hints, `NEXT_GOALS` rows when complete, the durable quest board (`QuestBoard` from `../character/index.ts`, hidden when the engine omits `progress`), zoom/hide-tip/open-panel actions and static help copy.
 
 ## Local Contracts
 

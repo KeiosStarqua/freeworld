@@ -191,6 +191,10 @@ export interface RuntimeCommands {
   water(target: [number, number]): Promise<ActionOut>
   travel(target: [number, number]): Promise<ActionOut>
   craft(recipe: string): Promise<ActionOut>
+  eat(item: string): Promise<ActionOut>
+  rest(): Promise<ActionOut>
+  acceptQuest(id: string): Promise<ActionOut>
+  claimQuest(id: string): Promise<ActionOut>
   build(tile: [number, number], kind: string, arg?: string, opts?: { selectionToken?: SelectionToken }): Promise<ActionOut>
   placeDesign(tile: [number, number], design: string, opts?: { selectionToken?: SelectionToken }): Promise<ActionOut>
   remove(tile: [number, number], opts?: { selectionToken?: SelectionToken }): Promise<ActionOut | null>
@@ -1185,6 +1189,34 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   async function craft(recipe: string): Promise<ActionOut> {
     return doAction({ Craft: recipe })
   }
+  const REST_KINDS = new Set(['campfire', 'tent', 'hut', 'hall', 'community_hall'])
+  async function eat(item: string): Promise<ActionOut> {
+    const id = typeof item === 'string' ? item.trim() : ''
+    if (!id) throw coded('FOOD_REQUIRED', 'Choose a food item first')
+    return doAction({ Eat: id })
+  }
+  async function rest(): Promise<ActionOut> {
+    const info = renderer?.info() || get().rendererInfo
+    const world = selectors.selectWorld(get())
+    const target = info?.target
+    const building = target ? world?.buildings?.[String(target)] : null
+    if (target && building && REST_KINDS.has(building.kind)) {
+      checkReach()
+      return doAction({ Rest: [Math.round(target[0]), Math.round(target[1])] })
+    }
+    const pos = info?.pos || [0, 8]
+    return doAction({ Rest: [Math.round(pos[0]), Math.round(pos[1])] })
+  }
+  async function acceptQuest(id: string): Promise<ActionOut> {
+    const quest = typeof id === 'string' ? id.trim() : ''
+    if (!quest) throw coded('QUEST_REQUIRED', 'Choose a quest first')
+    return doAction({ QuestAccept: quest })
+  }
+  async function claimQuest(id: string): Promise<ActionOut> {
+    const quest = typeof id === 'string' ? id.trim() : ''
+    if (!quest) throw coded('QUEST_REQUIRED', 'Choose a quest first')
+    return doAction({ QuestClaim: quest })
+  }
   async function build(
     tile: [number, number],
     kind: string,
@@ -2074,6 +2106,10 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     water,
     travel,
     craft,
+    eat,
+    rest,
+    acceptQuest,
+    claimQuest,
     build,
     placeDesign,
     remove,

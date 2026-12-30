@@ -23,6 +23,8 @@ import {
   gridLookup,
 } from './ui.ts'
 import seasonsRaw from '../../../content/seasons/registry.json' with { type: 'json' }
+import skillsRaw from '../../../content/gameplay-v1/skills.json' with { type: 'json' }
+import questsRaw from '../../../content/gameplay-v1/quests.json' with { type: 'json' }
 import type { StringKey } from '@freeworld/ui'
 import type { RuntimeState, RuntimePlayer, RuntimeRealm } from './types.ts'
 
@@ -40,7 +42,14 @@ export const RESOURCES = [
 export const ITEM_DESCRIPTIONS: Readonly<Record<string, string>> = Object.freeze({
   axe: 'Adds 2 wood to each tree harvest.',
   pick: 'Adds 2 to stone and crystal yields.',
-  bread: 'Trade it or use it for community designs.',
+  bread: 'Trade it or use it for community designs. Eat for 20 hunger.',
+  berries: 'Eat for 8 hunger.',
+  stew: 'Eat for 35 hunger.',
+  bandage: 'Use to restore health.',
+  water: 'Needed to tend crops and drink.',
+  seed: 'Plant on a farm for grain.',
+  grain: 'Mill or cook into bread.',
+  fiber: 'Craft into cloth or plant a grove.',
   lantern: 'Use it to light a beacon.',
   plank: 'Two planks per craft.',
   cloth: 'Used in tents, mills and halls.',
@@ -53,8 +62,17 @@ export const ITEM_DESCRIPTIONS: Readonly<Record<string, string>> = Object.freeze
   mill: 'Adds 2 to farm and grove harvests within four tiles.',
   fence: 'Mark the edge of your garden.',
   path: 'Lay a stone trail.',
-  tent: 'Pitch a canvas shelter.',
+  tent: 'Pitch a canvas shelter. Rest here with a ration.',
+  campfire: 'Cook and rest here with a ration.',
   beacon: 'Build a glowing landmark.',
+  stone_axe: 'Tool: +2 wood per tree harvest.',
+  stone_pick: 'Tool: +2 stone and crystal yields.',
+  copper_axe: 'Copper tool: efficient wood gathering.',
+  copper_pick: 'Copper tool: efficient stone and crystal gathering.',
+  iron_axe: 'Iron tool: advanced wood gathering.',
+  iron_pick: 'Iron tool: advanced stone and crystal gathering.',
+  crystal_axe: 'Crystal tool: master wood gathering.',
+  crystal_pick: 'Crystal tool: master stone and crystal gathering.',
 })
 
 const tr = (state: RuntimeState, key: string, params: Record<string, unknown> = {}): string =>
@@ -597,6 +615,530 @@ export function selectInteractionKey(state: RuntimeState): string {
 
 export function selectTr(state: RuntimeState) {
   return (key: string, params: Record<string, unknown> = {}) => tr(state, key, params)
+}
+
+// ---- survival, equipment, skills and quests projections -------------------
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value)
+
+const clampPercent = (value: number): number => Math.max(0, Math.min(100, value))
+
+const clampStat = (value: unknown): number => {
+  const n = Number(value)
+  if (!Number.isFinite(n)) return 0
+  return Math.max(0, Math.min(100, Math.round(n)))
+}
+
+const humanizeId = (raw: string): string =>
+  raw
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+
+export interface SurvivalStatView {
+  id: 'hp' | 'hunger' | 'stamina'
+  labelKey: StringKey
+  value: number
+  max: number
+  pct: number
+  low: boolean
+}
+
+export interface SurvivalWarning {
+  code: 'downed' | 'low_hp' | 'hungry' | 'starving' | 'low_stamina'
+  key: StringKey
+  severity: 'danger' | 'warn'
+}
+
+export interface SurvivalModel {
+  present: boolean
+  hp: number
+  hunger: number
+  stamina: number
+  max: number
+  stats: SurvivalStatView[]
+  status: string
+  downed: boolean
+  effortCounter: number
+  spawnAnchor: { realm: string; x: number; z: number } | null
+  warnings: SurvivalWarning[]
+}
+
+const SURVIVAL_MAX = 100
+
+export function selectSurvival(state: RuntimeState): SurvivalModel {
+  const raw = selectMe(state).survival
+  if (!isRecord(raw)) {
+    return {
+      present: false,
+      hp: 0,
+      hunger: 0,
+      stamina: 0,
+      max: SURVIVAL_MAX,
+      stats: [],
+      status: '',
+      downed: false,
+      effortCounter: 0,
+      spawnAnchor: null,
+      warnings: [],
+    }
+  }
+  const hp = clampStat(raw.hp)
+  const hunger = clampStat(raw.hunger)
+  const stamina = clampStat(raw.stamina)
+  const status = typeof raw.status === 'string' ? raw.status : hp <= 0 ? 'Downed' : 'Alive'
+  const downed = status.toLowerCase() === 'downed' || hp <= 0
+  const warnings: SurvivalWarning[] = []
+  if (downed) warnings.push({ code: 'downed', key: 'survival.downed', severity: 'danger' })
+  if (!downed && hp <= 25)
+    warnings.push({ code: 'low_hp', key: 'survival.warnLowHp', severity: hp <= 10 ? 'danger' : 'warn' })
+  if (hunger <= 0) warnings.push({ code: 'starving', key: 'survival.warnStarving', severity: 'danger' })
+  else if (hunger <= 25) warnings.push({ code: 'hungry', key: 'survival.warnHungry', severity: 'warn' })
+  if (stamina <= 20) warnings.push({ code: 'low_stamina', key: 'survival.warnLowStamina', severity: 'warn' })
+  const stats: SurvivalStatView[] = [
+    { id: 'hp', labelKey: 'survival.hp', value: hp, max: SURVIVAL_MAX, pct: clampPercent(hp), low: hp <= 25 },
+    {
+      id: 'hunger',
+      labelKey: 'survival.hunger',
+      value: hunger,
+      max: SURVIVAL_MAX,
+      pct: clampPercent(hunger),
+      low: hunger <= 25,
+    },
+    {
+      id: 'stamina',
+      labelKey: 'survival.stamina',
+      value: stamina,
+      max: SURVIVAL_MAX,
+      pct: clampPercent(stamina),
+      low: stamina <= 20,
+    },
+  ]
+  const anchorRaw = isRecord(raw.spawn_anchor) ? raw.spawn_anchor : null
+  const spawnAnchor = anchorRaw
+    ? {
+        realm: typeof anchorRaw.realm === 'string' ? anchorRaw.realm : '',
+        x: Math.round(Number(anchorRaw.x) || 0),
+        z: Math.round(Number(anchorRaw.z) || 0),
+      }
+    : null
+  const effort = Number(raw.effort_counter)
+  return {
+    present: true,
+    hp,
+    hunger,
+    stamina,
+    max: SURVIVAL_MAX,
+    stats,
+    status,
+    downed,
+    effortCounter: Number.isFinite(effort) ? Math.max(0, Math.floor(effort)) : 0,
+    spawnAnchor,
+    warnings,
+  }
+}
+
+interface SkillMilestoneDef {
+  id?: string
+  level?: number
+}
+
+interface SkillDef {
+  id?: string
+  name?: string
+  milestones?: SkillMilestoneDef[]
+}
+
+interface SkillRegistryFile {
+  maxLevel?: number
+  xpThresholds?: number[]
+  skills?: SkillDef[]
+}
+
+const skillRegistry = skillsRaw as SkillRegistryFile
+
+export interface SkillView {
+  id: string
+  name: string
+  xp: number
+  level: number
+  maxLevel: number
+  max: boolean
+  currentThreshold: number
+  nextThreshold: number | null
+  toNext: number
+  pct: number
+  milestones: { id: string; level: number; unlocked: boolean }[]
+}
+
+export interface SkillsModel {
+  present: boolean
+  skills: SkillView[]
+}
+
+const normalizeSkillId = (value: unknown): string =>
+  String(value ?? '')
+    .trim()
+    .replace(/([a-z])([A-Z])/g, '$1_$2')
+    .replace(/[\s-]+/g, '_')
+    .toLowerCase()
+
+export function selectSkills(state: RuntimeState): SkillsModel {
+  const progress = selectMe(state).progress
+  if (!isRecord(progress)) return { present: false, skills: [] }
+  const rawSkills = isRecord(progress.skills) ? progress.skills : {}
+  const thresholds = Array.isArray(skillRegistry.xpThresholds)
+    ? skillRegistry.xpThresholds.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0)
+    : []
+  const table = thresholds.length ? thresholds : [0]
+  const maxLevel =
+    typeof skillRegistry.maxLevel === 'number' && skillRegistry.maxLevel > 0
+      ? skillRegistry.maxLevel
+      : Math.max(1, table.length)
+  const thresholdAt = (level: number): number => table[Math.max(0, Math.min(table.length - 1, level - 1))] ?? 0
+  const registry = Array.isArray(skillRegistry.skills) ? skillRegistry.skills : []
+  const entryById = new Map<string, Record<string, unknown>>()
+  for (const [key, value] of Object.entries(rawSkills)) {
+    if (!isRecord(value)) continue
+    const id = normalizeSkillId(value.skill_id ?? key) || normalizeSkillId(key)
+    if (id) entryById.set(id, value)
+  }
+  const ids = [
+    ...registry.map((skill) => normalizeSkillId(skill.id)).filter(Boolean),
+    ...[...entryById.keys()].filter((id) => !registry.some((skill) => normalizeSkillId(skill.id) === id)),
+  ]
+  const seen = new Set<string>()
+  const skills: SkillView[] = []
+  for (const id of ids) {
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    const def = registry.find((skill) => normalizeSkillId(skill.id) === id)
+    const raw = entryById.get(id)
+    const xpRaw = Number(raw?.xp)
+    const xp = Number.isFinite(xpRaw) ? Math.max(0, Math.floor(xpRaw)) : 0
+    let level = 1
+    for (let l = 2; l <= maxLevel; l++) {
+      if (xp >= thresholdAt(l)) level = l
+      else break
+    }
+    const isMax = level >= maxLevel
+    const currentThreshold = thresholdAt(level)
+    const nextThreshold = isMax ? null : thresholdAt(level + 1)
+    const toNext = nextThreshold == null ? 0 : Math.max(0, nextThreshold - xp)
+    const pct =
+      nextThreshold == null
+        ? 100
+        : clampPercent(((xp - currentThreshold) / Math.max(1, nextThreshold - currentThreshold)) * 100)
+    const unlockedRaw = raw?.unlocked_milestones
+    const unlockedSet = new Set<string>(
+      Array.isArray(unlockedRaw)
+        ? unlockedRaw.filter((v): v is string => typeof v === 'string')
+        : isRecord(unlockedRaw)
+          ? Object.keys(unlockedRaw)
+          : [],
+    )
+    const milestones = (def?.milestones ?? [])
+      .filter((m): m is { id?: string; level?: number } => isRecord(m))
+      .map((m) => {
+        const milestoneId = String(m.id ?? '')
+        const milestoneLevel = Math.max(1, Math.round(Number(m.level) || 1))
+        return {
+          id: milestoneId,
+          level: milestoneLevel,
+          unlocked: unlockedSet.has(milestoneId) || level >= milestoneLevel,
+        }
+      })
+    skills.push({
+      id,
+      name: def?.name || humanizeId(id),
+      xp,
+      level,
+      maxLevel,
+      max: isMax,
+      currentThreshold,
+      nextThreshold,
+      toNext,
+      pct,
+      milestones,
+    })
+  }
+  return { present: true, skills }
+}
+
+interface QuestObjectiveDef {
+  id?: string
+  kind?: string
+  target?: string
+  count?: number
+}
+
+interface QuestDef {
+  id?: string
+  title?: string
+  prerequisites?: string[]
+  objectives?: QuestObjectiveDef[]
+}
+
+const questRegistry = ((questsRaw as { quests?: QuestDef[] }).quests || []).filter(
+  (quest): quest is QuestDef & { id: string } => isRecord(quest) && typeof quest.id === 'string',
+)
+
+export interface QuestObjectiveView {
+  id: string
+  label: string
+  progress: number
+  count: number
+  done: boolean
+}
+
+export interface QuestView {
+  id: string
+  title: string
+  status: 'active' | 'available' | 'completed'
+  objectives: QuestObjectiveView[]
+  completed: boolean
+  claimed: boolean
+  canAccept: boolean
+  canClaim: boolean
+}
+
+export interface QuestsModel {
+  present: boolean
+  active: QuestView[]
+  available: QuestView[]
+  completed: { id: string; title: string }[]
+  unlocked: string[]
+}
+
+export function selectQuests(state: RuntimeState): QuestsModel {
+  const progress = selectMe(state).progress
+  if (!isRecord(progress)) return { present: false, active: [], available: [], completed: [], unlocked: [] }
+  const defs = new Map(questRegistry.map((quest) => [quest.id, quest]))
+  const completedRaw = progress.completed_quests
+  const completedIds: string[] = (
+    Array.isArray(completedRaw)
+      ? completedRaw.filter((id): id is string => typeof id === 'string')
+      : isRecord(completedRaw)
+        ? Object.keys(completedRaw)
+        : []
+  ).filter(Boolean)
+  const completedSet = new Set(completedIds)
+  const titleFor = (id: string): string => defs.get(id)?.title || humanizeId(id)
+  const activeRaw = progress.active_quests
+  const activeEntries: [string, unknown][] = Array.isArray(activeRaw)
+    ? activeRaw.flatMap((value): [string, unknown][] => {
+        if (typeof value === 'string') return [[value, {}]]
+        if (isRecord(value) && typeof value.quest_id === 'string') return [[value.quest_id, value]]
+        return []
+      })
+    : isRecord(activeRaw)
+      ? Object.entries(activeRaw)
+      : []
+  const activeIds = new Set<string>()
+  const active: QuestView[] = []
+  for (const [key, value] of activeEntries) {
+    const entry = isRecord(value) ? value : {}
+    const id = typeof entry.quest_id === 'string' && entry.quest_id ? entry.quest_id : key
+    if (!id) continue
+    activeIds.add(id)
+    const def = defs.get(id)
+    const counters = isRecord(entry.objective_counters) ? entry.objective_counters : {}
+    const requirements = isRecord(entry.objective_requirements) ? entry.objective_requirements : {}
+    const defObjectives = new Map<string, QuestObjectiveDef>()
+    for (const objective of def?.objectives || []) {
+      if (isRecord(objective) && typeof objective.id === 'string') defObjectives.set(objective.id, objective)
+    }
+    const objectiveIds: string[] = []
+    for (const objectiveId of defObjectives.keys()) objectiveIds.push(objectiveId)
+    for (const objectiveId of Object.keys(counters)) if (!objectiveIds.includes(objectiveId)) objectiveIds.push(objectiveId)
+    for (const objectiveId of Object.keys(requirements))
+      if (!objectiveIds.includes(objectiveId)) objectiveIds.push(objectiveId)
+    const objectives: QuestObjectiveView[] = objectiveIds.map((objectiveId) => {
+      const defObjective = defObjectives.get(objectiveId)
+      const countRaw = Number(requirements[objectiveId])
+      const count = Number.isFinite(countRaw) && countRaw > 0 ? Math.round(countRaw) : Math.max(1, Number(defObjective?.count) || 1)
+      const progressRaw = Number(counters[objectiveId])
+      const value = Number.isFinite(progressRaw) ? Math.max(0, Math.min(count, Math.floor(progressRaw))) : 0
+      return {
+        id: objectiveId,
+        label: humanizeId(objectiveId),
+        progress: value,
+        count,
+        done: value >= count,
+      }
+    })
+    const completed = entry.completed === true || (objectives.length > 0 && objectives.every((o) => o.done))
+    const claimed = entry.claimed === true
+    active.push({
+      id,
+      title: titleFor(id),
+      status: 'active',
+      objectives,
+      completed,
+      claimed,
+      canAccept: false,
+      canClaim: completed && !claimed,
+    })
+  }
+  const available: QuestView[] = []
+  for (const def of questRegistry) {
+    const id = def.id
+    if (activeIds.has(id) || completedSet.has(id)) continue
+    const prerequisites = Array.isArray(def.prerequisites)
+      ? def.prerequisites.filter((p): p is string => typeof p === 'string')
+      : []
+    if (!prerequisites.every((prereq) => completedSet.has(prereq))) continue
+    available.push({
+      id,
+      title: def.title || humanizeId(id),
+      status: 'available',
+      objectives: [],
+      completed: false,
+      claimed: false,
+      canAccept: true,
+      canClaim: false,
+    })
+  }
+  const unlockedRaw = progress.unlocked
+  const unlocked = Array.isArray(unlockedRaw)
+    ? unlockedRaw.filter((v): v is string => typeof v === 'string')
+    : isRecord(unlockedRaw)
+      ? Object.keys(unlockedRaw)
+      : []
+  return {
+    present: true,
+    active,
+    available,
+    completed: completedIds.map((id) => ({ id, title: titleFor(id) })),
+    unlocked,
+  }
+}
+
+export interface DurabilityView {
+  value: number
+  max: number | null
+  pct: number | null
+}
+
+export interface EquippedItemView {
+  slot: string
+  item: string
+  label: string
+  durability: DurabilityView | null
+}
+
+export interface EquipmentModel {
+  present: boolean
+  equipped: EquippedItemView[]
+  carried: EquippedItemView[]
+  durabilityByItem: Record<string, DurabilityView>
+}
+
+const toDurability = (raw: unknown): DurabilityView | null => {
+  if (typeof raw === 'number' && Number.isFinite(raw)) {
+    return { value: Math.max(0, Math.round(raw)), max: null, pct: null }
+  }
+  if (!isRecord(raw)) return null
+  const valueRaw = Number(raw.durability ?? raw.current ?? raw.value)
+  if (!Number.isFinite(valueRaw)) return null
+  const value = Math.max(0, Math.round(valueRaw))
+  const maxRaw = Number(raw.durability_max ?? raw.max_durability ?? raw.maxDurability ?? raw.max)
+  const max = Number.isFinite(maxRaw) && maxRaw > 0 ? Math.round(maxRaw) : null
+  return { value, max, pct: max == null ? null : clampPercent((value / max) * 100) }
+}
+
+export function selectEquipment(state: RuntimeState): EquipmentModel {
+  const player = selectMe(state) as Record<string, unknown>
+  const inventory = isRecord(player.inventory) ? player.inventory : null
+  const uniqueRaw = isRecord(inventory?.unique_items)
+    ? inventory.unique_items
+    : isRecord(player.unique_items)
+      ? player.unique_items
+      : {}
+  const unique: Record<string, unknown> = { ...uniqueRaw }
+  if (inventory && isRecord(inventory.slots)) {
+    for (const stack of Object.values(inventory.slots)) {
+      if (isRecord(stack) && typeof stack.instance_id === 'string' && typeof stack.item_id === 'string') {
+        if (!isRecord(unique[stack.instance_id])) {
+          unique[stack.instance_id] = {
+            instance_id: stack.instance_id,
+            item_id: stack.item_id,
+            durability: stack.durability,
+          }
+        }
+      }
+    }
+  }
+  const durabilityMap = isRecord(player.durability) ? player.durability : {}
+  const durabilityByItem: Record<string, DurabilityView> = {}
+  const resolveRef = (ref: unknown, slot: string): EquippedItemView | null => {
+    let instanceId: string | null = null
+    let itemId = ''
+    let durability: DurabilityView | null = null
+    if (typeof ref === 'string') {
+      const record = unique[ref]
+      if (isRecord(record)) {
+        instanceId = ref
+        itemId = typeof record.item_id === 'string' ? record.item_id : ref
+        durability = toDurability(record)
+      } else itemId = ref
+    } else if (isRecord(ref)) {
+      instanceId = typeof ref.instance_id === 'string' ? ref.instance_id : null
+      const record = instanceId && isRecord(unique[instanceId]) ? unique[instanceId] : null
+      itemId =
+        typeof ref.item_id === 'string'
+          ? ref.item_id
+          : typeof ref.item === 'string'
+            ? ref.item
+            : isRecord(record) && typeof record.item_id === 'string'
+              ? record.item_id
+              : ''
+      durability =
+        toDurability(ref) ?? (isRecord(record) ? toDurability(record) : null)
+    }
+    if (!itemId) return null
+    if (!durability && instanceId) {
+      const record = unique[instanceId]
+      if (isRecord(record)) durability = toDurability(record)
+    }
+    if (!durability) durability = toDurability(durabilityMap[itemId])
+    if (durability) durabilityByItem[itemId] = durability
+    return { slot, item: itemId, label: humanizeId(itemId), durability }
+  }
+  const equipmentRaw = isRecord(inventory?.equipment)
+    ? inventory.equipment
+    : isRecord(player.equipment)
+      ? player.equipment
+      : null
+  const equipped: EquippedItemView[] = []
+  const equippedInstances = new Set<string>()
+  if (equipmentRaw) {
+    for (const [slot, ref] of Object.entries(equipmentRaw)) {
+      const row = resolveRef(ref, humanizeId(slot))
+      if (!row) continue
+      equipped.push(row)
+      if (typeof ref === 'string' && isRecord(unique[ref])) equippedInstances.add(ref)
+      else if (isRecord(ref) && typeof ref.instance_id === 'string') equippedInstances.add(ref.instance_id)
+    }
+  }
+  const carried: EquippedItemView[] = []
+  for (const [instanceId, record] of Object.entries(unique)) {
+    if (equippedInstances.has(instanceId) || !isRecord(record)) continue
+    const row = resolveRef(record, '')
+    if (!row) continue
+    carried.push({ ...row, slot: typeof record.instance_id === 'string' ? record.instance_id : instanceId })
+  }
+  for (const [itemId, value] of Object.entries(durabilityMap)) {
+    if (durabilityByItem[itemId]) continue
+    const durability = toDurability(value)
+    if (durability) durabilityByItem[itemId] = durability
+  }
+  const present =
+    equipmentRaw != null ||
+    Object.keys(unique).length > 0 ||
+    Object.keys(durabilityByItem).length > 0
+  return { present, equipped, carried, durabilityByItem }
 }
 
 export { tr, errorText as selectErrorText }

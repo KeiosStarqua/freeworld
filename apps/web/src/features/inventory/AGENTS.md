@@ -7,7 +7,8 @@ Pack and Craft side-panel features ported from the legacy `view.js` `Pack`/`Craf
 ## Ownership
 
 - `index.ts` — public surface: `PackPanel`, `CraftPanel` (both take no props).
-- `PackPanel.tsx` — legacy Pack tab: inventory counts (predicted/confirmed), parked items, tools, movement/action cost, available action, session phase, sync section, own traveler row, nearby travelers (via `../social/index.ts` `PeerSafetyRow`).
+- `PackPanel.tsx` — legacy Pack tab: `SurvivalStatus` (from `../character/index.ts`), inventory counts (predicted/confirmed) with item descriptions/durability and Eat buttons for berries/bread/stew (`commands.eat`), `EquipmentList`, parked items, tools, movement/action cost, available action, session phase, sync section, own traveler row, nearby travelers (via `../social/index.ts` `PeerSafetyRow`).
+- `EquipmentList.tsx` — equipped/carried unique items with durability bars (`selectEquipment`) and item descriptions; renders nothing when the projection is absent; exports `DurabilityBar` reused by PackPanel bag rows.
 - `CraftPanel.tsx` — legacy Craft tab: field recipes from `store.book.craft`, community designs from `view.game.designs`.
 - `ConsentBlock.tsx`, `SyncSection.tsx` — internal parity components for legacy `consentBlock` / `syncSection` (not exported from `index.ts`).
 - `DESIGN_STYLES` in `CraftPanel.tsx` mirrors `packages/renderer-three/src/art.ts` style names because features may not import `renderer-three`; move it to a runtime label export if design styles change.
@@ -15,7 +16,8 @@ Pack and Craft side-panel features ported from the legacy `view.js` `Pack`/`Craf
 ## Local Contracts
 
 - Components read `useRuntime()` / `useRuntimeStore((s) => s)` from `app/runtime.tsx` and selectors from `@freeworld/game-runtime`; they never import world-client, wasm-bindings or renderer-three.
-- State-changing UI calls `runtime.commands.*` only (`openPanel`, `craft`, `confirmConsent`, `reconcile`, `togglePresence`) and surfaces errors with `runtime.notice(runtime.errText(err))`.
+- State-changing UI calls `runtime.commands.*` only (`openPanel`, `craft`, `eat`, `rest`, `confirmConsent`, `reconcile`, `togglePresence`) and surfaces errors with `runtime.notice(runtime.errText(err))`.
+- Eat buttons appear only for `berries`/`bread`/`stew` present in inventory rows; Rest lives in `SurvivalStatus`. Both buttons stay usable when uncertain and rely on translated contract rejections (`errors.NO_FOOD`, `errors.NO_CAMP`, etc.) instead of faking success.
 - Labels use `runtime.tr(...)` keys from `packages/ui/src/strings.ts`; the inventory heading must stay `Your inventory` (`economy.inventory`) for e2e `TEXT.inventoryHeading`.
 - Legacy hardcoded copy with no string key ("Your pack is empty…", "Field recipes", "Community designs", "Your traveler", "Nearby travelers") is kept verbatim until keys exist in `strings.ts`.
 - Markup keeps legacy classes (`row`, `buttons`, `pair`, `alt`) so `world.css` inside `#page` and e2e text matching stay identical.

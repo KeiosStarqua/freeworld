@@ -7,6 +7,7 @@ Headless Node tests for `@freeworld/game-runtime`: boot/lifecycle, zustand store
 ## Ownership
 
 - `game-runtime.test.mjs` — boots the runtime with injected fake renderer/storage/clock and a real WASM rules engine over volatile storage; asserts store/selectors/commands and dispose cleanup.
+- `survival-ui.test.ts` — pure selector projections for additive `survival`/`progress`/equipment fields (legacy absence, clamping, warnings, skill thresholds, quest objectives/availability, durability) and runtime command dispatch for `Eat`/`Rest`/`QuestAccept`/`QuestClaim` using a stubbed session `act` (no rebuilt WASM needed).
 
 ## Local Contracts
 
