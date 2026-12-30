@@ -11,7 +11,7 @@ import {
   NO_WATER,
   TERRAIN_LAYERS,
 } from './constants.ts'
-import { type Bytes, bytesEqual, hash32, recordHash, toHex } from './codec.ts'
+import { type Bytes, bytesConcat, bytesEqual, hash32, recordHash, toHex } from './codec.ts'
 import { verifyBytes } from './crypto.ts'
 import {
   type EntityRecord,
@@ -127,6 +127,70 @@ export function mergeEntity(current: EntityRecord[], incoming: EntityRecord[]): 
     if (!old || entityRankCompare(r, old) > 0) map.set(r.slot, r)
   }
   return [...map.values()].sort((a, b) => a.slot - b.slot)
+}
+
+export interface ShardStateSnapshot {
+  state: Bytes
+  summary: Bytes
+  root: string
+  count: number
+}
+
+export function terrainStateRoot(records: TerrainRecord[]): string {
+  return toHex(hash32(encodeTerrainState(records)))
+}
+
+export function entityStateRoot(records: EntityRecord[]): string {
+  return toHex(hash32(encodeEntityState(records)))
+}
+
+export function terrainStateSnapshot(records: TerrainRecord[]): ShardStateSnapshot {
+  const state = encodeTerrainState(records)
+  return {
+    state,
+    summary: summarizeTerrain(records),
+    root: toHex(hash32(state)),
+    count: records.length,
+  }
+}
+
+export function entityStateSnapshot(records: EntityRecord[]): ShardStateSnapshot {
+  const state = encodeEntityState(records)
+  return {
+    state,
+    summary: summarizeEntity(records),
+    root: toHex(hash32(state)),
+    count: records.length,
+  }
+}
+
+/** Deterministic version root across all terrain shards (page + layer) of one chunk. */
+export function chunkTerrainRoot(records: TerrainRecord[]): string {
+  const groups = new Map<string, TerrainRecord[]>()
+  for (const record of records) {
+    const key = `${record.page}:${record.layer}`
+    const list = groups.get(key)
+    if (list) list.push(record)
+    else groups.set(key, [record])
+  }
+  const roots = [...groups.keys()]
+    .sort()
+    .map((key) => hash32(encodeTerrainState(groups.get(key)!)))
+  return toHex(hash32(bytesConcat(roots)))
+}
+
+/** Deterministic version root across all entity pages of one chunk. */
+export function chunkEntityRoot(records: EntityRecord[]): string {
+  const groups = new Map<number, EntityRecord[]>()
+  for (const record of records) {
+    const list = groups.get(record.page)
+    if (list) list.push(record)
+    else groups.set(record.page, [record])
+  }
+  const roots = [...groups.keys()]
+    .sort((a, b) => a - b)
+    .map((page) => hash32(encodeEntityState(groups.get(page)!)))
+  return toHex(hash32(bytesConcat(roots)))
 }
 
 export function summarizeTerrain(records: TerrainRecord[]): Bytes {
