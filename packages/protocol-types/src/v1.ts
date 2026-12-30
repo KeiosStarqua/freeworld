@@ -23,6 +23,10 @@ export type V1Action =
   | { Design: [string, number, string, number] }
   | { Note: [number, number, string] }
   | { Here: [number, number, number] }
+  | { Eat: string }
+  | { Rest: [number, number] }
+  | { QuestAccept: string }
+  | { QuestClaim: string }
 
 /** v1 signed body: `[domain, author, realm, parent, action]`. */
 export type V1Body = [

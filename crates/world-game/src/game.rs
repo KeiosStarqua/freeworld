@@ -1,5 +1,9 @@
 //! Game projection. Every failed command must leave the economy unchanged.
 use super::canonical::{self, TileRule};
+use super::progression::{
+    self, CharacterProgress, EffectApplication, ProgressError, Reward, SkillId,
+};
+use super::survival::{EffortAction, Food, SpawnAnchor, Survival, SurvivalError, SurvivalStatus};
 use super::terrain::{tile, R};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap as Map, BTreeSet as Set};
@@ -11,6 +15,91 @@ fn require(ok: bool, msg: &'static str) -> Check {
     } else {
         Err(msg)
     }
+}
+fn survival_err(err: SurvivalError) -> &'static str {
+    match err {
+        SurvivalError::Downed => "Traveler is downed",
+        SurvivalError::NotDowned => "Traveler is not downed",
+        SurvivalError::NotEnoughStamina { .. } => "Not enough stamina",
+        SurvivalError::AlreadyFull => "Hunger is already full",
+        SurvivalError::NoCamp => "Rest requires your own camp or bed",
+        SurvivalError::MissingRation => "Need food to rest",
+        SurvivalError::NotTired => "Stamina is already full",
+        SurvivalError::InvalidAmount => "Invalid amount",
+        SurvivalError::Overflow => "Effort counter overflow",
+        SurvivalError::Invariant(_) => "Invalid survival state",
+    }
+}
+fn progress_err(err: ProgressError) -> &'static str {
+    match err {
+        ProgressError::InvalidEffectId
+        | ProgressError::EmptyEffect
+        | ProgressError::InvalidXp
+        | ProgressError::InvalidAmount
+        | ProgressError::Overflow => "Invalid progression effect",
+        ProgressError::InvalidQuestDef(_)
+        | ProgressError::QuestVersionMismatch
+        | ProgressError::UnsupportedRepeatPolicy
+        | ProgressError::InvalidProgress(_) => "Invalid quest",
+        ProgressError::PrerequisiteMissing(_) => "Quest prerequisite not completed",
+        ProgressError::QuestAlreadyActive(_) => "Quest already active",
+        ProgressError::QuestAlreadyCompleted(_) => "Quest already completed",
+        ProgressError::QuestNotActive(_) => "Quest is not active",
+        ProgressError::QuestAlreadyClaimed(_) => "Quest already claimed",
+        ProgressError::UnknownObjective(_) => "Unknown quest objective",
+        ProgressError::QuestIncomplete(_) => "Quest is not complete",
+    }
+}
+fn consume_one(b: &mut Bag, k: &str, missing: &'static str) -> Check {
+    let n = b.get(k).copied().unwrap_or(0);
+    require(n > 0, missing)?;
+    let slot = b.get_mut(k).unwrap();
+    *slot -= 1;
+    if *slot == 0 {
+        b.remove(k);
+    }
+    Ok(())
+}
+/// Apply one accepted action's XP and matching active-quest objective ticks.
+/// The effect id is derived from the applied packet id, so replayed packets
+/// can never award twice. Events for inactive quests are skipped.
+fn apply_effects(
+    p: &mut Player,
+    packet_id: &str,
+    xp: Option<(SkillId, u32)>,
+    events: &[String],
+) -> Check {
+    let mut effect = EffectApplication::new(format!("action:{packet_id}"));
+    if let Some((skill, amount)) = xp {
+        effect = effect.with_xp(skill, amount);
+    }
+    let active: Vec<(String, u16, bool)> = p
+        .progress
+        .active_quests
+        .iter()
+        .map(|(quest_id, state)| (quest_id.clone(), state.version, state.completed))
+        .collect();
+    for (quest_id, version, completed) in active {
+        if completed {
+            continue;
+        }
+        let Some(def) = progression::quest_def(&quest_id) else {
+            continue;
+        };
+        if def.version != version {
+            continue;
+        }
+        for objective in &def.objectives {
+            if events.iter().any(|event| event == &objective.event) {
+                effect = effect.with_quest_event(quest_id.clone(), objective.id.clone(), 1);
+            }
+        }
+    }
+    if effect.xp.is_empty() && effect.quest_events.is_empty() {
+        return Ok(());
+    }
+    p.progress.apply_effect(&effect).map_err(progress_err)?;
+    Ok(())
 }
 fn text(v: &str, max: usize) -> Check {
     require(
@@ -63,14 +152,42 @@ pub enum Action {
     Design(String, u8, String, u8),
     Note(i32, i32, String),
     Here(i32, i32, i32),
+    Eat(String),
+    Rest(i32, i32),
+    QuestAccept(String),
+    QuestClaim(String),
 }
-#[derive(Serialize, Clone, Default)]
+fn default_survival() -> Survival {
+    Survival::new(SpawnAnchor {
+        realm: "haven".into(),
+        x: 0,
+        z: 8,
+    })
+}
+#[derive(Serialize, Deserialize, Debug, Clone, PartialEq, Eq)]
 pub struct Player {
     pub name: String,
     pub realm: String,
     pub bag: Bag,
     pub homes: Map<String, (i32, i32)>,
     pub memberships: Map<String, String>,
+    #[serde(default = "default_survival")]
+    pub survival: Survival,
+    #[serde(default)]
+    pub progress: CharacterProgress,
+}
+impl Default for Player {
+    fn default() -> Self {
+        Self {
+            name: String::new(),
+            realm: String::new(),
+            bag: Bag::new(),
+            homes: Map::new(),
+            memberships: Map::new(),
+            survival: default_survival(),
+            progress: CharacterProgress::new(),
+        }
+    }
 }
 impl Player {
     fn new(pk: &str) -> Self {
@@ -81,7 +198,7 @@ impl Player {
         }
     }
 }
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Building {
     pub kind: String,
     pub by: String,
@@ -90,12 +207,12 @@ pub struct Building {
     pub x: i32,
     pub z: i32,
 }
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Nation {
     pub name: String,
     pub closed: bool,
 }
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Trade {
     pub by: String,
     pub give: String,
@@ -104,7 +221,7 @@ pub struct Trade {
     pub count: u32,
     pub title: String,
 }
-#[derive(Serialize, Clone)]
+#[derive(Serialize, Deserialize, Clone)]
 pub struct Design {
     pub by: String,
     pub name: String,
@@ -112,7 +229,7 @@ pub struct Design {
     pub material: String,
     pub amount: u8,
 }
-#[derive(Serialize, Clone, Default)]
+#[derive(Serialize, Deserialize, Clone, Default)]
 pub struct Realm {
     pub name: String,
     pub seed: u32,
@@ -126,7 +243,7 @@ pub struct Realm {
     pub trades: Map<String, Trade>,
     pub notes: Map<String, (String, String)>,
 }
-#[derive(Serialize, Clone, Default)]
+#[derive(Serialize, Deserialize, Clone, Default)]
 pub struct Game {
     pub players: Map<String, Player>,
     pub realms: Map<String, Realm>,
@@ -268,11 +385,11 @@ impl Game {
                     "Already gathered",
                 )?;
                 let res = rule_at(canonical, w.seed, *x, *z).resource;
-                let (k, n, tool) = match res {
-                    1 | 5 => ("wood", 3, "axe"),
-                    2 => ("stone", 3, "pick"),
-                    3 => ("fiber", 2, ""),
-                    4 => ("crystal", 1, "pick"),
+                let (k, n, tool, effort, skill) = match res {
+                    1 | 5 => ("wood", 3, "axe", EffortAction::Gather, SkillId::Woodcutting),
+                    2 => ("stone", 3, "pick", EffortAction::Mining, SkillId::Mining),
+                    3 => ("fiber", 2, "", EffortAction::Gather, SkillId::Farming),
+                    4 => ("crystal", 1, "pick", EffortAction::Mining, SkillId::Mining),
                     _ => return Err("No resource on this tile"),
                 };
                 let amount = (n + if p.bag.get(tool).copied().unwrap_or(0) > 0 {
@@ -280,10 +397,16 @@ impl Game {
                 } else {
                     0
                 }) * w.yield_rate as u32;
+                p.survival.spend_effort(effort).map_err(survival_err)?;
                 add(&mut p.bag, k, amount);
                 if matches!(res, 1 | 3 | 5) {
                     add(&mut p.bag, "seed", 1);
                 }
+                let events = vec![
+                    "move:resource".to_string(),
+                    format!("gather:{k}"),
+                ];
+                apply_effects(&mut p, id, Some((skill, 1)), &events)?;
                 self.realms.get_mut(world).unwrap().cleared.insert(key);
                 format!("gathered {amount} {k}")
             }
@@ -297,7 +420,18 @@ impl Game {
                     pay(&mut p.bag, cost)?;
                     (k.clone(), if k == "plank" { 2 } else { 1 })
                 };
+                p.survival
+                    .spend_effort(EffortAction::Craft)
+                    .map_err(survival_err)?;
                 add(&mut p.bag, k, q);
+                let mut events = vec![format!("craft:{k}")];
+                if matches!(k.as_str(), "axe" | "pick") {
+                    events.push("craft:tool".into());
+                }
+                if k == "bread" {
+                    events.push("cook:bread".into());
+                }
+                apply_effects(&mut p, id, Some((SkillId::Crafting, 3)), &events)?;
                 format!("crafted {name}")
             }
             Action::Build(x, z, kind, label) => {
@@ -343,6 +477,17 @@ impl Game {
                     pay(&mut p.bag, c.get(kind.as_str()).ok_or("Unknown building")?)?;
                     kind.clone()
                 };
+                p.survival
+                    .spend_effort(EffortAction::Build)
+                    .map_err(survival_err)?;
+                let mut events = vec![format!("build:{kind}")];
+                match kind.as_str() {
+                    "hut" | "tent" => events.push("build:hut".into()),
+                    "campfire" => events.push("build:campfire".into()),
+                    "farm" => events.push("plant:seed".into()),
+                    _ => {}
+                }
+                apply_effects(&mut p, id, Some((SkillId::Construction, 5)), &events)?;
                 if kind == "hall" {
                     p.memberships.insert(world.into(), pk.into());
                 }
@@ -385,8 +530,19 @@ impl Game {
                     "Choose your own farm or grove",
                 )?;
                 let need = w.grow;
-                if matches!(action, Action::Tend(..)) {
+                let kind = b.kind.clone();
+                let tending = matches!(action, Action::Tend(..));
+                if tending {
                     require(b.growth < need, "Ready for harvest")?;
+                } else {
+                    require(b.growth >= need, "Water the planting first")?;
+                }
+                p.survival
+                    .spend_effort(EffortAction::Tend)
+                    .map_err(survival_err)?;
+                if tending {
+                    let events = vec!["tend:crop".to_string(), format!("tend:{kind}")];
+                    apply_effects(&mut p, id, Some((SkillId::Farming, 3)), &events)?;
                     self.realms
                         .get_mut(world)
                         .unwrap()
@@ -396,8 +552,7 @@ impl Game {
                         .growth += 1;
                     "watered a planting".into()
                 } else {
-                    require(b.growth >= need, "Water the planting first")?;
-                    let k = if b.kind == "grove" { "wood" } else { "grain" };
+                    let k = if kind == "grove" { "wood" } else { "grain" };
                     let bonus =
                         if w.buildings.values().any(|b| {
                             b.kind == "mill" && (b.x - *x).abs() <= 4 && (b.z - *z).abs() <= 4
@@ -406,6 +561,11 @@ impl Game {
                         } else {
                             0
                         };
+                    let events = vec![
+                        "harvest:crop".to_string(),
+                        format!("harvest:{k}"),
+                    ];
+                    apply_effects(&mut p, id, Some((SkillId::Farming, 3)), &events)?;
                     add(&mut p.bag, k, 3 + bonus);
                     add(&mut p.bag, "seed", 1);
                     self.realms
@@ -589,6 +749,63 @@ impl Game {
                     .notes
                     .insert(key, (pk.into(), msg.clone()));
                 format!("left a field note at {x}, {z}")
+            }
+            Action::Eat(item) => {
+                let food = match item.as_str() {
+                    "berries" => Food::Berries,
+                    "bread" => Food::Bread,
+                    "stew" => Food::Stew,
+                    _ => return Err("Unknown food"),
+                };
+                require(
+                    p.bag.get(item).copied().unwrap_or(0) > 0,
+                    "Missing food",
+                )?;
+                p.survival.eat(food).map_err(survival_err)?;
+                consume_one(&mut p.bag, item, "Missing food")?;
+                let events = vec![format!("eat:{item}")];
+                apply_effects(&mut p, id, None, &events)?;
+                format!("ate {item}")
+            }
+            Action::Rest(x, z) => {
+                let key = pos_for(canonical, *x, *z)?;
+                let b = w
+                    .buildings
+                    .get(&key)
+                    .ok_or("Rest requires your own camp or bed")?;
+                require(
+                    b.by == pk && matches!(b.kind.as_str(), "hut" | "tent" | "hall"),
+                    "Rest requires your own camp or bed",
+                )?;
+                require(
+                    p.survival.status != SurvivalStatus::Downed,
+                    "Traveler is downed",
+                )?;
+                let ration = ["bread", "berries", "stew"]
+                    .into_iter()
+                    .find(|item| p.bag.get(*item).copied().unwrap_or(0) > 0)
+                    .ok_or("Need food to rest")?;
+                p.survival.rest(true, true).map_err(survival_err)?;
+                consume_one(&mut p.bag, ration, "Need food to rest")?;
+                let events = vec!["rest".to_string()];
+                apply_effects(&mut p, id, None, &events)?;
+                "rested".into()
+            }
+            Action::QuestAccept(quest_id) => {
+                let def = progression::quest_def(quest_id).ok_or("Unknown quest")?;
+                p.progress.accept_quest(&def).map_err(progress_err)?;
+                format!("accepted {}", def.id)
+            }
+            Action::QuestClaim(quest_id) => {
+                let def = progression::quest_def(quest_id).ok_or("Unknown quest")?;
+                let claim = p.progress.claim_quest(&def).map_err(progress_err)?;
+                for reward in &claim.rewards {
+                    if let Reward::Item { item_id, qty } = reward {
+                        let entry = p.bag.entry(item_id.clone()).or_insert(0);
+                        *entry = entry.checked_add(*qty).ok_or("Too many items")?;
+                    }
+                }
+                format!("claimed {}", def.id)
             }
             Action::Here(..) => return Err("Presence is separate"),
         };
