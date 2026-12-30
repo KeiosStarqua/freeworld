@@ -41,6 +41,86 @@ fn invalid_profiles_rejected() {
         assert!(profile::parse(s).is_err());
     }
 }
+fn sign_action(domain: &str, seed: u8, realm: &str, parent: &str, action: Action) -> Packet {
+    let key = SigningKey::from_bytes(&[seed; 32]);
+    let pk = hex::encode(key.verifying_key().to_bytes());
+    let m = serde_json::to_string(&(domain, pk, realm, parent, action)).unwrap();
+    let s = hex::encode(key.sign(m.as_bytes()).to_bytes());
+    Packet { m, s }
+}
+
+#[test]
+fn ws1_canonical_gather_craft_build_beyond_legacy_map() {
+    let domain = "freeworld/v1/ws1-0123456789abcdef-e1";
+    let (mut wood, mut stone, mut site) = (None, None, None);
+    for x in 73..260 {
+        for z in -100..=100 {
+            let t = canonical::tile_rule(x, z);
+            if t.water || t.structure {
+                continue;
+            }
+            if wood.is_none() && matches!(t.resource, canonical::RESOURCE_PINE | canonical::RESOURCE_BROADLEAF) {
+                wood = Some((x, z));
+            }
+            if stone.is_none() && t.resource == canonical::RESOURCE_STONE {
+                stone = Some((x, z));
+            }
+            if site.is_none() && t.resource == 0 && t.height > 0 && t.height < 64 {
+                site = Some((x, z));
+            }
+            if wood.is_some() && stone.is_some() && site.is_some() {
+                break;
+            }
+        }
+        if wood.is_some() && stone.is_some() && site.is_some() {
+            break;
+        }
+    }
+    let (wx, wz) = wood.expect("canonical wood beyond the legacy map");
+    let (sx, sz) = stone.expect("canonical stone beyond the legacy map");
+    let (bx, bz) = site.expect("canonical build site beyond the legacy map");
+    let mut log = Log::default();
+    let mut events = Vec::new();
+    let mut parent = "root".to_string();
+    for action in [
+        Action::Gather(wx, wz),
+        Action::Craft("plank".into()),
+        Action::Gather(sx, sz),
+        Action::Build(bx, bz, "hut".into(), String::new()),
+    ] {
+        let p = sign_action(domain, 9, "haven", &parent, action);
+        parent = p.id();
+        events.push(p);
+    }
+    log.append(domain, events, true).unwrap();
+    let view = log.view(domain).unwrap();
+    assert!(view.rejected.is_empty(), "{:?}", view.rejected);
+    let realm = &view.game.realms["haven"];
+    assert!(realm.buildings.contains_key(&format!("{bx},{bz}")));
+    assert!(wx > 72 && sx > 72 && bx > 72);
+    let pk = hex::encode(SigningKey::from_bytes(&[9u8; 32]).verifying_key().to_bytes());
+    assert!(view.game.players[&pk].homes.contains_key("haven"));
+}
+
+#[test]
+fn ws1_competing_gather_on_canonical_entity_converges() {
+    let domain = "freeworld/v1/ws1-0123456789abcdef-e1";
+    let (wx, wz) = (2, 7);
+    assert!(canonical::tile_rule(wx, wz).resource > 0);
+    let a = sign_action(domain, 1, "haven", "root", Action::Gather(wx, wz));
+    let b = sign_action(domain, 2, "haven", "root", Action::Gather(wx, wz));
+    let mut forward = Log::default();
+    forward
+        .append(domain, vec![a.clone(), b.clone(), b.clone()], true)
+        .unwrap();
+    let view = forward.view(domain).unwrap();
+    assert_eq!(view.rejected.len(), 1);
+    assert_eq!(view.game.players.len(), 1);
+    let mut reverse = Log::default();
+    reverse.append(domain, vec![b, a], true).unwrap();
+    assert_eq!(json(&view), json(&reverse.view(domain).unwrap()));
+}
+
 #[test]
 fn ws1_game_domain_profile_parses() {
     for d in [

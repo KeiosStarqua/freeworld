@@ -5,6 +5,8 @@ pub struct Profile {
     pub yield_rate: u8,
     pub grow: u8,
     pub commons: bool,
+    /// WSv1 domains use the canonical `fw-geography-1` world; legacy domains keep the finite map.
+    pub canonical: bool,
 }
 
 fn default_profile() -> Profile {
@@ -13,6 +15,7 @@ fn default_profile() -> Profile {
         yield_rate: 1,
         grow: 2,
         commons: false,
+        canonical: false,
     }
 }
 
@@ -41,7 +44,10 @@ pub fn parse(domain: &str) -> super::Result<Profile> {
         .strip_prefix("freeworld/v1/")
         .ok_or("Invalid atlas")?;
     if game_domain_rest(rest) {
-        return Ok(default_profile());
+        return Ok(Profile {
+            canonical: true,
+            ..default_profile()
+        });
     }
     let mut fields = rest.split('/');
     let name = fields.next().ok_or("Atlas name missing")?;
@@ -78,5 +84,6 @@ pub fn parse(domain: &str) -> super::Result<Profile> {
         yield_rate,
         grow,
         commons,
+        canonical: false,
     })
 }

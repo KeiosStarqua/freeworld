@@ -111,8 +111,8 @@ mod tests {
     fn validate_update_and_merge_algebra() {
         let p = params(1, 1);
         let d = domain(&p);
-        let a = signed(&d, 7, 0, 7);
-        let b = signed(&d, 8, 2, 7);
+        let a = signed(&d, 7, 2, 7);
+        let b = signed(&d, 8, 0, 6);
         // empty state parses as no packets; initial canonical state is "[]".
         assert_eq!(apply(&p, vec![]), b"[]");
         validate_game_state(&p, b"[]").unwrap();

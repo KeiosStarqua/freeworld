@@ -5,9 +5,13 @@
 //! Protocol v1; the domain is derived from WSv1 contract params.
 #[cfg(feature = "browser-abi")]
 pub mod browser;
+pub mod canonical;
 pub mod game;
+pub mod inventory;
 pub mod profile;
+pub mod progression;
 pub mod terrain;
+pub mod survival;
 
 use ed25519_dalek::{Signature, VerifyingKey};
 use game::{Action, Game};
@@ -63,8 +67,16 @@ impl Packet {
                 .map_err(|_| "Invalid signature")?;
         }
         if let Action::Here(x, z, yaw) = msg.4 {
-            if !(-7200..=7200).contains(&x)
-                || !(-7200..=7200).contains(&z)
+            let canonical = crate::profile::parse(domain).map(|p| p.canonical).unwrap_or(false);
+            let limit = if canonical {
+                freeworld_world_types::MAX_COORD * 100
+            } else {
+                7200
+            };
+            if x < -limit
+                || x > limit
+                || z < -limit
+                || z > limit
                 || !(-360..=360).contains(&yaw)
                 || msg.3.len() != 13
                 || !msg.3.bytes().all(|b| b.is_ascii_digit())
@@ -158,7 +170,9 @@ impl Log {
         }
         for (pk, (time, _, p)) in &self.visitors {
             let m = p.decode(domain, false)?;
-            if let Action::Here(x, z, yaw) = m.4 {
+            if let Action::Here(x, z, yaw)
+            = m.4
+        {
                 view.visitors
                     .insert(pk.clone(), (time.clone(), m.2, x, z, yaw));
             }

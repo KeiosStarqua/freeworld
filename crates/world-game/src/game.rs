@@ -1,4 +1,5 @@
 //! Game projection. Every failed command must leave the economy unchanged.
+use super::canonical::{self, TileRule};
 use super::terrain::{tile, R};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap as Map, BTreeSet as Set};
@@ -131,6 +132,8 @@ pub struct Game {
     pub realms: Map<String, Realm>,
     pub designs: Map<String, Design>,
     pub history: Vec<(String, String, String, String)>,
+    #[serde(skip)]
+    pub canonical: bool,
 }
 pub fn pos(x: i32, z: i32) -> Result<String, &'static str> {
     require(
@@ -138,6 +141,30 @@ pub fn pos(x: i32, z: i32) -> Result<String, &'static str> {
         "Outside the map",
     )?;
     Ok(format!("{x},{z}"))
+}
+fn pos_for(canonical: bool, x: i32, z: i32) -> Result<String, &'static str> {
+    require(
+        if canonical {
+            canonical::in_bounds(x, z)
+        } else {
+            (-R..=R).contains(&x) && (-R..=R).contains(&z)
+        },
+        "Outside the map",
+    )?;
+    Ok(format!("{x},{z}"))
+}
+fn rule_at(canonical: bool, seed: u32, x: i32, z: i32) -> TileRule {
+    if canonical {
+        canonical::tile_rule(x, z)
+    } else {
+        let (height, resource) = tile(seed, x, z);
+        TileRule {
+            height,
+            water: height <= 0,
+            resource,
+            structure: false,
+        }
+    }
 }
 impl Realm {
     fn claim(&self, x: i32, z: i32) -> Option<&str> {
@@ -189,7 +216,10 @@ fn known(k: &str, designs: &Map<String, Design>) -> bool {
 }
 impl Game {
     pub fn new(profile: super::profile::Profile) -> Self {
-        let mut g = Self::default();
+        let mut g = Self {
+            canonical: profile.canonical,
+            ..Self::default()
+        };
         for (id, name, seed, yield_rate, grow) in [
             (
                 "haven",
@@ -215,6 +245,7 @@ impl Game {
         g
     }
     pub fn apply(&mut self, id: &str, pk: &str, world: &str, action: &Action) -> Check {
+        let canonical = self.canonical;
         let mut p = self
             .players
             .get(pk)
@@ -230,13 +261,13 @@ impl Game {
                 format!("now travels as {name}")
             }
             Action::Gather(x, z) => {
-                let key = pos(*x, *z)?;
+                let key = pos_for(canonical, *x, *z)?;
                 w.access(*x, *z, &member)?;
                 require(
                     !w.cleared.contains(&key) && !w.buildings.contains_key(&key),
                     "Already gathered",
                 )?;
-                let (_, res) = tile(w.seed, *x, *z);
+                let res = rule_at(canonical, w.seed, *x, *z).resource;
                 let (k, n, tool) = match res {
                     1 | 5 => ("wood", 3, "axe"),
                     2 => ("stone", 3, "pick"),
@@ -270,16 +301,17 @@ impl Game {
                 format!("crafted {name}")
             }
             Action::Build(x, z, kind, label) => {
-                let key = pos(*x, *z)?;
+                let key = pos_for(canonical, *x, *z)?;
                 require(!w.buildings.contains_key(&key), "Tile already built on")?;
-                let (h, r) = tile(w.seed, *x, *z);
+                let rule = rule_at(canonical, w.seed, *x, *z);
                 require(
-                    h > 0 || kind == "bridge",
+                    !rule.water || kind == "bridge",
                     "Build on dry land or use a bridge",
                 )?;
-                require(h < 64, "Summit is too steep")?;
+                require(rule.height < 64, "Summit is too steep")?;
+                require(!rule.structure, "Something is already here")?;
                 require(
-                    r == 0 || w.cleared.contains(&key),
+                    rule.resource == 0 || w.cleared.contains(&key),
                     "Gather the resource first",
                 )?;
                 w.access(*x, *z, &member)?;
@@ -335,7 +367,7 @@ impl Game {
                 }
             }
             Action::Remove(x, z) => {
-                let key = pos(*x, *z)?;
+                let key = pos_for(canonical, *x, *z)?;
                 let b = w.buildings.get(&key).ok_or("No building")?;
                 require(
                     b.by == pk && b.kind != "hall",
@@ -346,7 +378,7 @@ impl Game {
                 format!("removed {name}")
             }
             Action::Tend(x, z) | Action::Reap(x, z) => {
-                let key = pos(*x, *z)?;
+                let key = pos_for(canonical, *x, *z)?;
                 let b = w.buildings.get(&key).ok_or("No planting here")?;
                 require(
                     b.by == pk && matches!(b.kind.as_str(), "farm" | "grove"),
@@ -387,8 +419,9 @@ impl Game {
                 }
             }
             Action::Home(x, z) => {
-                pos(*x, *z)?;
-                require(tile(w.seed, *x, *z).0 > 0, "Mark dry land")?;
+                pos_for(canonical, *x, *z)?;
+                let rule = rule_at(canonical, w.seed, *x, *z);
+                require(!rule.water && rule.height > 0, "Mark dry land")?;
                 p.homes.insert(world.into(), (*x, *z));
                 "marked home".into()
             }
@@ -508,7 +541,8 @@ impl Game {
                 format!("charted {name}")
             }
             Action::Travel(x, z) => {
-                let b = w.buildings.get(&pos(*x, *z)?).ok_or("No gateway here")?;
+                let key = pos_for(canonical, *x, *z)?;
+                let b = w.buildings.get(&key).ok_or("No gateway here")?;
                 require(b.kind == "portal", "Choose a gateway")?;
                 p.realm = b.label.clone();
                 format!("entered {}", self.realms[&p.realm].name)
@@ -543,7 +577,7 @@ impl Game {
             }
             Action::Note(x, z, msg) => {
                 text(msg, 80)?;
-                let key = pos(*x, *z)?;
+                let key = pos_for(canonical, *x, *z)?;
                 w.access(*x, *z, &member)?;
                 require(
                     w.notes.get(&key).is_none_or(|n| n.0 == pk),

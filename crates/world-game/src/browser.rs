@@ -12,10 +12,60 @@ struct Request {
     op: String,
     seed: Option<u32>,
     events: Option<Vec<Packet>>,
+    x: Option<i32>,
+    z: Option<i32>,
+    cx: Option<i32>,
+    cz: Option<i32>,
 }
 fn dispatch(r: Request) -> Result<Value> {
     match r.op.as_str() {
         "grid" => Ok(json!(terrain::grid(r.seed.ok_or("Seed required")?))),
+        "tile" => {
+            let profile = profile::parse(&r.domain)?;
+            let x = r.x.ok_or("Missing x")?;
+            let z = r.z.ok_or("Missing z")?;
+            let rule = if profile.canonical {
+                if !canonical::in_bounds(x, z) {
+                    return Err("Outside the map");
+                }
+                canonical::tile_rule(x, z)
+            } else {
+                if !(-terrain::R..=terrain::R).contains(&x)
+                    || !(-terrain::R..=terrain::R).contains(&z)
+                {
+                    return Err("Outside the map");
+                }
+                let (height, resource) = terrain::tile(profile.seed, x, z);
+                canonical::TileRule {
+                    height,
+                    water: height <= 0,
+                    resource,
+                    structure: false,
+                }
+            };
+            Ok(json!({
+                "height": rule.height,
+                "water": rule.water,
+                "resource": rule.resource,
+                "structure": rule.structure,
+            }))
+        }
+        "resources" => {
+            let profile = profile::parse(&r.domain)?;
+            let cx = r.cx.ok_or("Missing cx")?;
+            let cz = r.cz.ok_or("Missing cz")?;
+            let resources: Vec<Value> = if profile.canonical {
+                canonical::chunk_resources(cx, cz)
+                    .into_iter()
+                    .map(|(id, template, x, z, resource)| {
+                        json!({"id": id, "template": template, "x": x, "z": z, "resource": resource})
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            Ok(json!({"resources": resources}))
+        }
         "book" => Ok(json!({"craft":game::recipes(),"build":game::costs()})),
         "merge" | "try" | "reset" => LOG.with(|l| {
             let mut log = if r.op == "reset" {
