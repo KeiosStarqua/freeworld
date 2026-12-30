@@ -12,7 +12,9 @@ reconciliation to the last committed anchor. Durable authority remains Rust.
 - `world.ts` — world overrides from realm buildings/cleared tiles, step/route validation, line-of-interaction, reach, recall landing, protected spawn and octile A*.
 - `rules.ts` — JS mirror of P06 action/budget rules (`OPEN`/`stewarded`, Rest, signed-tick refill, spatial intent validation, recall/spawn/encounter checks).
 - `prediction.ts` — `MotionPredictor` smooth hundredths prediction, 30/120 Hz endpoint clamping, reconcile and explicit-only retry; `onHere` never moves the authoritative anchor.
-- `index.ts` — public exports for P13 integration.
+- `collision.ts` — Phase 02 fixed-point hundredths spatial helpers: bounds, capsule radius 35/height 170, 35° slope rational bound, water depth, obstacle footprints, swept segment/route validation, reach checks (gather 220, build 300), protected bounds, teleport/respawn validation.
+- `nav.ts` — bounded octile A* (`NAV_MAX_EXPANDED_NODES=4096`) over a sparse/world `NavQuery` with deterministic tie-breaks and structured errors (`BLOCKED_PATH`, `UNLOADED_CHUNK`, `BUDGET_EXHAUSTED`, `ROUTE_TOO_LONG`), RLE route output and `SparseNavGrid`.
+- `index.ts` — public exports for P13 integration (re-exports all modules).
 
 ## Local Contracts
 
@@ -26,7 +28,7 @@ reconciliation to the last committed anchor. Durable authority remains Rust.
 
 ## Verification
 
-- `node --test tests/motion/motion.test.ts` — Node JS mirror acceptance tests FW-018..FW-021 plus collision/A*/prediction/data-volume checks.
+- `node --test tests/motion/motion.test.ts tests/motion/collision-nav.test.ts` — Node JS mirror acceptance tests FW-018..FW-021 plus collision/A*/prediction/data-volume checks.
 - `P06_WRITE_EVIDENCE=1 node --test tests/motion/motion.test.ts` — regenerates sanitized `verification/evidence/P06/` artifacts.
 - Rust `contracts/world/src/v2/motion.rs` tests are checked in but BLOCKED without a permitted build in this environment.
 

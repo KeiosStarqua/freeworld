@@ -2,6 +2,8 @@
 // validation. P13 imports from here; no scene/main edits are required for P06.
 export * from './constants.ts'
 export * from './world.ts'
+export * from './collision.ts'
+export * from './nav.ts'
 export {
   OPEN, stewarded, fullBudget, restOpen, spendMovement, spendAction,
   reconcileStewarded, actionTarget, actionInteraction, currentPlayer,
