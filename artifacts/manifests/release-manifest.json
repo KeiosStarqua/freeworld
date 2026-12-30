@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "c9d2e8b428b945d5ed7d18e04418af098ad4bde607a657860d4595d11e9b3522",
+  "sourceDigest": "4df589bd1946547f4756e730839663c322e9c62eee9e23bd0d877e5515d2ed6b",
   "strataCatalog": {
     "sha256": "e4e7f5765d442eade965c3b7cc191f7cf5e76202a57d1156734a0505023fe27c",
     "bytes": 31632
@@ -70,8 +70,8 @@
   },
   "artifacts": {
     "artifacts/web/FreeWorld.html": {
-      "sha256": "a9531388e0ad2b23457a374dbceb5597b55722a58f526ea648d2598a04828203",
-      "bytes": 7253607
+      "sha256": "6c5b5a2e936ef1a8a86c0725713c95a273177f047cad1ef3ea1dc783e2b5526e",
+      "bytes": 7569068
     },
     "artifacts/web/index.html": {
       "sha256": "dcbdb9cfb3c7b16415c468fd600958e7a7e0abbf693e2788a071426f1e9843fb",
@@ -82,8 +82,8 @@
       "bytes": 49468
     },
     "artifacts/web/world.js": {
-      "sha256": "65da5dd6fbefb803000c732051406325e22ed8918f5851785fc25ae7b25ad529",
-      "bytes": 7203765
+      "sha256": "dfea8af93612c9d5d33c2736d5e8e4d6166c9b2091a27da007e82f7daa07a392",
+      "bytes": 7519226
     },
     "artifacts/genesis/atlas": {
       "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
@@ -156,8 +156,8 @@
   },
   "locks": {
     "Cargo.lock": {
-      "sha256": "82fc9b9e841199dee68a0bffbbb0a734a38d61507a711a329bd2a23e2a8284d4",
-      "bytes": 35989
+      "sha256": "11bbdbf3f42e476882d65aa4ded20a382cc4c791f8ab3ccfddc232a248d4c35a",
+      "bytes": 36146
     },
     "pnpm-lock.yaml": {
       "sha256": "39a26c9d031685efe0a4c3634238c327a0868c490f7c5194568796992d644f7c",
@@ -184,7 +184,7 @@
   },
   "dependencies": {
     "npmLockPackages": 15,
-    "cargoLockPackages": 156,
+    "cargoLockPackages": 157,
     "noticesCratesListed": 128,
     "cargoPackagesMissingNotice": [
       "android_system_properties-0.1.7",
