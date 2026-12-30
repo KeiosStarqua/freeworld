@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "531ba1bcc072859a2cd1054bb97ea9e7091ef9ee9a9c98019bfafde77a13c915",
+  "sourceDigest": "f864f67ba78d8e831a526c80d854609f2d50b451f2f34510f98a24a7f343a038",
   "strataCatalog": {
     "sha256": "fe5a92e13053ff315321e9a9b4836632e535d45cba9236eb9725a60955aec273",
     "bytes": 31051
@@ -70,8 +70,8 @@
   },
   "artifacts": {
     "artifacts/web/FreeWorld.html": {
-      "sha256": "05d9ce5251f6e8e5571d555218de678b5922dc2251eb66b37954ebf646decf14",
-      "bytes": 4105685
+      "sha256": "5694e7f0e4c0edc1c133761f3e1e904e1fc131499a6f77208fd2efe1e2b9f043",
+      "bytes": 4631694
     },
     "artifacts/web/index.html": {
       "sha256": "dcbdb9cfb3c7b16415c468fd600958e7a7e0abbf693e2788a071426f1e9843fb",
@@ -82,8 +82,8 @@
       "bytes": 29708
     },
     "artifacts/web/world.js": {
-      "sha256": "94630e9f1a9a1cbac498873437acda9e380c33d3c3b666d11dc172fbb6ba7331",
-      "bytes": 4075603
+      "sha256": "07f88fa4e0a5b59e01fdf0169441b92a9ae4261e901d32d238bc93568d149f3d",
+      "bytes": 4601612
     },
     "artifacts/genesis/atlas": {
       "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
@@ -110,36 +110,36 @@
       "bytes": 128268
     },
     "artifacts/wasm/worldgen.wasm": {
-      "sha256": "dba96d7b09dfba9f5aca168b13fd2c943104ebf10fd96e943fb7796b26fb2c86",
-      "bytes": 151821
+      "sha256": "a0d69372502aec181c8ae51464bb0c6108f3a7183814b9bff5e555b89c9993f3",
+      "bytes": 156151
     },
     "artifacts/wasm/world-storage-head.wasm": {
-      "sha256": "490945deb66034bc080e8a08dc4828674740d7b3672dd089abfc253d30cf8a82",
+      "sha256": "3e6032b26d478ce8a686e82cec6a402cce9cb1966095566d98ec1e5561ffb7ac",
       "bytes": 150446
     },
     "artifacts/wasm/world-storage-epoch.wasm": {
-      "sha256": "b479401d8d61030eb294a886e50e090d3f6ac8056093b0833d801ce159c24f53",
+      "sha256": "6fc46c5fb19a7993e5b7c817c1d9d507c56664e05bd5b1af08fb4d89acc6f744",
       "bytes": 155433
     },
     "artifacts/wasm/world-storage-terrain.wasm": {
-      "sha256": "1d5f8d7870fcf92332b7d2037068c1f028347567e2dd38b67fb5d073e1901315",
-      "bytes": 176383
+      "sha256": "8e9cfa63f404585b40c51f1f8a9d12a22e6ac84e89a3a494bdc62831e2b12d09",
+      "bytes": 176418
     },
     "artifacts/wasm/world-storage-entities.wasm": {
-      "sha256": "60a9b2df689ebf11192b15b36d86e623f3a7ccd9a5b52ed5919fe1559a3cf615",
-      "bytes": 176412
+      "sha256": "3191d14adda360b76833f57ba32af49f3da638173d21599222695f69de23d226",
+      "bytes": 176447
     },
     "artifacts/wasm/world-storage-manifest.wasm": {
-      "sha256": "83222472bcfc43a1d537a888a61d7c72b4dd4c7508c990a596281bbd36edb61d",
+      "sha256": "151bd17f00e91d084acaa7540ec848045d9747dd6bcb85edc2b4c32d7be97dfd",
       "bytes": 152363
     },
     "artifacts/wasm/world-storage-game.wasm": {
-      "sha256": "67df69a744b59e0f6a7ca7afe5241846631c97c6be4f5fcfa1c9b04e767596eb",
-      "bytes": 396613
+      "sha256": "5d46dc687eff2772a59dcd670b4fe34a7a57f28c7fe9233fe02f22bee22ea301",
+      "bytes": 557813
     },
     "artifacts/wasm/world-storage-engine.wasm": {
-      "sha256": "280f5ab5e16dadc3783090a66e8a0bb610b2c51c09b3df1b47eb9f43d497bf21",
-      "bytes": 365125
+      "sha256": "3ec6b1131b7236a838aee042611a1860711471770d40d7b4bfae965f15c8ffad",
+      "bytes": 545566
     },
     "artifacts/genesis/genesis.json": {
       "sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
@@ -156,16 +156,16 @@
   },
   "locks": {
     "Cargo.lock": {
-      "sha256": "64240a38359cce045c4cd791ec506964d14deb0b15ff6fae2bad1a719273954b",
-      "bytes": 35912
+      "sha256": "82fc9b9e841199dee68a0bffbbb0a734a38d61507a711a329bd2a23e2a8284d4",
+      "bytes": 35989
     },
     "pnpm-lock.yaml": {
       "sha256": "39a26c9d031685efe0a4c3634238c327a0868c490f7c5194568796992d644f7c",
       "bytes": 194024
     },
     "package.json": {
-      "sha256": "e15653c0e1da17aabf73af9d706093f2086b72746823a1df22dcf300f50908a1",
-      "bytes": 2761
+      "sha256": "81b2f7b92515e7aeff25a3b0b9a3598a25a719c0e60985ccabc5c4110802e2bc",
+      "bytes": 2821
     },
     "Cargo.toml": {
       "sha256": "8c434b14262b583e7c9cee899e72e42cf0aff64d7ee482cbbb9d6fafb7c591c7",
