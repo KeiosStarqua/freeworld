@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "91f04d7561f74551ac2309029d2910af65c58d12881cf2bd2730f900a57d6716",
+  "sourceDigest": "531ba1bcc072859a2cd1054bb97ea9e7091ef9ee9a9c98019bfafde77a13c915",
   "strataCatalog": {
     "sha256": "fe5a92e13053ff315321e9a9b4836632e535d45cba9236eb9725a60955aec273",
     "bytes": 31051
