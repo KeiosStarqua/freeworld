@@ -6,6 +6,7 @@
 #[cfg(feature = "browser-abi")]
 pub mod browser;
 pub mod canonical;
+pub mod encounter;
 pub mod game;
 pub mod inventory;
 pub mod profile;
