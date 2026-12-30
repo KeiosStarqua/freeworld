@@ -270,6 +270,7 @@ export async function openBrowserWorldStorage(
     page: number,
     layer: number,
     onUpdate: (update: ChunkPatchUpdate) => void,
+    isActive: () => boolean = () => true,
   ) =>
     openShardReconcile<TerrainRecord>({
       transport,
@@ -281,6 +282,7 @@ export async function openBrowserWorldStorage(
         return records
       },
       onState: (state) => {
+        if (!isActive()) return
         updateStatus('terrain', state.status, state.error)
         onUpdate({
           kind: 'terrain',
@@ -296,6 +298,7 @@ export async function openBrowserWorldStorage(
         })
       },
       onError: (error) => {
+        if (!isActive()) return
         status.lastError = error.message
         status.mode = 'degraded'
         emitStatus()
@@ -313,6 +316,7 @@ export async function openBrowserWorldStorage(
     cz: number,
     page: number,
     onUpdate: (update: ChunkPatchUpdate) => void,
+    isActive: () => boolean = () => true,
   ) =>
     openShardReconcile<EntityRecord>({
       transport,
@@ -324,6 +328,7 @@ export async function openBrowserWorldStorage(
         return records
       },
       onState: (state) => {
+        if (!isActive()) return
         updateStatus('entity', state.status, state.error)
         onUpdate({
           kind: 'entity',
@@ -338,6 +343,7 @@ export async function openBrowserWorldStorage(
         })
       },
       onError: (error) => {
+        if (!isActive()) return
         status.lastError = error.message
         status.mode = 'degraded'
         emitStatus()
@@ -435,13 +441,20 @@ export async function openBrowserWorldStorage(
           opens.push(
             openGated(
               () =>
-                openTerrainShard(cx, cz, page, layer, (update) => {
-                  if (!watch.stopped && !closed) {
-                    try {
-                      onUpdate(update)
-                    } catch {}
-                  }
-                }) as Promise<ShardReconcileHandle<unknown>>,
+                openTerrainShard(
+                  cx,
+                  cz,
+                  page,
+                  layer,
+                  (update) => {
+                    if (!watch.stopped && !closed) {
+                      try {
+                        onUpdate(update)
+                      } catch {}
+                    }
+                  },
+                  () => !watch.stopped && !closed,
+                ) as Promise<ShardReconcileHandle<unknown>>,
             ),
           )
         }
@@ -450,13 +463,19 @@ export async function openBrowserWorldStorage(
         opens.push(
           openGated(
             () =>
-              openEntityShard(cx, cz, page, (update) => {
-                if (!watch.stopped && !closed) {
-                  try {
-                    onUpdate(update)
-                  } catch {}
-                }
-              }) as Promise<ShardReconcileHandle<unknown>>,
+              openEntityShard(
+                cx,
+                cz,
+                page,
+                (update) => {
+                  if (!watch.stopped && !closed) {
+                    try {
+                      onUpdate(update)
+                    } catch {}
+                  }
+                },
+                () => !watch.stopped && !closed,
+              ) as Promise<ShardReconcileHandle<unknown>>,
           ),
         )
       }

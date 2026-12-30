@@ -87,10 +87,12 @@ interface QueuedRequest {
 }
 
 const NOT_FOUND = /not found|missing contract/i
+const REMOTE_OPERATION_ERROR = /Node error:|operation in the network/i
 const TRANSPORT_ERROR = /timeout|timed out|closed|disconnect|offline|network|connection|websocket|ECONN|ENOTFOUND|EPIPE/i
 
 function isTransportError(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error ?? '')
+  if (REMOTE_OPERATION_ERROR.test(message)) return false
   return TRANSPORT_ERROR.test(message)
 }
 
