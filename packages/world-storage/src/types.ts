@@ -13,6 +13,8 @@ export interface WorldConfig {
   seaLevel?: number
   minHeight?: number
   maxHeight?: number
+  /** Canonical terrain profile; defaults to `fw-geography-1` when omitted. */
+  terrainProfile?: 'fw-geography-1' | 'strata-terrace-1'
 }
 
 export interface EntityDescriptor {

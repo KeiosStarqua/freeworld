@@ -353,6 +353,7 @@ function GraphicsSection() {
   const runtime = useRuntime()
   const quality = useRuntimeStore((s) => s.quality)
   const stats = useRuntimeStore((s) => s.rendererStats)
+  const worldInfo = useRuntimeStore((s) => s.worldInfo)
   const q = quality ?? { level: 0, name: 'auto', manual: false }
 
   if (!stats?.style) {
@@ -515,6 +516,32 @@ function GraphicsSection() {
           </select>
         </label>
       </div>
+      <Row
+        title={runtime.tr('terrace.title')}
+        detail={
+          worldInfo?.terrainProfile === 'strata-terrace-1'
+            ? runtime.tr('terrace.active')
+            : runtime.tr('terrace.detail')
+        }
+      >
+        {worldInfo?.terrainProfile === 'strata-terrace-1' ? (
+          <button
+            type="button"
+            className="fw-btn-alt"
+            onClick={() => void runtime.commands.leaveTerraceTestWorld()}
+          >
+            {runtime.tr('terrace.leave')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="fw-btn-alt"
+            onClick={() => void runtime.commands.useTerraceTestWorld()}
+          >
+            {runtime.tr('terrace.enter')}
+          </button>
+        )}
+      </Row>
       <Row title="Terrain" detail={terrainDetail} />
       <div className="mt-2.5 mb-1">
         <button

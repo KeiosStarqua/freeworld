@@ -108,6 +108,12 @@ export default defineConfig({
     FW_WS1_PRESENCE_WASM: JSON.stringify(
       optionalBase64(root + 'artifacts/wasm/world-presence.wasm'),
     ),
+    FW_WS1_TERRACE_WORLDGEN_WASM: JSON.stringify(
+      optionalBase64(root + 'artifacts/wasm/worldgen-terrace.wasm'),
+    ),
+    FW_WS1_TERRACE_ENGINE_WASM: JSON.stringify(
+      optionalBase64(root + 'artifacts/wasm/world-storage-engine-terrace.wasm'),
+    ),
   },
   build: {
     target: 'es2022',

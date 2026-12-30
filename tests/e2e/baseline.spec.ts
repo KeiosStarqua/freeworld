@@ -196,3 +196,38 @@ test('streamed graphics switch locally and reset without leaving solo', async ({
   await expect(detail).toHaveValue('auto')
   expect(errors).toEqual([])
 })
+
+test('experimental terraced test world enters solo and returns to the default world', async ({
+  page,
+}) => {
+  const errors = collectErrors(page)
+  await openApp(page)
+  await startSolo(page)
+  await page.locator(selectors.profileButton).click()
+  await page.getByRole('button', { name: /Enter terraced test world/ }).click()
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (globalThis as { __fwRuntime?: { store?: { getState?: () => { worldInfo?: { terrainProfile?: string }; session?: { shared?: boolean } } } } }).__fwRuntime?.store?.getState?.().worldInfo?.terrainProfile,
+      ),
+    )
+    .toBe('strata-terrace-1')
+  expect(
+    await page.evaluate(
+      () =>
+        (globalThis as { __fwRuntime?: { store?: { getState?: () => { session?: { shared?: boolean } } } } }).__fwRuntime?.store?.getState?.().session?.shared,
+    ),
+  ).toBe(false)
+  await page.locator(selectors.profileButton).click()
+  await page.getByRole('button', { name: /Leave terraced test world/ }).click()
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          (globalThis as { __fwRuntime?: { store?: { getState?: () => { worldInfo?: { terrainProfile?: string } } } } }).__fwRuntime?.store?.getState?.().worldInfo?.terrainProfile,
+      ),
+    )
+    .toBeUndefined()
+  expect(errors).toEqual([])
+})

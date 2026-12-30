@@ -15,6 +15,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `build/compile-worldgen.sh` — builds `crates/worldgen` into `artifacts/wasm/worldgen.wasm` (raw JSON ABI: `reserve`/`run`/`size`).
 - `build/compile-world-storage.sh` — builds the six World Storage v1 contract WASMs (`artifacts/wasm/world-storage-{head,epoch,terrain,entities,manifest,game}.wasm`) plus the browser game-rules engine (`artifacts/wasm/world-storage-engine.wasm`) and verifies exports.
 - `build/world-storage-fixtures.ts` — regenerates `tests/fixtures/world-storage/v1/worldgen-golden.json` from the generator WASM (native Rust golden test asserts parity).
+- `build/compile-terrace.sh` — builds the experimental `strata-terrace-1` solo test-world artifacts `worldgen-terrace.wasm` and `world-storage-engine-terrace.wasm` with `RUSTFLAGS="--cfg terrace_profile"`, leaving default `ws1` artifacts untouched.
 - `dev/serve.ts` — local HTTP server (`pnpm start`) serving `artifacts/web/` (honours `FW_WEB_DIR`, `FW_PORT`/`PORT`).
 - `dev/example.mjs` — example script.
 - `freenet/test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.ts`).
@@ -32,7 +33,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `lab/` — P14 isolated private multi-node lab (`lab/AGENTS.md`): netns runner, cluster scenario, partition and load harnesses.
 - `restore/` — P09 archive verify/restore/status CLI over the Node snapshot mirror (`restore/AGENTS.md`).
 - `release/` — P16 offline release engineering (`release/AGENTS.md`): clean JS builds, checksums, deterministic manifest, SBOM, verification and gate driver.
-- `art/validate.ts` — validates the Strata catalog, checks Rust template numbers and construction costs, reports per-model triangles/bytes. `art/preview.ts`/`art/gallery.ts` — local dev gallery and fixture capture. `art/browser.ts` — standalone bundle Strata/browser smoke. `art/network.ts` — disposable isolated-node client/update convergence check (only via `scripts/lab/netns.sh`).
+- `art/validate.ts` — validates the Strata catalog, checks Rust template numbers and construction costs, reports per-model triangles/bytes. `art/preview.ts`/`art/gallery.ts` — local dev gallery and fixture capture (`FW_GPU=hardware-vulkan|hardware-gl`, `FW_OUT`, `FW_REPEATS` select real GPU/output/repeat count for qualification). `art/soak.ts` — 15-minute Strata browser soak with periodic style/detail/movement stress and memory samples. `art/browser.ts` — standalone bundle Strata/browser smoke (same `FW_GPU`/`FW_OUT` env). `art/network.ts` — disposable isolated-node client/update convergence check (only via `scripts/lab/netns.sh`).
 
 ## Local Contracts
 

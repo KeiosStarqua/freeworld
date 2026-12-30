@@ -11,6 +11,8 @@ fn profile() -> Profile {
         grow: 2,
         commons: false,
         canonical: false,
+        #[cfg(terrace_profile)]
+        terrain_profile: 0,
     }
 }
 

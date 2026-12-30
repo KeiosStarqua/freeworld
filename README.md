@@ -28,10 +28,12 @@ paused WebGL context instead of a fake loaded state.
 - Terrain meshes and chunk generation can run in inlined Web Workers with a
   main-thread fallback; the single-file and split builds bundle everything
   with no remote assets.
-- **True geometric terraces are not available in the game.** The isolated
-  gallery preview (`strata-terrace-1`) freezes borders and wet vertices and has
-  no authority over movement or water; a playable terrace profile would need
-  a versioned canonical surface and migration approval (ADR 0013).
+- **True geometric terraces are an experimental solo test world.** **Settings →
+  Graphics → Experimental terraced test world** enters the canonical
+  `strata-terrace-1` profile (0.5-tile quantized dry heights, water preserved,
+  Rust/WASM generator+rules parity, separate `wst-` domain, no shared-world or
+  migration impact; ADR 0016). Leave returns to the default solo world. The
+  gallery preview (`strata-terrace-1`) remains a visual-only reference.
 - Performance numbers measured under software SwiftShader are smoke evidence
   only; full hardware/mobile qualification, human visual review before changing
   the default, and 100 simultaneous browser clients are not claimed. See
@@ -193,12 +195,15 @@ multi-node Freenet run. Public writes remain disabled (fixed allowlist policy).
 ```bash
 pnpm run build:worldgen          # artifacts/wasm/worldgen.wasm
 pnpm run build:world-storage     # five contract WASMs
+bash scripts/build/compile-terrace.sh  # experimental solo terrace test-world WASM (config cfg)
 pnpm run test:world-storage      # Node tests (codec/generator/renderer/streamer/sync)
 just test-world-crates           # Rust tests via pueue
 pnpm art:validate                # Strata catalog grammar, coverage, bounds and budgets
 pnpm art:preview                 # local Strata gallery (no network/session writes)
 pnpm art:fixtures                # regenerate verification/evidence/strata-v1 fixtures
-pnpm test:e2e                    # 11 Chromium baseline specs (incl. Graphics settings)
+FW_GPU=hardware-vulkan pnpm art:fixtures  # real-GPU fixtures/benchmark (optional env)
+FW_GPU=hardware-vulkan node scripts/art/soak.ts  # 15-minute browser soak
+pnpm test:e2e                    # 13 Chromium baseline specs (incl. Graphics and terrace test world)
 ```
 
 ## Repository layout

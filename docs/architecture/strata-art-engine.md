@@ -20,10 +20,14 @@ derived.** Original remains the default renderer and the rollback path.
 - Terrain geometry keeps every stored eighth-unit vertex. Contour bands, lips,
   rock tones and grass are shader/vertex-color effects on that surface, not
   displaced vertices. The renderer never mutates canonical `StreamChunkData`.
-- A true geometric terrace profile (`strata-terrace-1`) exists only as
-  `previewTerraces` for the isolated gallery. Changing walkable height needs a
-  versioned canonical profile, Rust/WASM parity, movement/water tests and
-  explicit approval (ADR 0013). It cannot be selected in the game.
+- A true geometric terrace profile (`strata-terrace-1`) is available as an
+  experimental **solo test world** (ADR 0016): `crates/worldgen/src/terrace.rs`
+  quantizes dry canonical heights to 0.5-tile steps while preserving water, and
+  dedicated feature-cfg WASM artifacts (`worldgen-terrace.wasm`,
+  `world-storage-engine-terrace.wasm`) drive both generation and the rules engine
+  under the separate `freeworld/v1/wst-…` domain. Settings → Graphics →
+  Experimental terraced test world enters/leaves it; shared worlds and default
+  artifacts are untouched. `previewTerraces` remains the isolated gallery preview.
 - The rule grid (`world-storage-engine.wasm` `grid`) is a separate Gather
   source from generator scenery. Strata renders both: generator templates keep
   their stable IDs; gather resources become compact marked models so every
@@ -48,8 +52,9 @@ derived.** Original remains the default renderer and the rollback path.
 | `.../streamRenderer.ts` | Facade: loads/generates chunks, style/lighting/detail switches, picking, map, stats, context loss, disposal. |
 | `packages/world-storage/src/generatorWorker.ts` | Optional streaming worker over the pinned `worldgen.wasm` with a 15 s fallback and synchronous path. |
 | `apps/web/src/app/worldWorker.ts` | Browser worker port; embeds the generator via the build-time `FW_GENERATOR_WORKER` constant. |
-| `packages/game-runtime` | `setGraphics(style, quality, lighting)` command, `ChunkSource` subscription wiring, local `fw-style` preference. |
-| `apps/web/src/features/settings/ProfilePanel.tsx` | Graphics controls: Map style, Local lighting, Detail, status and reset. |
+| `packages/game-runtime` | `setGraphics(style, quality, lighting)` command, `ChunkSource` subscription wiring, local `fw-style` preference; `useTerraceTestWorld`/`leaveTerraceTestWorld` run the solo `strata-terrace-1` profile with its dedicated WASM artifacts and `wst-` domain. |
+| `apps/web/src/features/settings/ProfilePanel.tsx` | Graphics controls: Map style, Local lighting, Detail, terraced test-world entry/leave, status and reset. |
+| `crates/worldgen/src/terrace.rs` + `scripts/build/compile-terrace.sh` | Feature-cfg `strata-terrace-1` dry-height quantization and dedicated `worldgen-terrace.wasm` / `world-storage-engine-terrace.wasm` build. |
 | `scripts/art/{validate,preview,gallery,browser,network}.ts` | Catalog validation, local preview/gallery fixtures, standalone bundle checks, isolated 3-node client stress. |
 
 `packages/*` never import `apps/`; terrain and grammar modules have no DOM or
@@ -186,11 +191,20 @@ actors; the gallery fixtures measure browser rendering.
   ~442k triangles at 960×540 on the software renderer; plaza crowd fixtures
   drew 1–100 actors with 4–18 calls and 4.8k–43k triangles depending on count.
   See `verification/evidence/strata-v1/gallery.json`, `solo.json`, `touch.json`.
-- The spec's full 30 s warmup + 3×120 s performance protocol, 15-minute memory
-  soak, physical/mobile GPU qualification and the p95 desktop 45 FPS gate are
-  **NOT RUN** on representative hardware: this environment has only software
-  SwiftShader. Results above are engineering smoke evidence, not a
-  performance qualification.
+- Real GPU run (2026-12-31, Chromium 161, ANGLE Vulkan **NVIDIA GeForce GTX 1650**,
+  800×500): one 30 s warmup + 120 s measurement repeat per actor count (1–100)
+  held **p50 16.7 ms / p95 16.7–16.8 ms / p99 16.8 ms** at 7,201 frames/120 s
+  (60 fps), 4–18 calls and 4.8k–43k triangles; full 3-repeat aggregate not run.
+  See `verification/evidence/strata-v1/hardware/gallery.json`.
+- Integrated-APU touch run (ANGLE GL **AMD Radeon Graphics iGPU**, desktop 960×540
+  and touch 390×800): 25 chunks / 0 failures, desktop 25 worker jobs, touch forced
+  main-thread fallback, 10 style/quality switches and WebGL loss/restore passed;
+  see `hardware-mobile/solo.json` / `touch.json`.
+- 15-minute soak on the AMD iGPU (periodic style/detail switch + walking):
+  36 samples, 25→34 chunks, 0 errors, JS heap 72.5→71.0 MB (max 115.1 MB), last
+  frame window p50 16.7 ms / p95 33.3 ms; see `hardware/soak.json`.
+- Physical-phone testing and WAN/multi-host/100-browser qualification are still
+  environment limits; see `verification/README.md` for the evidence matrix.
 - Budgets implemented in code: chunk LOD/budgets in `prepare.ts`; worker queue
   one active job and per-frame upload budget; pooled static models; bounded
   streamer base cache (96); bounded peer views (2048 tracked / 256 visible /
@@ -202,16 +216,24 @@ actors; the gallery fixtures measure browser rendering.
   does not change gameplay, selected tile, movement speed or canonical state.
   Switching styles preserves chunks and avoids network requests (verified by
   `scripts/art/browser.ts` and `tests/e2e/baseline.spec.ts`).
-- `strata-terrace-1` is preview-only in the gallery; no world/contract
-  profile, migration or live reinterpretation exists.
+- `strata-terrace-1` has an experimental solo test-world profile (ADR 0016) with
+  Rust/WASM parity and movement/water tests; the gallery `previewTerraces` stays
+  a visual-only preview. No shared world contract, network profile, migration or
+  live reinterpretation exists; default artifacts are unchanged.
 - No external assets, remote fonts, network calls, arbitrary shaders or
   `eval` are added. Catalog JSON and worker source are bundled by the existing
   deterministic Vite/esbuild pipeline; workers are inlined as strings and
   revoked URLs. Single-file and split artifacts build deterministically.
-- Known gaps: human visual sign-off before making Strata the default; full
-  performance protocol; real browser 100-client Freenet soak; true terrace
-  canonical profile (P11, explicitly opt-in/experimental); any optional
-  future rendering improvements stay out of scope.
+- Measured on 2026-12-31 with real GPU Chromium runs (ANGLE Vulkan NVIDIA
+  GeForce GTX 1650 and ANGLE GL AMD Radeon iGPU), a 15-minute browser soak,
+  hardware standalone checks and isolated local-node two-browser E2E; see
+  `verification/README.md` and `verification/evidence/strata-v1/hardware/`.
+  Hardware results qualify this machine only; physical-phone GPU, WAN
+  multi-host and 100-independent-browser evidence remain environment limits.
+- Known gaps: human visual sign-off before making Strata the default;
+  network terrace contract/migration (the solo `strata-terrace-1` test world is
+  ADR 0016; shared worlds stay on `fw-geography-1`); optional future rendering
+  improvements stay out of scope.
 
 ## Verification entry points
 
@@ -221,7 +243,7 @@ node --test tests/render/*.test.ts tests/world-storage/*.test.ts
 pnpm art:preview                 # local gallery (http://127.0.0.1:4177)
 pnpm art:fixtures                # regenerate verification/evidence/strata-v1
 pnpm art:browser                 # standalone bundle checks + browser evidence
-pnpm test:e2e                    # 11 baseline specs incl. graphics settings
+pnpm test:e2e                    # 13 baseline specs incl. graphics settings and terrace test world
 bash scripts/lab/netns.sh node scripts/art/network.ts
 bash scripts/lab/netns.sh node scripts/art/network.ts --clients
 ```

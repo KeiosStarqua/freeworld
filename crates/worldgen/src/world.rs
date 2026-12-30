@@ -12,6 +12,8 @@ pub struct World {
     pub sea_level: i32,
     pub min_height: i32,
     pub max_height: i32,
+    #[cfg(terrace_profile)]
+    pub terrain_profile: u8,
 }
 
 impl World {
@@ -24,6 +26,8 @@ impl World {
             sea_level: SEA_LEVEL,
             min_height: MIN_HEIGHT,
             max_height: MAX_HEIGHT,
+            #[cfg(terrace_profile)]
+            terrain_profile: 0,
         }
     }
 

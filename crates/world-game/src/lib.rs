@@ -3,6 +3,7 @@
 //!
 //! This is the reusable copy of the legacy game rules for World Storage
 //! Protocol v1; the domain is derived from WSv1 contract params.
+#![allow(unexpected_cfgs)]
 #[cfg(feature = "browser-abi")]
 pub mod browser;
 pub mod canonical;

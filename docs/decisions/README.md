@@ -20,5 +20,7 @@ These records freeze P00 release boundaries before P01+ implementation depends o
 | [0012](0012-world-storage-v1.md) | Adopt World Storage Protocol v1 as a new world architecture | Accepted |
 | [0013](0013-strata-surface.md) | Preserve canonical geography for Strata Surface | Accepted |
 | [0014](0014-canonical-gameplay-terrain.md) | Canonical WSv1 gameplay terrain, surface resources and contract-key caveat | Accepted |
+| [0015](0015-gameplay-v1-epoch-migration.md) | Gameplay-v1 rules profile: epoch 2 and explicit migration | Accepted |
+| [0016](0016-strata-terrace-profile.md) | Experimental `strata-terrace-1` canonical solo test-world profile | Accepted |
 
 Rollback fixture: `tests/fixtures/legacy/v1/` (read-only copy of the supplied v1 tree, 57 files, `SHA256SUMS` digest `e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2`). Verification log: `verification/evidence/P00/fixture-sha256-verify.txt`.

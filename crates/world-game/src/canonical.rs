@@ -46,6 +46,13 @@ fn default_world() -> World {
     World::new(world_id, DEFAULT_EPOCH, DEFAULT_SEED)
 }
 
+#[cfg(terrace_profile)]
+fn default_world_profile(terrain_profile: u8) -> World {
+    let mut world = default_world();
+    world.terrain_profile = terrain_profile;
+    world
+}
+
 pub fn in_bounds(x: i32, z: i32) -> bool {
     Bounds::default().contains(x, z)
 }
@@ -151,6 +158,116 @@ pub fn tile_rule(x: i32, z: i32) -> TileRule {
     rule
 }
 
+#[cfg(terrace_profile)]
+pub fn chunk_resources_profile(
+    terrain_profile: u8,
+    cx: i32,
+    cz: i32,
+) -> Vec<(String, u16, i32, i32, u8)> {
+    if !freeworld_world_spatial::valid_chunk(freeworld_world_spatial::ChunkCoord { cx, cz }) {
+        return Vec::new();
+    }
+    let world = default_world_profile(terrain_profile);
+    surface_resources_in_chunk(&world, cx, cz)
+        .into_iter()
+        .map(|e| {
+            (
+                e.id,
+                e.template,
+                e.x / 8,
+                e.z / 8,
+                template_resource(e.template),
+            )
+        })
+        .collect()
+}
+
+#[cfg(terrace_profile)]
+pub fn sites_near_profile(
+    terrain_profile: u8,
+    x: i32,
+    z: i32,
+    radius: i32,
+) -> Vec<SiteDescriptor> {
+    if !in_bounds(x, z) {
+        return Vec::new();
+    }
+    sites::sites_near(&default_world_profile(terrain_profile), x, z, radius)
+}
+
+#[cfg(terrace_profile)]
+pub fn site_at_profile(terrain_profile: u8, x: i32, z: i32) -> Option<SiteDescriptor> {
+    if !in_bounds(x, z) {
+        return None;
+    }
+    sites::site_at(&default_world_profile(terrain_profile), x, z)
+}
+
+#[cfg(terrace_profile)]
+pub fn wildlife_in_chunk_profile(
+    terrain_profile: u8,
+    cx: i32,
+    cz: i32,
+) -> Vec<WildlifeDescriptor> {
+    if !freeworld_world_spatial::valid_chunk(freeworld_world_spatial::ChunkCoord { cx, cz }) {
+        return Vec::new();
+    }
+    sites::wildlife_in_chunk(&default_world_profile(terrain_profile), cx, cz)
+}
+
+#[cfg(terrace_profile)]
+pub fn wildlife_at_profile(
+    terrain_profile: u8,
+    x: i32,
+    z: i32,
+) -> Option<WildlifeDescriptor> {
+    if !in_bounds(x, z) {
+        return None;
+    }
+    sites::wildlife_at(&default_world_profile(terrain_profile), x, z)
+}
+
+#[cfg(terrace_profile)]
+pub fn tile_rule_profile(terrain_profile: u8, x: i32, z: i32) -> TileRule {
+    if !in_bounds(x, z) {
+        return TileRule {
+            height: 0,
+            water: true,
+            resource: 0,
+            structure: false,
+        };
+    }
+    thread_local! {
+        static CACHE: RefCell<HashMap<(u8, i32, i32), TileRule>> =
+            RefCell::new(HashMap::new());
+    }
+    if let Some(hit) = CACHE.with(|c| c.borrow().get(&(terrain_profile, x, z)).copied()) {
+        return hit;
+    }
+    let world = default_world_profile(terrain_profile);
+    let (height, water) = sample_tile(&world, x, z);
+    let mut resource = 0u8;
+    if let Some(e) = entity_at(&world, x, z) {
+        resource = template_resource(e.template);
+    } else if let Some(e) = surface_entity_at(&world, x, z) {
+        resource = template_resource(e.template);
+    }
+    let rule = TileRule {
+        height,
+        water: water.is_some(),
+        resource,
+        structure: structure_at(&world, x, z),
+    };
+    CACHE.with(|c| {
+        let mut cache = c.borrow_mut();
+        if cache.len() >= 8192 {
+            cache.clear();
+        }
+        cache.insert((terrain_profile, x, z), rule);
+    });
+    rule
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -214,5 +331,38 @@ mod tests {
         assert!(wood > 0, "starter wood");
         assert!(stone > 0, "starter stone");
         assert!(crystal > 0, "starter crystal");
+    }
+
+    #[test]
+    #[cfg(terrace_profile)]
+    fn terrace_profile_matches_generator_and_does_not_change_ws1() {
+        use freeworld_worldgen::terrace::TERRAIN_PROFILE_STRATA_TERRACE_1;
+        let plain = default_world();
+        let stepped = default_world_profile(TERRAIN_PROFILE_STRATA_TERRACE_1);
+        let plain_chunk = generate_base_chunk(&plain, 0, 0).unwrap();
+        let stepped_chunk = generate_base_chunk(&stepped, 0, 0).unwrap();
+        assert_eq!(plain_chunk.water, stepped_chunk.water);
+        let mut changed = 0;
+        for lz in 0..32usize {
+            for lx in 0..32usize {
+                let got = tile_rule_profile(
+                    TERRAIN_PROFILE_STRATA_TERRACE_1,
+                    lx as i32,
+                    lz as i32,
+                );
+                assert_eq!(got.height, stepped_chunk.heights[lz * 33 + lx]);
+                let wet = stepped_chunk.water[lz * 32 + lx] != freeworld_world_types::NO_WATER;
+                assert_eq!(got.water, wet);
+                if got.height != plain_chunk.heights[lz * 33 + lx] {
+                    changed += 1;
+                }
+            }
+        }
+        assert!(changed > 0);
+        assert_eq!(tile_rule(2, 7).height, 9);
+        assert_eq!(
+            tile_rule_profile(TERRAIN_PROFILE_STRATA_TERRACE_1, 2, 7).height,
+            8
+        );
     }
 }

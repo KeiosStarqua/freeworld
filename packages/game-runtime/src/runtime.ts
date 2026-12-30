@@ -85,6 +85,7 @@ import {
   resolveWorld,
   encodeParams,
   gameDomain,
+  terraceGameDomain,
   gameParams,
   openWorldCache,
   resolveChunk,
@@ -187,6 +188,8 @@ export interface RuntimeCommands {
   startSession(options?: { profileKind?: string; reed?: boolean; sharedOverride?: boolean | null }): Promise<void>
   chooseStart(action: 'solo' | 'shared' | 'restore' | 'reed' | 'legacy'): Promise<void>
   useWorldStorage(): Promise<void>
+  useTerraceTestWorld(): Promise<void>
+  leaveTerraceTestWorld(): Promise<void>
   openStart(): void
   closeStart(): void
   openPanel(name: string): void
@@ -573,6 +576,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let confirmedBagCache: Record<string, number> | null = null
   let currentSession: StoredSession | null = null
   let worldMode: 'ws1' | 'v1' = ports.worldMode ?? (ports.ws1 ? 'ws1' : 'v1')
+  let experimentalTerrace = false
   let ws1Info: RuntimeWorldInfo | null = null
   let ws1Identity: Identity | null = null
   let signingIdentity: Identity | null = ports.session?.identity ?? null
@@ -2582,15 +2586,21 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     }
     ws1Identity = identity
     signingIdentity = identity as Identity
-    const world = resolveWorld(identity.pk)
+    const terrace = experimentalTerrace
+    if (terrace && (!ws1.terraceWorldgenWasm?.length || !ws1.terraceEngineWasm?.length)) {
+      throw coded('MISSING_TERRACE_ARTIFACTS', 'Terraced test-world artifacts are unavailable')
+    }
+    const world = terrace ? defaultWorld() : resolveWorld(identity.pk)
     const params = gameParams(world.worldId, world.epoch, world.owner)
     const key = contractKeyBase58(codeHash(ws1.gameContractWasm), encodeParams(params))
-    const domain = gameDomain(world.worldId, world.epoch)
+    const domain = terrace
+      ? terraceGameDomain(world.worldId, world.epoch)
+      : gameDomain(world.worldId, world.epoch)
     sessionOptions.domain = domain
     sessionOptions.key = key
-    sessionOptions.wasmBytes = ws1.engineWasm
+    sessionOptions.wasmBytes = terrace ? ws1.terraceEngineWasm : ws1.engineWasm
     sessionOptions.skipLegacy = true
-    const shared = isWs1Shared(sharedOverride)
+    const shared = terrace ? false : isWs1Shared(sharedOverride)
     let sharedWriters: Uint8Array[] = []
     let shardsHaveRecords = true
     if (shared) {
@@ -2730,12 +2740,20 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
         } catch {}
       }
     }
-    const generator = await WorldGenerator.fromBytes(ws1.worldgenWasm as unknown as BufferSource)
+    const generator = await WorldGenerator.fromBytes(
+      (terrace ? ws1.terraceWorldgenWasm : ws1.worldgenWasm) as unknown as BufferSource,
+    )
     const cache = await openWorldCache()
+    const worldConfig = {
+      worldId: world.worldId,
+      epoch: world.epoch,
+      seed: world.seed,
+      ...(terrace ? { terrainProfile: 'strata-terrace-1' as const } : {}),
+    }
     const streamer = new WorldStreamer({
       generator,
-      generate:ws1.worker?.generate,
-      world: { worldId: world.worldId, epoch: world.epoch, seed: world.seed },
+      generate: terrace ? undefined : ws1.worker?.generate,
+      world: worldConfig,
       cache,
       ...((ws1.patchReader ?? ws1Storage?.reader)
         ? { patches: (ws1.patchReader ?? ws1Storage!.reader) as PatchReader }
@@ -2794,6 +2812,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       seed: toHex(world.seed),
       key,
       domain,
+      ...(terrace ? { terrainProfile: 'strata-terrace-1' as const } : {}),
     }
     const storage = ws1Storage
     return {
@@ -3003,6 +3022,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   async function chooseStart(
     action: 'solo' | 'shared' | 'restore' | 'reed' | 'legacy',
   ): Promise<void> {
+    if (action !== 'restore') experimentalTerrace = false
     if (action === 'legacy') {
       worldMode = 'v1'
       closeStart()
@@ -3057,6 +3077,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
 
   async function useWorldStorage(): Promise<void> {
     const shared = !!currentSession?.shared
+    experimentalTerrace = false
     worldMode = 'ws1'
     closePanel()
     try {
@@ -3065,6 +3086,35 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
         sharedOverride: shared,
       })
       if (ws1Info?.kind === 'ws1') notice(tr('journey.worldStorage'), false)
+    } catch (err) {
+      notice(errText(err), true)
+    }
+  }
+
+  async function useTerraceTestWorld(): Promise<void> {
+    if (!ports.ws1?.terraceWorldgenWasm?.length || !ports.ws1?.terraceEngineWasm?.length) {
+      notice(tr('terrace.missing'), true)
+      return
+    }
+    experimentalTerrace = true
+    worldMode = 'ws1'
+    closePanel()
+    try {
+      await startSession({ profileKind: 'solo', sharedOverride: false })
+      notice(tr('terrace.entered'), true)
+    } catch (err) {
+      experimentalTerrace = false
+      notice(errText(err), true)
+    }
+  }
+
+  async function leaveTerraceTestWorld(): Promise<void> {
+    experimentalTerrace = false
+    worldMode = 'ws1'
+    closePanel()
+    try {
+      await startSession({ profileKind: 'solo', sharedOverride: false })
+      notice(tr('terrace.left'), false)
     } catch (err) {
       notice(errText(err), true)
     }
@@ -3284,6 +3334,8 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     startSession,
     chooseStart,
     useWorldStorage,
+    useTerraceTestWorld,
+    leaveTerraceTestWorld,
     openStart,
     closeStart,
     openPanel,

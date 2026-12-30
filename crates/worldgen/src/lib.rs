@@ -1,5 +1,7 @@
 //! FreeWorld World Storage Protocol v1 — deterministic procedural generator.
 //! One crate compiled for native validation/tests and browser WASM.
+#![allow(unexpected_cfgs)]
+
 pub mod chunk;
 pub mod entities;
 pub mod hash;
@@ -8,6 +10,8 @@ pub mod noise;
 pub mod region;
 pub mod sites;
 pub mod terrain;
+#[cfg(terrace_profile)]
+pub mod terrace;
 pub mod world;
 
 #[cfg(feature = "wasm-abi")]
@@ -68,6 +72,7 @@ fn parse_hex<const N: usize>(v: &Value, key: &str) -> Result<[u8; N], String> {
     Ok(out)
 }
 
+#[cfg(not(terrace_profile))]
 fn world_from_value(v: &Value) -> Result<World, String> {
     let seed = parse_hex::<16>(v, "seed")?;
     let world_id = match v.get("worldId").and_then(Value::as_str) {
@@ -98,6 +103,46 @@ fn world_from_value(v: &Value) -> Result<World, String> {
         sea_level,
         min_height,
         max_height,
+    })
+}
+
+#[cfg(terrace_profile)]
+fn world_from_value(v: &Value) -> Result<World, String> {
+    let seed = parse_hex::<16>(v, "seed")?;
+    let world_id = match v.get("worldId").and_then(Value::as_str) {
+        Some(s) => Hash32::from_hex(s).ok_or("Invalid worldId")?,
+        None => Hash32([0u8; 32]),
+    };
+    let epoch = v.get("epoch").and_then(Value::as_u64).unwrap_or(1) as u32;
+    let bounds = Bounds {
+        min_x: v.get("minX").and_then(Value::as_i64).unwrap_or(Bounds::default().min_x as i64) as i32,
+        max_x: v.get("maxX").and_then(Value::as_i64).unwrap_or(Bounds::default().max_x as i64) as i32,
+        min_z: v.get("minZ").and_then(Value::as_i64).unwrap_or(Bounds::default().min_z as i64) as i32,
+        max_z: v.get("maxZ").and_then(Value::as_i64).unwrap_or(Bounds::default().max_z as i64) as i32,
+    };
+    if !bounds.valid() {
+        return Err("Invalid world bounds".into());
+    }
+    let sea_level = v.get("seaLevel").and_then(Value::as_i64).unwrap_or(0) as i32;
+    let min_height = v.get("minHeight").and_then(Value::as_i64).unwrap_or(-2048) as i32;
+    let max_height = v.get("maxHeight").and_then(Value::as_i64).unwrap_or(8192) as i32;
+    if min_height > sea_level || max_height < sea_level {
+        return Err("Invalid height bounds".into());
+    }
+    let terrain_profile = match v.get("terrainProfile").and_then(Value::as_str) {
+        None | Some("fw-geography-1") => 0,
+        Some("strata-terrace-1") => terrace::TERRAIN_PROFILE_STRATA_TERRACE_1,
+        Some(_) => return Err("Invalid terrain profile".into()),
+    };
+    Ok(World {
+        world_id,
+        epoch,
+        seed,
+        bounds,
+        sea_level,
+        min_height,
+        max_height,
+        terrain_profile,
     })
 }
 

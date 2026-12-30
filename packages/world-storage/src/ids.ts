@@ -62,6 +62,14 @@ export function gameDomain(worldId: Uint8Array | string, epoch: number): string 
   return `freeworld/v1/ws1-${toHex(id).slice(0, 16)}-e${epoch}`
 }
 
+/** Experimental solo `strata-terrace-1` profile domain (never a shared ws1 contract). */
+export function terraceGameDomain(worldId: Uint8Array | string, epoch: number): string {
+  const id = typeof worldId === 'string' ? fromHex(worldId) : worldId
+  return `freeworld/v1/wst-${toHex(id).slice(0, 16)}-e${epoch}`
+}
+
+export const STRATA_TERRACE_PROFILE = 'strata-terrace-1' as const
+
 export function gameParams(worldId: Uint8Array, epoch: number, owner: Uint8Array): Params {
   return { kind: 6, worldId, epoch, owner }
 }
@@ -87,6 +95,17 @@ export function defaultWorld(): {
   const nonce = hashDomain('freeworld/world-storage/1/default-nonce', [])
   const seed = fromHex(DEFAULT_SEED_HEX)
   return { worldId: worldId(owner, nonce), epoch: DEFAULT_WORLD_EPOCH, seed, owner }
+}
+
+/** Same fixed geography/seed as the default world, quantized by the experimental terrace profile in solo mode. */
+export function terraceWorld(): {
+  worldId: Uint8Array
+  epoch: number
+  seed: Uint8Array
+  owner: Uint8Array
+  terrainProfile: typeof STRATA_TERRACE_PROFILE
+} {
+  return { ...defaultWorld(), terrainProfile: STRATA_TERRACE_PROFILE }
 }
 
 export function resolveWorld(identityPk: Uint8Array | string): {

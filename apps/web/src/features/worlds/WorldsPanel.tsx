@@ -97,6 +97,11 @@ export function WorldsPanel() {
             <small>{runtime.tr('worlds.ws1SharedNote')}</small>
           </p>
           <small>{worldInfo.domain}</small>
+          {worldInfo.terrainProfile ? (
+            <p>
+              <small>{worldInfo.terrainProfile}</small>
+            </p>
+          ) : null}
           <h2>{runtime.tr('worlds.editTitle')}</h2>
           <p>
             <small>{runtime.tr('worlds.editHint')}</small>

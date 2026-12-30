@@ -1,0 +1,19 @@
+Publishing contract 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+  2026-12-30T19:08:38.009489Z  INFO fdev::commands: Request submitted, waiting for network response (timeout: 45s)..., key: 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+    at crates/fdev/src/commands.rs:311
+
+  2026-12-30T19:08:38.040116Z  INFO fdev::commands: Contract published successfully, response_key: 4JHzcwwiyor9jbzuMTQeNyNFHmGzPcmJHNfZkZN2GEu3
+    at crates/fdev/src/commands.rs:321
+
+Publishing contract GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt
+  2026-12-30T19:08:38.099111Z  INFO fdev::commands: Request submitted, waiting for network response (timeout: 45s)..., key: GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt
+    at crates/fdev/src/commands.rs:311
+
+  2026-12-30T19:08:38.113980Z  INFO fdev::commands: Contract published successfully, response_key: GRuuYTS3vZ3azge2v6EA6MZsXnu7ghykMpWHXYwG1Mjt
+    at crates/fdev/src/commands.rs:321
+
+Website A: http://127.0.0.1:17616/v1/contract/web/86NH3pKvgtPRicGttejsQueb5KU9zusiiSqVT7euvhV7/
+Website B: http://127.0.0.1:17616/v1/contract/web/DULkEwswCwzq713eVAZqPwp7PibSStWJXQEDTJP7ubcQ/
+OK: presence contract holds 2 authors (2 events)
+OK: both browsers see the other traveler in the Map panel
+OK: shared game action (Name) converges across browsers

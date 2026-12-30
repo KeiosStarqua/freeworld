@@ -48,6 +48,7 @@ function worldFields(world: WorldConfig): Record<string, unknown> {
     seaLevel: world.seaLevel,
     minHeight: world.minHeight,
     maxHeight: world.maxHeight,
+    ...(world.terrainProfile ? { terrainProfile: world.terrainProfile } : {}),
   }
 }
 

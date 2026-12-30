@@ -9,6 +9,7 @@ Node tests for World Storage Protocol v1: Rust/TS codec parity, generator WASM/n
 - `codec.test.ts` — params/records/epoch/state/summary/delta parity against `tests/fixtures/world-storage/v1/codec-vectors.json`, WebCrypto signature verification.
 - `game.test.ts` — game params/domain derivation, `defaultWorld` fixed seed/ownership and shared identity resolution.
 - `generator.test.ts` — WASM golden vectors, halo seam equality, negative/far coordinates, deterministic/bounded canonical `sites`/`wildlife` ABI queries (radius clamp, coordinate/chunk bounds validation, frozen chunk goldens unchanged).
+- `terrace-profile.test.ts` — experimental `strata-terrace-1` dry-height quantization, water preservation, halo seams, generator/engine tile/site/wildlife parity, Gather/Craft/Build/Home actions, 0.5-tile traversable steps vs blocked cliffs, and default `ws1` heights unchanged.
 - `renderer.test.ts` — terrain mesh, shared template geometry, ID deduplication and ground cover offsets on dry and flooded chunks.
 - `streamer.test.ts` — in-memory cache, overrides/reset, PUT/UPDATE sync and tampered remote rejection.
 - `patch-sync.test.ts` — `NodePatchReader` terrain/entity verification, explicit not-found vs offline/timeout/invalid errors, bounded retries and page fan-out, streamer atomic patch apply/pending preservation/deterministic entity resolution, shard snapshot/version roots, and `openShardReconcile` subscribe→gap GET/dedup/generation fencing/polling backoff/absent-shard no-subscribe/no-poll with a fake transport.

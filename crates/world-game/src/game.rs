@@ -395,6 +395,7 @@ fn equipment_ref(inv: &Inventory) -> String {
 fn inventory_is_empty(inv: &Inventory) -> bool {
     inv.slots.is_empty() && inv.equipment.is_empty() && inv.unique_items.is_empty()
 }
+#[cfg(not(terrace_profile))]
 fn locate_encounter_site(
     template: TemplateId,
     site: &str,
@@ -901,6 +902,9 @@ pub struct Game {
     pub handoffs: HandoffBook,
     #[serde(skip)]
     pub canonical: bool,
+    #[cfg(terrace_profile)]
+    #[serde(skip)]
+    pub terrain_profile: u8,
 }
 #[derive(Deserialize)]
 struct GameWire {
@@ -939,7 +943,7 @@ impl<'de> Deserialize<'de> for Game {
                 p.bag = p.inventory.item_totals();
             }
         }
-        Ok(Game {
+        let mut game = Game {
             players: wire.players,
             realms: wire.realms,
             designs: wire.designs,
@@ -950,12 +954,19 @@ impl<'de> Deserialize<'de> for Game {
             markets: wire.markets,
             handoffs: wire.handoffs,
             canonical: false,
-        })
+            #[cfg(terrace_profile)]
+            terrain_profile: 0,
+        };
+        #[cfg(terrace_profile)]
+        {
+            game.terrain_profile = 0;
+        }
+        Ok(game)
     }
 }
 impl Default for Game {
     fn default() -> Self {
-        Self {
+        let mut game = Self {
             players: Map::new(),
             realms: Map::new(),
             designs: Map::new(),
@@ -966,7 +977,14 @@ impl Default for Game {
             markets: Map::new(),
             handoffs: HandoffBook::default(),
             canonical: false,
+            #[cfg(terrace_profile)]
+            terrain_profile: 0,
+        };
+        #[cfg(terrace_profile)]
+        {
+            game.terrain_profile = 0;
         }
+        game
     }
 }
 pub fn pos(x: i32, z: i32) -> Result<String, &'static str> {
@@ -999,6 +1017,82 @@ fn rule_at(canonical: bool, seed: u32, x: i32, z: i32) -> TileRule {
             structure: false,
         }
     }
+}
+
+#[cfg(terrace_profile)]
+fn rule_at_profile(
+    canonical: bool,
+    seed: u32,
+    terrain_profile: u8,
+    x: i32,
+    z: i32,
+) -> TileRule {
+    if canonical {
+        canonical::tile_rule_profile(terrain_profile, x, z)
+    } else {
+        rule_at(false, seed, x, z)
+    }
+}
+
+#[cfg(terrace_profile)]
+fn locate_encounter_site_profile(
+    template: TemplateId,
+    site: &str,
+    x: i32,
+    z: i32,
+    terrain_profile: u8,
+) -> Result<(String, bool), &'static str> {
+    if !canonical::in_bounds(x, z) {
+        return Err("Outside the map");
+    }
+    if site.is_empty()
+        || site.len() > 64
+        || !site
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b"_-.:/".contains(&b))
+    {
+        return Err("Invalid encounter site");
+    }
+    for desc in canonical::sites_near_profile(terrain_profile, x, z, 16) {
+        if desc.id == site || desc.template_id == site {
+            if desc.encounter_template_id.as_deref() != Some(template.as_str()) {
+                return Err("Encounter template does not match site");
+            }
+            return Ok((desc.id, desc.safe_zone));
+        }
+    }
+    let mut best: Option<(i32, String)> = None;
+    let cx0 = (x - 8).div_euclid(32);
+    let cx1 = (x + 8).div_euclid(32);
+    let cz0 = (z - 8).div_euclid(32);
+    let cz1 = (z + 8).div_euclid(32);
+    for cz in cz0..=cz1 {
+        for cx in cx0..=cx1 {
+            for desc in canonical::wildlife_in_chunk_profile(terrain_profile, cx, cz) {
+                if desc.id != site && desc.wildlife_id != site {
+                    continue;
+                }
+                if desc.encounter_template_id.as_deref() != Some(template.as_str()) {
+                    continue;
+                }
+                let dist = (desc.x - x).abs().max((desc.z - z).abs());
+                if dist > 8 {
+                    continue;
+                }
+                let better = match &best {
+                    None => true,
+                    Some((d, id)) => dist < *d || (dist == *d && desc.id < *id),
+                };
+                if better {
+                    best = Some((dist, desc.id));
+                }
+            }
+        }
+    }
+    if let Some((_, id)) = best {
+        return Ok((id, false));
+    }
+    Err("Unknown or out-of-reach encounter site")
 }
 impl Realm {
     fn claim(&self, x: i32, z: i32) -> Option<&str> {
@@ -1050,6 +1144,10 @@ impl Game {
             canonical: profile.canonical,
             ..Self::default()
         };
+        #[cfg(terrace_profile)]
+        {
+            g.terrain_profile = profile.terrain_profile;
+        }
         for (id, name, seed, yield_rate, grow) in [
             (
                 "haven",
@@ -1100,6 +1198,8 @@ impl Game {
 
     pub fn apply(&mut self, id: &str, pk: &str, world: &str, action: &Action) -> Check {
         let canonical = self.canonical;
+        #[cfg(terrace_profile)]
+        let terrain_profile = self.terrain_profile;
         let mut p = self
             .players
             .get(pk)
@@ -1124,7 +1224,10 @@ impl Game {
                     !w.cleared.contains(&key) && !w.buildings.contains_key(&key),
                     "Already gathered",
                 )?;
+                #[cfg(not(terrace_profile))]
                 let res = rule_at(canonical, w.seed, *x, *z).resource;
+                #[cfg(terrace_profile)]
+                let res = rule_at_profile(canonical, w.seed, terrain_profile, *x, *z).resource;
                 let (k, n, tool, effort, skill) = match res {
                     1 | 5 => ("wood", 3, Some(ToolType::Axe), EffortAction::Gather, SkillId::Woodcutting),
                     2 => ("stone", 3, Some(ToolType::Pick), EffortAction::Mining, SkillId::Mining),
@@ -1173,7 +1276,10 @@ impl Game {
             Action::Build(x, z, kind, label) => {
                 let key = pos_for(canonical, *x, *z)?;
                 require(!w.buildings.contains_key(&key), "Tile already built on")?;
+                #[cfg(not(terrace_profile))]
                 let rule = rule_at(canonical, w.seed, *x, *z);
+                #[cfg(terrace_profile)]
+                let rule = rule_at_profile(canonical, w.seed, terrain_profile, *x, *z);
                 require(
                     !rule.water || kind == "bridge",
                     "Build on dry land or use a bridge",
@@ -1333,7 +1439,10 @@ impl Game {
             }
             Action::Home(x, z) => {
                 pos_for(canonical, *x, *z)?;
+                #[cfg(not(terrace_profile))]
                 let rule = rule_at(canonical, w.seed, *x, *z);
+                #[cfg(terrace_profile)]
+                let rule = rule_at_profile(canonical, w.seed, terrain_profile, *x, *z);
                 require(!rule.water && rule.height > 0, "Mark dry land")?;
                 p.homes.insert(world.into(), (*x, *z));
                 "marked home".into()
@@ -1759,7 +1868,11 @@ impl Game {
                     "Traveler is downed",
                 )?;
                 let template = TemplateId::parse(template).ok_or("Unknown encounter template")?;
+                #[cfg(not(terrace_profile))]
                 let (site_id, safe_zone) = locate_encounter_site(template, site, *x, *z)?;
+                #[cfg(terrace_profile)]
+                let (site_id, safe_zone) =
+                    locate_encounter_site_profile(template, site, *x, *z, terrain_profile)?;
                 let mut req = StartRequest::new(
                     TargetRef::new(
                         world,

@@ -15,6 +15,8 @@ import { bootWebVault } from './vault.ts'
 declare const FW_WS1_TERRAIN_WASM: string
 declare const FW_WS1_ENTITIES_WASM: string
 declare const FW_WS1_PRESENCE_WASM: string
+declare const FW_WS1_TERRACE_WORLDGEN_WASM: string
+declare const FW_WS1_TERRACE_ENGINE_WASM: string
 
 let soundCtx: AudioContext | null = null
 
@@ -79,6 +81,12 @@ function ws1Ports(): RuntimePorts['ws1'] | undefined {
   const presence = base64Bytes(
     typeof FW_WS1_PRESENCE_WASM === 'undefined' ? '' : FW_WS1_PRESENCE_WASM,
   )
+  const terraceWorldgen = base64Bytes(
+    typeof FW_WS1_TERRACE_WORLDGEN_WASM === 'undefined' ? '' : FW_WS1_TERRACE_WORLDGEN_WASM,
+  )
+  const terraceEngine = base64Bytes(
+    typeof FW_WS1_TERRACE_ENGINE_WASM === 'undefined' ? '' : FW_WS1_TERRACE_ENGINE_WASM,
+  )
   if (!game || !engine || !worldgen) return undefined
   return {
     gameContractWasm: game,
@@ -87,6 +95,8 @@ function ws1Ports(): RuntimePorts['ws1'] | undefined {
     ...(terrain ? { terrainWasm: terrain } : {}),
     ...(entities ? { entityWasm: entities } : {}),
     ...(presence ? { presenceContractWasm: presence } : {}),
+    ...(terraceWorldgen ? { terraceWorldgenWasm: terraceWorldgen } : {}),
+    ...(terraceEngine ? { terraceEngineWasm: terraceEngine } : {}),
     worker: createWorldWorker(worldgen),
   }
 }

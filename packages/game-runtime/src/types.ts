@@ -649,6 +649,7 @@ export interface RuntimeWorldInfo {
   seed: string
   key: string
   domain: string
+  terrainProfile?: 'fw-geography-1' | 'strata-terrace-1'
 }
 
 export interface RuntimeWorldEditStatus {

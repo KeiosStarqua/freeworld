@@ -119,6 +119,16 @@ const en = {
   'worlds.ws1Detail': 'World Storage v1 · world {id} · epoch {epoch}',
   'worlds.ws1SharedNote':
     'Every traveler joins this one shared open world — no steward or ordering operator; anyone can play and publish signed actions. Portals and Create a world open realms inside it.',
+  'terrace.title': 'Experimental terraced test world',
+  'terrace.detail':
+    'Solo-only strata-terrace-1 canonical profile with 0.5-tile terraces; not the shared world and no migration.',
+  'terrace.active':
+    'Active: strata-terrace-1 solo test world — canonical terrain uses quantized terrace steps.',
+  'terrace.enter': 'Enter terraced test world (solo)',
+  'terrace.leave': 'Leave terraced test world',
+  'terrace.entered': 'Entered the experimental strata-terrace-1 solo test world.',
+  'terrace.left': 'Returned to the default solo world.',
+  'terrace.missing': 'Terraced test-world artifacts are unavailable in this build.',
   'worlds.legacyTitle': 'Legacy v1 atlas (unmaintained)',
 
   'prompt.walkCloser': 'Walk closer',
@@ -711,6 +721,16 @@ const vi = {
   'worlds.ws1Detail': 'World Storage v1 · world {id} · epoch {epoch}',
   'worlds.ws1SharedNote':
     'Mọi lữ khách đều vào cùng một thế giới chung mở này — không có người trông coi hay dịch vụ sắp xếp; ai cũng có thể chơi và công bố hành động đã ký. Cổng dịch chuyển và Tạo thế giới mở ra các cõi bên trong thế giới này.',
+  'terrace.title': 'Thế giới thử nghiệm địa hình bậc thang',
+  'terrace.detail':
+    'Hồ sơ chính tắc strata-terrace-1 chỉ chơi một mình với bậc thang 0,5 ô; không phải thế giới chung và không di chuyển dữ liệu.',
+  'terrace.active':
+    'Đang bật: thế giới thử nghiệm strata-terrace-1 — địa hình chính tắc dùng các bậc thang lượng tử hóa.',
+  'terrace.enter': 'Vào thế giới thử nghiệm bậc thang (một mình)',
+  'terrace.leave': 'Rời thế giới thử nghiệm bậc thang',
+  'terrace.entered': 'Đã vào thế giới thử nghiệm strata-terrace-1 một mình.',
+  'terrace.left': 'Đã trở lại thế giới một mình mặc định.',
+  'terrace.missing': 'Bản build này thiếu artifact cho thế giới thử nghiệm bậc thang.',
   'worlds.legacyTitle': 'Atlas v1 cũ (không còn bảo trì)',
 
   'prompt.walkCloser': 'Đi lại gần hơn',

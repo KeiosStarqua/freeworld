@@ -10,7 +10,8 @@ standalone `/settings` and `/character` route screens.
 
 - `ProfilePanel.tsx` — profile/settings body rendered by the side panel and `/settings`,
   including the Graphics section (`GraphicsSection`: Map style preview-card radios for Original
-  vs Strata Surface, Local lighting segmented radios, Detail select, terrain status, Reset).
+  vs Strata Surface, Local lighting segmented radios, Detail select, terrain status, experimental
+  solo `strata-terrace-1` test-world enter/leave control per ADR 0016, Reset).
   Exposes `data-testid="display-name"` and the "Save or restore traveler" / "Field guide"
   navigation buttons. Also composes the sync and safety sections.
 - `SettingsScreen.tsx` — standalone `/settings` page frame around `ProfilePanel`.
@@ -48,4 +49,5 @@ standalone `/settings` and `/character` route screens.
 - Playwright baseline: open Profile, click "Save or restore traveler", expect Traveler panel
   with `traveler-save` + `traveler-passphrase`; `display-name` shows the saved name; the
   streamed-graphics spec switches `Strata Surface`/`Dusk`/`foliage-low` by accessible radio and
-  select, then asserts Reset returns to `Original`/`Day`/`auto`.
+  select, then asserts Reset returns to `Original`/`Day`/`auto`; the terrace spec enters and
+  leaves the solo `strata-terrace-1` test world and asserts `worldInfo.terrainProfile`.

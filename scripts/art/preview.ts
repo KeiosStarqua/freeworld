@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import {chromium} from '@playwright/test'
 const fixtures=process.argv.includes('--fixtures')
 const full=process.argv.includes('--full')
+const repeats=Number(process.env.FW_REPEATS??3)
 const bundle=await build({entryPoints:['scripts/art/gallery.ts'],loader:{'.wasm':'binary'},write:false,bundle:true,format:'esm',minify:true})
 const server=http.createServer((request,response)=>{
  if(request.url==='/gallery.js'){
@@ -22,8 +23,15 @@ await new Promise<void>(resolve=>server.listen(fixtures?0:4177,'127.0.0.1',resol
 const url='http://127.0.0.1:'+server.address().port+'/'
 console.log(url)
 if(fixtures){
-const output='verification/evidence/strata-v1/'
-const browser=await chromium.launch({channel:'chromium',args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']})
+const output=(process.env.FW_OUT??'verification/evidence/strata-v1').replace(/\/?$/,'/')
+fs.mkdirSync(output,{recursive:true})
+const gpuMode=process.env.FW_GPU??'swiftshader'
+const gpuArgs=gpuMode==='hardware-vulkan'
+ ? ['--use-gl=angle','--use-angle=vulkan','--enable-gpu','--ignore-gpu-blocklist']
+ : gpuMode==='hardware-gl'
+ ? ['--use-gl=angle','--use-angle=gl','--enable-gpu','--ignore-gpu-blocklist']
+ : ['--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
+const browser=await chromium.launch({channel:'chromium',args:gpuArgs})
 try{
 const viewport={width:800,height:500}
 const p=await browser.newPage({viewport})
@@ -51,7 +59,7 @@ for(const [name,params] of Object.entries({
 const runs=[]
 for(const count of [1,8,16,32,64,100]){
  await open('Place=plaza&actors='+count)
- for(let repeat=0;repeat<(full?3:1);repeat++){
+ for(let repeat=0;repeat<(full?repeats:1);repeat++){
  await p.waitForTimeout(full?30000:400)
  const run=await p.evaluate(async duration=>{
  const samples=[]

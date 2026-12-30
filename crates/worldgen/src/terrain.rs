@@ -79,6 +79,7 @@ fn carve_with_plan(
 }
 
 /// Authoritative base height at global tile coordinate (eighth-tile units).
+#[cfg(not(terrace_profile))]
 pub fn sample_base_height(world: &World, x: i32, z: i32) -> i32 {
     if !world.bounds.contains(x, z) {
         return world.sea_level;
@@ -89,7 +90,14 @@ pub fn sample_base_height(world: &World, x: i32, z: i32) -> i32 {
     with_region_plan(world, rx, rz, |plan| carve_with_plan(world, plan, x, z, base).0)
 }
 
+/// Authoritative base height at global tile coordinate (eighth-tile units).
+#[cfg(terrace_profile)]
+pub fn sample_base_height(world: &World, x: i32, z: i32) -> i32 {
+    sample_tile(world, x, z).0
+}
+
 /// Height plus optional water surface for a global tile coordinate.
+#[cfg(not(terrace_profile))]
 pub fn sample_tile(world: &World, x: i32, z: i32) -> (i32, Option<i32>) {
     if !world.bounds.contains(x, z) {
         return (world.sea_level, Some(world.sea_level));
@@ -98,6 +106,24 @@ pub fn sample_tile(world: &World, x: i32, z: i32) -> (i32, Option<i32>) {
     let rx = floor_div(x, 1024);
     let rz = floor_div(z, 1024);
     with_region_plan(world, rx, rz, |plan| carve_with_plan(world, plan, x, z, base))
+}
+
+/// Height plus optional water surface for a global tile coordinate.
+#[cfg(terrace_profile)]
+pub fn sample_tile(world: &World, x: i32, z: i32) -> (i32, Option<i32>) {
+    if !world.bounds.contains(x, z) {
+        return (world.sea_level, Some(world.sea_level));
+    }
+    let base = base_height_raw(world, x, z);
+    let rx = floor_div(x, 1024);
+    let rz = floor_div(z, 1024);
+    let (height, water) =
+        with_region_plan(world, rx, rz, |plan| carve_with_plan(world, plan, x, z, base));
+    if water.is_none() && world.terrain_profile == crate::terrace::TERRAIN_PROFILE_STRATA_TERRACE_1 {
+        (crate::terrace::quantize_height(world, height), water)
+    } else {
+        (height, water)
+    }
 }
 
 pub fn macro_at(world: &World, x: i32, z: i32) -> MacroSample {

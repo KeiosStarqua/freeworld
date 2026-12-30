@@ -1,0 +1,24 @@
+Strata experimental terrace profile evidence
+date: 2026-12-31T03:01:21+08:00
+base: 6fcbbca9c5748dc6a89426fb1c08bd88a78f3b18
+
+$ sha256sum artifacts/wasm/{worldgen,world-storage-engine,worldgen-terrace,world-storage-engine-terrace}.wasm
+0b0771a3b5c699211cfe302d6e58fb18124d698b70db30aef10a9482d95dd2a2  artifacts/wasm/worldgen.wasm
+b4bd263f805ea0758d332589a5728be0c0148d3b314601b80335d48a860a8eb0  artifacts/wasm/world-storage-engine.wasm
+63b1b780e6895740e904c270698604a66d0fb1bc055c13acb645c69311b70363  artifacts/wasm/worldgen-terrace.wasm
+d5cefbba6f87203051d2d58697aea00342b8430cf64cd3d50cc67c945d72364b  artifacts/wasm/world-storage-engine-terrace.wasm
+
+$ node --test tests/world-storage/terrace-profile.test.ts
+✔ terrace profile quantizes dry vertices, preserves water and shares halo seams (2729.235262ms)
+✔ terrace engine tiles, sites and wildlife match canonical generator data (2578.805032ms)
+✔ terrace canonical actions use terrace heights and water (359.961432ms)
+✔ terrace steps are traversable while taller cliffs stay blocked (206.793575ms)
+✔ default engine still targets the ws1 canonical world, not the wst terrace domain (101.567196ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6180.320662

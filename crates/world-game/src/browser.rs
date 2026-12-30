@@ -29,7 +29,14 @@ fn dispatch(r: Request) -> Result<Value> {
                 if !canonical::in_bounds(x, z) {
                     return Err("Outside the map");
                 }
-                canonical::tile_rule(x, z)
+                #[cfg(not(terrace_profile))]
+                {
+                    canonical::tile_rule(x, z)
+                }
+                #[cfg(terrace_profile)]
+                {
+                    canonical::tile_rule_profile(profile.terrain_profile, x, z)
+                }
             } else {
                 if !(-terrain::R..=terrain::R).contains(&x)
                     || !(-terrain::R..=terrain::R).contains(&z)
@@ -55,8 +62,20 @@ fn dispatch(r: Request) -> Result<Value> {
             let profile = profile::parse(&r.domain)?;
             let cx = r.cx.ok_or("Missing cx")?;
             let cz = r.cz.ok_or("Missing cz")?;
+            #[cfg(not(terrace_profile))]
             let resources: Vec<Value> = if profile.canonical {
                 canonical::chunk_resources(cx, cz)
+                    .into_iter()
+                    .map(|(id, template, x, z, resource)| {
+                        json!({"id": id, "template": template, "x": x, "z": z, "resource": resource})
+                    })
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            #[cfg(terrace_profile)]
+            let resources: Vec<Value> = if profile.canonical {
+                canonical::chunk_resources_profile(profile.terrain_profile, cx, cz)
                     .into_iter()
                     .map(|(id, template, x, z, resource)| {
                         json!({"id": id, "template": template, "x": x, "z": z, "resource": resource})
@@ -71,11 +90,26 @@ fn dispatch(r: Request) -> Result<Value> {
             let profile = profile::parse(&r.domain)?;
             let x = r.x.ok_or("Missing x")?;
             let z = r.z.ok_or("Missing z")?;
+            #[cfg(not(terrace_profile))]
             let sites: Vec<Value> = if profile.canonical {
                 canonical::sites_near(x, z, r.r.unwrap_or(64).clamp(0, 1024))
                     .into_iter()
                     .map(|s| serde_json::to_value(s).unwrap_or(Value::Null))
                     .collect()
+            } else {
+                Vec::new()
+            };
+            #[cfg(terrace_profile)]
+            let sites: Vec<Value> = if profile.canonical {
+                canonical::sites_near_profile(
+                    profile.terrain_profile,
+                    x,
+                    z,
+                    r.r.unwrap_or(64).clamp(0, 1024),
+                )
+                .into_iter()
+                .map(|s| serde_json::to_value(s).unwrap_or(Value::Null))
+                .collect()
             } else {
                 Vec::new()
             };
@@ -85,8 +119,18 @@ fn dispatch(r: Request) -> Result<Value> {
             let profile = profile::parse(&r.domain)?;
             let cx = r.cx.ok_or("Missing cx")?;
             let cz = r.cz.ok_or("Missing cz")?;
+            #[cfg(not(terrace_profile))]
             let wildlife: Vec<Value> = if profile.canonical {
                 canonical::wildlife_in_chunk(cx, cz)
+                    .into_iter()
+                    .map(|w| serde_json::to_value(w).unwrap_or(Value::Null))
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            #[cfg(terrace_profile)]
+            let wildlife: Vec<Value> = if profile.canonical {
+                canonical::wildlife_in_chunk_profile(profile.terrain_profile, cx, cz)
                     .into_iter()
                     .map(|w| serde_json::to_value(w).unwrap_or(Value::Null))
                     .collect()

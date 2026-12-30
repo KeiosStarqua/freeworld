@@ -30,6 +30,8 @@ fn profile(canonical: bool) -> Profile {
         grow: 2,
         commons: false,
         canonical,
+        #[cfg(terrace_profile)]
+        terrain_profile: 0,
     }
 }
 

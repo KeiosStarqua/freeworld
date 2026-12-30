@@ -1,0 +1,281 @@
+{
+  "browser": "161.0.8219.4",
+  "gpuMode": "hardware-gl",
+  "mobile": false,
+  "gpu": {
+    "vendor": "Google Inc. (AMD)",
+    "renderer": "ANGLE (AMD, AMD Radeon Graphics (radeonsi renoir ACO), OpenGL ES 3.2)"
+  },
+  "first": {
+    "lighting": "Day",
+    "style": "strata",
+    "catalogDigest": "7de73ba4",
+    "frame": {
+      "count": 240,
+      "p50": 16.699999999999818,
+      "p95": 33.400000000000546,
+      "p99": 50.100000000000364,
+      "avg": 21.735416666666666,
+      "min": 16.5,
+      "max": 133.29999999999927,
+      "total": 318
+    },
+    "quality": {
+      "level": 0,
+      "name": "high",
+      "config": {
+        "name": "high",
+        "shadowSize": 1024,
+        "dprCap": 1.6,
+        "foliage": 1
+      },
+      "manual": false,
+      "budgetMs": 20,
+      "windowCount": 2,
+      "lastWindowAvg": 19.86,
+      "lastChangeReason": null
+    },
+    "chunks": {
+      "chunks": 25,
+      "loaded": 25,
+      "meshCount": 297,
+      "pending": 0,
+      "provisional": 25
+    },
+    "chunkStates": 25,
+    "pendingChunkRequests": 0,
+    "counters": {
+      "loadedChunks": 25,
+      "failedChunks": 0,
+      "sites": 0,
+      "requests": 25,
+      "droppedChunks": 0,
+      "entityChanges": 225,
+      "frames": 319,
+      "staleLoads": 0,
+      "submitted": 50,
+      "applied": 50,
+      "discarded": 0,
+      "workerJobs": 25,
+      "workerFailures": 0,
+      "prepareMs": 93.90000001341105,
+      "maxApplyMs": 226.30000000447035,
+      "lastSliceMs": 1.6000000014901161,
+      "siteQueries": 2,
+      "siteCacheHits": 0,
+      "wildlifeQueries": 50,
+      "wildlifeCacheHits": 1665
+    },
+    "culling": {
+      "visible": 0,
+      "culled": 0,
+      "near": 0,
+      "medium": 0,
+      "far": 0,
+      "labels": 0,
+      "shadows": 0
+    },
+    "shadows": {
+      "refreshes": 319,
+      "dirty": false,
+      "nearbyOnly": false
+    },
+    "allocations": {
+      "frameBudgetUsed": 1.6000000014901161,
+      "frameBudgetMax": 3,
+      "rejectedUnits": 0
+    },
+    "resources": {
+      "chunks": 25,
+      "buildings": 0,
+      "sites": 0,
+      "peers": 0,
+      "geometries": 47,
+      "textures": 4,
+      "calls": 132,
+      "triangles": 248207,
+      "instances": 3057,
+      "materials": 293,
+      "bufferBytes": 4237696
+    },
+    "context": {
+      "lost": 0,
+      "restored": 0,
+      "active": false
+    },
+    "scheduler": {
+      "runs": 50,
+      "steps": 50,
+      "busy": false
+    },
+    "reducedMotion": false,
+    "keys": {
+      "moveForward": [
+        "KeyW",
+        "ArrowUp"
+      ],
+      "moveBack": [
+        "KeyS",
+        "ArrowDown"
+      ],
+      "strafeLeft": [
+        "KeyA"
+      ],
+      "strafeRight": [
+        "KeyD"
+      ],
+      "turnLeft": [
+        "ArrowLeft"
+      ],
+      "turnRight": [
+        "ArrowRight"
+      ],
+      "run": [
+        "ShiftLeft",
+        "ShiftRight"
+      ],
+      "jump": [
+        "Space"
+      ],
+      "interact": [
+        "KeyE"
+      ]
+    }
+  },
+  "final": {
+    "lighting": "Day",
+    "style": "strata",
+    "catalogDigest": "7de73ba4",
+    "frame": {
+      "count": 240,
+      "p50": 16.700000000000728,
+      "p95": 33.399999999999636,
+      "p99": 66.60000000000036,
+      "avg": 21.457916666666666,
+      "min": 16.5,
+      "max": 100,
+      "total": 592
+    },
+    "quality": {
+      "level": 0,
+      "name": "high",
+      "config": {
+        "name": "high",
+        "shadowSize": 1024,
+        "dprCap": 1.6,
+        "foliage": 1
+      },
+      "manual": true,
+      "budgetMs": 20,
+      "windowCount": 2,
+      "lastWindowAvg": 19.86,
+      "lastChangeReason": null
+    },
+    "chunks": {
+      "chunks": 25,
+      "loaded": 25,
+      "meshCount": 297,
+      "pending": 0,
+      "provisional": 25
+    },
+    "chunkStates": 25,
+    "pendingChunkRequests": 0,
+    "counters": {
+      "loadedChunks": 25,
+      "failedChunks": 0,
+      "sites": 0,
+      "requests": 25,
+      "droppedChunks": 0,
+      "entityChanges": 1575,
+      "frames": 594,
+      "staleLoads": 0,
+      "submitted": 421,
+      "applied": 325,
+      "discarded": 0,
+      "workerJobs": 175,
+      "workerFailures": 0,
+      "prepareMs": 275.600000038743,
+      "maxApplyMs": 226.30000000447035,
+      "lastSliceMs": 1.3999999985098839,
+      "siteQueries": 12,
+      "siteCacheHits": 0,
+      "wildlifeQueries": 300,
+      "wildlifeCacheHits": 3665
+    },
+    "culling": {
+      "visible": 0,
+      "culled": 0,
+      "near": 0,
+      "medium": 0,
+      "far": 0,
+      "labels": 0,
+      "shadows": 0
+    },
+    "shadows": {
+      "refreshes": 594,
+      "dirty": false,
+      "nearbyOnly": false
+    },
+    "allocations": {
+      "frameBudgetUsed": 1.3999999985098839,
+      "frameBudgetMax": 3,
+      "rejectedUnits": 0
+    },
+    "resources": {
+      "chunks": 25,
+      "buildings": 0,
+      "sites": 0,
+      "peers": 0,
+      "geometries": 41,
+      "textures": 4,
+      "calls": 132,
+      "triangles": 248207,
+      "instances": 3057,
+      "materials": 293,
+      "bufferBytes": 4237696
+    },
+    "context": {
+      "lost": 1,
+      "restored": 1,
+      "active": false
+    },
+    "scheduler": {
+      "runs": 421,
+      "steps": 325,
+      "busy": false
+    },
+    "reducedMotion": false,
+    "keys": {
+      "moveForward": [
+        "KeyW",
+        "ArrowUp"
+      ],
+      "moveBack": [
+        "KeyS",
+        "ArrowDown"
+      ],
+      "strafeLeft": [
+        "KeyA"
+      ],
+      "strafeRight": [
+        "KeyD"
+      ],
+      "turnLeft": [
+        "ArrowLeft"
+      ],
+      "turnRight": [
+        "ArrowRight"
+      ],
+      "run": [
+        "ShiftLeft",
+        "ShiftRight"
+      ],
+      "jump": [
+        "Space"
+      ],
+      "interact": [
+        "KeyE"
+      ]
+    }
+  }
+}

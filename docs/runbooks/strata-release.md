@@ -5,9 +5,12 @@ Scope: the browser-local **Strata Surface** visual style for World Storage v1
 remains the default. It is a visual-only change: no generator, contract WASM,
 atlas, domain, packet, identity or Freenet storage changes.
 
-Not in this release: true geometric terraces (`strata-terrace-1`, preview
-only), a new contract/world profile, any migration of existing terrain edits,
-or a performance/100-browser qualification claim.
+Experimental `strata-terrace-1` now has a **solo-only test world** (ADR 0016)
+built from the separate `worldgen-terrace.wasm` / `world-storage-engine-terrace.wasm`
+artifacts and the `wst-` signing domain; shared worlds and default artifacts stay
+untouched. Not in this release: a network terrace contract/world profile, any
+automatic migration of existing terrain edits, or a hardware/100-browser
+qualification claim.
 
 ## Authority
 
@@ -29,12 +32,14 @@ git status --short                 # only this task's files; no conflicting job
 pnpm typecheck
 pnpm check:arch                    # 0 errors (pre-existing warnings allowed)
 pnpm art:validate                  # catalog coverage, bounds, budgets
+bash scripts/build/compile-terrace.sh  # optional solo terrace profile artifacts (cfg build)
+RUSTFLAGS="--cfg terrace_profile" cargo test --offline --locked -p freeworld-worldgen -p freeworld-world-game
 node --test tests/render/*.test.ts tests/world-storage/*.test.ts
 node --test tests/runtime/*.test.ts tests/ui/*.test.ts tests/rules.test.ts
 bash scripts/lab/netns.sh node scripts/art/network.ts            # 3 nodes, throttled stages
 bash scripts/lab/netns.sh node scripts/art/network.ts --clients  # 100 client sockets
 pnpm build                         # artifacts/web/{index.html,world.css,world.js,FreeWorld.html}
-pnpm test:e2e                      # 11 Chromium baseline specs
+pnpm test:e2e                      # 13 Chromium baseline specs (incl. terrace test world)
 node scripts/art/browser.ts        # standalone worker + style switch + WebGL loss evidence
 ```
 
@@ -48,12 +53,13 @@ Contract artifacts must be byte-identical to the pre-change baseline. Compare:
 sha256sum artifacts/wasm/*.wasm
 ```
 
-Baseline hashes (2026-12-29, from `main` 55148aa) include:
-`contract.wasm afa0034f…`, `engine.wasm a35ccf8c…`, `worldgen.wasm dba96d7b…`,
-all `world-storage-*.wasm` unchanged, `worldchat.wasm b0666122…`,
-`identity-vault*.wasm` unchanged. `verification/evidence/strata-v1/artifacts.sha256`
-records the full list. If any contract/worldgen hash changes, stop: that is not
-a visual-only release.
+The release also carries optional `worldgen-terrace.wasm` and
+`world-storage-engine-terrace.wasm` (built by `bash scripts/build/compile-terrace.sh`
+with `RUSTFLAGS="--cfg terrace_profile"`, unused by the shared world). Existing
+default hashes (`contract.wasm`, `engine.wasm`, `worldgen.wasm`,
+`world-storage-*.wasm`, `worldchat.wasm`, `identity-vault*.wasm`) must stay
+unchanged; only the two new terrace artifacts are added. If any default
+contract/worldgen hash changes, stop: that is not a visual-only release.
 
 ## Rebuild release metadata
 
@@ -105,15 +111,16 @@ Then verify from the live node, not from source assumptions:
 - If a publish accidentally reports a different contract/world key or changes
   any canonical artifact hash, stop and investigate before continuing; do not
   force a publish or modify signing keys/state.
-- True terraces or any canonical height change cannot roll back by style
-  switch: they need a versioned profile and migration plan and are explicitly
-  blocked from this release.
+- The experimental solo `strata-terrace-1` test world rolls back by **Leave
+  terraced test world** (Settings → Graphics) or leaving the session; it never
+  touches shared world contracts or stored edits. A network terrace profile or
+  migration still needs its own protocol/epoch decision.
 
 ## Known limits to report with the release
 
-- Full performance protocol (30 s warmup + 3×120 s) and 15-minute soak were
-  not run on representative GPU hardware; available numbers are SwiftShader
-  smoke fixtures only.
+- Performance evidence must state its GPU and protocol scope: SwiftShader
+  fixtures are smoke only; hardware ANGLE runs and the 15-minute soak are
+  recorded separately under `verification/evidence/strata-v1/`.
 - The 100-identity Freenet run uses 100 Node WebSocket clients on 3 isolated
   nodes in one network namespace, not 100 simultaneous browsers or WAN nodes.
 - Human visual review is still required before changing the default style.

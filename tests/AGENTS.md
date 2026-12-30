@@ -23,7 +23,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
 - `architecture/` — monorepo dependency-boundary checks (`architecture/AGENTS.md`): legacy graph checks plus dependency-cruiser rules.
 - `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract, including local Graphics style/lighting/detail switching and authoritative gameplay panel smoke (`e2e/AGENTS.md`).
-- `world-storage/` — World Storage v1 codec parity with Rust vectors, generator WASM golden/halo/negative tests, streamed renderer mesh builders, cache/streamer/shard-sync/patch-reader/reconcile tests and canonical WSv1 rules (`canonical-rules.test.ts`, `patch-sync.test.ts`; `world-storage/AGENTS.md`).
+- `world-storage/` — World Storage v1 codec parity with Rust vectors, generator WASM golden/halo/negative tests, streamed renderer mesh builders, cache/streamer/shard-sync/patch-reader/reconcile tests, canonical WSv1 rules and the experimental `strata-terrace-1` parity/action/step tests (`canonical-rules.test.ts`, `patch-sync.test.ts`, `terrace-profile.test.ts`; `world-storage/AGENTS.md`).
 - `content/` — `content/gameplay-v1` registry validation, digest pinning, reference/cycle/net-gain checks.
 - `motion/collision-nav.test.ts` — fixed-point collision, slope/water/reach/build/teleport checks and bounded octile A*.
 - `sync/regional-presence.test.ts` — bounded regional presence transport, cadence, hysteresis and expiry (UI hint only); `sync/regional-presence-store.test.ts` — WSv1 store/session wiring (cadence, hysteresis, caps, dedup, convergence, opt-out, expiry) over the filtered shared-log transport; `sync/regional-presence-transport.test.ts` and `tests/runtime/ws1-presence.test.ts` cover the injected real presence contract transport + fallback.
@@ -52,10 +52,10 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `node --test tests/fixtures/reed-landing.test.ts` — P01 fixtures, FW-002 and FW-003 negative control.
 - `tests/runtime/ws1.test.ts` also asserts the shared default world's origin spawn tile `(0,0)` is dry land with trees.
 - `tests/render/strata-terrain.test.ts` covers GEO-03/04/05/07/08/09 preview; `strata-art.test.ts` ART-01/02/04/05/06; `strata-crowd.test.ts` ACT-01/02; `strata-stream.test.ts` STR-01/02/03 + COMP-01.
-- `node --test tests/world-storage/*.test.ts` — World Storage v1 tests (17 pass in the Strata verification run).
+- `node --test tests/world-storage/*.test.ts` — World Storage v1 tests incl. terrace-profile canonical parity/actions/steps (ADR 0016).
 - `node --test tests/render/*.test.ts` — P12 + Strata terrain/art/crowd/stream tests.
 - `pnpm art:validate` — Strata catalog coverage/bounds/budgets.
-- `pnpm test:e2e` — 12 Chromium specs (11 baseline incl. Graphics settings switch + gameplay panel smoke).
+- `pnpm test:e2e` — 13 Chromium specs (12 baseline incl. Graphics settings switch + terrace test world + gameplay panel smoke).
 - `node --test tests/regression/*.test.mjs` — P15 remediation regressions/controls (all pass; 15 tests).
 - `node --test tests/lab/model.test.ts` — P14 offline model suite.
 - `node --test tests/architecture/*.test.mjs` — monorepo boundary graph and dependency-cruiser error-severity checks.

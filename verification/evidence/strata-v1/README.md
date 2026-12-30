@@ -181,10 +181,12 @@ generated in-memory. Results (`network.json`, `clients.json`):
 
 ## Known limitations / remaining risks
 
-1. **True geometric terraces**: only an isolated visual preview. No versioned
-   canonical surface profile, Rust/WASM parity, movement/collision/water rules
-   or migration; explicitly not enabled in old or new worlds (P11, future
-   decision). The UI and README say so.
+1. **True geometric terraces**: this 2026-12-29 release kept them preview-only.
+   Update 2026-12-31 (ADR 0016): an experimental canonical `strata-terrace-1`
+   **solo test world** now exists with Rust/WASM parity, movement/water/action
+   tests and a Settings entry/leave control, using separate cfg-built WASM
+   artifacts and the `wst-` domain; shared worlds and default artifacts remain
+   untouched. No network terrace contract or migration exists.
 2. **Human visual review**: owner sign-off is required before making Strata
    the default. Current release keeps Original default and Strata opt-in.
 3. **Performance qualification**: only SwiftShader smoke fixtures; no real-GPU
