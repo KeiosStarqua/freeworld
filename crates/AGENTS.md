@@ -8,8 +8,8 @@ Reusable Rust core for World Storage Protocol v1, compiled both native and WASM.
 
 - `world-types/` — protocol constants, bounded coordinates, domain-separated BLAKE3 hashing and `world_id`.
 - `world-spatial/` — floor division for negative coordinates, chunk/region addressing and halo indices.
-- `world-protocol/` — canonical params/records/epoch encoding, Ed25519 signing/verification, mergeable shard states, summaries and deltas, plus WSv1 game contract state (`game.rs`, params kind 6, domain `freeworld/v1/ws1-<16hex>-e<epoch>`).
-- `world-game/` — WSv1 game rules (`game.rs`, `canonical.rs`, `profile.rs`, `browser.rs`) plus the preserved legacy finite tile generator (`terrain.rs`). Derived `ws1-<hex>-e<epoch>` domains use the canonical default world seed/bounds via `worldgen` (`tile` and `resources` ABI ops, `entities::entity_at`, deterministic surface stone/crystal resources); legacy domains keep ±72 rules. Signed packet `Packet`/`Log`/`View` projection and state helpers remain wire-compatible (`[]` initial, JSON `{events,seal}`). `browser-abi` builds `artifacts/wasm/world-storage-engine.wasm`; `game.rs` rule changes alter the game contract key (ADR 0014).
+- `world-protocol/` — canonical params/records/epoch encoding, Ed25519 signing/verification, mergeable shard states, summaries and deltas, WSv1 game contract state (`game.rs`, params kind 6, domain `freeworld/v1/ws1-<16hex>-e<epoch>`), and the advisory `checkpoint.rs` bounded archive/segment/replay-plan/storage-budget/opt-in finality foundation (existing wire records unchanged).
+- `world-game/` — WSv1 game rules (`game.rs`, `canonical.rs`, `profile.rs`, `browser.rs`) plus the preserved legacy finite tile generator (`terrain.rs`) and deterministic domain modules: `inventory.rs`, `survival.rs`, `progression.rs` (wired into Game actions), `encounter.rs`, `village.rs`. Derived `ws1-<hex>-e<epoch>` domains use the canonical default world seed/bounds via `worldgen` (`tile` and `resources` ABI ops, `entities::entity_at`, deterministic surface stone/crystal resources); legacy domains keep ±72 rules. Signed packet `Packet`/`Log`/`View` projection and state helpers remain wire-compatible (`[]` initial, JSON `{events,seal}`). `browser-abi` builds `artifacts/wasm/world-storage-engine.wasm`; `game.rs` rule changes alter the game contract key (ADR 0014).
 - `worldgen/` — `fw-geography-1` deterministic generator: macro climate/elevation, region hydrology with shared border portals, biomes/materials, settlements and vegetation; native + WASM JSON ABI (`reserve`/`run`/`size`). `entities::entity_at` matches chunk vegetation, and the separate surface resource layer (`surface_entity_at`/`surface_resources_in_chunk`, templates 8 stone and 10 crystal) feeds gameplay without changing frozen chunk goldens. Region/settlement lookups use bounded per-thread memoization.
 
 ## Local Contracts
@@ -27,7 +27,7 @@ Reusable Rust core for World Storage Protocol v1, compiled both native and WASM.
 
 ## Verification
 
-- `cargo test --offline -p freeworld-worldgen -p freeworld-world-protocol` (golden test compares native output against WASM fixture).
+- `cargo test --offline -p freeworld-worldgen -p freeworld-world-protocol -p freeworld-world-game` (golden test compares native output against WASM fixture; world-protocol includes checkpoint tests, world-game includes domain/encounter/survival_progression/village integration tests). Run cargo through pueue rust group with the rustup toolchain path (`/home/keios/.cargo/bin`).
 - `node scripts/build/world-storage-fixtures.ts` regenerates `tests/fixtures/world-storage/v1/worldgen-golden.json` from WASM; Rust golden test then proves native/WASM parity.
 - `cargo run --offline -q -p freeworld-world-protocol --example vectors` regenerates `tests/fixtures/world-storage/v1/codec-vectors.json`.
 

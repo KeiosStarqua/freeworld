@@ -48,6 +48,7 @@ const sourceFiles = [
   'scripts/build/compile-worldgen.sh',
   'scripts/build/compile-world-storage.sh',
   'scripts/build/world-storage-fixtures.ts',
+  ...walk('scripts/content'),
   'package.json',
   'pnpm-lock.yaml',
   'Cargo.toml',

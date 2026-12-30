@@ -22,8 +22,9 @@ pub const TEMPLATE_BROADLEAF: u16 = 6;
 pub const TEMPLATE_CACTUS: u16 = 7;
 pub const TEMPLATE_ROCK: u16 = 8;
 pub const TEMPLATE_REED: u16 = 9;
-/// Gameplay surface-resource layer (not part of the frozen `chunk` entity goldens).
-pub const TEMPLATE_CRYSTAL: u16 = 10;
+/// Gameplay surface-resource layer (not part of the frozen `chunk` entity goldens
+/// or Strata's nine-template scenic catalog).
+pub const SURFACE_CRYSTAL: u16 = 10;
 
 const ANCHOR_CELL: i32 = 256;
 const BUILDINGS: [(u16, i32, i32, i32); 5] = [
@@ -369,7 +370,7 @@ fn surface_candidate(seed: &[u8; 16], x: i32, z: i32) -> Option<u16> {
         return Some(TEMPLATE_ROCK);
     }
     if unit32(seed, "surface/crystal", x as i64, z as i64, 0) % 2048 == 0 {
-        return Some(TEMPLATE_CRYSTAL);
+        return Some(SURFACE_CRYSTAL);
     }
     None
 }
