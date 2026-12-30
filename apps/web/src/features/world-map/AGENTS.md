@@ -20,8 +20,9 @@ and the encounters section.
   Enter/Space walk-to-target from the legacy view. Heading "Map" is drawn by the side panel.
 - Composes `TravelerList` from `features/social/index.ts` and `EncounterSection` from
   `features/combat/index.ts`; never imports their internals.
-- Copy and CSS classes (`.row`, `.buttons`, `.alt`, `<h2>`, `<small>`) mirror the legacy panel;
-  all labels use `runtime.tr`. No `dangerouslySetInnerHTML`.
+- Copy mirrors the legacy panel; markup uses the shell Tailwind components (`fw-row`,
+  `fw-buttons`, `fw-btn-alt`) inside `.fw-panel`; all labels use `runtime.tr`. No
+  `dangerouslySetInnerHTML`.
 
 ## Verification
 

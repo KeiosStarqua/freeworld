@@ -20,7 +20,7 @@ function Row({
   children?: ReactNode
 }) {
   return (
-    <div className="row">
+    <div className="fw-row">
       <div>
         <b>{title}</b>
         <small>{detail}</small>
@@ -60,13 +60,17 @@ export function JournalPanel() {
   return (
     <>
       <h2>{'Chronicle · ' + historyCount + ' actions'}</h2>
-      <div className="buttons">
-        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Guide')}>
+      <div className="fw-buttons">
+        <button
+          type="button"
+          className="fw-btn-alt"
+          onClick={() => runtime.commands.openPanel('Guide')}
+        >
           Guide
         </button>
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() => runtime.commands.openPanel('Workshop')}
         >
           Workshop
@@ -76,33 +80,31 @@ export function JournalPanel() {
         <>
           <h2>{tr('map.localPreview')}</h2>
           <Row
-            title={
-              journal.hidden ? tr('safety.placeholder') : String(journal.title ?? '')
-            }
+            title={journal.hidden ? tr('safety.placeholder') : String(journal.title ?? '')}
             detail={
-              journal.hidden
-                ? String(journal.settlementRef ?? '')
-                : String(journal.text ?? '')
+              journal.hidden ? String(journal.settlementRef ?? '') : String(journal.text ?? '')
             }
           />
         </>
       ) : null}
-      {rows.length
-        ? rows.map((jr) => (
-            <div className="row" key={jr.id} data-journal-id={jr.id}>
-              <div>
-                <b>
-                  {jr.hidden
-                    ? tr('safety.placeholder')
-                    : runtime.selectors.selectWho(state, jr.by) + ' ' + jr.label}
-                </b>
-                <small>
-                  {runtime.selectors.selectWorldName(state, jr.world)} · {jr.id.slice(0, 6)}
-                </small>
-              </div>
+      {rows.length ? (
+        rows.map((jr) => (
+          <div className="fw-row" key={jr.id} data-journal-id={jr.id}>
+            <div>
+              <b>
+                {jr.hidden
+                  ? tr('safety.placeholder')
+                  : runtime.selectors.selectWho(state, jr.by) + ' ' + jr.label}
+              </b>
+              <small>
+                {runtime.selectors.selectWorldName(state, jr.world)} · {jr.id.slice(0, 6)}
+              </small>
             </div>
-          ))
-        : <p>Your first move will start the chronicle.</p>}
+          </div>
+        ))
+      ) : (
+        <p>Your first move will start the chronicle.</p>
+      )}
       {rejected.length ? (
         <>
           <h2>Conflicts and invalid actions</h2>
@@ -129,7 +131,7 @@ export function JournalPanel() {
               })
         }
       />
-      <div className="bar">
+      <div className="fw-bar">
         <i style={{ width: barPct + '%' }} />
       </div>
       <p>
@@ -148,12 +150,8 @@ export function JournalPanel() {
       ))}
       <h2>{tr('progression.firstSteps')}</h2>
       {firstSteps.map((step) => (
-        <Row
-          key={step.id}
-          title={step.target.ref ?? ''}
-          detail={step.progress + '/' + step.count}
-        >
-          {step.done ? <span className="badge">✓</span> : null}
+        <Row key={step.id} title={step.target.ref ?? ''} detail={step.progress + '/' + step.count}>
+          {step.done ? <span className="fw-badge">✓</span> : null}
         </Row>
       ))}
       <h2>{tr('progression.quests')}</h2>
@@ -171,12 +169,12 @@ export function JournalPanel() {
             title={tr('progression.quest.' + quest.id + '.title')}
             detail={
               tr('progression.quest.' + quest.id + '.summary') +
-              (quest.recovery
-                ? ' · ' + tr('progression.recovery', { mode: quest.recovery })
-                : '')
+              (quest.recovery ? ' · ' + tr('progression.recovery', { mode: quest.recovery }) : '')
             }
           >
-            <span className={quest.complete ? 'badge' : 'badge warn'}>{stateLabel}</span>
+            <span className={quest.complete ? 'fw-badge' : 'fw-badge fw-badge-warn'}>
+              {stateLabel}
+            </span>
           </Row>
         )
       })}
@@ -187,7 +185,10 @@ export function JournalPanel() {
           required: prog.objectivesRequired,
         })}
         detail={prog.objectives
-          .map((objective) => (objective.done ? '✓ ' : '○ ') + tr('progression.objective.' + objective.id))
+          .map(
+            (objective) =>
+              (objective.done ? '✓ ' : '○ ') + tr('progression.objective.' + objective.id),
+          )
           .join(' · ')}
       />
       <h2>{tr('progression.community')}</h2>
@@ -196,9 +197,7 @@ export function JournalPanel() {
           <Row
             title={project.title}
             detail={
-              project.summary +
-              ' · ' +
-              tr('progression.memorial', { count: project.memorialCount })
+              project.summary + ' · ' + tr('progression.memorial', { count: project.memorialCount })
             }
           />
           {project.stages.map((stage) => (

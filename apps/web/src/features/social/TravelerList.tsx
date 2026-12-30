@@ -10,7 +10,7 @@ export function TravelerList() {
   return (
     <div>
       {rows.map((t) => (
-        <div className="row" key={t.pk}>
+        <div className="fw-row" key={t.pk}>
           <div>
             <b>{t.label}</b>
             <small>
@@ -19,7 +19,7 @@ export function TravelerList() {
           </div>
           <button
             type="button"
-            className="alt"
+            className="fw-btn-alt"
             data-peer={t.pk}
             onClick={() => runtime.commands.walkToPeer(t.pk)}
           >
@@ -28,7 +28,7 @@ export function TravelerList() {
           {t.blocked ? (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               data-unblock={t.pk}
               onClick={() => runtime.commands.unblock(t.pk)}
             >
@@ -37,7 +37,7 @@ export function TravelerList() {
           ) : (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               data-block={t.pk}
               onClick={() => runtime.commands.block(t.pk)}
             >
@@ -47,7 +47,7 @@ export function TravelerList() {
           {t.muted ? (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               data-unmute={t.pk}
               onClick={() => runtime.commands.unmute(t.pk)}
             >
@@ -56,7 +56,7 @@ export function TravelerList() {
           ) : (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               data-mute={t.pk}
               onClick={() => runtime.commands.mute(t.pk)}
             >

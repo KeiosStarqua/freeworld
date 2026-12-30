@@ -37,7 +37,7 @@ function Row({
   children?: ReactNode
 }) {
   return (
-    <div className="row">
+    <div className="fw-row">
       <div>
         <b>{title}</b>
         <small>{detail}</small>
@@ -57,10 +57,11 @@ export function GuidePanel() {
   const doneCount = goal?.steps?.filter((step) => step.done).length ?? 0
   const totalCount = goal?.steps?.length ?? 3
   const woodTried =
-    Number((goal as (GoalView & { stats?: { woodGathered?: number } }) | null)?.stats?.woodGathered ?? 0) >
-      0 || (me.bag?.wood ?? 0) > 0
+    Number(
+      (goal as (GoalView & { stats?: { woodGathered?: number } }) | null)?.stats?.woodGathered ?? 0,
+    ) > 0 || (me.bag?.wood ?? 0) > 0
   const jump = (key: string) => (
-    <button type="button" className="alt" onClick={() => runtime.commands.openPanel(key)}>
+    <button type="button" className="fw-btn-alt" onClick={() => runtime.commands.openPanel(key)}>
       {key}
     </button>
   )
@@ -69,8 +70,10 @@ export function GuidePanel() {
       <h2>{tr('goals.title')}</h2>
       {goal ? (
         <>
-          <p className="goal-progress">{tr('goals.progress', { done: doneCount, total: totalCount })}</p>
-          <div className="goal-step-list">
+          <p className="m-0 mb-2 text-xs font-bold text-sage">
+            {tr('goals.progress', { done: doneCount, total: totalCount })}
+          </p>
+          <div className="mb-2.5 flex flex-col gap-1.5">
             {goal.steps?.map((step) => {
               const label =
                 step.code === 'gather_wood'
@@ -84,7 +87,8 @@ export function GuidePanel() {
                   : step.code === 'craft_planks'
                     ? tr('goals.stepNeedsPlanks', { have: me.bag?.plank || 0, need: 2 })
                     : tr('goals.stepNeedsStone', { have: me.bag?.stone || 0, need: 2 })
-              const panel = step.code === 'craft_planks' ? 'Craft' : step.code === 'build_hut' ? 'Build' : null
+              const panel =
+                step.code === 'craft_planks' ? 'Craft' : step.code === 'build_hut' ? 'Build' : null
               const cta =
                 panel === 'Craft'
                   ? tr('goals.openCraft')
@@ -94,19 +98,34 @@ export function GuidePanel() {
               return (
                 <div
                   key={step.code}
-                  className={`goal-step${step.done ? ' is-done' : ''}${step.active ? ' is-active' : ''}`}
+                  className={`flex items-start gap-2.5 rounded-xl border px-[11px] py-2.5 ${
+                    step.done
+                      ? 'border-sand-line bg-[#f4ecd8]'
+                      : step.active
+                        ? 'border-moss-deep bg-[#fffdf6] shadow-[0_2px_8px_#092a3314]'
+                        : 'border-sand-line bg-sand-light'
+                  }`}
                 >
-                  <span className="goal-step-icon" aria-hidden="true">
+                  <span
+                    className={`mt-px grid size-[22px] shrink-0 place-items-center rounded-full ${
+                      step.done
+                        ? 'bg-moss text-ink-soft'
+                        : step.active
+                          ? 'bg-moss-deep text-ink-soft'
+                          : 'bg-parchment text-forest'
+                    }`}
+                    aria-hidden="true"
+                  >
                     <StepIcon done={step.done} active={step.active} />
                   </span>
-                  <div className="goal-step-copy">
-                    <b>{label}</b>
-                    <small>{detail}</small>
+                  <div className="min-w-0 flex-1">
+                    <b className="block text-[13px] leading-[1.35] text-forest-deep">{label}</b>
+                    <small className="mt-0.5 text-sage">{detail}</small>
                   </div>
                   {step.active && panel ? (
                     <button
                       type="button"
-                      className="goal-step-cta"
+                      className="shrink-0 self-center"
                       onClick={() => runtime.commands.openPanel(panel)}
                     >
                       {cta}
@@ -152,7 +171,7 @@ export function GuidePanel() {
                   >
                     <button
                       type="button"
-                      className={active ? 'alt' : undefined}
+                      className={active ? 'fw-btn-alt' : undefined}
                       onClick={() => runtime.commands.chooseGoal(next.code)}
                     >
                       {active ? tr('goals.active') : tr('goals.choose')}
@@ -162,10 +181,10 @@ export function GuidePanel() {
               })}
             </>
           ) : null}
-          <div className="buttons">
+          <div className="fw-buttons">
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => runtime.commands.toggleTaskDismissed()}
             >
               {state.taskDismissed ? tr('goals.show') : tr('goals.dismiss')}
@@ -179,7 +198,7 @@ export function GuidePanel() {
         WASD to walk, Shift to run, Space to jump. Tap a tile to select it or walk closer. Drag to
         orbit, scroll to zoom. Press E to interact. Use 1–8 for menus and Esc to close.
       </p>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button type="button" onClick={() => runtime.commands.zoom(-1)}>
           Zoom in
         </button>
@@ -201,7 +220,7 @@ export function GuidePanel() {
           {tr('economy.movementValue')} · {tr('economy.actionCost')}
         </small>
       </p>
-      <div className="buttons">
+      <div className="fw-buttons">
         {jump('Village')}
         {jump('Workshop')}
         {jump('Worlds')}

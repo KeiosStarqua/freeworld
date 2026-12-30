@@ -29,12 +29,13 @@ field notes (`BuildPanel`), create-realm and publish-design forms (`WorkshopPane
   rejected action.
 - Shape labels mirror `styles` in `@freeworld/renderer-three` order; features must not import
   renderer-three directly (architecture rule). Keep them in sync if art styles change.
-- Markup reuses legacy `world.css` classes (`row`, `buttons`, `pair`, headings/inputs/selects) and
-  keeps the legacy copy and element ids. React escapes all text.
+- Markup uses the shell Tailwind component classes (`fw-panel`, `fw-row`, `fw-buttons`,
+  `fw-pair`, `fw-btn-alt`) plus base-layer heading/input/select styling, and keeps the legacy
+  copy and element ids. React escapes all text.
 
 ## Work Guidance
 
-- Keep `world.css` parity; `#page` scoped styles come from the shell SidePanel.
+- Panel styling comes from the shell SidePanel `.fw-panel` context in `tailwind.css`; use utilities/components for new visuals.
 - Use Phosphor icons only if an icon is added (none currently, matching legacy).
 - Update this file when panel contracts, drafts or labels change.
 

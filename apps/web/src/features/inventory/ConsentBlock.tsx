@@ -14,7 +14,7 @@ export function ConsentBlock() {
       <p>
         <small>{consent.current}</small>
       </p>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button type="button" onClick={() => runtime.commands.confirmConsent()}>
           {runtime.tr('safety.consentConfirm')}
         </button>

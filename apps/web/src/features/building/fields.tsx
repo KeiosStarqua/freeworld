@@ -58,7 +58,7 @@ export function Row({
   action?: ReactNode
 }) {
   return (
-    <div className="row">
+    <div className="fw-row">
       <div>
         <b>{title}</b>
         <small>{detail}</small>

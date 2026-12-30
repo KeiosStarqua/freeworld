@@ -10,7 +10,7 @@ export function PeerSafetyRow() {
   return (
     <div>
       {rows.map((peer) => (
-        <div className="row" key={peer.pk}>
+        <div className="fw-row" key={peer.pk}>
           <div>
             <b>{peer.label}</b>
             <small>{peer.pk.slice(0, 10)}</small>
@@ -18,7 +18,7 @@ export function PeerSafetyRow() {
           {peer.muted ? (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               data-unmute={peer.pk}
               onClick={() => runtime.commands.unmute(peer.pk)}
             >
@@ -27,7 +27,7 @@ export function PeerSafetyRow() {
           ) : (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               data-mute={peer.pk}
               onClick={() => runtime.commands.mute(peer.pk)}
             >
@@ -37,7 +37,7 @@ export function PeerSafetyRow() {
           {peer.blocked ? (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               data-unblock={peer.pk}
               onClick={() => runtime.commands.unblock(peer.pk)}
             >
@@ -46,7 +46,7 @@ export function PeerSafetyRow() {
           ) : (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               data-block={peer.pk}
               onClick={() => runtime.commands.block(peer.pk)}
             >

@@ -56,12 +56,12 @@ export function EscrowMarketSection() {
         <input value={marketId} onChange={(e) => setMarketId(e.target.value)} autoComplete="off" />
       </label>
       {markets.markets.length ? (
-        <div className="buttons">
+        <div className="fw-buttons">
           {markets.markets.map((m) => (
             <button
               key={m.id}
               type="button"
-              className={m.id === marketId ? undefined : 'alt'}
+              className={m.id === marketId ? undefined : 'fw-btn-alt'}
               onClick={() => setMarketId(m.id)}
             >
               {m.id}
@@ -80,7 +80,7 @@ export function EscrowMarketSection() {
         {tr('village.items')}
         <input value={itemsText} onChange={(e) => setItemsText(e.target.value)} />
       </label>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button
           type="button"
           onClick={() => {
@@ -92,7 +92,7 @@ export function EscrowMarketSection() {
         </button>
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() => {
             const items = parsed(itemsText)
             if (items) run(() => runtime.commands.withdrawMarket(marketId.trim(), items))
@@ -101,7 +101,7 @@ export function EscrowMarketSection() {
           {tr('market.withdraw')}
         </button>
       </div>
-      <div className="pair">
+      <div className="fw-pair">
         <label>
           {tr('market.orderId')}
           <input value={orderId} onChange={(e) => setOrderId(e.target.value)} autoComplete="off" />
@@ -164,7 +164,7 @@ export function EscrowMarketSection() {
           const remaining = Math.max(1, (order.quantity || 0) - (order.filled || 0))
           const mine = order.seller_pk === pk
           return (
-            <div className="row" key={order.id}>
+            <div className="fw-row" key={order.id}>
               <div>
                 <b>
                   {order.id} · {order.status} · {order.visibility}
@@ -174,11 +174,9 @@ export function EscrowMarketSection() {
                   {order.filled || 0}/{order.quantity || 0}
                   {order.expires_at_tick != null ? ` · expires ${order.expires_at_tick}` : ''}
                 </small>
-                <small>
-                  {order.seller_pk ? selectors.selectWho(state, order.seller_pk) : ''}
-                </small>
+                <small>{order.seller_pk ? selectors.selectWho(state, order.seller_pk) : ''}</small>
               </div>
-              <div className="buttons" style={{ margin: 0 }}>
+              <div className="fw-buttons m-0">
                 {!mine ? (
                   <button
                     type="button"
@@ -194,7 +192,7 @@ export function EscrowMarketSection() {
                 {mine ? (
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     onClick={() =>
                       run(() => runtime.commands.cancelMarketOrder(marketId.trim(), order.id))
                     }
@@ -204,7 +202,7 @@ export function EscrowMarketSection() {
                 ) : null}
                 <button
                   type="button"
-                  className="alt"
+                  className="fw-btn-alt"
                   onClick={() =>
                     run(() => runtime.commands.expireMarketOrder(marketId.trim(), order.id))
                   }
@@ -240,7 +238,8 @@ export function HandoffSection() {
     Promise.resolve(fn()).catch((error: unknown) => runtime.notice(runtime.errText(error)))
   }
   const parsed = (text: string, allowEmpty = false): Record<string, number> | null => {
-    if (!text.trim()) return allowEmpty ? {} : (runtime.notice(runtime.errText({ code: 'INVALID_INPUT' })), null)
+    if (!text.trim())
+      return allowEmpty ? {} : (runtime.notice(runtime.errText({ code: 'INVALID_INPUT' })), null)
     const value = parseBundle(text)
     if (!value) runtime.notice(runtime.errText({ code: 'INVALID_INPUT' }))
     return value
@@ -250,7 +249,7 @@ export function HandoffSection() {
   return (
     <section aria-label={tr('handoff.title')} data-testid="handoff-section">
       <h2>{tr('handoff.title')}</h2>
-      <div className="pair">
+      <div className="fw-pair">
         <label>
           {tr('party.capacity')}
           <input
@@ -279,7 +278,7 @@ export function HandoffSection() {
         {tr('village.items')}
         <input value={itemsText} onChange={(e) => setItemsText(e.target.value)} />
       </label>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button
           type="button"
           onClick={() => {
@@ -291,7 +290,7 @@ export function HandoffSection() {
         </button>
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() => {
             const items = parsed(itemsText)
             if (items) run(() => runtime.commands.withdrawHandoff(items))
@@ -300,7 +299,7 @@ export function HandoffSection() {
           {tr('handoff.withdraw')}
         </button>
       </div>
-      <div className="pair">
+      <div className="fw-pair">
         <label>
           {tr('handoff.id')}
           <input value={offerId} onChange={(e) => setOfferId(e.target.value)} autoComplete="off" />
@@ -346,7 +345,7 @@ export function HandoffSection() {
           const give = offer.terms?.give || {}
           const want = offer.terms?.want || {}
           return (
-            <div className="row" key={offer.id}>
+            <div className="fw-row" key={offer.id}>
               <div>
                 <b>
                   {offer.id} · {offer.status}
@@ -359,7 +358,7 @@ export function HandoffSection() {
                     : ''}
                 </small>
               </div>
-              <div className="buttons" style={{ margin: 0 }}>
+              <div className="fw-buttons m-0">
                 <button
                   type="button"
                   onClick={() => run(() => runtime.commands.acceptHandoff(offer.id))}
@@ -368,7 +367,7 @@ export function HandoffSection() {
                 </button>
                 <button
                   type="button"
-                  className="alt"
+                  className="fw-btn-alt"
                   onClick={() => run(() => runtime.commands.cancelHandoff(offer.id))}
                 >
                   {tr('handoff.cancel')}

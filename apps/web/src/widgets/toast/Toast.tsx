@@ -23,6 +23,7 @@ export function Toast() {
       onClick={() => {
         if (notice) setDismissedSeq(notice.seq)
       }}
+      className="fw-glass pointer-events-auto absolute top-[16%] left-1/2 z-20 max-w-[56vw] -translate-x-1/2 cursor-pointer touch-manipulation rounded-control px-[18px] py-2.5 text-center text-toast [overflow-wrap:anywhere] compact:top-[6%] compact:max-w-[85vw] empty:hidden"
     >
       {message}
     </div>

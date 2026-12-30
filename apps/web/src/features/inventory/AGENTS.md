@@ -22,11 +22,11 @@ Pack and Craft side-panel features ported from the legacy `view.js` `Pack`/`Craf
 - Eat buttons appear only for `berries`/`bread`/`stew` present in inventory rows; Rest lives in `SurvivalStatus`. Both buttons stay usable when uncertain and rely on translated contract rejections (`errors.NO_FOOD`, `errors.NO_CAMP`, etc.) instead of faking success.
 - Labels use `runtime.tr(...)` keys from `packages/ui/src/strings.ts`; the inventory heading must stay `Your inventory` (`economy.inventory`) for e2e `TEXT.inventoryHeading`.
 - Legacy hardcoded copy with no string key ("Your pack is empty…", "Field recipes", "Community designs", "Your traveler", "Nearby travelers") is kept verbatim until keys exist in `strings.ts`.
-- Markup keeps legacy classes (`row`, `buttons`, `pair`, `alt`) so `world.css` inside `#page` and e2e text matching stay identical.
+- Markup uses the shell Tailwind component classes (`fw-row`, `fw-buttons`, `fw-pair`, `fw-btn-alt`, `fw-badge`, `fw-bar`) inside `.fw-panel`; keep legacy DOM ids and e2e text matching identical.
 
 ## Work Guidance
 
-- Keep `Row`/`Buttons` markup aligned with `world.css`; use Phosphor icons if adding icons.
+- Keep `Row`/`Buttons` markup aligned with the `fw-row`/`fw-buttons` components; use Phosphor icons if adding icons.
 - Craft submits through `commands.craft(recipe)` (same action as legacy `doAction({ Craft })`); Rust owns the rules — the disabled state only mirrors the projected `have/need` counts already shown in the row and never fakes success.
 - No `dangerouslySetInnerHTML`; React escapes item/design/player text.
 

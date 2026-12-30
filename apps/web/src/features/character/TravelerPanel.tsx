@@ -12,7 +12,7 @@ function Row({
   children?: ReactNode
 }) {
   return (
-    <div className="row">
+    <div className="fw-row">
       <div>
         <b>{title}</b>
         <small>{detail}</small>
@@ -52,7 +52,9 @@ export function TravelerPanel() {
     const file = event.currentTarget.files?.[0]
     if (!file || file.size > 4096) {
       runtime.notice(
-        runtime.errText(Object.assign(new Error('Select a valid traveler file'), { code: 'TRAVELER_TOO_LARGE' })),
+        runtime.errText(
+          Object.assign(new Error('Select a valid traveler file'), { code: 'TRAVELER_TOO_LARGE' }),
+        ),
       )
       return
     }
@@ -95,11 +97,11 @@ export function TravelerPanel() {
           onChange={(event) => setPassphrase(event.target.value)}
         />
       </label>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button type="button" data-testid="traveler-save" onClick={() => void save()}>
           {tr('traveler.save')}
         </button>
-        <button type="button" className="alt" onClick={() => fileRef.current?.click()}>
+        <button type="button" className="fw-btn-alt" onClick={() => fileRef.current?.click()}>
           {tr('traveler.restore')}
         </button>
       </div>
@@ -130,13 +132,13 @@ export function TravelerPanel() {
             title={tr('traveler.stagedClaims')}
             detail={String(staged.outstandingClaims?.length ?? 0)}
           />
-          <div className="buttons">
+          <div className="fw-buttons">
             <button type="button" onClick={() => void confirmRestore()}>
               {tr('traveler.stagedConfirm')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => runtime.commands.cancelRestore()}
             >
               {tr('traveler.stagedCancel')}
@@ -151,7 +153,7 @@ export function TravelerPanel() {
           <p>
             <small>{consentCurrent}</small>
           </p>
-          <div className="buttons">
+          <div className="fw-buttons">
             <button type="button" onClick={() => runtime.commands.confirmConsent()}>
               {tr('safety.consentConfirm')}
             </button>

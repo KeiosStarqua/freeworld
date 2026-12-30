@@ -68,19 +68,23 @@ export function MapPanel() {
         <TravelerList />
       </div>
       <h2>Home · {home ? home.join(', ') : 'Unmarked'}</h2>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button type="button" onClick={() => void runtime.commands.markHome()}>
           Mark current spot
         </button>
         {home ? (
-          <button type="button" className="alt" onClick={() => runtime.commands.recallHome()}>
+          <button
+            type="button"
+            className="fw-btn-alt"
+            onClick={() => runtime.commands.recallHome()}
+          >
             Recall home
           </button>
         ) : null}
       </div>
       <h2>Landmarks</h2>
       {landmarks.map(([id, building]) => (
-        <div className="row" key={id}>
+        <div className="fw-row" key={id}>
           <div>
             <b>
               {selectPlainItem(state, building.kind)} ·{' '}

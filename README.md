@@ -215,7 +215,7 @@ FreeWorld is organized as a protocol-first polyglot monorepo: browser app in `ap
 | contracts/world/src/v2/, protocols/world/v2/specification.md | Versioned v2 protocol: canonical signed body, profile/domain derivation, reference reducer, roots, incremental replay/cache, summaries/deltas; interface freeze fixture version 1 + P03 sync format version 1 |
 | contracts/world/src/contract.rs, contracts/world/src/browser.rs | Freenet contract and browser WASM interfaces |
 | packages/renderer-three/src/art.js, packages/renderer-three/src/scene.js | Original 3D models, controls, movement and map rendering |
-| apps/web/src/main.ts, apps/web/src/shared/styles/world.css, apps/web/src/icons.ts | Interface, crafting, workshop and menus |
+| apps/web/src/ (React shell + features/widgets/screens), apps/web/src/shared/styles/tailwind.css | Interface, crafting, workshop and menus (Tailwind tokens/components + utilities) |
 | packages/chat-client/src/ | Ephemeral signed chat: validation, throttle, bounded history, local report helper, World channel client |
 | contracts/world-chat/ | Separate Rust/WASM public-room contract for the World channel (bounded signed recent messages); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.*` + `artifacts/keys/worldchat.id` |
 | contracts/world-storage/, crates/worldgen/, packages/world-storage/ | World Storage Protocol v1: deterministic procedural generator WASM, canonical records/merge, five Freenet shard contracts, TS client/cache/sync and renderer chunk builders |

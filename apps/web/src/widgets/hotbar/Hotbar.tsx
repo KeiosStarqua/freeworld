@@ -2,7 +2,7 @@ import type { PointerEvent as ReactPointerEvent } from 'react'
 import { useRef } from 'react'
 import { useRuntime } from '../../app/runtime.tsx'
 
-// Bottom control hints and the touch virtual stick (legacy #hints / #stick).
+// Bottom control hints and the touch virtual stick (legacy #hints / #stick hooks).
 export function Hotbar() {
   const runtime = useRuntime()
   const stickRef = useRef<HTMLDivElement>(null)
@@ -33,9 +33,15 @@ export function Hotbar() {
 
   return (
     <>
-      <div id="hints" data-testid="hotbar">
-        WASD &nbsp; Move <span>·</span> Drag &nbsp; Look <span>·</span> Click &nbsp; Select{' '}
-        <span>·</span> Shift &nbsp; Run <span>·</span> Space &nbsp; Jump
+      <div
+        id="hints"
+        data-testid="hotbar"
+        className="absolute bottom-2 left-1/2 -translate-x-1/2 text-center text-xs font-semibold whitespace-nowrap [text-shadow:0_1px_4px_#102726] compact:hidden coarse:hidden"
+      >
+        WASD &nbsp; Move <span className="mx-[7px] text-gold-strong">·</span> Drag &nbsp; Look{' '}
+        <span className="mx-[7px] text-gold-strong">·</span> Click &nbsp; Select{' '}
+        <span className="mx-[7px] text-gold-strong">·</span> Shift &nbsp; Run{' '}
+        <span className="mx-[7px] text-gold-strong">·</span> Space &nbsp; Jump
       </div>
       <div
         id="stick"
@@ -43,8 +49,12 @@ export function Hotbar() {
         onPointerDown={onPointerDown}
         onPointerMove={move}
         onLostPointerCapture={onLostPointerCapture}
+        className="pointer-events-auto hidden coarse:absolute coarse:bottom-[146px] coarse:left-5 coarse:grid coarse:size-24 coarse:touch-none coarse:place-items-center coarse:rounded-full coarse:bg-[#17373670] compact:bottom-[86px] compact:size-[78px] tiny:bottom-[112px] short:bottom-16 short:size-14"
       >
-        <div ref={knobRef} />
+        <div
+          ref={knobRef}
+          className="pointer-events-none size-[42px] rounded-full bg-[#ffefc999]"
+        />
       </div>
     </>
   )

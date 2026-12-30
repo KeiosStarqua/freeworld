@@ -21,7 +21,7 @@ export function SyncSection() {
   return (
     <>
       <h2>{tr('sync.title')}</h2>
-      <div className="row">
+      <div className="fw-row">
         <div>
           <b>{tr('sync.mode')}</b>
           <small>
@@ -30,7 +30,7 @@ export function SyncSection() {
           </small>
         </div>
       </div>
-      <div className="row">
+      <div className="fw-row">
         <div>
           <b>{tr('sync.saveState')}</b>
           <small>{state.session.temporary ? tr('state.temporary') : tr('state.durable')}</small>
@@ -41,7 +41,7 @@ export function SyncSection() {
           </button>
         ) : null}
       </div>
-      <div className="row">
+      <div className="fw-row">
         <div>
           <b>{tr('sync.outbox')}</b>
           <small>
@@ -51,7 +51,7 @@ export function SyncSection() {
         {state.session.shared ? (
           <button
             type="button"
-            className="alt"
+            className="fw-btn-alt"
             onClick={() => {
               void runtime.commands.reconcile()
             }}
@@ -61,7 +61,7 @@ export function SyncSection() {
         ) : null}
       </div>
       {sync.failures.length ? (
-        <div className="row">
+        <div className="fw-row">
           <div>
             <b>{tr('sync.failures')}</b>
             <small>{sync.failures.slice(0, 12).map(failureLabel).join(' · ')}</small>
@@ -70,14 +70,18 @@ export function SyncSection() {
       ) : null}
       {sync.presence.available && state.session.shared ? (
         <>
-          <div className="row">
+          <div className="fw-row">
             <div>
               <b>{tr('sync.presence')}</b>
               <small>
                 {sync.presence.enabled ? tr('sync.presenceOn') : tr('sync.presenceOff')}
               </small>
             </div>
-            <button type="button" className="alt" onClick={() => runtime.commands.togglePresence()}>
+            <button
+              type="button"
+              className="fw-btn-alt"
+              onClick={() => runtime.commands.togglePresence()}
+            >
               {sync.presence.enabled ? tr('sync.presenceOptOut') : tr('sync.presenceOptIn')}
             </button>
           </div>

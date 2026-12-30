@@ -40,8 +40,9 @@ panels `Traveler` and `Journal` and the `askName`/restore handlers.
 - Copy comes from `runtime.tr` (`traveler.*`, `safety.consent*`, `progression.*`); legacy
   hardcoded copy (Chronicle heading, conflict heading, empty chronicle line, Guide/Workshop
   buttons) is kept verbatim. React escapes all text; no `dangerouslySetInnerHTML`.
-- Keeps legacy CSS hooks (`.row`, `.buttons`, `.alt`, `.bar`, `.badge`, `<h2>`, `<small>`)
-  for world.css parity, and legacy ids `passphrase` / `restore` on inputs.
+- Uses the shell Tailwind component classes (`fw-row`, `fw-buttons`, `fw-btn-alt`, `fw-bar`,
+  `fw-badge`) with `.fw-panel` descendants for headings/`small`, and keeps legacy ids
+  `passphrase` / `restore` on inputs.
 
 ## Verification
 

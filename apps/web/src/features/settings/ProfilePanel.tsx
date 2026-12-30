@@ -22,16 +22,14 @@ const MAP_STYLES = [
 ] as const
 
 const LIGHTING = [
-  { name: 'Day', dot: '#f4c95d' },
-  { name: 'Dawn', dot: '#f0a36b' },
-  { name: 'Dusk', dot: '#d97955' },
-  { name: 'Night', dot: '#6b7fb3' },
+  { name: 'Day', dot: 'bg-[#f4c95d]' },
+  { name: 'Dawn', dot: 'bg-[#f0a36b]' },
+  { name: 'Dusk', dot: 'bg-[#d97955]' },
+  { name: 'Night', dot: 'bg-[#6b7fb3]' },
 ] as const
 
 const actionLabel = (action: string): string =>
-  action
-    .replace(/([A-Z])/g, ' $1')
-    .replace(/^./, (c) => c.toUpperCase())
+  action.replace(/([A-Z])/g, ' $1').replace(/^./, (c) => c.toUpperCase())
 
 function failureLabel(failure: unknown): string {
   if (failure && typeof failure === 'object') {
@@ -54,7 +52,7 @@ function Row({
   children?: ReactNode
 }) {
   return (
-    <div className="row">
+    <div className="fw-row">
       <div>
         <b>{title}</b>
         <small>{detail}</small>
@@ -64,7 +62,6 @@ function Row({
   )
 }
 
-// Inline sizing overrides #page button rules from world.css so the switch keeps Radix styling.
 function ToggleSwitch({
   id,
   label,
@@ -82,30 +79,14 @@ function ToggleSwitch({
       aria-label={label}
       checked={checked}
       onCheckedChange={onCheckedChange}
-      style={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-        flexShrink: 0,
-        width: 48,
-        height: 28,
-        minHeight: 0,
-        padding: 0,
-        borderRadius: 9999,
-        border: '1px solid #d8c69a',
-        background: checked ? '#2f6f60' : '#d8c69a',
-      }}
+      className={`relative inline-flex h-7 w-12 min-h-0 shrink-0 items-center rounded-full border border-sand-line p-0 ${
+        checked ? 'bg-moss-light' : 'bg-sand-line'
+      }`}
     >
       <Switch.Thumb
-        style={{
-          display: 'block',
-          width: 20,
-          height: 20,
-          borderRadius: 9999,
-          background: '#fffcf1',
-          boxShadow: '0 1px 3px #092a3355',
-          transform: `translateX(${checked ? 24 : 4}px)`,
-        }}
+        className={`block size-5 rounded-full bg-sand-light shadow-[0_1px_3px_#092a3355] ${
+          checked ? 'translate-x-6' : 'translate-x-1'
+        }`}
       />
     </Switch.Root>
   )
@@ -123,7 +104,7 @@ function ConsentBlock() {
       <p>
         <small>{current}</small>
       </p>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button type="button" onClick={() => runtime.commands.confirmConsent()}>
           {runtime.tr('safety.consentConfirm')}
         </button>
@@ -141,7 +122,9 @@ function SyncSection() {
   const sessionKey = useRuntimeStore((s) => s.session.key)
   const pending = useRuntimeStore((s) => s.pendingCount)
   const failures = useRuntimeStore((s) => s.failures)
-  const presenceAvailable = useRuntimeStore((s) => !!s.session.presenceAvailable && s.session.shared)
+  const presenceAvailable = useRuntimeStore(
+    (s) => !!s.session.presenceAvailable && s.session.shared,
+  )
   const presenceEnabled = useRuntimeStore((s) => s.session.presenceEnabled)
   return (
     <>
@@ -149,14 +132,13 @@ function SyncSection() {
       <Row
         title={tr('sync.mode')}
         detail={
-          profileKind +
-          ' · ' +
-          (shared ? 'shared atlas' : 'solo') +
-          ' · ' +
-          sessionKey.slice(0, 10)
+          profileKind + ' · ' + (shared ? 'shared atlas' : 'solo') + ' · ' + sessionKey.slice(0, 10)
         }
       />
-      <Row title={tr('sync.saveState')} detail={temporary ? tr('state.temporary') : tr('state.durable')}>
+      <Row
+        title={tr('sync.saveState')}
+        detail={temporary ? tr('state.temporary') : tr('state.durable')}
+      >
         {temporary ? (
           <button type="button" onClick={() => runtime.commands.openPanel('Traveler')}>
             {tr('sync.backup')}
@@ -170,7 +152,7 @@ function SyncSection() {
         {shared ? (
           <button
             type="button"
-            className="alt"
+            className="fw-btn-alt"
             onClick={() => {
               void runtime.commands.reconcile()
             }}
@@ -193,7 +175,7 @@ function SyncSection() {
           >
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => runtime.commands.togglePresence()}
             >
               {presenceEnabled ? tr('sync.presenceOptOut') : tr('sync.presenceOptIn')}
@@ -254,7 +236,7 @@ function SafetySection() {
                   {pk.slice(0, 10)}{' '}
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     aria-label={`${tr('safety.unmute')} ${pk.slice(0, 10)}`}
                     onClick={() => runtime.commands.unmute(pk)}
                   >
@@ -279,7 +261,7 @@ function SafetySection() {
                   {pk.slice(0, 10)}{' '}
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     aria-label={`${tr('safety.unblock')} ${pk.slice(0, 10)}`}
                     onClick={() => runtime.commands.unblock(pk)}
                   >
@@ -348,11 +330,11 @@ function SafetySection() {
             onChange={(event) => setDetails(event.target.value)}
           />
         </label>
-        <div className="buttons">
+        <div className="fw-buttons">
           <button type="submit">{tr('safety.reportCreate')}</button>
           <button
             type="button"
-            className="alt"
+            className="fw-btn-alt"
             disabled={!reportDraft}
             onClick={() => runtime.commands.exportReport()}
           >
@@ -381,7 +363,11 @@ function GraphicsSection() {
           title="Rendering quality"
           detail={q.manual ? `Manual · ${q.name}` : `Auto · ${q.name}`}
         >
-          <button type="button" className="alt" onClick={() => runtime.commands.cycleQuality()}>
+          <button
+            type="button"
+            className="fw-btn-alt"
+            onClick={() => runtime.commands.cycleQuality()}
+          >
             Change quality
           </button>
         </Row>
@@ -405,81 +391,119 @@ function GraphicsSection() {
   return (
     <>
       <h2>Graphics</h2>
-      <p className="fw-section-lede">
+      <p className="mt-[-2px] mb-3 text-xs leading-[1.45] text-sage">
         Choose how the landscape is drawn on this device. Your world, position, and progress stay
         the same.
       </p>
-      <fieldset className="fw-fieldset">
-        <legend className="fw-setting-label">Map style</legend>
-        <div className="fw-style-grid">
+      <fieldset className="m-0 min-w-0 border-0 p-0">
+        <legend className="m-0 mb-1.5 block p-0 text-xs font-bold text-forest-deep">
+          Map style
+        </legend>
+        <div className="mb-3 grid grid-cols-2 gap-2.5 max-[360px]:grid-cols-1">
           {MAP_STYLES.map((item) => {
             const selected = stats.style === item.id
             return (
-              <label key={item.id} className={`fw-style-card${selected ? ' is-selected' : ''}`}>
+              <label
+                key={item.id}
+                className={`relative m-0 flex min-w-0 cursor-pointer flex-col gap-2 rounded-[14px] border p-1.5 shadow-[0_1px_2px_#092a330f] transition-[border-color,box-shadow,background] duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1f5f50] ${
+                  selected
+                    ? 'border-moss-deep bg-[#fffdf7] shadow-[0_0_0_1px_#256250,0_4px_12px_#092a331f]'
+                    : 'border-sand-line bg-sand-light hover:border-[#9e8d63] hover:bg-[#fffdf6]'
+                }`}
+              >
                 <input
                   type="radio"
                   name="map-style"
                   value={item.id}
-                  className="fw-style-input"
+                  className="pointer-events-none absolute m-0 size-px min-h-0 overflow-hidden border-0 p-0 opacity-0 whitespace-nowrap [clip-path:inset(50%)] [clip:rect(0_0_0_0)]"
                   checked={selected}
                   onChange={() => runtime.commands.setGraphics(item.id)}
                 />
-                <span className="fw-style-preview">
-                  <img src={item.preview} alt="" width={320} height={200} draggable={false} />
+                <span className="relative block aspect-[16/10] overflow-hidden rounded-chip bg-[#e2dbc7] shadow-[inset_0_0_0_1px_#092a331f]">
+                  <img
+                    src={item.preview}
+                    alt=""
+                    width={320}
+                    height={200}
+                    draggable={false}
+                    className="block size-full object-cover pointer-events-none"
+                  />
                   {selected ? (
-                    <span className="fw-style-check" aria-hidden="true">
+                    <span
+                      className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full border border-sand-light bg-moss-deep text-ink-soft shadow-[0_2px_6px_#092a3366]"
+                      aria-hidden="true"
+                    >
                       <Check size={14} weight="bold" />
                     </span>
                   ) : null}
                 </span>
-                <span className="fw-style-copy">
-                  <span className="fw-style-name">
+                <span className="flex flex-col gap-0.5 px-0.5 pb-0.5">
+                  <span className="flex flex-wrap items-center gap-1.5 text-[13px] leading-[1.25] font-bold text-forest-deep">
                     {item.name}
-                    {item.id === 'original' ? <span className="fw-style-tag">Default</span> : null}
+                    {item.id === 'original' ? (
+                      <span className="rounded-full bg-parchment px-1.5 py-px text-[10px] font-bold tracking-[0.02em] text-[#405b4c] uppercase">
+                        Default
+                      </span>
+                    ) : null}
                   </span>
-                  <span className="fw-style-desc">{item.description}</span>
+                  <span className="text-[11px] leading-[1.35] text-sage">{item.description}</span>
                 </span>
               </label>
             )
           })}
         </div>
       </fieldset>
-      <div className="fw-graphics-fields">
-        <div className="fw-setting-field">
-          <span id="map-light-label" className="fw-setting-label">
+      <div className="mt-3 mb-1 grid gap-2.5">
+        <div className="m-0 block font-normal">
+          <span
+            id="map-light-label"
+            className="m-0 mb-1.5 block p-0 text-xs font-bold text-forest-deep"
+          >
             Local lighting
           </span>
-          <div className="fw-segmented" role="radiogroup" aria-labelledby="map-light-label">
+          <div
+            className="grid grid-cols-4 gap-1 rounded-[11px] border border-sand-line bg-sand-deep p-[3px]"
+            role="radiogroup"
+            aria-labelledby="map-light-label"
+          >
             {LIGHTING.map((item) => {
               const selected = lighting === item.name
               return (
                 <label
                   key={item.name}
-                  className={`fw-segment${selected ? ' is-selected' : ''}`}
+                  className={`relative m-0 flex min-h-[38px] cursor-pointer items-center justify-center gap-[5px] rounded-lg px-1 py-1.5 text-xs font-bold transition-[background,color] duration-150 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#1f5f50] ${
+                    selected
+                      ? 'bg-moss-deep text-ink-soft shadow-[0_2px_5px_#092a3333]'
+                      : 'text-[#405b4c] hover:bg-[#fffcf199] hover:text-forest-deep'
+                  }`}
                 >
                   <input
                     type="radio"
                     name="map-lighting"
                     value={item.name}
-                    className="fw-style-input"
+                    className="pointer-events-none absolute m-0 size-px min-h-0 overflow-hidden border-0 p-0 opacity-0 whitespace-nowrap [clip-path:inset(50%)] [clip:rect(0_0_0_0)]"
                     checked={selected}
                     onChange={() =>
                       runtime.commands.setGraphics(stats.style!, undefined, item.name)
                     }
                   />
-                  <span className="fw-segment-dot" style={{ background: item.dot }} aria-hidden="true" />
+                  <span
+                    className={`size-[7px] shrink-0 rounded-full shadow-[0_0_0_1px_#092a3326] ${item.dot}`}
+                    aria-hidden="true"
+                  />
                   {item.name}
                 </label>
               )
             })}
           </div>
         </div>
-        <label className="fw-setting-field" htmlFor="map-quality">
-          <span className="fw-setting-label">Detail</span>
+        <label className="m-0 block font-normal" htmlFor="map-quality">
+          <span className="m-0 mb-1.5 block p-0 text-xs font-bold text-forest-deep">Detail</span>
           <select
             id="map-quality"
             value={q.manual ? q.name : 'auto'}
             onChange={(event) => runtime.commands.setGraphics(stats.style!, event.target.value)}
+            className="mt-0"
           >
             <option value="auto">Automatic</option>
             <option value="high">High</option>
@@ -492,10 +516,10 @@ function GraphicsSection() {
         </label>
       </div>
       <Row title="Terrain" detail={terrainDetail} />
-      <div className="fw-graphics-actions">
+      <div className="mt-2.5 mb-1">
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt w-full"
           onClick={() => runtime.commands.setGraphics('original', 'auto', 'Day')}
         >
           Reset map graphics
@@ -564,7 +588,7 @@ export function ProfilePanel() {
             onChange={(event) => setName(event.target.value)}
           />
         </label>
-        <div className="buttons">
+        <div className="fw-buttons">
           <button type="submit" disabled={savingName}>
             Save name
           </button>
@@ -583,15 +607,19 @@ export function ProfilePanel() {
           onCheckedChange={() => runtime.commands.toggleSound()}
         />
       </Row>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() => runtime.commands.openPanel('Traveler')}
         >
           Save or restore traveler
         </button>
-        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Guide')}>
+        <button
+          type="button"
+          className="fw-btn-alt"
+          onClick={() => runtime.commands.openPanel('Guide')}
+        >
           Field guide
         </button>
       </div>
@@ -607,7 +635,7 @@ export function ProfilePanel() {
         <Row key={action} title={actionLabel(action)} detail={(codes || []).join(' / ')}>
           <button
             type="button"
-            className="alt"
+            className="fw-btn-alt"
             aria-label={`Rebind ${actionLabel(action)}`}
             onClick={() => runtime.commands.beginRebind(action)}
           >
@@ -618,8 +646,8 @@ export function ProfilePanel() {
       {rebinding ? (
         <p role="status">Press a key for {actionLabel(rebinding)} (Esc cancels)</p>
       ) : null}
-      <div className="buttons">
-        <button type="button" className="alt" onClick={() => runtime.commands.resetKeymap()}>
+      <div className="fw-buttons">
+        <button type="button" className="fw-btn-alt" onClick={() => runtime.commands.resetKeymap()}>
           Reset keys
         </button>
       </div>
@@ -651,8 +679,8 @@ export function ProfilePanel() {
       <SyncSection />
 
       <h2>Play from the beginning</h2>
-      <div className="buttons">
-        <button type="button" className="alt" onClick={() => runtime.commands.openStart()}>
+      <div className="fw-buttons">
+        <button type="button" className="fw-btn-alt" onClick={() => runtime.commands.openStart()}>
           {tr('journey.title')}
         </button>
       </div>

@@ -26,12 +26,13 @@ archive export, restore-traveler link and the save/sync section.
 - Sync rows mirror legacy: mode, save state (temporary offers Back up traveler), unsynced actions
   (shared offers Reconcile now), failures, and shared-only presence toggle + disclosure.
 - Copy, labels from `packages/ui/src/strings.ts` (`worlds.*`, `sync.*`), draft-independent controls,
-  and `world.css` classes/ids match legacy. React escapes all text; file input stays hidden behind
-  the Merge map button.
+  and legacy DOM ids match legacy; markup uses Tailwind shell components (`fw-row`, `fw-buttons`,
+  `fw-pair`, `fw-btn-alt`, `fw-badge`, `fw-bar`). React escapes all text; file input stays hidden
+  behind the Merge map button.
 
 ## Work Guidance
 
-- Keep `world.css` parity; `#page` scoped styles come from the shell SidePanel.
+- Panel styling comes from the shell SidePanel `.fw-panel` context in `tailwind.css`; use utilities/components for new visuals.
 - Update this file when import rules, sync rows or labels change.
 
 ## Verification

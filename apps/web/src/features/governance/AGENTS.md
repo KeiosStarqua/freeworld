@@ -20,12 +20,13 @@ React `VillagePanel` ported from the legacy `Village` side-panel section
   `commands.setDraft`; `Found nation` trims the name like legacy `val()`.
 - `setLaw` receives the current `closed` flag (runtime sends the inverse `Law` action) so button
   labels match legacy (`Open land` ↔ `Reserve for members`).
-- Command errors surface through `runtime.notice(runtime.errText(e))`; copy and `world.css`
-  classes/ids match legacy. React escapes all text.
+- Command errors surface through `runtime.notice(runtime.errText(e))`; copy and legacy DOM ids
+  match legacy; markup uses the shell Tailwind components (`fw-row`, `fw-buttons`, `fw-pair`,
+  `fw-btn-alt`). React escapes all text.
 
 ## Work Guidance
 
-- Keep `world.css` parity; `#page` scoped styles come from the shell SidePanel.
+- Panel styling comes from the shell SidePanel `.fw-panel` context in `tailwind.css`; use utilities/components for new visuals.
 - Update this file when the panel contract or labels change.
 
 ## Verification

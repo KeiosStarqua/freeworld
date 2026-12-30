@@ -11,7 +11,9 @@ Companion docs: `docs/architecture/monorepo.md` (package graph, contract compati
 - React 19 + TypeScript 7 + Vite 8, TanStack Router (hash history, **not** TanStack Start).
 - Three.js stays imperative in `@freeworld/renderer-three`; React injects the renderer through
   the `@freeworld/game-runtime` port. No React Three Fiber.
-- Zustand **vanilla** stores; Tailwind CSS 4 + Radix UI + Phosphor icons (`@phosphor-icons/react`).
+- Zustand **vanilla** stores; Tailwind CSS 4 (tokens, custom variants and base/components layers
+  in `apps/web/src/shared/styles/tailwind.css`, utility-first component markup) + Radix UI +
+  Phosphor icons (`@phosphor-icons/react`). `world.css` keeps only legacy compatibility hooks.
 - Rust/WASM rules in `contracts/` + `@freeworld/wasm-bindings` are unchanged and authoritative.
 - React never owns the game engine: `packages/game-runtime` is framework-agnostic TypeScript
   (no React, TanStack, Three.js, DOM queries or `apps/*` imports).
@@ -123,6 +125,10 @@ Screenshots/traces are Playwright failure artifacts under `tests/e2e/.output/` (
 
 ## Quality tooling
 
+- Styling: widgets/screens use Tailwind utilities with the `coarse`/`compact`/`narrow`/`tiny`/
+  `short` shell variants; side-panel features use `.fw-panel` descendants and the shared
+  `fw-row`/`fw-buttons`/`fw-pair`/`fw-btn-alt`/`fw-badge`/`fw-bar` components. Legacy DOM ids and
+  `data-testid` hooks stay stable for e2e; do not add new rules to `world.css`.
 - Biome (`biome.json`): 2 spaces, single quotes, no semicolons, trailing commas, LF, line width
   100, Tailwind CSS directives enabled; React/a11y recommended rules, `noExplicitAny` warn,
   `noDangerouslySetInnerHtml` error. Commands: `pnpm lint`, `pnpm format:check`.

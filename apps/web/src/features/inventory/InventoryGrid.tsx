@@ -23,7 +23,7 @@ export function InventoryGrid() {
     Promise.resolve(fn()).catch((error: unknown) => runtime.notice(runtime.errText(error)))
   }
   const plainItem = (item: string) => selectors.selectPlainItem(state, item)
-  const slot = selected === null ? null : inv.cells[selected] ?? null
+  const slot = selected === null ? null : (inv.cells[selected] ?? null)
   const firstFree = inv.cells.findIndex((cell) => cell === null)
   const selectSlot = (id: number) => {
     setSelected(id)
@@ -41,14 +41,24 @@ export function InventoryGrid() {
   return (
     <section aria-label={tr('survival.equipment')} data-testid="inventory-slots">
       <h2>{tr('survival.equipment')}</h2>
-      <div className="row">
+      <div className="fw-row">
         <div>
-          <b>{tr('inv.weight', { weight: inv.weight.toFixed(2), limit: inv.weightLimit.toFixed(2), pct: Math.round(inv.weightPct) })}</b>
+          <b>
+            {tr('inv.weight', {
+              weight: inv.weight.toFixed(2),
+              limit: inv.weightLimit.toFixed(2),
+              pct: Math.round(inv.weightPct),
+            })}
+          </b>
           <small>{tr('inv.slots', { used: inv.usedSlots, capacity: inv.capacitySlots })}</small>
           <div
-            className="bar"
+            className="fw-bar"
             role="progressbar"
-            aria-label={tr('inv.weight', { weight: inv.weight.toFixed(2), limit: inv.weightLimit.toFixed(2), pct: Math.round(inv.weightPct) })}
+            aria-label={tr('inv.weight', {
+              weight: inv.weight.toFixed(2),
+              limit: inv.weightLimit.toFixed(2),
+              pct: Math.round(inv.weightPct),
+            })}
             aria-valuemin={0}
             aria-valuemax={inv.weightLimit100}
             aria-valuenow={inv.weight100}
@@ -57,11 +67,7 @@ export function InventoryGrid() {
           </div>
         </div>
       </div>
-      <div
-        role="grid"
-        aria-label={tr('economy.inventory')}
-        style={{ display: 'grid', gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', gap: 4 }}
-      >
+      <div role="grid" aria-label={tr('economy.inventory')} className="grid grid-cols-6 gap-1">
         {inv.cells.map((cell, index) => {
           const label = cell
             ? tr('inv.slot', { slot: index }) + ': ' + plainItem(cell.item) + ' × ' + cell.qty
@@ -72,8 +78,7 @@ export function InventoryGrid() {
               key={index}
               aria-label={label}
               aria-pressed={selected === index}
-              className={selected === index ? undefined : 'alt'}
-              style={{ minHeight: 44, fontSize: 12, padding: 4 }}
+              className={`min-h-11 p-1 text-xs ${selected === index ? '' : 'fw-btn-alt'}`}
               onClick={() => selectSlot(index)}
             >
               {index}
@@ -85,21 +90,23 @@ export function InventoryGrid() {
       {inv.equippedSlots.length ? (
         <div>
           {inv.equippedSlots.map((row) => (
-            <div className="row" key={row.slot}>
+            <div className="fw-row" key={row.slot}>
               <div>
                 <b>
                   {row.slot} · {plainItem(row.item)} · {tr('survival.equipped')}
                 </b>
-                <DurabilityBar item={row.item} label={plainItem(row.item)} durability={row.durability} />
+                <DurabilityBar
+                  item={row.item}
+                  label={plainItem(row.item)}
+                  durability={row.durability}
+                />
               </div>
               <button
                 type="button"
-                className="alt"
+                className="fw-btn-alt"
                 aria-label={`${tr('inv.unequip')} ${plainItem(row.item)}`}
                 onClick={() =>
-                  run(() =>
-                    runtime.commands.unequip(row.slot, firstFree >= 0 ? firstFree : 0),
-                  )
+                  run(() => runtime.commands.unequip(row.slot, firstFree >= 0 ? firstFree : 0))
                 }
               >
                 {tr('inv.unequip')}
@@ -109,16 +116,20 @@ export function InventoryGrid() {
         </div>
       ) : null}
       {slot ? (
-        <div className="row">
+        <div className="fw-row">
           <div>
             <b>
               {tr('inv.slot', { slot: slot.slotId })} · {plainItem(slot.item)} × {slot.qty}
               {slot.equippedSlot ? ` · ${slot.equippedSlot}` : ''}
             </b>
             {ITEM_DESCRIPTIONS[slot.item] ? <small>{ITEM_DESCRIPTIONS[slot.item]}</small> : null}
-            <DurabilityBar item={slot.item} label={plainItem(slot.item)} durability={slot.durability} />
+            <DurabilityBar
+              item={slot.item}
+              label={plainItem(slot.item)}
+              durability={slot.durability}
+            />
           </div>
-          <div className="buttons" style={{ margin: 0 }}>
+          <div className="fw-buttons m-0">
             <button
               type="button"
               aria-label={tr('inv.use') + ' ' + plainItem(slot.item)}
@@ -128,7 +139,7 @@ export function InventoryGrid() {
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.salvage(slot.slotId))}
             >
               {tr('inv.salvage')}
@@ -142,7 +153,7 @@ export function InventoryGrid() {
       )}
       {slot ? (
         <>
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('inv.equipSlot')}
               <select value={equipTarget} onChange={(e) => setEquipTarget(e.target.value)}>
@@ -160,7 +171,7 @@ export function InventoryGrid() {
               {tr('inv.equip')}
             </button>
           </div>
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('inv.repairUnits')}
               <input
@@ -172,15 +183,13 @@ export function InventoryGrid() {
             </label>
             <button
               type="button"
-              className="alt"
-              onClick={() =>
-                run(() => runtime.commands.repair(slot.slotId, Number(repairUnits)))
-              }
+              className="fw-btn-alt"
+              onClick={() => run(() => runtime.commands.repair(slot.slotId, Number(repairUnits)))}
             >
               {tr('inv.repair')}
             </button>
           </div>
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('inv.dropQty')}
               <input
@@ -192,7 +201,7 @@ export function InventoryGrid() {
             </label>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.dropItem(slot.item, Number(dropQty)))}
             >
               {tr('inv.drop')}
@@ -200,7 +209,7 @@ export function InventoryGrid() {
           </div>
         </>
       ) : null}
-      <div className="pair">
+      <div className="fw-pair">
         <label>
           {tr('inv.fromSlot')}
           <input
@@ -231,7 +240,7 @@ export function InventoryGrid() {
           />
         </label>
       </div>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button
           type="button"
           onClick={() =>
@@ -244,7 +253,7 @@ export function InventoryGrid() {
         </button>
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() =>
             run(() =>
               runtime.commands.splitStack(Number(moveFrom), Number(moveTo), Number(moveCount)),
@@ -255,7 +264,7 @@ export function InventoryGrid() {
         </button>
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() => run(() => runtime.commands.mergeStack(Number(moveFrom), Number(moveTo)))}
         >
           {tr('inv.merge')}

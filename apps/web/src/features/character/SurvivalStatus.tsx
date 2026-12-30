@@ -19,7 +19,7 @@ export function SurvivalStatus() {
     <section aria-label={tr('survival.title')} data-testid="survival-status">
       <h2>{tr('survival.title')}</h2>
       {survival.downed ? (
-        <p role="alert" className="badge warn" style={{ marginLeft: 0 }}>
+        <p role="alert" className="fw-badge fw-badge-warn ml-0">
           <Warning size={14} weight="bold" aria-hidden="true" /> {tr('survival.downed')}
         </p>
       ) : null}
@@ -28,16 +28,16 @@ export function SurvivalStatus() {
         const label = tr(stat.labelKey)
         const valueText = `${label} ${stat.value}/${stat.max}`
         return (
-          <div className="row" key={stat.id}>
+          <div className="fw-row" key={stat.id}>
             <div>
               <b>
                 <Icon size={14} weight="bold" aria-hidden="true" /> {label} {stat.value}/{stat.max}
                 {stat.low ? (
-                  <span className="badge warn"> {tr('survival.low')}</span>
+                  <span className="fw-badge fw-badge-warn"> {tr('survival.low')}</span>
                 ) : null}
               </b>
               <div
-                className="bar"
+                className="fw-bar"
                 role="progressbar"
                 aria-label={label}
                 aria-valuemin={0}
@@ -46,10 +46,16 @@ export function SurvivalStatus() {
                 aria-valuetext={valueText}
               >
                 <i
-                  style={{
-                    width: `${stat.pct}%`,
-                    background: stat.low ? '#e0613f' : stat.id === 'hp' ? '#2f725b' : stat.id === 'stamina' ? '#3a7890' : '#b9822c',
-                  }}
+                  className={
+                    stat.low
+                      ? 'bg-danger'
+                      : stat.id === 'hp'
+                        ? 'bg-moss'
+                        : stat.id === 'stamina'
+                          ? 'bg-[#3a7890]'
+                          : 'bg-[#b9822c]'
+                  }
+                  style={{ width: `${stat.pct}%` }}
                 />
               </div>
             </div>
@@ -60,7 +66,9 @@ export function SurvivalStatus() {
         <div role="status" aria-live="polite">
           {survival.warnings.map((warning) => (
             <p key={warning.code}>
-              <span className={warning.severity === 'danger' ? 'badge warn' : 'badge'}>
+              <span
+                className={warning.severity === 'danger' ? 'fw-badge fw-badge-warn' : 'fw-badge'}
+              >
                 <Warning size={12} weight="bold" aria-hidden="true" /> {tr(warning.key)}
               </span>
             </p>
@@ -78,7 +86,7 @@ export function SurvivalStatus() {
           </small>
         </p>
       ) : null}
-      <div className="buttons">
+      <div className="fw-buttons">
         <button
           type="button"
           onClick={() => run(() => runtime.commands.rest())}

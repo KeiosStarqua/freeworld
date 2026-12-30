@@ -41,13 +41,13 @@ export function PackPanel() {
     Promise.resolve(fn()).catch((error: unknown) => runtime.notice(runtime.errText(error)))
   }
   const jump = (key: string, label = key) => (
-    <button type="button" className="alt" onClick={() => runtime.commands.openPanel(key)}>
+    <button type="button" className="fw-btn-alt" onClick={() => runtime.commands.openPanel(key)}>
       {label}
     </button>
   )
   return (
     <>
-      <div className="buttons">{jump('Traveler', 'Save or restore traveler')}</div>
+      <div className="fw-buttons">{jump('Traveler', 'Save or restore traveler')}</div>
       <ConsentBlock />
       <SurvivalStatus />
       <h2>{tr('economy.inventory')}</h2>
@@ -66,7 +66,7 @@ export function PackPanel() {
             ? `${tr('state.predicted')} ${entry.predicted} · ${tr('state.confirmed')} ${entry.confirmed}`
             : String(entry.predicted)
           return (
-            <div className="row" key={entry.item}>
+            <div className="fw-row" key={entry.item}>
               <div>
                 <b>{label}</b>
                 {desc ? <small>{desc}</small> : null}
@@ -76,7 +76,7 @@ export function PackPanel() {
                   durability={equipment.durabilityByItem[entry.item] ?? null}
                 />
               </div>
-              <div className="buttons" style={{ margin: 0, alignItems: 'center' }}>
+              <div className="fw-buttons m-0 items-center">
                 <span>{countText}</span>
                 {FOOD_ITEMS.has(entry.item) ? (
                   <button
@@ -103,7 +103,7 @@ export function PackPanel() {
       <h2>{tr('economy.parked')}</h2>
       {inv.hasParked ? (
         inv.parkedRows.map((item) => (
-          <div className="row" key={item.item}>
+          <div className="fw-row" key={item.item}>
             <div>
               <b>{selectPlainItem(state, item.item)}</b>
               <small>{tr('economy.parkedNotice')}</small>
@@ -116,13 +116,13 @@ export function PackPanel() {
           <small>{tr('economy.parkedNone')}</small>
         </p>
       )}
-      <div className="buttons">
+      <div className="fw-buttons">
         {jump('Craft')}
         {jump('Market')}
         {jump('Workshop')}
       </div>
       <h2>{tr('economy.movement')}</h2>
-      <div className="row">
+      <div className="fw-row">
         <div>
           <b>{tr('economy.movement')}</b>
           <small>{tr('economy.movementValue')}</small>
@@ -131,13 +131,13 @@ export function PackPanel() {
       <p>
         <small>{tr('economy.actionCost')}</small>
       </p>
-      <div className="row">
+      <div className="fw-row">
         <div>
           <b>{tr('economy.availableActions')}</b>
           <small>{promptLabel}</small>
         </div>
       </div>
-      <div className="row">
+      <div className="fw-row">
         <div>
           <b>{tr('economy.phase')}</b>
           <small>{state.session.mode}</small>
@@ -145,13 +145,13 @@ export function PackPanel() {
       </div>
       <SyncSection />
       <h2>Your traveler</h2>
-      <div className="row">
+      <div className="fw-row">
         <div>
           <b>{selectors.selectWho(state, pk)}</b>
           <small>Public player ID · {pk.slice(0, 10)}</small>
         </div>
       </div>
-      <div className="buttons">{jump('Profile', 'Settings and profile')}</div>
+      <div className="fw-buttons">{jump('Profile', 'Settings and profile')}</div>
       <h2>Nearby travelers</h2>
       <PeerSafetyRow />
     </>

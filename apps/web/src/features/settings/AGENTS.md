@@ -32,10 +32,11 @@ standalone `/settings` and `/character` route screens.
   `<label htmlFor>`. Graphics choices are native radio groups with visually hidden inputs:
   Map style is a `fieldset`/`legend` of preview cards (`Original`, `Strata Surface`) and Local
   lighting is a `role="radiogroup"` of segments (`Day`/`Dawn`/`Dusk`/`Night`); keep those
-  accessible names and visible selected/focus states. Needs `id="page"` ancestor for legacy
-  `world.css` panel styling.
+  accessible names and visible selected/focus states. Standalone screens add `fw-panel` next to
+  `id="page"`; side-panel styling comes from the shell `.fw-panel` context in `tailwind.css`.
 - Style card previews use the bundled thumbnails in `apps/web/src/assets/` (derived from
-  `verification/evidence/strata-v1/original.jpg` and `river.jpg`).
+  `verification/evidence/strata-v1/original.jpg` and `river.jpg`); card/segment visuals are
+  Tailwind utilities with `has-[:focus-visible]` rings on the labels.
 - User-facing profile copy matches the legacy Profile panel; localized strings come from
   `runtime.tr` (`locale.*`, `sync.*`, `safety.*`, `journey.*`).
 

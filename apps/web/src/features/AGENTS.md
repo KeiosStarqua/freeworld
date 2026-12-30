@@ -31,8 +31,9 @@ no-props public surface through `index.ts`; components read runtime state only t
 - Feature-to-feature imports go only through `../<feature>/index.ts`.
 - Labels come from `runtime.tr(...)` (`packages/ui/src/strings.ts`) or legacy verbatim copy where
   no key exists; keep `tests/e2e/selectors.ts` `TEXT` stable.
-- Icons come only from `@phosphor-icons/react`; keep legacy `world.css` classes/ids for visual
-  parity and keyboard/ARIA accessibility.
+- Icons come only from `@phosphor-icons/react`; style with Tailwind utilities/tokens and shared
+  component classes (`fw-panel`, `fw-row`, `fw-buttons`, `fw-pair`, `fw-btn-alt`, `fw-badge`,
+  `fw-bar`) and keep legacy DOM ids + `data-testid`/ARIA hooks for tests.
 - Runtime context hooks are imported from `../../app/runtime.tsx` per the wave-2 contract. The
   dependency-cruiser layer rules must allow this single shared context module (see
   `docs/architecture/frontend.md` "Implemented surfaces").

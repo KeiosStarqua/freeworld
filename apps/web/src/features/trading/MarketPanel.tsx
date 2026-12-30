@@ -85,7 +85,7 @@ export function MarketPanel() {
         delivery quest.
       </p>
       <form onSubmit={submit} noValidate>
-        <div className="pair">
+        <div className="fw-pair">
           <label>
             You offer
             <select
@@ -113,7 +113,7 @@ export function MarketPanel() {
             />
           </label>
         </div>
-        <div className="pair">
+        <div className="fw-pair">
           <label>
             You want
             <select
@@ -166,7 +166,7 @@ export function MarketPanel() {
           const selected = market.selected === listing.id ? ' · selected' : ''
           if (listing.hidden) {
             return (
-              <div className="row" key={listing.id}>
+              <div className="fw-row" key={listing.id}>
                 <div>
                   <b>
                     {tr('economy.hiddenListing', {
@@ -178,7 +178,7 @@ export function MarketPanel() {
                 {trade.by === pk ? (
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     onClick={() => run(() => runtime.commands.cancelListing(listing.id))}
                   >
                     Cancel
@@ -190,7 +190,7 @@ export function MarketPanel() {
           const stateBuy = market.postings[listing.id]
           const titleText = trade.title || `Trade by ${selectors.selectWho(state, trade.by)}`
           return (
-            <div className="row" key={listing.id}>
+            <div className="fw-row" key={listing.id}>
               <div>
                 <b>{titleText + selected}</b>
                 <small>
@@ -200,7 +200,7 @@ export function MarketPanel() {
               {trade.by === pk ? (
                 <button
                   type="button"
-                  className="alt"
+                  className="fw-btn-alt"
                   onClick={() => run(() => runtime.commands.cancelListing(listing.id))}
                 >
                   Cancel

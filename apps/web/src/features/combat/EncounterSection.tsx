@@ -85,7 +85,7 @@ export function EncounterSection() {
         <p>
           <small>{tr('enc.startHint')}</small>
         </p>
-        <div className="pair">
+        <div className="fw-pair">
           <label>
             {tr('enc.template')}
             <input
@@ -116,7 +116,7 @@ export function EncounterSection() {
             />
           </label>
         </div>
-        <div className="buttons">
+        <div className="fw-buttons">
           <button
             type="button"
             onClick={() =>
@@ -141,7 +141,7 @@ export function EncounterSection() {
         ) : null}
         {worldList.length ? (
           worldList.map((enc) => (
-            <div key={enc.id} className="row" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
+            <div key={enc.id} className="fw-row flex-col items-stretch">
               <div>
                 <b>
                   {enc.templateId} · {tr('enc.phase', { phase: enc.phase })}
@@ -168,7 +168,7 @@ export function EncounterSection() {
               </div>
               <div role="group" aria-label={tr('enc.participants')}>
                 {enc.participants.map((p) => (
-                  <div className="row" key={p.pk}>
+                  <div className="fw-row" key={p.pk}>
                     <div>
                       <b>
                         {p.label}
@@ -184,7 +184,7 @@ export function EncounterSection() {
                 ))}
               </div>
               {enc.reward ? (
-                <div className="row">
+                <div className="fw-row">
                   <div>
                     <b>{tr('enc.rewardStatus', { status: enc.reward.status })}</b>
                     {enc.reward.bundle.length ? (
@@ -198,7 +198,7 @@ export function EncounterSection() {
                   </div>
                 </div>
               ) : null}
-              <div className="buttons">
+              <div className="fw-buttons">
                 {enc.canJoin ? (
                   <button
                     type="button"
@@ -234,7 +234,7 @@ export function EncounterSection() {
                 {enc.canRetreat ? (
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     onClick={() => run(() => runtime.commands.retreatEncounter(enc.id))}
                   >
                     {tr('enc.retreat')}
@@ -243,7 +243,7 @@ export function EncounterSection() {
                 {enc.canResolve ? (
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     onClick={() =>
                       run(() => runtime.commands.resolveEncounterAction(enc.id, enc.turn))
                     }
@@ -254,7 +254,7 @@ export function EncounterSection() {
                 {enc.canMissing ? (
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     onClick={() => run(() => runtime.commands.missingEncounter(enc.id))}
                   >
                     {tr('enc.missing')}
@@ -271,7 +271,7 @@ export function EncounterSection() {
               </div>
               {enc.canChoose ? (
                 <>
-                  <div className="buttons">
+                  <div className="fw-buttons">
                     <button
                       type="button"
                       onClick={() =>
@@ -298,7 +298,7 @@ export function EncounterSection() {
                     </button>
                     <button
                       type="button"
-                      className="alt"
+                      className="fw-btn-alt"
                       onClick={() =>
                         run(() => runtime.commands.encounterChoice(enc.id, enc.turn, 'Guard'))
                       }
@@ -307,7 +307,7 @@ export function EncounterSection() {
                     </button>
                     <button
                       type="button"
-                      className="alt"
+                      className="fw-btn-alt"
                       onClick={() =>
                         run(() => runtime.commands.encounterChoice(enc.id, enc.turn, 'Dodge'))
                       }
@@ -315,7 +315,7 @@ export function EncounterSection() {
                       {tr('enc.dodge')}
                     </button>
                   </div>
-                  <div className="pair">
+                  <div className="fw-pair">
                     <label>
                       {tr('enc.itemRef')}
                       <input
@@ -326,7 +326,7 @@ export function EncounterSection() {
                     </label>
                     <button
                       type="button"
-                      className="alt"
+                      className="fw-btn-alt"
                       onClick={() =>
                         run(() =>
                           runtime.commands.encounterChoice(enc.id, enc.turn, {
@@ -338,7 +338,7 @@ export function EncounterSection() {
                       {tr('enc.useItem')}
                     </button>
                   </div>
-                  <div className="pair">
+                  <div className="fw-pair">
                     <label>
                       {tr('enc.supportTarget')}
                       <input
@@ -349,7 +349,7 @@ export function EncounterSection() {
                     </label>
                     <button
                       type="button"
-                      className="alt"
+                      className="fw-btn-alt"
                       onClick={() =>
                         run(() =>
                           runtime.commands.encounterChoice(enc.id, enc.turn, {
@@ -364,7 +364,7 @@ export function EncounterSection() {
                 </>
               ) : null}
               {enc.canPeaceful ? (
-                <div className="pair">
+                <div className="fw-pair">
                   <label>
                     {tr('enc.storyId')}
                     <input
@@ -375,7 +375,7 @@ export function EncounterSection() {
                   </label>
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     onClick={() =>
                       run(() => runtime.commands.peacefulEncounter(enc.id, storyId.trim()))
                     }
@@ -393,7 +393,7 @@ export function EncounterSection() {
         )}
       </section>
       {npcs.map((npc) => (
-        <div className="row" key={npc.settlementRef}>
+        <div className="fw-row" key={npc.settlementRef}>
           <div>
             <b>{npc.hidden ? runtime.tr('safety.placeholder') : npc.name}</b>
             <small>
@@ -408,7 +408,7 @@ export function EncounterSection() {
             <h2>
               {runtime.tr('map.localPreview')} · {view.encounterName}
             </h2>
-            <div className="row">
+            <div className="fw-row">
               <div>
                 <b>{runtime.tr('map.phase', { phase: view.phase })}</b>
                 <small>
@@ -418,7 +418,7 @@ export function EncounterSection() {
               </div>
             </div>
             {view.telegraph && (
-              <div className="row">
+              <div className="fw-row">
                 <div>
                   <b>{runtime.tr('map.telegraph', { code: view.telegraph.code })}</b>
                   <small>{view.telegraph.textAlternative}</small>
@@ -426,7 +426,7 @@ export function EncounterSection() {
               </div>
             )}
             {(view.members ?? []).map((m) => (
-              <div className="row" key={m.shortId}>
+              <div className="fw-row" key={m.shortId}>
                 <div>
                   <b>{m.shortId}</b>
                   <small>
@@ -439,13 +439,13 @@ export function EncounterSection() {
             <p>
               <small>{runtime.tr('map.keyboardHint')}</small>
             </p>
-            <div className="buttons">
+            <div className="fw-buttons">
               {(view.controls ?? []).map((ctrl) => {
                 if (ctrl.action === 'retreat' && !ctrl.disabled) {
                   return (
                     <button
                       type="button"
-                      className="alt"
+                      className="fw-btn-alt"
                       key={ctrl.action}
                       onClick={() => runtime.commands.chooseEncounter('retreat')}
                     >
@@ -472,7 +472,7 @@ export function EncounterSection() {
               })}
             </div>
             {view.phase === 'collect' && (
-              <div className="buttons">
+              <div className="fw-buttons">
                 <button type="button" onClick={() => runtime.commands.resolveEncounter()}>
                   {runtime.tr('map.resolve')}
                 </button>
@@ -496,7 +496,7 @@ export function EncounterSection() {
                     <p>
                       <small>{view.failRetry.hint || runtime.tr('map.retryHint')}</small>
                     </p>
-                    <div className="buttons">
+                    <div className="fw-buttons">
                       <button type="button" onClick={() => runtime.commands.retryEncounter()}>
                         {runtime.tr('map.retry')}
                       </button>
@@ -508,10 +508,10 @@ export function EncounterSection() {
                     <small>{runtime.tr('map.rewardNote')}</small>
                   </p>
                 ) : null}
-                <div className="buttons">
+                <div className="fw-buttons">
                   <button
                     type="button"
-                    className="alt"
+                    className="fw-btn-alt"
                     onClick={() => runtime.commands.closeEncounter()}
                   >
                     {runtime.tr('map.finished', { phase: view.phase })}
@@ -520,7 +520,7 @@ export function EncounterSection() {
               </>
             )}
             {journal && (
-              <div className="row">
+              <div className="fw-row">
                 <div>
                   <b>{journal.hidden ? runtime.tr('safety.placeholder') : journal.title}</b>
                   <small>{journal.hidden ? journal.settlementRef : journal.text || ''}</small>
@@ -531,9 +531,11 @@ export function EncounterSection() {
         )
       ) : list.length ? (
         <>
-          <h3>{runtime.tr('map.localPreview')} · {runtime.tr('map.previewTag')}</h3>
+          <h3>
+            {runtime.tr('map.localPreview')} · {runtime.tr('map.previewTag')}
+          </h3>
           {list.map((enc) => (
-            <div className="row" key={enc.id}>
+            <div className="fw-row" key={enc.id}>
               <div>
                 <b>{enc.name}</b>
                 <small>
@@ -546,7 +548,7 @@ export function EncounterSection() {
               </button>
               <button
                 type="button"
-                className="alt"
+                className="fw-btn-alt"
                 onClick={() => runtime.commands.startEncounter(enc.id, { peaceful: true })}
               >
                 {runtime.tr('map.peaceful')}

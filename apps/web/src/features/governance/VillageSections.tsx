@@ -80,17 +80,21 @@ export function VillageGovernance() {
     <section aria-label={tr('village.title')} data-testid="village-governance">
       <h2>{tr('village.title')}</h2>
       <h3>{tr('village.found')}</h3>
-      <div className="pair">
+      <div className="fw-pair">
         <label>
           {tr('village.id')}
           <input value={foundId} onChange={(e) => setFoundId(e.target.value)} autoComplete="off" />
         </label>
         <label>
           {tr('village.name')}
-          <input value={foundName} onChange={(e) => setFoundName(e.target.value)} autoComplete="off" />
+          <input
+            value={foundName}
+            onChange={(e) => setFoundName(e.target.value)}
+            autoComplete="off"
+          />
         </label>
       </div>
-      <div className="pair">
+      <div className="fw-pair">
         <label>
           {tr('village.x')}
           <input type="number" value={tx} readOnly aria-label={tr('village.x')} />
@@ -108,7 +112,7 @@ export function VillageGovernance() {
           <input type="number" min={1} value={foundH} onChange={(e) => setFoundH(e.target.value)} />
         </label>
       </div>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button
           type="button"
           onClick={() =>
@@ -146,7 +150,7 @@ export function VillageGovernance() {
             </select>
           </label>
           {selected ? (
-            <div className="row">
+            <div className="fw-row">
               <div>
                 <b>
                   {selected.name} ({selected.id}) · {selected.myRole}
@@ -172,41 +176,44 @@ export function VillageGovernance() {
               </div>
             </div>
           ) : null}
-          <div className="buttons">
-            <button type="button" onClick={() => run(() => runtime.commands.joinVillage(villageId))}>
+          <div className="fw-buttons">
+            <button
+              type="button"
+              onClick={() => run(() => runtime.commands.joinVillage(villageId))}
+            >
               {tr('village.join')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.requestVillage(villageId))}
             >
               {tr('village.request')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.leaveVillage(villageId))}
             >
               {tr('village.leave')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.acceptVillageOwner(villageId))}
             >
               {tr('village.acceptOwner')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.cancelVillageOwner(villageId))}
             >
               {tr('village.cancelOwner')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.recoverVillage(villageId))}
             >
               {tr('village.recover')}
@@ -221,7 +228,7 @@ export function VillageGovernance() {
               placeholder="64-char public key"
             />
           </label>
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('village.role')}
               <select value={role} onChange={(e) => setRole(e.target.value)}>
@@ -242,21 +249,21 @@ export function VillageGovernance() {
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.rejectVillage(villageId, targetPk.trim()))}
             >
               {tr('village.reject')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.inviteVillage(villageId, targetPk.trim()))}
             >
               {tr('village.invite')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() =>
                 run(() => runtime.commands.setVillageRole(villageId, targetPk.trim(), role))
               }
@@ -265,14 +272,14 @@ export function VillageGovernance() {
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => run(() => runtime.commands.kickVillage(villageId, targetPk.trim()))}
             >
               {tr('village.kick')}
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() =>
                 run(() => runtime.commands.proposeVillageOwner(villageId, targetPk.trim()))
               }
@@ -280,7 +287,7 @@ export function VillageGovernance() {
               {tr('village.proposeOwner')}
             </button>
           </div>
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('village.expand')} X
               <input type="number" value={expandX} onChange={(e) => setExpandX(e.target.value)} />
@@ -291,11 +298,21 @@ export function VillageGovernance() {
             </label>
             <label>
               {tr('village.width')}
-              <input type="number" min={1} value={expandW} onChange={(e) => setExpandW(e.target.value)} />
+              <input
+                type="number"
+                min={1}
+                value={expandW}
+                onChange={(e) => setExpandW(e.target.value)}
+              />
             </label>
             <label>
               {tr('village.height')}
-              <input type="number" min={1} value={expandH} onChange={(e) => setExpandH(e.target.value)} />
+              <input
+                type="number"
+                min={1}
+                value={expandH}
+                onChange={(e) => setExpandH(e.target.value)}
+              />
             </label>
             <button
               type="button"
@@ -314,14 +331,18 @@ export function VillageGovernance() {
               {tr('village.expand')}
             </button>
           </div>
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('village.items')}
               <input value={itemsText} onChange={(e) => setItemsText(e.target.value)} />
             </label>
             <label>
               {tr('village.approver')}
-              <input value={approver} onChange={(e) => setApprover(e.target.value)} autoComplete="off" />
+              <input
+                value={approver}
+                onChange={(e) => setApprover(e.target.value)}
+                autoComplete="off"
+              />
             </label>
             <button
               type="button"
@@ -334,10 +355,11 @@ export function VillageGovernance() {
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() => {
                 const b = bundle(itemsText)
-                if (b) run(() => runtime.commands.withdrawVillage(villageId, b, approver.trim() || null))
+                if (b)
+                  run(() => runtime.commands.withdrawVillage(villageId, b, approver.trim() || null))
               }}
             >
               {tr('village.withdraw')}
@@ -395,7 +417,7 @@ export function VillageGovernance() {
               }
             />
           </label>
-          <div className="buttons">
+          <div className="fw-buttons">
             <button
               type="button"
               onClick={() => run(() => runtime.commands.setVillagePolicy(villageId, policy))}
@@ -405,7 +427,7 @@ export function VillageGovernance() {
           </div>
           <h3>{tr('village.projects')}</h3>
           {(selected?.projects || []).map((project) => (
-            <div className="row" key={project.id}>
+            <div className="fw-row" key={project.id}>
               <div>
                 <b>
                   {project.id} · {project.definition_id} · {project.status}
@@ -420,10 +442,14 @@ export function VillageGovernance() {
               </button>
             </div>
           ))}
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('village.projectId')}
-              <input value={projectId} onChange={(e) => setProjectId(e.target.value)} autoComplete="off" />
+              <input
+                value={projectId}
+                onChange={(e) => setProjectId(e.target.value)}
+                autoComplete="off"
+              />
             </label>
             <label>
               {tr('village.projectDefinition')}
@@ -467,7 +493,7 @@ export function VillageGovernance() {
               {tr('village.createProject')}
             </button>
           </div>
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('village.projectId')}
               <input
@@ -486,11 +512,7 @@ export function VillageGovernance() {
                 const b = bundle(bundleTextValue)
                 if (b)
                   run(() =>
-                    runtime.commands.contributeVillageProject(
-                      villageId,
-                      projectIdValue.trim(),
-                      b,
-                    ),
+                    runtime.commands.contributeVillageProject(villageId, projectIdValue.trim(), b),
                   )
               }}
             >
@@ -506,7 +528,7 @@ export function VillageGovernance() {
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() =>
                 run(() => runtime.commands.cancelVillageProject(villageId, projectIdValue.trim()))
               }
@@ -514,14 +536,14 @@ export function VillageGovernance() {
               {tr('village.cancelProject')}
             </button>
           </div>
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('village.blockReason')}
               <input value={blockReason} onChange={(e) => setBlockReason(e.target.value)} />
             </label>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() =>
                 run(() =>
                   runtime.commands.blockVillageProject(
@@ -560,7 +582,7 @@ export function PartySection() {
   return (
     <section aria-label={tr('party.title')} data-testid="party-section">
       <h2>{tr('party.title')}</h2>
-      <div className="pair">
+      <div className="fw-pair">
         <label>
           {tr('party.id')}
           <input value={partyId} onChange={(e) => setPartyId(e.target.value)} autoComplete="off" />
@@ -577,15 +599,13 @@ export function PartySection() {
         </label>
         <button
           type="button"
-          onClick={() =>
-            run(() => runtime.commands.createParty(partyId.trim(), Number(capacity)))
-          }
+          onClick={() => run(() => runtime.commands.createParty(partyId.trim(), Number(capacity)))}
         >
           {tr('party.create')}
         </button>
       </div>
       {parties.parties.map((party) => (
-        <div className="row" key={party.id}>
+        <div className="fw-row" key={party.id}>
           <div>
             <b>
               {party.id} · {party.leader ? selectors.selectWho(state, party.leader) : ''}
@@ -599,39 +619,40 @@ export function PartySection() {
           </div>
         </div>
       ))}
-      <div className="pair">
+      <div className="fw-pair">
         <label>
           {tr('party.id')}
           <input value={selectedId} readOnly aria-label={tr('party.id')} />
         </label>
         <label>
           {tr('village.target')}
-          <input value={targetPk} onChange={(e) => setTargetPk(e.target.value)} autoComplete="off" />
+          <input
+            value={targetPk}
+            onChange={(e) => setTargetPk(e.target.value)}
+            autoComplete="off"
+          />
         </label>
       </div>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button
           type="button"
           onClick={() => run(() => runtime.commands.inviteParty(selectedId, targetPk.trim()))}
         >
           {tr('party.invite')}
         </button>
-        <button
-          type="button"
-          onClick={() => run(() => runtime.commands.acceptParty(selectedId))}
-        >
+        <button type="button" onClick={() => run(() => runtime.commands.acceptParty(selectedId))}>
           {tr('party.accept')}
         </button>
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() => run(() => runtime.commands.kickParty(targetPk.trim()))}
         >
           {tr('party.kick')}
         </button>
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() => run(() => runtime.commands.leaveParty())}
         >
           {tr('party.leave')}

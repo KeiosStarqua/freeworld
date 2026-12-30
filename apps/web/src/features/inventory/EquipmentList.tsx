@@ -4,7 +4,15 @@ import type { DurabilityView } from '@freeworld/game-runtime'
 import { selectors } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 
-export function DurabilityBar({ item, label, durability }: { item: string; label: string; durability: DurabilityView | null }) {
+export function DurabilityBar({
+  item,
+  label,
+  durability,
+}: {
+  item: string
+  label: string
+  durability: DurabilityView | null
+}) {
   const runtime = useRuntime()
   if (!durability) return null
   const tr = (key: string, params: Record<string, unknown> = {}) => runtime.tr(key, params)
@@ -20,7 +28,7 @@ export function DurabilityBar({ item, label, durability }: { item: string; label
     <div>
       <small data-durability-item={item}>{text}</small>
       <div
-        className="bar"
+        className="fw-bar"
         role="progressbar"
         aria-label={`${label} ${text}`}
         aria-valuemin={0}
@@ -48,7 +56,7 @@ export function EquipmentList() {
         <>
           <h3>{tr('survival.equipped')}</h3>
           {equipment.equipped.map((row, index) => (
-            <div className="row" key={`${row.slot}-${row.item}-${index}`}>
+            <div className="fw-row" key={`${row.slot}-${row.item}-${index}`}>
               <div>
                 <b>
                   <ShieldCheck size={14} aria-hidden="true" /> {row.label}
@@ -65,7 +73,7 @@ export function EquipmentList() {
         <>
           <h3>{tr('survival.carried')}</h3>
           {equipment.carried.map((row, index) => (
-            <div className="row" key={`${row.item}-${row.slot}-${index}`}>
+            <div className="fw-row" key={`${row.item}-${row.slot}-${index}`}>
               <div>
                 <b>{row.label}</b>
                 {ITEM_DESCRIPTIONS[row.item] ? <small>{ITEM_DESCRIPTIONS[row.item]}</small> : null}

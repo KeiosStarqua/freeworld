@@ -24,13 +24,16 @@ export function ChestSection() {
   const options = [...new Set([...bagItems, ...chestItems])]
   const selectedItem = item || options[0] || ''
   return (
-    <section aria-label={isChest ? tr('inv.chest', { x, z }) : tr('inv.drops')} data-testid="chest-section">
+    <section
+      aria-label={isChest ? tr('inv.chest', { x, z }) : tr('inv.drops')}
+      data-testid="chest-section"
+    >
       {isChest ? (
         <>
           <h2>{tr('inv.chest', { x, z })}</h2>
           {target.chest && target.chest.slots.length ? (
             target.chest.slots.map((slot) => (
-              <div className="row" key={slot.slotId}>
+              <div className="fw-row" key={slot.slotId}>
                 <div>
                   <b>
                     {plainItem(slot.item)} × {slot.qty}
@@ -53,7 +56,7 @@ export function ChestSection() {
               <small>{tr('inv.chestEmpty')}</small>
             </p>
           )}
-          <div className="pair">
+          <div className="fw-pair">
             <label>
               {tr('inv.chestItem')}
               <select value={selectedItem} onChange={(e) => setItem(e.target.value)}>
@@ -66,15 +69,10 @@ export function ChestSection() {
             </label>
             <label>
               {tr('inv.chestQty')}
-              <input
-                type="number"
-                min={1}
-                value={qty}
-                onChange={(e) => setQty(e.target.value)}
-              />
+              <input type="number" min={1} value={qty} onChange={(e) => setQty(e.target.value)} />
             </label>
           </div>
-          <div className="buttons">
+          <div className="fw-buttons">
             <button
               type="button"
               disabled={!selectedItem}
@@ -86,11 +84,9 @@ export function ChestSection() {
             </button>
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               disabled={!selectedItem}
-              onClick={() =>
-                run(() => runtime.commands.chestTake(x, z, selectedItem, Number(qty)))
-              }
+              onClick={() => run(() => runtime.commands.chestTake(x, z, selectedItem, Number(qty)))}
             >
               {tr('inv.chestTake')}
             </button>
@@ -105,7 +101,7 @@ export function ChestSection() {
             const dropQty = Math.max(1, Math.floor(Number(drop.qty) || 1))
             if (!dropItem) return null
             return (
-              <div className="row" key={`${drop.drop_id || index}`}>
+              <div className="fw-row" key={`${drop.drop_id || index}`}>
                 <div>
                   <b>
                     {plainItem(dropItem)} × {dropQty}

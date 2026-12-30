@@ -29,6 +29,7 @@ export function GameCanvas() {
       data-testid="game-canvas"
       tabIndex={0}
       aria-label="FreeWorld island. Walk with WASD or arrow keys or tap a tile. Drag to orbit. Menus have keyboard shortcuts 1 to 8."
+      className="absolute inset-0 size-full touch-none"
       onPointerDown={() => {
         if (activePanel) runtime.commands.closePanel()
       }}

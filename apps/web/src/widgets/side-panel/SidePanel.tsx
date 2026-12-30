@@ -27,8 +27,8 @@ const PANELS: Record<string, ComponentType> = {
   Guide: GuidePanel,
 }
 
-// Right-hand side panel (legacy #panel): heading is the active tab name and the body
-// renders the matching feature panel component. Closing goes through runtime commands.
+// Right-hand side panel (legacy #panel hooks): heading is the active tab name and the
+// body renders the matching feature panel component. Closing goes through runtime commands.
 export function SidePanel() {
   const runtime = useRuntime()
   const activePanel = useRuntimeStore((s) => s.activePanel)
@@ -41,8 +41,13 @@ export function SidePanel() {
   if (!activePanel) return null
   const Panel = PANELS[activePanel]
   return (
-    <aside id="panel" data-testid="side-panel" aria-label={activePanel}>
-      <header>
+    <aside
+      id="panel"
+      data-testid="side-panel"
+      aria-label={activePanel}
+      className="absolute top-[18px] right-[18px] flex max-h-[calc(100%-155px)] w-[min(401px,calc(100vw-36px))] flex-col overflow-hidden rounded-[21px] border border-sand-line bg-sand text-forest-deep shadow-panel compact:top-2 compact:right-2 compact:max-h-[calc(100%-84px)] compact:w-[min(390px,calc(100%-16px))] tiny:max-h-[calc(100%-122px)] short:max-h-[calc(100%-84px)]"
+    >
+      <header className="flex items-center justify-between bg-forest-dark px-[18px] py-[14px] text-ink-warm">
         <h1 id="heading" data-testid="side-panel-heading">
           {activePanel}
         </h1>
@@ -52,11 +57,17 @@ export function SidePanel() {
           data-testid="side-panel-close"
           aria-label="Close"
           onClick={() => runtime.commands.closePanel()}
+          className="min-h-11 min-w-11 px-1.5 py-0 text-[26px] leading-[1.2]"
         >
           <X size={22} aria-hidden="true" />
         </button>
       </header>
-      <div id="page" data-testid="side-panel-body" ref={bodyRef}>
+      <div
+        id="page"
+        data-testid="side-panel-body"
+        ref={bodyRef}
+        className="fw-panel min-h-0 flex-1"
+      >
         {Panel ? <Panel /> : null}
       </div>
     </aside>

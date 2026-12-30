@@ -68,7 +68,7 @@ export function BuildPanel() {
             }
           />
           {['grove', 'farm', 'portal'].includes(b.kind) && (b.by === pk || b.kind === 'portal') ? (
-            <div className="buttons">
+            <div className="fw-buttons">
               <button
                 type="button"
                 onClick={() => runCommand(runtime, () => runtime.commands.interact())}
@@ -80,7 +80,7 @@ export function BuildPanel() {
           {b.by === pk && b.kind !== 'hall' ? (
             <button
               type="button"
-              className="alt"
+              className="fw-btn-alt"
               onClick={() =>
                 runCommand(runtime, () => runtime.commands.remove(t, { selectionToken }))
               }
@@ -90,7 +90,7 @@ export function BuildPanel() {
           ) : null}
         </>
       ) : r ? (
-        <div className="buttons">
+        <div className="fw-buttons">
           <button
             type="button"
             onClick={() =>
@@ -144,7 +144,7 @@ export function BuildPanel() {
                     missing(cost).length ? (
                       <button
                         type="button"
-                        className="alt"
+                        className="fw-btn-alt"
                         onClick={() =>
                           runtime.commands.openPanel(
                             missing(cost).some(([item]) => item in craftBook) ? 'Craft' : 'Guide',

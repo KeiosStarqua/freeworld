@@ -19,7 +19,7 @@ export function ChatToggle() {
       ? runtime.tr('chat.open')
       : runtime.tr('chat.open') + ' · ' + runtime.tr('chat.unread', { count: unread })
   return (
-    <div className="chat-launchers">
+    <div className="pointer-events-auto flex items-center gap-2">
       <button
         id="chatToggle"
         data-testid="chat-toggle"
@@ -29,23 +29,28 @@ export function ChatToggle() {
         aria-controls="chatPanel"
         title={runtime.tr('chat.open')}
         onClick={() => runtime.commands.setChatOpen(!chat.open)}
+        className="fw-glass relative grid size-11 touch-manipulation place-items-center rounded-full"
       >
         <span id="chatIcon" aria-hidden="true">
           <ChatCircleDots size={22} />
         </span>
-        <b id="chatBadge" hidden={unread === 0}>
+        <b
+          id="chatBadge"
+          hidden={unread === 0}
+          className="absolute -top-1 -right-1 h-5 min-w-5 rounded-[10px] bg-danger px-[5px] text-center text-xs leading-5 text-white"
+        >
           {unread > 99 ? '99+' : String(unread)}
         </b>
       </button>
       <a
         id="chatRoom"
         data-testid="chat-room"
-        className="chat-room-link"
         href={COMMUNITY_ROOM_URL}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={runtime.tr('chat.roomAria')}
         title={runtime.tr('chat.roomAria')}
+        className="fw-glass pointer-events-auto inline-flex h-11 touch-manipulation items-center gap-[7px] rounded-[22px] px-[13px] text-[13px] leading-none font-semibold whitespace-nowrap text-[#ffe9b8] no-underline transition-[transform,filter] duration-150 ease-out hover:brightness-[1.13] active:translate-y-px focus-visible:outline-3 focus-visible:outline-focus focus-visible:outline-offset-2 [&_svg]:shrink-0 [&_svg]:text-gold-strong [&_svg:last-child]:text-gold-pale [&_svg:last-child]:opacity-80"
       >
         <UsersThree size={18} weight="duotone" aria-hidden="true" />
         <span>{runtime.tr('chat.room')}</span>

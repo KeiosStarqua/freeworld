@@ -80,7 +80,7 @@ export function WorkshopPanel() {
         min={0}
         max={4294967295}
       />
-      <div className="pair">
+      <div className="fw-pair">
         <NumberField
           id="yield"
           label="Yield multiplier"
@@ -117,7 +117,7 @@ export function WorkshopPanel() {
         onChange={setShape}
         options={SHAPE_OPTIONS}
       />
-      <div className="pair">
+      <div className="fw-pair">
         <SelectField
           id="ingredient"
           label="Ingredient"
@@ -130,11 +130,19 @@ export function WorkshopPanel() {
       <button type="button" onClick={() => runCommand(runtime, publishRecipe)}>
         Publish recipe
       </button>
-      <div className="buttons">
-        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Craft')}>
+      <div className="fw-buttons">
+        <button
+          type="button"
+          className="fw-btn-alt"
+          onClick={() => runtime.commands.openPanel('Craft')}
+        >
           Craft
         </button>
-        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Worlds')}>
+        <button
+          type="button"
+          className="fw-btn-alt"
+          onClick={() => runtime.commands.openPanel('Worlds')}
+        >
           Worlds
         </button>
       </div>

@@ -14,7 +14,7 @@ function runCommand(runtime: GameRuntime, fn: () => unknown): void {
 
 function Row({ title, detail, action }: { title: string; detail: string; action?: ReactNode }) {
   return (
-    <div className="row">
+    <div className="fw-row">
       <div>
         <b>{title}</b>
         <small>{detail}</small>
@@ -60,8 +60,12 @@ export function VillagePanel() {
           visitors. Anyone can join one nation here.
         </p>
       )}
-      <div className="buttons">
-        <button type="button" className="alt" onClick={() => runtime.commands.openPanel('Build')}>
+      <div className="fw-buttons">
+        <button
+          type="button"
+          className="fw-btn-alt"
+          onClick={() => runtime.commands.openPanel('Build')}
+        >
           Build a hall
         </button>
       </div>
@@ -96,7 +100,7 @@ export function VillagePanel() {
                   {nationRecord.closed ? 'Member land' : 'Open land'} · {members} members
                 </small>
                 {mine ? (
-                  <div className="buttons">
+                  <div className="fw-buttons">
                     <button
                       type="button"
                       onClick={() =>
@@ -109,7 +113,7 @@ export function VillagePanel() {
                     </button>
                   </div>
                 ) : !membership ? (
-                  <div className="buttons">
+                  <div className="fw-buttons">
                     <button
                       type="button"
                       onClick={() => runCommand(runtime, () => runtime.commands.joinNation(v.by))}
@@ -118,7 +122,7 @@ export function VillagePanel() {
                     </button>
                   </div>
                 ) : membership === v.by ? (
-                  <div className="buttons">
+                  <div className="fw-buttons">
                     <button
                       type="button"
                       onClick={() => runCommand(runtime, () => runtime.commands.leaveNation())}

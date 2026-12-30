@@ -28,21 +28,22 @@ export function SkillsSection() {
           next: Math.max(1, (skill.nextThreshold ?? skill.xp) - skill.currentThreshold),
         })
         return (
-          <div className="row" key={skill.id}>
+          <div className="fw-row" key={skill.id}>
             <div>
               <b>
                 <ShieldCheck size={14} aria-hidden="true" /> {skill.name}{' '}
-                <span className="badge">{tr('survival.skillLevel', { level: skill.level })}</span>
+                <span className="fw-badge">
+                  {tr('survival.skillLevel', { level: skill.level })}
+                </span>
               </b>
               <small>
                 {xpText}
                 {!skill.max
-                  ? ' · ' +
-                    tr('survival.skillToNext', { n: skill.toNext, level: skill.level + 1 })
+                  ? ' · ' + tr('survival.skillToNext', { n: skill.toNext, level: skill.level + 1 })
                   : ''}
               </small>
               <div
-                className="bar"
+                className="fw-bar"
                 role="progressbar"
                 aria-label={skill.name}
                 aria-valuemin={0}
@@ -77,7 +78,7 @@ export function QuestBoard() {
         quests.active.map((quest) => {
           const doneCount = quest.objectives.filter((o) => o.done).length
           return (
-            <div className="row" key={quest.id} data-quest-id={quest.id}>
+            <div className="fw-row" key={quest.id} data-quest-id={quest.id}>
               <div>
                 <b>
                   {quest.completed ? (
@@ -88,18 +89,18 @@ export function QuestBoard() {
                   {quest.title}
                 </b>
                 {quest.completed ? (
-                  <span className="badge">
+                  <span className="fw-badge">
                     <Trophy size={12} aria-hidden="true" /> {tr('survival.readyToClaim')}
                   </span>
                 ) : (
-                  <span className="badge">
+                  <span className="fw-badge">
                     {tr('survival.questProgress', {
                       done: doneCount,
                       total: quest.objectives.length,
                     })}
                   </span>
                 )}
-                <ul style={{ listStyle: 'none', padding: 0, margin: '4px 0 0' }}>
+                <ul className="m-0 mt-1 list-none p-0">
                   {quest.objectives.map((objective) => (
                     <li key={objective.id}>
                       <small>
@@ -138,7 +139,7 @@ export function QuestBoard() {
       <h3>{tr('survival.availableQuests')}</h3>
       {quests.available.length ? (
         quests.available.map((quest) => (
-          <div className="row" key={quest.id} data-quest-id={quest.id}>
+          <div className="fw-row" key={quest.id} data-quest-id={quest.id}>
             <div>
               <b>{quest.title}</b>
             </div>
@@ -159,13 +160,13 @@ export function QuestBoard() {
       <h3>{tr('survival.completedQuests')}</h3>
       {quests.completed.length ? (
         quests.completed.map((quest) => (
-          <div className="row" key={quest.id}>
+          <div className="fw-row" key={quest.id}>
             <div>
               <b>
                 <Check size={14} weight="bold" aria-hidden="true" /> {quest.title}
               </b>
             </div>
-            <span className="badge">{tr('survival.claimed')}</span>
+            <span className="fw-badge">{tr('survival.claimed')}</span>
           </div>
         ))
       ) : (

@@ -24,10 +24,12 @@ published and does not replace `artifacts/web/` until the cutover.
   renders `<Outlet />`).
 - `src/screens/` — placeholder screens (`MainMenu`, `WorldSelection`, `GameScreen`,
   `LoadingScreen`, `Placeholder`); real screens land in later waves.
-- `src/shared/styles/tailwind.css` — Tailwind 4 entry. Imports `./world.css` unchanged so legacy
-  class/ID styles stay usable while screens migrate, and ports the world.css palette,
-  fonts, and radii into `@theme` (`--color-*`, `--font-*`, `--radius-*`). Unlayered legacy
-  rules win over Tailwind layers until a screen is rewritten.
+- `src/shared/styles/tailwind.css` — Tailwind 4 entry: palette/fonts/radii/shadows in `@theme`
+  (`--color-*`, `--font-*`, `--radius-*`, `--shadow-*`), game-shell custom variants (`coarse`,
+  `compact`, `narrow`, `tiny`, `short`), `@layer base` globals/form defaults and
+  `@layer components` (`fw-screen`, `fw-title`, `fw-link`, `fw-glass`, `fw-panel` plus row/
+  button/badge/bar primitives). Imports `./world.css`, which now holds only compatibility hooks
+  (`sr-only`, `#utilities button` 44px target, reduced-motion baseline, surface-test media hooks).
 - `apps/web/globals.d.ts` — declares `*.css` and the build-time constants
   `FW_DOMAIN`, `FW_KEY`, `FW_CHAT_KEY`, `FW_WASM`.
 
@@ -55,8 +57,8 @@ Matches legacy `scripts/build/build.ts`:
 
 Build is deterministic: two consecutive builds are byte-identical, and a build with
 `FW_RELEASE` pointing at a copy of `artifacts/{keys,genesis,wasm}` matches the in-tree
-build's hashes. `world.css` in `artifacts/web/` contains Tailwind output plus the
-unchanged legacy `world.css` rules.
+build's hashes. `world.css` in `artifacts/web/` is the compiled Tailwind stylesheet plus the
+small legacy compatibility block from `src/shared/styles/world.css`.
 
 Dev: `npm run dev:vite` (or `pnpm dev:vite`) serves `apps/web` and redirects `/` to
 `/app.html` (`fw-dev-entry` middleware); the legacy `apps/web/index.html` is still present in

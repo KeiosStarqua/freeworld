@@ -23,7 +23,7 @@ function Row({
   children?: ReactNode
 }) {
   return (
-    <div className="row">
+    <div className="fw-row">
       <div>
         <b>{title}</b>
         <small>{detail}</small>
@@ -88,10 +88,10 @@ export function CraftPanel() {
         </Row>
       ))}
       <h2>Community designs</h2>
-      <div className="buttons">
+      <div className="fw-buttons">
         <button
           type="button"
-          className="alt"
+          className="fw-btn-alt"
           onClick={() => runtime.commands.openPanel('Workshop')}
         >
           Create a recipe
