@@ -166,6 +166,9 @@ const en = {
   'correction.needsPlanks': 'needs {n} more plank(s)',
   'correction.bagDelta': '{item}: {before} → {after}',
 
+  'toast.copy': 'Copy error message',
+  'toast.copied': 'Copied',
+
   'errors.MOVE_CLOSER': 'Move closer to this tile first.',
   'errors.MATERIALS': 'Gather more materials first.',
   'errors.ALREADY_GATHERED': 'Already gathered.',
@@ -729,6 +732,9 @@ const vi = {
   'correction.draftKept': 'Bản nháp của bạn không đổi.',
   'correction.needsPlanks': 'cần thêm {n} tấm ván',
   'correction.bagDelta': '{item}: {before} → {after}',
+
+  'toast.copy': 'Sao chép thông báo lỗi',
+  'toast.copied': 'Đã sao chép',
 
   'errors.MOVE_CLOSER': 'Hãy lại gần ô này trước.',
   'errors.MATERIALS': 'Hãy thu gom thêm nguyên liệu trước.',
