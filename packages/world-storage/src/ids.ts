@@ -69,6 +69,9 @@ export function gameParams(worldId: Uint8Array, epoch: number, owner: Uint8Array
 // Flip to true to re-enable private per-identity worlds instead of the shared default world.
 export const IDENTITY_WORLDS_ENABLED = false
 
+// Epoch 2 is the gameplay-v1 rules profile (canonical WSv1 plus inventory/encounters/villages); epoch 1 stays read-only (ADR 0015).
+const DEFAULT_WORLD_EPOCH = 2
+
 // Pinned default seed: origin (0, 0) is a grassy forest with nearby trees so new
 // travelers spawn on land instead of open ocean. Keep worldId/owner/nonce fixed.
 const DEFAULT_SEED_HEX = 'd56b7daf01ec5e1b588878362a2cc47c'
@@ -83,7 +86,7 @@ export function defaultWorld(): {
   const owner = hashDomain('freeworld/world-storage/1/default-owner', [])
   const nonce = hashDomain('freeworld/world-storage/1/default-nonce', [])
   const seed = fromHex(DEFAULT_SEED_HEX)
-  return { worldId: worldId(owner, nonce), epoch: 1, seed, owner }
+  return { worldId: worldId(owner, nonce), epoch: DEFAULT_WORLD_EPOCH, seed, owner }
 }
 
 export function resolveWorld(identityPk: Uint8Array | string): {
@@ -104,5 +107,5 @@ export function deriveWorldForIdentity(identityPk: Uint8Array | string): {
   const pk = typeof identityPk === 'string' ? fromHex(identityPk) : identityPk
   const seed = hashDomain('freeworld/world-storage/1/ui-seed', [pk]).slice(0, 16)
   const nonce = hashDomain('freeworld/world-storage/1/ui-nonce', [pk])
-  return { worldId: worldId(pk, nonce), epoch: 1, seed, owner: pk }
+  return { worldId: worldId(pk, nonce), epoch: DEFAULT_WORLD_EPOCH, seed, owner: pk }
 }

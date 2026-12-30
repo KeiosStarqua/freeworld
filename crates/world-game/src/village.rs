@@ -623,7 +623,7 @@ pub struct LandRules {
     pub spawns: BTreeSet<Tile>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize, Default)]
 pub struct VillageBook {
     pub land: LandRules,
     pub villages: BTreeMap<String, Village>,
@@ -2093,6 +2093,26 @@ impl Market {
         Ok(next)
     }
 
+    /// Withdraw items from a player's market account back to their inventory
+    /// (caller moves them into the player inventory atomically). Returns the
+    /// remaining account balance.
+    pub fn withdraw(&mut self, pk: &str, bundle: Bundle) -> Result<Bundle, DomainError> {
+        check_pk(pk)?;
+        bundle_validate_nonempty(&bundle)?;
+        let current = self.account(pk)?;
+        if !bundle_covers(&current, &bundle) {
+            return Err(DomainError::InsufficientItems);
+        }
+        let next = bundle_sub(&current, &bundle)?;
+        self.bump_revision()?;
+        if next.is_empty() {
+            self.accounts.remove(pk);
+        } else {
+            self.accounts.insert(pk.to_string(), next.clone());
+        }
+        Ok(next)
+    }
+
     pub fn create_order(
         &mut self,
         seller_pk: &str,
@@ -2584,6 +2604,31 @@ impl HandoffBook {
             },
         );
         Ok(())
+    }
+
+    /// Withdraw items from an escrowed handoff account. Returns the remaining
+    /// balance; the caller moves the bundle into the player inventory.
+    pub fn withdraw(&mut self, pk: &str, bundle: Bundle) -> Result<Bundle, DomainError> {
+        check_pk(pk)?;
+        bundle_validate_nonempty(&bundle)?;
+        let account = self
+            .accounts
+            .get(pk)
+            .cloned()
+            .ok_or(DomainError::NotFound)?;
+        if !bundle_covers(&account.items, &bundle) {
+            return Err(DomainError::InsufficientItems);
+        }
+        let items = bundle_sub(&account.items, &bundle)?;
+        self.bump_revision()?;
+        self.accounts.insert(
+            pk.to_string(),
+            HandoffAccount {
+                items: items.clone(),
+                capacity: account.capacity,
+            },
+        );
+        Ok(items)
     }
 
     pub fn propose(&mut self, terms: HandoffTerms, proposer_sig: &str) -> Result<(), DomainError> {

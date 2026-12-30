@@ -3,7 +3,7 @@
 //! All quantities and weights are integers (weight is in hundredths of a unit).
 //! Every state change is planned on a clone, validated, and committed with a
 //! revision check so a failed or stale action never mutates an inventory.
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Serialize, Serializer};
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
@@ -109,6 +109,7 @@ pub const ITEM_IDS: &[&str] = &[
     "cloth_hood",
     "rough_tunic",
     "traveler_boots",
+    "chest",
 ];
 
 fn base(
@@ -317,6 +318,18 @@ pub fn item_def(id: &str) -> Option<ItemDef> {
             "cloth",
             &[("cloth", 1)],
         ),
+        "chest" => material("chest", 8, 200),
+        // Legacy community designs use a 32-char lowercase hex packet id as
+        // their item id; keep them as stackable items instead of losing them.
+        _ if id.len() == 32
+            && id
+                .bytes()
+                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) =>
+        {
+            let mut def = base(id, ItemCategory::Material, 16, 10, Rarity::Common);
+            def.tags = vec!["design".to_string()];
+            def
+        }
         _ => return None,
     })
 }
@@ -350,7 +363,7 @@ pub struct UniqueItem {
     pub metadata_hash: String,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 pub struct Inventory {
     pub owner: String,
     pub capacity_slots: u16,
@@ -359,6 +372,39 @@ pub struct Inventory {
     pub unique_items: BTreeMap<String, UniqueItem>,
     pub equipment: BTreeMap<EquipmentSlot, String>,
     pub revision: u64,
+}
+
+impl Default for Inventory {
+    fn default() -> Self {
+        Inventory::with_limits("", DEFAULT_CAPACITY_SLOTS, DEFAULT_WEIGHT_LIMIT_100)
+    }
+}
+
+impl Serialize for Inventory {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        #[derive(Serialize)]
+        struct InventoryOut<'a> {
+            owner: &'a str,
+            capacity_slots: u16,
+            weight_limit_100: u32,
+            weight_100: u32,
+            slots: &'a BTreeMap<SlotId, Stack>,
+            unique_items: &'a BTreeMap<String, UniqueItem>,
+            equipment: &'a BTreeMap<EquipmentSlot, String>,
+            revision: u64,
+        }
+        InventoryOut {
+            owner: &self.owner,
+            capacity_slots: self.capacity_slots,
+            weight_limit_100: self.weight_limit_100,
+            weight_100: self.total_weight_100().unwrap_or(0),
+            slots: &self.slots,
+            unique_items: &self.unique_items,
+            equipment: &self.equipment,
+            revision: self.revision,
+        }
+        .serialize(serializer)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]

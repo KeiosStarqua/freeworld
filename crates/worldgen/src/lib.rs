@@ -191,6 +191,19 @@ pub fn request_json(input: &str) -> String {
             let list = spawn_candidates(&w, cx, cz).map_err(str::to_string)?;
             Ok(json!({ "entities": entities_json(&list) }))
         }
+        "sites" => {
+            let w = world_from_value(&v)?;
+            let x = v.get("x").and_then(Value::as_i64).ok_or("Missing x")? as i32;
+            let z = v.get("z").and_then(Value::as_i64).ok_or("Missing z")? as i32;
+            let r = v.get("r").and_then(Value::as_i64).unwrap_or(64) as i32;
+            Ok(json!({ "sites": sites::sites_near(&w, x, z, r) }))
+        }
+        "wildlife" => {
+            let w = world_from_value(&v)?;
+            let cx = v.get("cx").and_then(Value::as_i64).ok_or("Missing cx")? as i32;
+            let cz = v.get("cz").and_then(Value::as_i64).ok_or("Missing cz")? as i32;
+            Ok(json!({ "wildlife": sites::wildlife_in_chunk(&w, cx, cz) }))
+        }
         "generatorId" => Ok(json!({
             "protocol": PROTOCOL,
             "generator": freeworld_world_types::GENERATOR_ID,
@@ -294,5 +307,23 @@ mod tests {
     fn bad_requests_are_errors() {
         assert!(req(json!({"op":"nope"}))["error"].is_string());
         assert!(req(json!({"op":"chunk","seed":"zz","cx":0,"cz":0}))["error"].is_string());
+    }
+
+    #[test]
+    fn sites_and_wildlife_abi_are_bounded_arrays() {
+        let mut q = base();
+        q["op"] = json!("sites");
+        q["x"] = json!(0);
+        q["z"] = json!(0);
+        q["r"] = json!(64);
+        let sites = req(q);
+        assert!(sites["sites"].is_array());
+        assert!(sites["sites"].as_array().unwrap().len() <= 64);
+        let mut w = base();
+        w["op"] = json!("wildlife");
+        w["cx"] = json!(0);
+        w["cz"] = json!(0);
+        let wildlife = req(w);
+        assert!(wildlife["wildlife"].is_array());
     }
 }

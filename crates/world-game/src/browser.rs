@@ -16,6 +16,7 @@ struct Request {
     z: Option<i32>,
     cx: Option<i32>,
     cz: Option<i32>,
+    r: Option<i32>,
 }
 fn dispatch(r: Request) -> Result<Value> {
     match r.op.as_str() {
@@ -65,6 +66,34 @@ fn dispatch(r: Request) -> Result<Value> {
                 Vec::new()
             };
             Ok(json!({"resources": resources}))
+        }
+        "sites" => {
+            let profile = profile::parse(&r.domain)?;
+            let x = r.x.ok_or("Missing x")?;
+            let z = r.z.ok_or("Missing z")?;
+            let sites: Vec<Value> = if profile.canonical {
+                canonical::sites_near(x, z, r.r.unwrap_or(64).clamp(0, 1024))
+                    .into_iter()
+                    .map(|s| serde_json::to_value(s).unwrap_or(Value::Null))
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            Ok(json!({"sites": sites}))
+        }
+        "wildlife" => {
+            let profile = profile::parse(&r.domain)?;
+            let cx = r.cx.ok_or("Missing cx")?;
+            let cz = r.cz.ok_or("Missing cz")?;
+            let wildlife: Vec<Value> = if profile.canonical {
+                canonical::wildlife_in_chunk(cx, cz)
+                    .into_iter()
+                    .map(|w| serde_json::to_value(w).unwrap_or(Value::Null))
+                    .collect()
+            } else {
+                Vec::new()
+            };
+            Ok(json!({"wildlife": wildlife}))
         }
         "book" => Ok(json!({"craft":game::recipes(),"build":game::costs()})),
         "merge" | "try" | "reset" => LOG.with(|l| {

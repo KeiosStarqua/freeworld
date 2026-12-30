@@ -211,7 +211,18 @@ fn xp_awards_dedup_on_duplicate_effect_and_reorder_converges() {
     ] {
         apply(&mut reverse, id, action).unwrap();
     }
-    assert_eq!(forward.players[&pk()], reverse.players[&pk()]);
+    // Physical slot indices depend on first-acquisition order in a 24-slot
+    // inventory; economy, survival, progression and item/equipment state must
+    // still converge across reordered independent actions.
+    let f = &forward.players[&pk()];
+    let r = &reverse.players[&pk()];
+    assert_eq!(f.bag, r.bag);
+    assert_eq!(f.survival, r.survival);
+    assert_eq!(f.progress, r.progress);
+    assert_eq!(f.inventory.item_totals(), r.inventory.item_totals());
+    assert_eq!(f.inventory.equipment, r.inventory.equipment);
+    assert_eq!(f.inventory.unique_items, r.inventory.unique_items);
+    assert_eq!(f.inventory.revision, r.inventory.revision);
     assert_eq!(
         forward.players[&pk()].progress.skill_xp(SkillId::Crafting),
         3

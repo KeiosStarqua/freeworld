@@ -6,11 +6,16 @@ use freeworld_world_types::{hash_domain, Bounds};
 use freeworld_worldgen::entities::{
     entity_at, structure_at, surface_entity_at, surface_resources_in_chunk,
 };
+use freeworld_worldgen::sites::{
+    self, SiteDescriptor, WildlifeDescriptor,
+};
 use freeworld_worldgen::terrain::sample_tile;
 use freeworld_worldgen::world::World;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
+/// Pinned default shared-world epoch (gameplay-v1 migration, ADR 0015).
+pub const DEFAULT_EPOCH: u32 = 2;
 /// Pinned default shared-world seed (`packages/world-storage/src/ids.ts`).
 pub const DEFAULT_SEED: [u8; 16] = [
     0xd5, 0x6b, 0x7d, 0xaf, 0x01, 0xec, 0x5e, 0x1b, 0x58, 0x88, 0x78, 0x36, 0x2a, 0x2c, 0xc4, 0x7c,
@@ -38,7 +43,7 @@ fn default_world() -> World {
     let owner = hash_domain("freeworld/world-storage/1/default-owner", &[]);
     let nonce = hash_domain("freeworld/world-storage/1/default-nonce", &[]);
     let world_id = freeworld_world_types::world_id(owner.as_bytes(), nonce.as_bytes());
-    World::new(world_id, 1, DEFAULT_SEED)
+    World::new(world_id, DEFAULT_EPOCH, DEFAULT_SEED)
 }
 
 pub fn in_bounds(x: i32, z: i32) -> bool {
@@ -73,6 +78,38 @@ pub fn chunk_resources(cx: i32, cz: i32) -> Vec<(String, u16, i32, i32, u8)> {
             )
         })
         .collect()
+}
+
+/// Canonical POI descriptors within `radius` tiles of `(x, z)` (nearest first).
+pub fn sites_near(x: i32, z: i32, radius: i32) -> Vec<SiteDescriptor> {
+    if !in_bounds(x, z) {
+        return Vec::new();
+    }
+    sites::sites_near(&default_world(), x, z, radius)
+}
+
+/// Canonical site whose footprint contains `(x, z)`.
+pub fn site_at(x: i32, z: i32) -> Option<SiteDescriptor> {
+    if !in_bounds(x, z) {
+        return None;
+    }
+    sites::site_at(&default_world(), x, z)
+}
+
+/// Canonical wildlife anchors owned by chunk `(cx, cz)`.
+pub fn wildlife_in_chunk(cx: i32, cz: i32) -> Vec<WildlifeDescriptor> {
+    if !freeworld_world_spatial::valid_chunk(freeworld_world_spatial::ChunkCoord { cx, cz }) {
+        return Vec::new();
+    }
+    sites::wildlife_in_chunk(&default_world(), cx, cz)
+}
+
+/// Canonical wildlife anchored exactly at tile `(x, z)`.
+pub fn wildlife_at(x: i32, z: i32) -> Option<WildlifeDescriptor> {
+    if !in_bounds(x, z) {
+        return None;
+    }
+    sites::wildlife_at(&default_world(), x, z)
 }
 
 pub fn tile_rule(x: i32, z: i32) -> TileRule {
@@ -123,7 +160,7 @@ mod tests {
     fn default_world_matches_shared_ids() {
         let world = default_world();
         assert_eq!(world.seed, DEFAULT_SEED);
-        assert_eq!(world.epoch, 1);
+        assert_eq!(world.epoch, DEFAULT_EPOCH);
         assert_eq!(world.bounds, Bounds::default());
         assert_eq!(
             world.world_id.hex(),
