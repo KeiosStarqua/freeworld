@@ -13,6 +13,7 @@ pub mod profile;
 pub mod progression;
 pub mod terrain;
 pub mod survival;
+pub mod village;
 
 use ed25519_dalek::{Signature, VerifyingKey};
 use game::{Action, Game};
