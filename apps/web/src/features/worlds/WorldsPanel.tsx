@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import type { ChangeEvent, ReactNode } from 'react'
 import { selectors, type GameRuntime } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
@@ -44,12 +44,6 @@ export function WorldsPanel() {
   const runtime = useRuntime()
   const state = useRuntimeStore((s) => s)
   const fileRef = useRef<HTMLInputElement>(null)
-  const [editLayer, setEditLayer] = useState('0')
-  const [editValue, setEditValue] = useState('8')
-  const [entityTemplate, setEntityTemplate] = useState('5')
-  const [entityState, setEntityState] = useState('0')
-  const [entitySlot, setEntitySlot] = useState('')
-  const target = state.rendererInfo?.target
 
   if (!state.view) return null
 
@@ -61,7 +55,6 @@ export function WorldsPanel() {
   const pendingImport = state.adapter.pendingImport
   const preview = pendingImport?.preview
   const sync = selectors.selectSync(state)
-  const worldEdit = selectors.selectWorldEdit(state)
 
   const onMapFile = async (event: ChangeEvent<HTMLInputElement>) => {
     try {
@@ -97,136 +90,6 @@ export function WorldsPanel() {
             <small>{runtime.tr('worlds.ws1SharedNote')}</small>
           </p>
           <small>{worldInfo.domain}</small>
-          <h2>{runtime.tr('worlds.editTitle')}</h2>
-          <p>
-            <small>{runtime.tr('worlds.editHint')}</small>
-          </p>
-          {target ? (
-            <p>
-              <small>
-                {runtime.tr('worlds.editTarget', {
-                  x: Math.round(target[0]),
-                  z: Math.round(target[1]),
-                })}
-              </small>
-            </p>
-          ) : null}
-          {!worldEdit.available ? (
-            <p>
-              <small>{runtime.tr('worlds.editUnavailable')}</small>
-            </p>
-          ) : !worldEdit.authorized ? (
-            <p>
-              <small>{runtime.tr('worlds.editReadOnly')}</small>
-            </p>
-          ) : (
-            <>
-              <p>
-                <small>{runtime.tr('worlds.editAuthorized')}</small>
-              </p>
-              {typeof worldEdit.pendingTerrain === 'number' ||
-              typeof worldEdit.pendingEntities === 'number' ? (
-                <p>
-                  <small>
-                    {runtime.tr('worlds.editPending', {
-                      terrain: worldEdit.pendingTerrain ?? 0,
-                      entities: worldEdit.pendingEntities ?? 0,
-                    })}
-                  </small>
-                </p>
-              ) : null}
-              {worldEdit.lastEdit ? (
-                <p>
-                  <small>{runtime.tr('worlds.editLast', { edit: worldEdit.lastEdit })}</small>
-                </p>
-              ) : null}
-              <label htmlFor="world-edit-layer">{runtime.tr('worlds.terrainLayer')}</label>
-              <select
-                id="world-edit-layer"
-                value={editLayer}
-                onChange={(event) => setEditLayer(event.target.value)}
-              >
-                <option value="0">{runtime.tr('worlds.layerHeight')}</option>
-                <option value="1">{runtime.tr('worlds.layerMaterial')}</option>
-                <option value="2">{runtime.tr('worlds.layerWater')}</option>
-                <option value="3">{runtime.tr('worlds.layerReset')}</option>
-              </select>
-              <label htmlFor="world-edit-value">{runtime.tr('worlds.terrainValue')}</label>
-              <input
-                id="world-edit-value"
-                type="number"
-                value={editValue}
-                onChange={(event) => setEditValue(event.target.value)}
-              />
-              <div className="fw-buttons">
-                <button
-                  type="button"
-                  onClick={() =>
-                    runCommand(runtime, () =>
-                      runtime.commands.editWorldTerrain({
-                        layer: Number(editLayer),
-                        value: Number(editValue),
-                      }),
-                    )
-                  }
-                >
-                  {runtime.tr('worlds.applyTerrain')}
-                </button>
-              </div>
-              <label htmlFor="world-edit-template">{runtime.tr('worlds.entityTemplate')}</label>
-              <input
-                id="world-edit-template"
-                type="number"
-                min={1}
-                max={15}
-                value={entityTemplate}
-                onChange={(event) => setEntityTemplate(event.target.value)}
-              />
-              <label htmlFor="world-edit-state">{runtime.tr('worlds.entityState')}</label>
-              <select
-                id="world-edit-state"
-                value={entityState}
-                onChange={(event) => setEntityState(event.target.value)}
-              >
-                <option value="0">{runtime.tr('worlds.entityPlaced')}</option>
-                <option value="1">{runtime.tr('worlds.entityRemoved')}</option>
-              </select>
-              <label htmlFor="world-edit-slot">{runtime.tr('worlds.entitySlot')}</label>
-              <input
-                id="world-edit-slot"
-                type="number"
-                min={0}
-                max={63}
-                value={entitySlot}
-                onChange={(event) => setEntitySlot(event.target.value)}
-              />
-              <div className="fw-buttons">
-                <button
-                  type="button"
-                  onClick={() =>
-                    runCommand(runtime, () =>
-                      runtime.commands.editWorldEntity({
-                        template: Number(entityTemplate),
-                        state: Number(entityState) === 1 ? 1 : 0,
-                        ...(entitySlot.trim() === '' ? {} : { slot: Number(entitySlot) }),
-                      }),
-                    )
-                  }
-                >
-                  {runtime.tr('worlds.applyEntity')}
-                </button>
-                <button
-                  type="button"
-                  className="fw-btn-alt"
-                  onClick={() =>
-                    runCommand(runtime, () => runtime.commands.retryWorldEdits())
-                  }
-                >
-                  {runtime.tr('worlds.retryEdits')}
-                </button>
-              </div>
-            </>
-          )}
         </>
       ) : worldInfo ? (
         <>
