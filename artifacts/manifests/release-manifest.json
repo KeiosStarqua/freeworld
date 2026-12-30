@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "1d4a3910f301e118b2d309cf56eb29f4f5d1998e0e6a93803f8d62da2c635376",
+  "sourceDigest": "c9d2e8b428b945d5ed7d18e04418af098ad4bde607a657860d4595d11e9b3522",
   "strataCatalog": {
     "sha256": "e4e7f5765d442eade965c3b7cc191f7cf5e76202a57d1156734a0505023fe27c",
     "bytes": 31632
@@ -70,20 +70,20 @@
   },
   "artifacts": {
     "artifacts/web/FreeWorld.html": {
-      "sha256": "e9a908d4b8362ced6a4ffc96aff26bd412b150dbc54c3f876f059412aa21cc27",
-      "bytes": 7242060
+      "sha256": "a9531388e0ad2b23457a374dbceb5597b55722a58f526ea648d2598a04828203",
+      "bytes": 7253607
     },
     "artifacts/web/index.html": {
       "sha256": "dcbdb9cfb3c7b16415c468fd600958e7a7e0abbf693e2788a071426f1e9843fb",
       "bytes": 370
     },
     "artifacts/web/world.css": {
-      "sha256": "8081cd6797016971607921c89ede65233931049638caae0c9778066631597ce2",
-      "bytes": 33672
+      "sha256": "89100fdea8632ad4906707e3c706a45fb388e89a7091910b19096c91b9000dda",
+      "bytes": 49468
     },
     "artifacts/web/world.js": {
-      "sha256": "1e48da352d9dbd229d6a7855b57cfbd939888b8dd13eeb7ec8597230df4222b1",
-      "bytes": 7208014
+      "sha256": "65da5dd6fbefb803000c732051406325e22ed8918f5851785fc25ae7b25ad529",
+      "bytes": 7203765
     },
     "artifacts/genesis/atlas": {
       "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
