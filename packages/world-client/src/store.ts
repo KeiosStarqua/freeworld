@@ -896,7 +896,7 @@ export async function session(
     const hx = Math.round(x * 100)
     const hz = Math.round(z * 100)
     const hyaw = Math.round(yaw)
-    if (Math.abs(hx) > 7200 || Math.abs(hz) > 7200 || Math.abs(hyaw) > 360) return
+    if (Math.abs(hx) > 104_857_500 || Math.abs(hz) > 104_857_500 || Math.abs(hyaw) > 360) return
     const action = { Here: [hx, hz, hyaw] as [number, number, number] }
     const where = realm + JSON.stringify(action)
     const at = now()

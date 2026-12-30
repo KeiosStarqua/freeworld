@@ -5,6 +5,7 @@ import type { HistoryEntry } from './corrections.ts'
 import type { StringKey } from './strings.ts'
 
 export const WORLD_RADIUS = 72
+export const WORLD_LIMIT = 1_048_575
 
 export type StarterStepCode = 'gather_wood' | 'craft_planks' | 'build_hut'
 export interface NextGoal {
@@ -131,10 +132,10 @@ export function findNearestResource({
   const isWanted = (r: number) =>
     Array.isArray(resources) ? resources.includes(r) : resources === r
   let best: { x: number; z: number; d2: number; resource: number } | null = null
-  const minX = Math.max(-WORLD_RADIUS, from.x - radius)
-  const maxX = Math.min(WORLD_RADIUS, from.x + radius)
-  const minZ = Math.max(-WORLD_RADIUS, from.z - radius)
-  const maxZ = Math.min(WORLD_RADIUS, from.z + radius)
+  const minX = Math.max(-WORLD_LIMIT - 1, from.x - radius)
+  const maxX = Math.min(WORLD_LIMIT, from.x + radius)
+  const minZ = Math.max(-WORLD_LIMIT - 1, from.z - radius)
+  const maxZ = Math.min(WORLD_LIMIT, from.z + radius)
   for (let z = minZ; z <= maxZ; z++) {
     for (let x = minX; x <= maxX; x++) {
       const key = positionKey(x, z)

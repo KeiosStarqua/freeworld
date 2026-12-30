@@ -98,16 +98,22 @@ export interface EngineState {
 }
 
 /** Operations of the shipped engine ABI. */
-export type EngineOp = 'grid' | 'book' | 'merge' | 'try' | 'reset'
+export type EngineOp = 'grid' | 'tile' | 'resources' | 'book' | 'merge' | 'try' | 'reset'
 
 export interface EngineParams {
   seed?: number
+  x?: number
+  z?: number
+  cx?: number
+  cz?: number
   events?: SignedPacket[]
   [key: string]: unknown
 }
 
 export interface EngineResultMap {
   grid: unknown
+  tile: { height: number; water: boolean; resource: number; structure?: boolean }
+  resources: { resources: { id: string; template: number; x: number; z: number; resource: number }[] }
   book: { craft: unknown; build: unknown }
   merge: EngineState
   try: EngineState

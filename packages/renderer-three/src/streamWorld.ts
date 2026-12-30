@@ -188,14 +188,21 @@ export function buildStreamTerrainMesh(chunk: StreamChunkData): T.Mesh {
 }
 
 /** Build one Group with instanced entity meshes for a chunk (dedupes by stable ID). */
-export function buildStreamEntities(chunk: StreamChunkData): T.Group {
+export function buildStreamEntities(
+  chunk: StreamChunkData,
+  blocked?: ReadonlySet<string>,
+  extra?: readonly StreamEntity[],
+): T.Group {
   const group = new T.Group()
   group.position.set(chunk.cx * chunk.size, 0, chunk.cz * chunk.size)
   const seen = new Set<string>()
   const byTemplate = new Map<number, StreamEntity[]>()
-  for (const e of chunk.entities) {
+  for (const e of extra ? [...chunk.entities, ...extra] : chunk.entities) {
     if (seen.has(e.id)) continue
     seen.add(e.id)
+    const tx = e.x / 8,
+      tz = e.z / 8
+    if (blocked && e.x % 8 === 0 && e.z % 8 === 0 && blocked.has(tx + ',' + tz)) continue
     const list = byTemplate.get(e.template) ?? []
     list.push(e)
     byTemplate.set(e.template, list)
@@ -233,10 +240,14 @@ export function buildStreamEntities(chunk: StreamChunkData): T.Group {
   return group
 }
 
-export function buildStreamedChunkGroup(chunk: StreamChunkData): T.Group {
+export function buildStreamedChunkGroup(
+  chunk: StreamChunkData,
+  blocked?: ReadonlySet<string>,
+  extra?: readonly StreamEntity[],
+): T.Group {
   const group = new T.Group()
   group.name = `stream-chunk:${chunk.cx},${chunk.cz}`
-  group.add(buildStreamTerrainMesh(chunk), buildStreamEntities(chunk))
+  group.add(buildStreamTerrainMesh(chunk), buildStreamEntities(chunk, blocked, extra))
   const cover = groundCover(chunk)
   if (cover) group.add(cover)
   return group

@@ -22,7 +22,7 @@ Build presentation-only surfaces from decoded World Storage v1 chunks.
 ## Work Guidance
 
 - Palette entries are six-digit sRGB, converted once before upload. Match biome and material IDs to `crates/worldgen/src/geography.rs`.
-- Call `maskCover` on the surface group when player occupancy or resources change. The original indices are retained for restoration.
+- Call `maskCover(group, blocked, resourceAt?)` on the surface group when player occupancy or resources change; `resourceAt(x,z)` returns the canonical resource code at a tile. The original indices are retained for restoration.
 
 ## Verification
 

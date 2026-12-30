@@ -16,7 +16,7 @@ import type {
 export const PRESENCE_VERSION = 1
 export const STALE_AFTER_MS = 15000
 export const SWEEP_INTERVAL_MS = 1000
-export const MAX_POSITION_HUNDREDTHS = 7200
+export const MAX_POSITION_HUNDREDTHS = 104_857_500
 export const MAX_SEQ = 4294967295
 export const MAX_PRESENCE_BODY_BYTES = 512
 export const FACING_STEP = 5

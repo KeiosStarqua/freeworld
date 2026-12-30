@@ -1,5 +1,4 @@
 import * as T from 'three'
-import type { Grid } from '../types.ts'
 import type { StreamChunkData } from '../streamWorld.ts'
 import { prepareSurface, type MeshData, type SurfaceData, type SurfaceLod } from './prepare.ts'
 
@@ -133,7 +132,11 @@ export function buildSurface(
 
 /** Keep immutable cluster ranges for reversible building and resource masks.
  * Only the cover index buffer changes when an occupied tile changes. */
-export function maskCover(group: T.Group, blocked: ReadonlySet<string>, grid?: Grid) {
+export function maskCover(
+  group: T.Group,
+  blocked: ReadonlySet<string>,
+  resourceAt?: (x: number, z: number) => number,
+) {
   const cover = group.getObjectByName('ground-cover') as T.Mesh | undefined
   const geom = cover?.geometry
   if (!geom?.index || !geom.userData.clusters) return
@@ -144,7 +147,7 @@ export function maskCover(group: T.Group, blocked: ReadonlySet<string>, grid?: G
     const x = clusters[i],
       z = clusters[i + 1],
       end = clusters[i + 2]
-    const resource = Math.abs(x) <= 72 && Math.abs(z) <= 72 && grid?.[(z + 72) * 145 + x + 72]?.[1]
+    const resource = resourceAt?.(x, z)
     if (!resource && !blocked.has(x + ',' + z)) {
       geom.index.array.set(indices.subarray(start, end), write)
       write += end - start

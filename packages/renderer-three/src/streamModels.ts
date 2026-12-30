@@ -125,6 +125,11 @@ export function streamModel(template: number): T.BufferGeometry | undefined {
     case 9:
       plant(parts, template === 8 ? 2 : 3, 0, 0, 0, 1.35)
       break
+    case 10:
+      parts.put('gem', 0x55c0ad, 0, 0.48, 0, 0.42, 0.95, 0.42)
+      parts.put('gem', 0x9fe3d8, -0.18, 0.28, 0.08, 0.24, 0.56, 0.24, 0.3, 0, 0.2)
+      parts.put('gem', 0xe9ad50, 0.18, 0.24, -0.08, 0.2, 0.46, 0.2, 0.1, 0, 0.2)
+      break
     default:
       return undefined
   }

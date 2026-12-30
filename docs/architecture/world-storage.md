@@ -119,9 +119,11 @@ node --test tests/render/*.test.ts            # Original + Strata terrain/models
   two-browser shared-world checks remain open.
 - Shared terrain/entity patch loading and editing from the UI (base generation streams
   now; shared game contract publish is best-effort; chunk patches are next).
-- Gameplay economy rules still use the ported legacy tile generator inside `world-game`
-  while the world is rendered from WSv1 worldgen; move resource yields to WSv1 biomes
-  in a later protocol revision.
+- WSv1 gameplay rules now query canonical `fw-geography-1` terrain (`tile`/`resources`
+  engine ops, `entity_at` + deterministic surface stone/crystal layer) and accept the
+  canonical world bounds instead of ±72 (ADR 0014). The existing published game
+  contract key is unchanged only for reads by old clients; rule code changes create a
+  new contract key and require explicit migration for old state.
 - Subscription/notification relay in `WorldStorageNode` (currently GET/PUT/UPDATE per
   operation; polling/reconcile is caller-driven). Renderer-local chunk update delivery
   uses `WorldStreamer.subscribe` rather than network subscribe.

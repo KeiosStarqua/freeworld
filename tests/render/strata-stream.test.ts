@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { SurfaceQueue } from '../../packages/renderer-three/src/render/surfaceQueue.ts'
-import { reconcileEntities,ruleTile } from '../../packages/renderer-three/src/render/strataEntities.ts'
+import { reconcileEntities } from '../../packages/renderer-three/src/render/strataEntities.ts'
 import { createEngine, newIdentity, sign } from '../../packages/wasm-bindings/src/core.ts'
 import {defaultWorld,gameDomain} from '../../packages/world-storage/src/ids.ts'
 import {WorldGenerator} from '../../packages/world-storage/src/generator.ts'
@@ -55,18 +55,21 @@ test('STR-03/COMP-01 verified Gather removes only its instance bucket, rollback 
  const domain=gameDomain(world.worldId,world.epoch)
  const engine=await createEngine(readFileSync('artifacts/wasm/world-storage-engine.wasm'),domain)
  const initial=engine('reset')
- const grid=engine('grid',{seed:initial.view.game.realms.haven.seed})
- assert.equal(ruleTile(grid,0,7)[1],1)
- const action=await sign(await newIdentity(),domain,'haven','root',{Gather:[0,7]})
+ assert.ok(initial.view)
+ const rule=engine('tile',{x:2,z:7})
+ assert.equal(rule.resource,1)
+ const pine=chunk.entities.find(e=>e.template===5&&e.x===16&&e.z===56)
+ assert(pine)
+ const action=await sign(await newIdentity(),domain,'haven','root',{Gather:[2,7]})
  const accepted=engine('try',{events:[action]})
  const before=structuredClone(chunk)
  buildStreamedChunkGroup(chunk)
  for(const lod of [0,1,2] as const){
  buildSurface(chunk,lod)
  const group=new T.Group()
- const reconcile=blocked=>reconcileEntities(group,chunk,lod,new Set(blocked),grid)
+ const reconcile=blocked=>reconcileEntities(group,chunk,lod,new Set(blocked))
  reconcile([])
- const bucket=()=>group.children.find(m=>m.userData.ids.includes('gather:0,7'))
+ const bucket=()=>group.children.find(m=>m.userData.ids.includes(pine.id))
  const original=bucket()
  assert(original)
  const preserved=group.children.filter(m=>m!==original)

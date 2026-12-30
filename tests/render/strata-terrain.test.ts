@@ -234,9 +234,7 @@ test('GEO-08 player occupancy masks are reversible without rebuilding terrain', 
   maskCover(group, new Set([x + ',' + z]))
   const partial = cover.geometry.drawRange.count
   assert.ok(partial < full && partial > 0)
-  const grid: Array<readonly [number, number]> = []
-  grid[(z + 72) * 145 + (x + 72)] = [8, 2]
-  maskCover(group, new Set(), grid)
+  maskCover(group, new Set(), (rx, rz) => (rx === x && rz === z ? 2 : 0))
   assert.equal(cover.geometry.drawRange.count, partial)
   maskCover(group, new Set())
   assert.equal(cover.geometry.drawRange.count, full)

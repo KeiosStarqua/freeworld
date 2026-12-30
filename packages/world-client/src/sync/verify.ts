@@ -518,11 +518,12 @@ function validateV1(packet: SignedPacket, expectedDomain: string | null): Parsed
       fail('BAD_ACTION')
     }
     const [x, z, yaw] = here as number[]
+    const limit = /^freeworld\/v1\/ws1-/.test(domain) ? 104_857_500 : 7200
     if (
-      x < -7200 ||
-      x > 7200 ||
-      z < -7200 ||
-      z > 7200 ||
+      x < -limit ||
+      x > limit ||
+      z < -limit ||
+      z > limit ||
       yaw < -360 ||
       yaw > 360 ||
       !/^[0-9]{13}$/.test(parent)

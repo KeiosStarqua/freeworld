@@ -2,10 +2,17 @@
 import {sunlight,type LightPreset} from './render/lighting.ts'
 import {StrataCrowd,strataTraveller} from './render/crowd.ts'
 import {SurfaceQueue,type Detail} from './render/surfaceQueue.ts'
-import {reconcileEntities,ruleTile} from './render/strataEntities.ts'
+import {reconcileEntities,entityResource} from './render/strataEntities.ts'
+import {
+  validateSweptSegment,
+  positionToTile,
+  findNavPath,
+  type CollisionQuery,
+  type NavQuery,
+} from '../../motion/src/index.ts'
 import {maskCover,buildSurface,surfaceAt,withHalo,validateSurface} from './terrain/index.ts'
 import {retainStrataModels,strataBuilding,catalogDigest} from './procedural/index.ts'
-import type {Grid, RenderStream} from './types.ts'
+import type {RenderStream} from './types.ts'
 import * as T from 'three'
 import { geometries, materials, traveller } from './art.ts'
 import { nameTag, playerLabel, type NameTag } from './nameTag.ts'
@@ -13,6 +20,7 @@ import { buildingModel, streamModel } from './streamModels.ts'
 import {
   buildStreamedChunkGroup,
   type StreamChunkData,
+  type StreamEntity,
 } from './streamWorld.ts'
 import type {
   KeymapInput,
@@ -136,9 +144,10 @@ export function createStreamRenderer(
   const releaseModels=retainStrataModels()
   const context={lost:0,restored:0,active:false}
   const metrics={requests:0,droppedChunks:0,entityChanges:0,frames:0,staleLoads:0}
-  let grid:Grid|undefined
   let blocked=new Set<string>()
   let designs:SceneView['game']['designs']={}
+  const entityIndexCache=new WeakMap<StreamChunkData,Map<string,StreamEntity>>()
+  const extraCache=new Map<string,StreamEntity[]>()
   const details=new Map<string,Detail>()
   const crowd=new StrataCrowd()
   const scene = new T.Scene()
@@ -295,6 +304,111 @@ export function createStreamRenderer(
   const stick = { x: 0, z: 0 }
   const chunkData = new Map<string, StreamChunkData>()
   const chunkGroups = new Map<string, T.Group>()
+
+  function extraEntities(chunk: StreamChunkData): StreamEntity[] {
+    const key=chunkKey(chunk.cx,chunk.cz)
+    const cached=extraCache.get(key)
+    if(cached)return cached
+    let out:StreamEntity[]=[]
+    try{
+      const response=engine('resources',{cx:chunk.cx,cz:chunk.cz}) as {
+        resources?: Array<{id:string;template:number;x:number;z:number}>
+      }
+      if(response&&Array.isArray(response.resources)){
+        const n=chunk.size
+        for(const r of response.resources){
+          const lx=((r.x%n)+n)%n
+          const lz=((r.z%n)+n)%n
+          const y=chunk.heights[lz*(n+1)+lx]??0
+          out.push({id:r.id,template:r.template,x:r.x*8,y,z:r.z*8,rot:0,scale:1024})
+        }
+      }
+    }catch{out=[]}
+    extraCache.set(key,out)
+    return out
+  }
+  function entityIndex(chunk: StreamChunkData): Map<string, StreamEntity> {
+    let index=entityIndexCache.get(chunk)
+    if(index)return index
+    index=new Map()
+    for(const e of extraEntities(chunk)){
+      index.set(e.x/8+','+e.z/8,e)
+    }
+    for(const e of chunk.entities){
+      if(e.x%8!==0||e.z%8!==0)continue
+      index.set(e.x/8+','+e.z/8,e)
+    }
+    entityIndexCache.set(chunk,index)
+    return index
+  }
+  function entityAt(x:number,z:number): StreamEntity|undefined {
+    const chunk=chunkData.get(chunkKey(...tileToChunk(x,z)))
+    return chunk?entityIndex(chunk).get(x+','+z):undefined
+  }
+  function resourceAt(x:number,z:number): number {
+    const e=entityAt(x,z)
+    return e?entityResource(e.template):0
+  }
+  function unblockedResourceAt(x:number,z:number): number {
+    return blocked.has(x+','+z)?0:resourceAt(x,z)
+  }
+  const SOLID_BUILDINGS=new Set(['hut','hall','mill','tent','fence','chest','workbench','furnace','campfire'])
+  function tileHeightEighth(x:number,z:number): number|null {
+    const chunk=chunkData.get(chunkKey(...tileToChunk(x,z)))
+    if(!chunk)return null
+    const lx=chunkLocal(x,chunk.size),lz=chunkLocal(z,chunk.size)
+    const h=chunk.heights[lz*(chunk.size+1)+lx]
+    return typeof h==='number'?h:null
+  }
+  function solidBuildingAt(x:number,z:number): boolean {
+    const b=realm?.buildings?.[`${x},${z}`]
+    return !!b&&SOLID_BUILDINGS.has(String(b.kind))
+  }
+  function tileBlockedForMove(x:number,z:number): boolean {
+    if(!chunkData.has(chunkKey(...tileToChunk(x,z))))return true
+    if(solidBuildingAt(x,z))return true
+    return unblockedResourceAt(x,z)>0
+  }
+  function stepTo(nx:number,nz:number): boolean {
+    const from={x:Math.round(pos.x*100),z:Math.round(pos.z*100)}
+    const to={x:Math.round(nx*100),z:Math.round(nz*100)}
+    if(from.x===to.x&&from.z===to.z)return true
+    const start=positionToTile(from)
+    const query:CollisionQuery={
+      heightAt:(x,z)=>tileHeightEighth(x,z)??0,
+      isBlocked:(t)=>(t.x===start.x&&t.z===start.z)?false:tileBlockedForMove(t.x,t.z),
+    }
+    try{
+      const res=validateSweptSegment(query,from,to)
+      pos.x=res.end.x/100
+      pos.z=res.end.z/100
+      return true
+    }catch{return false}
+  }
+  function setDestination(next:Tile2,walkThreshold=2.1): void {
+    target=next
+    manual=true
+    dir=Math.atan2(pos.x-target[0],pos.z-target[1])
+    route=[]
+    path=null
+    if(Math.hypot(pos.x-target[0],pos.z-target[1])<=walkThreshold)return
+    const start=positionToTile({x:Math.round(pos.x*100),z:Math.round(pos.z*100)})
+    const goal={x:target[0],z:target[1]}
+    const nav:NavQuery={
+      cellState:(x,z)=>{
+        if(!chunkData.has(chunkKey(...tileToChunk(x,z))))return 'unloaded'
+        if(x===goal.x&&z===goal.z)return 'walkable'
+        return tileBlockedForMove(x,z)?'blocked':'walkable'
+      },
+    }
+    const found=findNavPath(nav,start,goal)
+    if(!found.ok){
+      if(found.error==='UNLOADED_CHUNK'){path=target;route=[]}
+      return
+    }
+    route=found.path.slice(1).map(t=>[t.x,t.z] as Tile2)
+    path=target
+  }
   const inFlight = new Map<string, object>()
   const failedAt = new Map<string, number>()
   const others: Record<string, T.Group> = {}
@@ -319,6 +433,7 @@ export function createStreamRenderer(
   let keys: Record<string, boolean> = {}
   let keymap = new Keymap()
   let path: Tile2 | null = null
+  let route: Tile2[] = []
   let dir = 0
   let target: Tile2 = [0, 7]
   let manual = false
@@ -344,13 +459,13 @@ export function createStreamRenderer(
   function enqueue(key:string,data:StreamChunkData,lod:Detail){
     details.set(key,lod)
     queue.put(key,{chunk:data,lod,strata,apply(surface){
-      const group=strata?buildSurface(data,lod,surface,tide):buildStreamedChunkGroup(data)
+      const group=strata?buildSurface(data,lod,surface,tide):buildStreamedChunkGroup(data,blocked,extraEntities(data))
       if(strata){
         const instances=new T.Group()
         instances.name='anchors'
-        metrics.entityChanges+=reconcileEntities(instances,data,lod,blocked,grid)
+        metrics.entityChanges+=reconcileEntities(instances,data,lod,blocked,extraEntities(data))
         group.add(instances)
-        maskCover(group,blocked,grid)
+        maskCover(group,blocked,resourceAt)
       }
       const previous=chunkGroups.get(key)
       if(previous){chunkRoot.remove(previous);disposeObject(previous)}
@@ -509,23 +624,26 @@ export function createStreamRenderer(
       mesh.removeFromParent();placed.delete(tile)
     }
     for(const [key,g] of buildingModels)if(!live.has(key)){g.dispose();buildingModels.delete(key)}
-    if(strata){
-      const dirty=new Set<string>()
-      for(const tile of new Set([...blocked,...occupied])){
-        if(blocked.has(tile)===occupied.has(tile))continue
-        const [x,z]=tile.split(',').map(Number)
-        dirty.add(chunkKey(...tileToChunk(x,z)))
-      }
-      for(const key of dirty){
-        const group=chunkGroups.get(key)?.getObjectByName('anchors') as T.Group|undefined
-        const data=chunkData.get(key)
-        if(group&&data){
-          metrics.entityChanges+=reconcileEntities(group,data,detail(data),occupied,grid)
-          maskCover(chunkGroups.get(key)!,occupied,grid)
-        }
-      }
+    const dirty=new Set<string>()
+    for(const tile of new Set([...blocked,...occupied])){
+      if(blocked.has(tile)===occupied.has(tile))continue
+      const [x,z]=tile.split(',').map(Number)
+      dirty.add(chunkKey(...tileToChunk(x,z)))
     }
     blocked=occupied
+    for(const key of dirty){
+      const data=chunkData.get(key)
+      if(!data)continue
+      if(strata){
+        const group=chunkGroups.get(key)?.getObjectByName('anchors') as T.Group|undefined
+        if(group){
+          metrics.entityChanges+=reconcileEntities(group,data,detail(data),blocked,extraEntities(data))
+          maskCover(chunkGroups.get(key)!,blocked,resourceAt)
+        }
+      }else{
+        enqueue(key,data,detail(data))
+      }
+    }
   }
 
   function setStyle(style:'original'|'strata'){
@@ -627,7 +745,7 @@ export function createStreamRenderer(
       if(out.length>=2048)break
       const [stamp,id,a,b,yaw]=sample
       const when=Number(stamp)
-      if(key===pk||realmId!==id||key.length>128||![when,a,b,yaw].every(Number.isFinite)||Math.abs(a)>7200||Math.abs(b)>7200||Math.abs(yaw)>360)continue
+      if(key===pk||realmId!==id||key.length>128||![when,a,b,yaw].every(Number.isFinite)||Math.abs(a)>104_857_500||Math.abs(b)>104_857_500||Math.abs(yaw)>360)continue
       let seen=peerSeen.get(key)
       if(!seen||seen.when<when){
         seen={when,at:now,peer:[key,a/100,b/100,yaw]}
@@ -706,7 +824,6 @@ export function createStreamRenderer(
       disposePeers()
       peerSeen.clear()
       disposeBuildings()
-      grid=nextRealm?engine('grid',{seed:nextRealm.seed}) as Grid:undefined
     }
     if (
       (realmChanged || !hasSet) &&
@@ -823,13 +940,7 @@ export function createStreamRenderer(
         hit=groundHit.set(bx,visualAt(bx,bz),bz)
       }
       if (hit) {
-        target = [Math.round(hit.x), Math.round(hit.z)]
-        path =
-          Math.hypot(pos.x - target[0], pos.z - target[1]) > 2.1
-            ? target
-            : null
-        manual = true
-        dir = Math.atan2(pos.x - target[0], pos.z - target[1])
+        setDestination([Math.round(hit.x), Math.round(hit.z)])
         change()
       }
     }
@@ -861,6 +972,7 @@ export function createStreamRenderer(
   const stop = (): void => {
     keys = {}
     path = null
+    route = []
     stick.x = stick.z = 0
   }
   listeners.on(window, 'blur', stop)
@@ -874,12 +986,16 @@ export function createStreamRenderer(
     let dz = v * Math.cos(turn) - u * Math.sin(turn)
     if (u || v) {
       path = null
+      route = []
       manual = false
     }
     if (path) {
-      dx = path[0] - pos.x
-      dz = path[1] - pos.z
-      if (Math.hypot(dx, dz) < 1.06) {
+      while (route.length && Math.hypot(pos.x - route[0]![0], pos.z - route[0]![1]) < 0.45)
+        route.shift()
+      const wp = route[0] ?? path
+      dx = wp[0] - pos.x
+      dz = wp[1] - pos.z
+      if (!route.length && Math.hypot(dx, dz) < 0.85) {
         dx = dz = 0
         path = null
       }
@@ -888,15 +1004,18 @@ export function createStreamRenderer(
     const wet = floorAt(pos.x, pos.z) < 0
     if (r > 0.01) {
       const speed = wet ? 1.5 : held('run') ? 5.1 : 2.86
-      pos.x += (dx / r) * speed * dt
-      pos.z += (dz / r) * speed * dt
       dir = Math.atan2(-dx, -dz)
-      pace += dt * speed * 4
-      if (!manual)
-        target = [
-          Math.round(pos.x - Math.sin(dir)),
-          Math.round(pos.z - Math.cos(dir)),
-        ]
+      if (stepTo(pos.x + (dx / r) * speed * dt, pos.z + (dz / r) * speed * dt)) {
+        pace += dt * speed * 4
+        if (!manual)
+          target = [
+            Math.round(pos.x - Math.sin(dir)),
+            Math.round(pos.z - Math.cos(dir)),
+          ]
+      } else if (path && chunkData.has(chunkKey(...tileToChunk(path[0], path[1])))) {
+        path = null
+        route = []
+      }
     }
     vy -= 11 * dt
     lift = Math.max(0, lift + vy * dt)
@@ -1138,8 +1257,9 @@ export function createStreamRenderer(
       const peersNow = visiblePeers()
       return {
         target: [target[0], target[1]],
-        resource: blocked.has(String(target))?0:ruleTile(grid,...target)?.[1]??0,
-        height: (ruleTile(grid,...target)?.[0]??floorAt(...target)*8)/8,
+        resource: unblockedResourceAt(target[0],target[1]),
+        height: floorAt(target[0],target[1]),
+        resourceAt: unblockedResourceAt,
         pos: [pos.x, pos.z],
         dir: Math.round((dir * 180) / Math.PI),
         yaw: Math.round(
@@ -1153,16 +1273,12 @@ export function createStreamRenderer(
     goToPeer(key) {
       const peer = visiblePeers().find(([k]) => k === key)
       if (!peer) return false
-      target = [Math.round(peer[1]), Math.round(peer[2])]
-      manual = true
-      path = target
+      setDestination([Math.round(peer[1]), Math.round(peer[2])])
       change()
       return true
     },
     go(x, z) {
-      target = [Math.round(x), Math.round(z)]
-      manual = true
-      path = target
+      setDestination([Math.round(x), Math.round(z)], 0)
       change()
     },
     zoom(step) {

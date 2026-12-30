@@ -615,7 +615,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     const pk = currentSession?.pk || ''
     if (state.view?.game && world && pk) {
       try {
-        const resourceAt = gridForRealm(pk, world)
+        const resourceAt = info?.resourceAt ?? gridForRealm(pk, world)
         patch.goal = starterGoalModel({
           bag: state.view.game.players[pk]?.bag || {},
           realm: state.realm,

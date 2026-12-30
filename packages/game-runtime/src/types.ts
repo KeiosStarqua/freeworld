@@ -119,6 +119,8 @@ export interface RendererInfo {
   target: [number, number]
   resource: number
   height: number
+  /** Canonical resource code at an arbitrary tile (0 when unloaded/blocked). */
+  resourceAt?: (x: number, z: number) => number
   pos: [number, number]
   dir: number
   yaw: number
