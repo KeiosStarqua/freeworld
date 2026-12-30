@@ -6,9 +6,11 @@ pub mod hash;
 pub mod geography;
 pub mod noise;
 pub mod region;
+pub mod sites;
 pub mod terrain;
 pub mod world;
 
+#[cfg(feature = "wasm-abi")]
 use std::cell::RefCell;
 
 use freeworld_world_types::{hash_domain, Bounds, Hash32, NO_WATER, PROTOCOL};
@@ -209,16 +211,19 @@ fn world_world_coord_valid(x: i32, z: i32) -> bool {
 }
 
 
+#[cfg(feature = "wasm-abi")]
 thread_local! {
     static OUT: RefCell<Vec<u8>> = const { RefCell::new(Vec::new()) };
 }
 
+#[cfg(feature = "wasm-abi")]
 #[no_mangle]
 pub extern "C" fn reserve(n: usize) -> *mut u8 {
     let b = vec![0u8; n].into_boxed_slice();
     Box::into_raw(b) as *mut u8
 }
 
+#[cfg(feature = "wasm-abi")]
 #[no_mangle]
 pub unsafe extern "C" fn run(ptr: *mut u8, n: usize) -> *const u8 {
     let bytes = Box::from_raw(std::ptr::slice_from_raw_parts_mut(ptr, n));
@@ -233,6 +238,7 @@ pub unsafe extern "C" fn run(ptr: *mut u8, n: usize) -> *const u8 {
     })
 }
 
+#[cfg(feature = "wasm-abi")]
 #[no_mangle]
 pub extern "C" fn size() -> usize {
     OUT.with(|o| o.borrow().len())

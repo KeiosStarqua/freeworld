@@ -10,7 +10,7 @@ use crate::geography::{
     biome_for, BIOME_COASTAL, BIOME_DESERT, BIOME_FOREST, BIOME_MOUNTAIN, BIOME_PLAINS,
     BIOME_SNOW, BIOME_WETLAND,
 };
-use crate::terrain::{base_height_raw, sample_base_height};
+use crate::terrain::{base_height_raw, sample_base_height, sample_tile};
 use crate::world::World;
 
 pub const TEMPLATE_HALL: u16 = 1;
@@ -22,6 +22,8 @@ pub const TEMPLATE_BROADLEAF: u16 = 6;
 pub const TEMPLATE_CACTUS: u16 = 7;
 pub const TEMPLATE_ROCK: u16 = 8;
 pub const TEMPLATE_REED: u16 = 9;
+/// Gameplay surface-resource layer (not part of the frozen `chunk` entity goldens).
+pub const TEMPLATE_CRYSTAL: u16 = 10;
 
 const ANCHOR_CELL: i32 = 256;
 const BUILDINGS: [(u16, i32, i32, i32); 5] = [
@@ -66,7 +68,57 @@ fn exact_height(world: &World, x: i32, z: i32) -> i32 {
     base_height_raw(world, x, z)
 }
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+struct SettlementKey {
+    seed: [u8; 16],
+    min_x: i32,
+    max_x: i32,
+    min_z: i32,
+    max_z: i32,
+    sea_level: i32,
+    min_height: i32,
+    max_height: i32,
+    ax: i32,
+    az: i32,
+}
+
 fn settlement_candidate(world: &World, ax: i32, az: i32) -> Option<Settlement> {
+    let key = SettlementKey {
+        seed: world.seed,
+        min_x: world.bounds.min_x,
+        max_x: world.bounds.max_x,
+        min_z: world.bounds.min_z,
+        max_z: world.bounds.max_z,
+        sea_level: world.sea_level,
+        min_height: world.min_height,
+        max_height: world.max_height,
+        ax,
+        az,
+    };
+    thread_local! {
+        static SETTLEMENT_CACHE: std::cell::RefCell<Vec<(SettlementKey, Option<Settlement>)>> =
+            const { std::cell::RefCell::new(Vec::new()) };
+    }
+    if let Some(hit) = SETTLEMENT_CACHE.with(|c| {
+        c.borrow()
+            .iter()
+            .find(|(k, _)| *k == key)
+            .map(|(_, v)| *v)
+    }) {
+        return hit;
+    }
+    let value = settlement_candidate_uncached(world, ax, az);
+    SETTLEMENT_CACHE.with(|c| {
+        let mut cache = c.borrow_mut();
+        if cache.len() >= 256 {
+            cache.remove(0);
+        }
+        cache.push((key, value));
+    });
+    value
+}
+
+fn settlement_candidate_uncached(world: &World, ax: i32, az: i32) -> Option<Settlement> {
     let ox = unit32(&world.seed, "settlement/x", ax as i64, az as i64, 0) % 128;
     let oz = unit32(&world.seed, "settlement/z", ax as i64, az as i64, 0) % 128;
     let x = ax * ANCHOR_CELL + 64 + ox as i32;
@@ -169,6 +221,221 @@ fn valid_template(t: u16) -> bool {
     (1..=MAX_TEMPLATE_ID).contains(&t)
 }
 
+fn vegetation_for(
+    world: &World,
+    gx: i32,
+    gz: i32,
+    h: i32,
+    slope: i32,
+) -> Option<(u16, u16, u16)> {
+    let m = crate::terrain::macro_at(world, gx, gz);
+    let biome = biome_for(m, h, slope, world.sea_level);
+    let roll = unit32(&world.seed, "vegetation/roll", gx as i64, gz as i64, 0) % 1000;
+    let (template, threshold) = match biome {
+        BIOME_FOREST => {
+            if roll < 130 {
+                if roll % 2 == 0 {
+                    (TEMPLATE_PINE, 130)
+                } else {
+                    (TEMPLATE_BROADLEAF, 130)
+                }
+            } else {
+                return None;
+            }
+        }
+        BIOME_PLAINS => {
+            if roll < 24 {
+                (TEMPLATE_BROADLEAF, 24)
+            } else {
+                return None;
+            }
+        }
+        BIOME_WETLAND => {
+            if roll < 90 {
+                (TEMPLATE_BROADLEAF, 90)
+            } else {
+                return None;
+            }
+        }
+        BIOME_DESERT => {
+            if roll < 12 {
+                (TEMPLATE_CACTUS, 12)
+            } else {
+                return None;
+            }
+        }
+        BIOME_COASTAL => {
+            if roll < 8 {
+                (TEMPLATE_REED, 8)
+            } else {
+                return None;
+            }
+        }
+        BIOME_MOUNTAIN => {
+            if roll < 16 {
+                (TEMPLATE_ROCK, 16)
+            } else {
+                return None;
+            }
+        }
+        BIOME_SNOW => {
+            if roll < 18 {
+                (TEMPLATE_PINE, 18)
+            } else {
+                return None;
+            }
+        }
+        _ => return None,
+    };
+    if roll >= threshold || !valid_template(template) {
+        return None;
+    }
+    let rot = (unit32(&world.seed, "vegetation/rot", gx as i64, gz as i64, 0) & 0xffff) as u16;
+    let scale = 768 + (unit32(&world.seed, "vegetation/scale", gx as i64, gz as i64, 0) % 512)
+        as u16;
+    Some((template, rot, scale))
+}
+
+fn structure_blocks(world: &World, x: i32, z: i32) -> bool {
+    let cx = floor_div(x, CHUNK_SIZE);
+    let cz = floor_div(z, CHUNK_SIZE);
+    let min_x = cx * CHUNK_SIZE;
+    let max_x = min_x + CHUNK_SIZE - 1;
+    let min_z = cz * CHUNK_SIZE;
+    let max_z = min_z + CHUNK_SIZE - 1;
+    let ax0 = floor_div(min_x - 16, ANCHOR_CELL);
+    let ax1 = floor_div(max_x + 16, ANCHOR_CELL);
+    let az0 = floor_div(min_z - 16, ANCHOR_CELL);
+    let az1 = floor_div(max_z + 16, ANCHOR_CELL);
+    for az in az0..=az1 {
+        for ax in ax0..=ax1 {
+            let Some(win) = winning_settlement(world, ax, az) else {
+                continue;
+            };
+            for (_, radius, dx, dz) in BUILDINGS {
+                let bx = win.x + dx;
+                let bz = win.z + dz;
+                if bx + radius < min_x
+                    || bx - radius > max_x
+                    || bz + radius < min_z
+                    || bz - radius > max_z
+                    || !world.bounds.contains(bx, bz)
+                {
+                    continue;
+                }
+                if (x - bx).abs() <= radius + 1 && (z - bz).abs() <= radius + 1 {
+                    return true;
+                }
+            }
+        }
+    }
+    false
+}
+
+/// Whether a generated settlement building occupies the tile (blocks vegetation and building).
+pub fn structure_at(world: &World, x: i32, z: i32) -> bool {
+    world.bounds.contains(x, z) && structure_blocks(world, x, z)
+}
+
+/// One generated entity at an exact global tile, using the same rule as chunk generation.
+pub fn entity_at(world: &World, x: i32, z: i32) -> Option<EntityDescriptor> {
+    if !world.bounds.contains(x, z) {
+        return None;
+    }
+    let h = sample_base_height(world, x, z);
+    if h <= world.sea_level + 2 {
+        return None;
+    }
+    let hx = sample_base_height(world, x + 1, z);
+    let hz = sample_base_height(world, x, z + 1);
+    let slope = (hx - h).abs() + (hz - h).abs();
+    let (template, rot, scale) = vegetation_for(world, x, z, h, slope)?;
+    if structure_blocks(world, x, z) {
+        return None;
+    }
+    Some(EntityDescriptor {
+        id: veg_id(world, template, x, z),
+        template,
+        x: x * 8,
+        y: h,
+        z: z * 8,
+        rot,
+        scale,
+    })
+}
+
+fn surface_candidate(seed: &[u8; 16], x: i32, z: i32) -> Option<u16> {
+    if unit32(seed, "surface/rock", x as i64, z as i64, 0) % 128 == 0 {
+        return Some(TEMPLATE_ROCK);
+    }
+    if unit32(seed, "surface/crystal", x as i64, z as i64, 0) % 2048 == 0 {
+        return Some(TEMPLATE_CRYSTAL);
+    }
+    None
+}
+
+fn surface_id(world: &World, template: u16, x: i32, z: i32) -> String {
+    let usec = world.epoch.to_le_bytes();
+    let t = template.to_le_bytes();
+    let xb = x.to_le_bytes();
+    let zb = z.to_le_bytes();
+    let h = hash_domain(
+        "freeworld/world-storage/1/surface-entity-id",
+        &[&world.world_id.0, &usec, &t, &xb, &zb],
+    );
+    h.hex()[..32].to_string()
+}
+
+/// Deterministic gameplay surface resource (stone boulder or crystal) on dry,
+/// unoccupied canonical land. Separate from `fw-geography-1` scenic entities so
+/// existing world goldens stay frozen.
+pub fn surface_entity_at(world: &World, x: i32, z: i32) -> Option<EntityDescriptor> {
+    if !world.bounds.contains(x, z) {
+        return None;
+    }
+    let template = surface_candidate(&world.seed, x, z)?;
+    let (h, water) = sample_tile(world, x, z);
+    if water.is_some() || h <= world.sea_level + 2 {
+        return None;
+    }
+    if structure_blocks(world, x, z) || entity_at(world, x, z).is_some() {
+        return None;
+    }
+    let rot = (unit32(&world.seed, "surface/rot", x as i64, z as i64, 0) & 0xffff) as u16;
+    let scale =
+        900 + (unit32(&world.seed, "surface/scale", x as i64, z as i64, 0) % 200) as u16;
+    Some(EntityDescriptor {
+        id: surface_id(world, template, x, z),
+        template,
+        x: x * 8,
+        y: h,
+        z: z * 8,
+        rot,
+        scale,
+    })
+}
+
+/// Surface resources whose tile belongs to chunk `(cx, cz)`.
+pub fn surface_resources_in_chunk(world: &World, cx: i32, cz: i32) -> Vec<EntityDescriptor> {
+    let mut out = Vec::new();
+    let min_x = cx * CHUNK_SIZE;
+    let min_z = cz * CHUNK_SIZE;
+    for lz in 0..CHUNK_SIZE {
+        for lx in 0..CHUNK_SIZE {
+            let x = min_x + lx;
+            let z = min_z + lz;
+            if surface_candidate(&world.seed, x, z).is_none() {
+                continue;
+            }
+            if let Some(e) = surface_entity_at(world, x, z) {
+                out.push(e);
+            }
+        }
+    }
+    out.sort_by(|a, b| a.id.cmp(&b.id));
+    out
+}
+
 /// Generate base entities owned by or intersecting chunk `(cx, cz)`.
 pub fn generate_entities(
     world: &World,
@@ -247,71 +514,9 @@ pub fn generate_entities(
             let hx = heights[halo_index(lx + 1, lz)];
             let hz = heights[halo_index(lx, lz + 1)];
             let slope = (hx - h).abs() + (hz - h).abs();
-            let m = crate::terrain::macro_at(world, gx, gz);
-            let biome = biome_for(m, h, slope, world.sea_level);
-            let roll = unit32(&world.seed, "vegetation/roll", gx as i64, gz as i64, 0) % 1000;
-            let (template, threshold) = match biome {
-                BIOME_FOREST => {
-                    if roll < 130 {
-                        if roll % 2 == 0 {
-                            (TEMPLATE_PINE, 130)
-                        } else {
-                            (TEMPLATE_BROADLEAF, 130)
-                        }
-                    } else {
-                        continue;
-                    }
-                }
-                BIOME_PLAINS => {
-                    if roll < 24 {
-                        (TEMPLATE_BROADLEAF, 24)
-                    } else {
-                        continue;
-                    }
-                }
-                BIOME_WETLAND => {
-                    if roll < 90 {
-                        (TEMPLATE_BROADLEAF, 90)
-                    } else {
-                        continue;
-                    }
-                }
-                BIOME_DESERT => {
-                    if roll < 12 {
-                        (TEMPLATE_CACTUS, 12)
-                    } else {
-                        continue;
-                    }
-                }
-                BIOME_COASTAL => {
-                    if roll < 8 {
-                        (TEMPLATE_REED, 8)
-                    } else {
-                        continue;
-                    }
-                }
-                BIOME_MOUNTAIN => {
-                    if roll < 16 {
-                        (TEMPLATE_ROCK, 16)
-                    } else {
-                        continue;
-                    }
-                }
-                BIOME_SNOW => {
-                    if roll < 18 {
-                        (TEMPLATE_PINE, 18)
-                    } else {
-                        continue;
-                    }
-                }
-                _ => continue,
-            };
-            if roll >= threshold || !valid_template(template) {
+            let Some((template, rot, scale)) = vegetation_for(world, gx, gz, h, slope) else {
                 continue;
-            }
-            let rot = (unit32(&world.seed, "vegetation/rot", gx as i64, gz as i64, 0) & 0xffff) as u16;
-            let scale = 768 + (unit32(&world.seed, "vegetation/scale", gx as i64, gz as i64, 0) % 512)
-                as u16;
+            };
             entities.push(EntityDescriptor {
                 id: veg_id(world, template, gx, gz),
                 template,

@@ -9,6 +9,10 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 path = "src/lib.rs"
 
+[features]
+default = ["wasm-abi"]
+wasm-abi = []
+
 [dependencies]
 freeworld-world-types = { path = "../world-types" }
 freeworld-world-spatial = { path = "../world-spatial" }

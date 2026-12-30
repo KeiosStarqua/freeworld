@@ -326,24 +326,30 @@ impl CacheKey {
 
 /// Deterministic region plan with a small per-thread cache (pure output, cache only avoids recompute).
 pub fn generate_region(world: &World, rx: i32, rz: i32) -> RegionPlan {
+    with_region_plan(world, rx, rz, |plan| plan.clone())
+}
+
+/// Borrow the cached region plan without cloning (pure output; cache only avoids recompute).
+pub(crate) fn with_region_plan<R>(world: &World, rx: i32, rz: i32, f: impl FnOnce(&RegionPlan) -> R) -> R {
     let key = CacheKey::of(world, rx, rz);
-    if let Some(hit) = REGION_CACHE.with(|c| {
-        c.borrow()
-            .iter()
-            .find(|(k, _)| *k == key)
-            .map(|(_, p)| p.clone())
-    }) {
-        return hit;
-    }
-    let plan = compute_region(world, rx, rz);
     REGION_CACHE.with(|c| {
-        let mut cache = c.borrow_mut();
-        if cache.len() >= 8 {
-            cache.remove(0);
+        {
+            let cache = c.borrow();
+            if let Some((_, plan)) = cache.iter().find(|(k, _)| *k == key) {
+                return f(plan);
+            }
         }
-        cache.push((key, plan.clone()));
-    });
-    plan
+        let plan = compute_region(world, rx, rz);
+        {
+            let mut cache = c.borrow_mut();
+            if cache.len() >= 8 {
+                cache.remove(0);
+            }
+            cache.push((key, plan));
+        }
+        let cache = c.borrow();
+        f(&cache[cache.len() - 1].1)
+    })
 }
 
 /// Region plan containing a chunk.

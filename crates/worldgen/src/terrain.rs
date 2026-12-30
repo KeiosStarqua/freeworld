@@ -2,7 +2,7 @@
 use freeworld_world_spatial::{chunk_in_region, chunk_of, floor_div, region_min};
 
 use crate::geography::{biome_for, macro_height, material_for, sample_macro, MacroSample};
-use crate::region::{dist_sq_to_segment, generate_region, RegionPlan};
+use crate::region::{dist_sq_to_segment, with_region_plan, RegionPlan};
 use crate::world::World;
 
 pub fn base_height_raw(world: &World, x: i32, z: i32) -> i32 {
@@ -86,8 +86,7 @@ pub fn sample_base_height(world: &World, x: i32, z: i32) -> i32 {
     let base = base_height_raw(world, x, z);
     let rx = floor_div(x, 1024);
     let rz = floor_div(z, 1024);
-    let plan = generate_region(world, rx, rz);
-    carve_with_plan(world, &plan, x, z, base).0
+    with_region_plan(world, rx, rz, |plan| carve_with_plan(world, plan, x, z, base).0)
 }
 
 /// Height plus optional water surface for a global tile coordinate.
@@ -98,8 +97,7 @@ pub fn sample_tile(world: &World, x: i32, z: i32) -> (i32, Option<i32>) {
     let base = base_height_raw(world, x, z);
     let rx = floor_div(x, 1024);
     let rz = floor_div(z, 1024);
-    let plan = generate_region(world, rx, rz);
-    carve_with_plan(world, &plan, x, z, base)
+    with_region_plan(world, rx, rz, |plan| carve_with_plan(world, plan, x, z, base))
 }
 
 pub fn macro_at(world: &World, x: i32, z: i32) -> MacroSample {

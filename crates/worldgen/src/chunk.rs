@@ -137,6 +137,31 @@ mod tests {
     }
 
     #[test]
+    fn entity_at_matches_generated_chunk_vegetation() {
+        let w = world();
+        for (cx, cz) in [(0, 0), (-1, 0), (0, -1), (3, -2)] {
+            let chunk = generate_base_chunk(&w, cx, cz).unwrap();
+            let mut expected = std::collections::BTreeMap::new();
+            for e in &chunk.entities {
+                if e.template >= 5 {
+                    assert_eq!(e.x % 8, 0);
+                    assert_eq!(e.z % 8, 0);
+                    expected.insert((e.x / 8, e.z / 8), (e.template, e.rot, e.scale, e.x, e.y, e.z));
+                }
+            }
+            for lx in 0..CHUNK_SIZE {
+                for lz in 0..CHUNK_SIZE {
+                    let x = cx * CHUNK_SIZE + lx;
+                    let z = cz * CHUNK_SIZE + lz;
+                    let got = crate::entities::entity_at(&w, x, z)
+                        .map(|e| (e.template, e.rot, e.scale, e.x, e.y, e.z));
+                    assert_eq!(got, expected.get(&(x, z)).copied(), "tile {x},{z}");
+                }
+            }
+        }
+    }
+
+    #[test]
     fn entities_have_unique_sorted_ids_and_valid_templates() {
         let w = world();
         let chunk = generate_base_chunk(&w, 0, 0).unwrap();
