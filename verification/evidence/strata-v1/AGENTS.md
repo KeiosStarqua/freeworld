@@ -13,6 +13,7 @@ network and 100-client convergence runs, and the release report.
 - `gallery.json`, `*.jpg` — local gallery fixtures (software SwiftShader; visual/smoke only, not GPU performance qualification).
 - `solo.json`, `touch.json` — standalone bundle desktop/touch checks including worker use, style toggles and WebGL context loss.
 - `network.json`, `clients.json` — isolated loopback 3-node progression 2→100 and 100 WebSocket client convergence/restart checks.
+- `model-coverage.txt` — generated catalog validation summary (183 models, 41 semantics) and targeted Strata art/landmark tests covering wildlife and content-registry buildings.
 - `README.md` — release report: commands, PASS/FAIL/BLOCKED/NOT RUN by acceptance area, known limits, rollback.
 
 ## Local Contracts

@@ -16,6 +16,7 @@ import {
   retainStrataModels,
   strataModel,
   strataResource,
+  strataWildlife,
   strataBuilding,
 } from '../../packages/renderer-three/src/procedural/index.ts'
 
@@ -26,7 +27,7 @@ test('ART-02 named streams, UTF-8 lengths, catalog and normalized expansion stay
   assert.equal(visualHash(['']), 3367137797)
   assert.equal(visualHash(['zero', '🪷', 'cây']), 3350748077)
   assert.notEqual(visualHash(['ab', 'c']), visualHash(['a', 'bc']))
-  assert.equal(catalogDigest, '3668ad32')
+  assert.equal(catalogDigest, '7de73ba4')
   assert.equal(
     catalogFingerprint({
       ...data,
@@ -119,8 +120,14 @@ test('ART-03 reject malformed, cyclic and oversized recipes including unused bra
 test('ART-04/05/06 cover all semantic IDs, stage changes, bounded variants and pooled ownership', () => {
   const a = retainStrataModels(),
     b = retainStrataModels()
-  for (let i = 1; i <= 9; i++) assert.ok(strataModel(i, 'example', 0))
+  for (let i = 1; i <= 15; i++) assert.ok(strataModel(i, 'example', 0))
   for (let i = 1; i <= 5; i++) assert.ok(strataResource(i, 'resource', 1))
+  for (const kind of ['rabbit', 'deer', 'boar', 'guardian']) {
+    const models = new Set(Array.from({ length: 3 }, (_, lod) => strataWildlife(kind, kind, lod as 0 | 1 | 2)))
+    assert.equal(models.size, 3)
+    for (const model of models) assert.ok(model.userData.shared)
+  }
+  assert.equal(strataWildlife('unknown', 'unknown', 0), undefined)
   assert.equal(strataModel(65535, 'unknown', 0), undefined)
   for (const id of [2, 5, 6, 8]) {
     const models = new Set(Array.from({ length: 100 }, (_, i) => strataModel(id, String(i), 0)))

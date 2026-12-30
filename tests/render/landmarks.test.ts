@@ -25,7 +25,10 @@ import {
   buildSiteMarker,
   buildWildlifeGroup,
 } from '../../packages/renderer-three/src/streamLandmarks.ts'
-import { strataSiteModel } from '../../packages/renderer-three/src/procedural/index.ts'
+import {
+  strataSiteModel,
+  strataWildlife,
+} from '../../packages/renderer-three/src/procedural/index.ts'
 import type { StreamChunkData } from '../../packages/renderer-three/src/streamWorld.ts'
 
 const world = defaultWorld()
@@ -427,6 +430,25 @@ test('wildlife groups are bounded, skip blocked tiles, animate cosmetically and 
     1,
   )
   assert.equal((low.children[0] as T.InstancedMesh).castShadow, false)
+
+  // Strata uses pooled procedural wildlife models for every canonical creature.
+  const strataGroup = buildWildlifeGroup(
+    chunk(2, -1),
+    undefined,
+    [rabbit, deer, boar, guardian],
+    'strata',
+    store,
+    0,
+  )
+  assert.equal(strataGroup.children.length, 4)
+  for (const child of strataGroup.children) {
+    const mesh = child as T.InstancedMesh
+    const kind = mesh.name.slice('wildlife:'.length)
+    assert.equal(mesh.geometry, strataWildlife(kind, kind, 0))
+    assert.equal(mesh.geometry.userData.shared, true)
+    assert.ok(mesh.geometry.getAttribute('color'))
+  }
+  assert.equal((low.children[0] as T.InstancedMesh).geometry, strataWildlife('deer', 'deer', 1))
 
   // Deterministic idle/wander around the canonical anchor; reduced motion freezes it.
   const rig = (group.userData.wildlife as Array<{ mesh: T.InstancedMesh; items: Array<{ id: string; x: number; y: number; z: number }> }>)[0]!

@@ -41,8 +41,19 @@ export const buildings = [
   'mill',
   'tent',
   'chest',
+  'campfire',
+  'workbench',
+  'furnace',
+  'advanced_forge',
+  'wall',
+  'stone_wall',
+  'floor',
+  'roof',
+  'door',
+  'community_hall',
 ]
 export const styles = ['jade', 'sun', 'tide', 'rose', 'flame', 'cairn']
+export const wildlife = ['rabbit', 'deer', 'boar', 'guardian']
 export type Lod = 0 | 1 | 2
 const triangles = {
   box: 12,
@@ -105,7 +116,7 @@ function check(ok: unknown, path: string): asserts ok {
 function identifier(id: unknown) {
   return (
     typeof id === 'string' &&
-    /^[a-z][a-zA-Z0-9-]{0,39}$/.test(id) &&
+    /^[a-z][a-zA-Z0-9_-]{0,39}$/.test(id) &&
     !Object.hasOwn(Object.prototype, id)
   )
 }
@@ -172,7 +183,15 @@ export function validateCatalog(input: unknown): asserts input is Catalog {
   )
   const hasColor = (c: string) => identifier(c) && Object.hasOwn(palette, c)
   const hasModule = (ref: string) => identifier(ref) && Object.hasOwn(modules, ref)
-  const keys = new Set([...templates, ...buildings, ...styles, 'unknown', 'grass', 'ore'])
+  const keys = new Set([
+    ...templates,
+    ...buildings,
+    ...styles,
+    ...wildlife,
+    'unknown',
+    'grass',
+    'ore',
+  ])
   fields(variants, [...keys], 'variants')
   for (const id of keys) {
     const list = variants[id]

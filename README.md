@@ -13,9 +13,9 @@ The browser client now uses **World Storage Protocol v1** by default: every trav
 **Settings → Graphics → Map style** switches this device between **Original**
 (default) and **Strata Surface**, an original look built from the same shared
 world data: contour-shaded terrain with geological bands, clipped rivers and
-shores with depth foam, faceted procedural trees, rocks, buildings and
-resources, a small regional palette per biome, and travelers in three detail
-tiers. **Local lighting** (Day/Dawn/Dusk/Night), **Detail** (Auto or manual
+shores with depth foam, faceted procedural trees, rocks, buildings, resources,
+sites and wildlife, a small regional palette per biome, and travelers in three
+detail tiers. **Local lighting** (Day/Dawn/Dusk/Night), **Detail** (Auto or manual
 quality) and **Reset map graphics** live beside it. The Terrain row shows
 pending chunks, locally generated (unconfirmed) terrain, sync errors or a
 paused WebGL context instead of a fake loaded state.

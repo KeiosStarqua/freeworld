@@ -1,0 +1,157 @@
+Strata Surface model coverage evidence
+date: 2026-12-31T02:10:17+08:00
+base: 9dc151d80905a6d533ca9452258a80ec162049c5
+
+$ node scripts/art/validate.ts (parsed summary)
+{
+  "catalog": "7de73ba4",
+  "source": 49527,
+  "gzip": 6324,
+  "modelCount": 183,
+  "semantics": [
+    "advanced_forge",
+    "beacon",
+    "boar",
+    "bridge",
+    "broadleaf",
+    "cactus",
+    "cairn",
+    "campfire",
+    "chest",
+    "community_hall",
+    "deer",
+    "door",
+    "farm",
+    "fence",
+    "flame",
+    "floor",
+    "furnace",
+    "grass",
+    "grove",
+    "guardian",
+    "hall",
+    "hut",
+    "jade",
+    "mill",
+    "ore",
+    "path",
+    "pine",
+    "portal",
+    "rabbit",
+    "reed",
+    "rock",
+    "roof",
+    "rose",
+    "stone_wall",
+    "sun",
+    "tent",
+    "tide",
+    "unknown",
+    "wall",
+    "well",
+    "workbench"
+  ],
+  "wildlife": [
+    {
+      "semantic": "rabbit",
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 320
+        },
+        {
+          "lod": 1,
+          "triangles": 92
+        },
+        {
+          "lod": 2,
+          "triangles": 48
+        }
+      ]
+    },
+    {
+      "semantic": "deer",
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 528
+        },
+        {
+          "lod": 1,
+          "triangles": 240
+        },
+        {
+          "lod": 2,
+          "triangles": 104
+        }
+      ]
+    },
+    {
+      "semantic": "boar",
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 480
+        },
+        {
+          "lod": 1,
+          "triangles": 192
+        },
+        {
+          "lod": 2,
+          "triangles": 84
+        }
+      ]
+    },
+    {
+      "semantic": "guardian",
+      "lods": [
+        {
+          "lod": 0,
+          "triangles": 422
+        },
+        {
+          "lod": 1,
+          "triangles": 164
+        },
+        {
+          "lod": 2,
+          "triangles": 152
+        }
+      ]
+    }
+  ],
+  "contentBuildings": [
+    "campfire",
+    "workbench",
+    "furnace",
+    "advanced_forge",
+    "wall",
+    "stone_wall",
+    "floor",
+    "roof",
+    "door",
+    "community_hall"
+  ]
+}
+
+$ node --test tests/render/strata-art.test.ts tests/render/landmarks.test.ts
+✔ site and wildlife visuals map all canonical templates deterministically (1.515215ms)
+✔ renderer landmark queries match canonical engine/worldgen and cache deterministically (1217.532715ms)
+✔ bounded query caches evict oldest entries and clear on chunk drop/style switch (0.856194ms)
+✔ site/wildlife planning dedupes stable IDs across adjacent chunks and caps counts (10.036898ms)
+✔ cosmetic wildlife poses stay deterministic and bounded; reduced motion stays still (0.434494ms)
+✔ site markers render distinct models in both Original and Strata styles (17.672631ms)
+✔ wildlife groups are bounded, skip blocked tiles, animate cosmetically and dispose (12.262099ms)
+✔ ART-02 named streams, UTF-8 lengths, catalog and normalized expansion stay deterministic (5.58283ms)
+✔ ART-01 every face survives baking and mirrors preserve outward normals (56.478109ms)
+✔ ART-03 reject malformed, cyclic and oversized recipes including unused branches (20.512819ms)
+✔ ART-04/05/06 cover all semantic IDs, stage changes, bounded variants and pooled ownership (44.608865ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1474.820503

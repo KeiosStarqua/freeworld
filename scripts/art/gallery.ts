@@ -8,10 +8,11 @@ import {buildSurface,previewTerraces,surfaceAt} from '../../packages/renderer-th
 import {buildStreamedChunkGroup} from '../../packages/renderer-three/src/streamWorld.ts'
 import {reconcileEntities} from '../../packages/renderer-three/src/render/strataEntities.ts'
 import {StrataCrowd} from '../../packages/renderer-three/src/render/crowd.ts'
+import {LandmarkModelStore,buildWildlifeGroup} from '../../packages/renderer-three/src/streamLandmarks.ts'
 import {catalogDigest,strataBuilding} from '../../packages/renderer-three/src/procedural/index.ts'
 import {buildings} from '../../packages/renderer-three/src/procedural/grammar.ts'
 
-const places:Record<string,number[]>={meadow:[-9,-52],beach:[0,13],desert:[27,-65],snow:[-36,-39],cliff:[-9,-26],settlement:[-9,-52],forest:[0,0],river:[-1,2],plaza:[0,0],town:[0,0],workshop:[0,0]}
+const places:Record<string,number[]>={meadow:[-9,-52],beach:[0,13],desert:[27,-65],snow:[-36,-39],cliff:[-9,-26],settlement:[-9,-52],forest:[0,0],river:[-1,2],plaza:[0,0],town:[0,0],workshop:[0,0],wildlife:[0,0]}
 const query=new URLSearchParams(location.search)
 function option(title:string,items:string[]){
  const label=document.createElement('label')
@@ -36,7 +37,7 @@ world.seed=Uint8Array.from(seed.match(/../g)!,b=>parseInt(b,16))
 const [cx,cz]=places[place]
 const chunk=(await WorldGenerator.fromBytes(wasm)).chunk(world,cx,cz)
 const scene=new T.Scene()
-const synthetic=['plaza','town','workshop','cliff','settlement','river'].includes(place)
+const synthetic=['plaza','town','workshop','cliff','settlement','river','wildlife'].includes(place)
 if(place==='river'){
  const bank=(x:number,z:number)=>Math.abs(x-16-2*Math.sin((z-16)*.34))
  for(let z=0;z<=32;z++)for(let x=0;x<=32;x++){
@@ -70,7 +71,7 @@ if(place==='settlement'){
  for(const [i,[template,x,z]] of [[1,15,12],[2,10,16],[2,20,16],[3,21,10],[4,15,18]].entries())
  chunk.entities.push({id:'village-'+i,x:(cx*32+x)*8,z:(cz*32+z)*8,y:0,scale:1024,rot:0,template})
 }
-if(['plaza','town','workshop'].includes(place)){
+if(['plaza','town','workshop','wildlife'].includes(place)){
  chunk.heights.fill(0);chunk.materials.fill(2);chunk.biomes.fill(2);chunk.water.fill(-2147483648);chunk.entities=[]
  if(place==='town')for(let i=0;i<25;i++){
  const x=6+i%5*5,z=6+Math.floor(i/5)*5
@@ -89,6 +90,18 @@ else{
  const entities=new T.Group()
  reconcileEntities(entities,data,lod,new Set())
  scene.add(buildSurface(data,lod),entities)
+}
+if(place==='wildlife'){
+ const store=new LandmarkModelStore()
+ const ox=cx*32,oz=cz*32
+ const creature=(id:string,wildlife_id:string,behavior:string,x:number,z:number)=>({id,template:1,wildlife_id,species:wildlife_id,behavior,x:ox+x,y:0,z:oz+z,chunk_x:cx,chunk_z:cz})
+ const group=buildWildlifeGroup(data,new Set(),[
+  creature('gallery-rabbit','rabbit','passive',10,14),
+  creature('gallery-deer','deer','passive',15,17),
+  creature('gallery-boar','boar','territorial',20,14),
+  creature('gallery-guardian','stone_guardian','hostile',17,22),
+ ],style==='Original'?'original':'strata',store,lod)
+ scene.add(group)
 }
 const floor=(x:number,z:number)=>surfaceAt(data,x,z)
 const center=new T.Vector3(cx*32+16,0,cz*32+16)

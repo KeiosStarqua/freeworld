@@ -11,7 +11,7 @@ P12 Node-only tests and harnesses for chunk invalidation, world diff revisions, 
 - `baseline-profile.mjs` — reproducible pre-change source/fixture renderer profile (`verification/evidence/P12/baseline-profile.json`).
 - `benchmark.ts` — FW-037 presence/edit invalidation counters, FW-038 20-realm resource-lifecycle simulation, FW-039 UNTESTED record.
 - `strata-terrain.test.ts`, `strata-art.test.ts`, `strata-crowd.test.ts`, `strata-stream.test.ts` — Strata terrain/sampling, grammar/catalog, crowd tiers and worker/streaming/canonical invariance suites.
-- `landmarks.test.ts` — canonical site/wildlife template mappings, engine/worldgen query parity, bounded LRU query caches, stable-ID dedupe across adjacent chunks, cosmetic pose bounds/reduced-motion freeze, both-style site marker models and wildlife group build/animation/disposal.
+- `landmarks.test.ts` — canonical site/wildlife template mappings, engine/worldgen query parity, bounded LRU query caches, stable-ID dedupe across adjacent chunks, cosmetic pose bounds/reduced-motion freeze, both-style site marker models, pooled Strata wildlife models (rabbit/deer/boar/guardian) and wildlife group build/animation/disposal.
 
 ## Local Contracts
 

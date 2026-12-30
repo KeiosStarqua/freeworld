@@ -6,6 +6,7 @@ import {
   catalogFingerprint,
   buildings,
   templates,
+  wildlife,
 } from '../../packages/renderer-three/src/procedural/grammar.ts'
 import { bake } from '../../packages/renderer-three/src/procedural/bake.ts'
 
@@ -25,6 +26,26 @@ const costs = readFileSync('crates/world-game/src/game.rs', 'utf8')
   .split('fn known')[0]
 for (const [, name] of costs.matchAll(/\("([a-z]+)", vec!/g)) {
   if (!buildings.includes(name)) throw new Error(`Missing building ${name}`)
+}
+const wildSource = readFileSync('crates/worldgen/src/entities.rs', 'utf8')
+for (const [, label] of wildSource.matchAll(/pub const WILDLIFE_(\w+): u16 = \d+;/g)) {
+  const expected = label === 'STONE_GUARDIAN' ? 'guardian' : label.toLowerCase()
+  if (!wildlife.includes(expected)) throw new Error(`Missing wildlife ${label}`)
+}
+const contentBuildings = JSON.parse(
+  readFileSync('content/gameplay-v1/buildings.json', 'utf8'),
+) as { buildings?: { id?: unknown }[] }
+for (const building of contentBuildings.buildings ?? []) {
+  if (typeof building.id !== 'string' || !buildings.includes(building.id))
+    throw new Error(`Missing content building ${String(building.id)}`)
+}
+const contentWildlife = JSON.parse(
+  readFileSync('content/gameplay-v1/wildlife.json', 'utf8'),
+) as { wildlife?: { id?: unknown }[] }
+for (const creature of contentWildlife.wildlife ?? []) {
+  const id = creature.id === 'stone_guardian' ? 'guardian' : creature.id
+  if (typeof id !== 'string' || !wildlife.includes(id))
+    throw new Error(`Missing content wildlife ${String(creature.id)}`)
 }
 const models = []
 for (const [semantic, variants] of Object.entries(catalog.variants)) {

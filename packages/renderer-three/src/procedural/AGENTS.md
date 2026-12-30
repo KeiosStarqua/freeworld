@@ -9,7 +9,7 @@ Compile the bundled MIT shape catalog to reusable local meshes.
 - `catalog.json` owns palette roles, recipes and semantic variants.
 - `grammar.ts` owns validation, cosmetic hashing and expansion without Three or browser APIs.
 - `bake.ts` owns indexed hard faces and socket transforms.
-- `index.ts` maps worldgen IDs, grid resources, structures and six design styles to geometry.
+- `index.ts` maps allowed entity templates 1–15, grid resources, structures, six design styles, six site templates and four wildlife kinds to geometry.
 
 ## Local Contracts
 

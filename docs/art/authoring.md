@@ -81,8 +81,11 @@ and can redistribute variants throughout the world. Review before recording
 new vectors in `tests/render/strata-art.test.ts`, then run that file with
 `node --test`. The fingerprint has no gameplay or signature role.
 
-The adapter maps the nine Rust generator IDs in order from hall through
-reed, separate Gather kinds 1–5, all eleven construction costs and custom
-design styles 0–5. Unrecognized designs use a neutral stone marker.
-Unknown generator IDs return undefined for the renderer's neutral fallback.
-Inventory-only objects retain their existing UI and have no terrain model.
+The adapter maps the nine Rust generator template IDs in order from hall through
+reed, surface crystal/ore (template 10) and neutral markers for allowed template
+IDs 11–15, separate Gather kinds 1–5, all construction costs and custom design
+styles 0–5. Six site templates and the four canonical wildlife kinds (rabbit,
+deer, boar, guardian) also have recipes. Unrecognized designs use a neutral
+stone marker; invalid template IDs return undefined for the renderer's neutral
+fallback. Inventory-only objects retain their existing UI and have no terrain
+model.

@@ -48,7 +48,21 @@
     "cairn": ["cairn"],
     "unknown": ["unknown"],
     "grass": ["grass"],
-    "ore": ["ore"]
+    "ore": ["ore"],
+    "rabbit": ["rabbit"],
+    "deer": ["deer"],
+    "boar": ["boar"],
+    "guardian": ["guardian"],
+    "campfire": ["campfire"],
+    "workbench": ["workbench"],
+    "furnace": ["furnace"],
+    "advanced_forge": ["advanced_forge"],
+    "wall": ["wall"],
+    "stone_wall": ["stone_wall"],
+    "floor": ["floor"],
+    "roof": ["roof"],
+    "door": ["door"],
+    "community_hall": ["community_hall"]
   },
   "modules": {
     "trunk": [
@@ -1441,6 +1455,779 @@
         "color": "stone",
         "at": [0, 0.184, 0],
         "scale": [0.56, 0.368, 0.56]
+      }
+    ],
+    "rabbit": [
+      {
+        "id": "body",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "plaster",
+        "at": [0, 0.25, -0.05],
+        "scale": [0.38, 0.3, 0.5]
+      },
+      {
+        "id": "head",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "cream",
+        "at": [0, 0.39, 0.22],
+        "scale": [0.26, 0.22, 0.26]
+      },
+      {
+        "id": "nose",
+        "op": "primitive",
+        "shape": "box",
+        "color": "rose",
+        "at": [0, 0.38, 0.37],
+        "scale": [0.07, 0.06, 0.05],
+        "lod": 0
+      },
+      {
+        "id": "ears",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "ear",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "plaster",
+            "at": [0.075, 0.56, 0.18],
+            "rotate": [0, 0, -8],
+            "scale": [0.07, 0.26, 0.06],
+            "lod": 1
+          },
+          {
+            "id": "inner",
+            "op": "primitive",
+            "shape": "box",
+            "color": "rose",
+            "at": [0.075, 0.57, 0.215],
+            "rotate": [0, 0, -8],
+            "scale": [0.028, 0.17, 0.02],
+            "lod": 0
+          }
+        ]
+      },
+      {
+        "id": "feet",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "foot",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "cream",
+            "at": [0.12, 0.06, 0.1],
+            "scale": [0.12, 0.12, 0.24]
+          }
+        ]
+      },
+      {
+        "id": "tail",
+        "op": "primitive",
+        "shape": "rock",
+        "color": "cream",
+        "at": [0, 0.28, -0.32],
+        "scale": [0.16, 0.16, 0.16],
+        "lod": 1
+      }
+    ],
+    "deer": [
+      {
+        "id": "legs",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "foreleg",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "bark",
+            "at": [0.14, 0.27, 0.23],
+            "scale": [0.08, 0.54, 0.08]
+          },
+          {
+            "id": "hindleg",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "bark",
+            "at": [0.14, 0.27, -0.23],
+            "scale": [0.09, 0.54, 0.09]
+          }
+        ]
+      },
+      {
+        "id": "body",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "wood",
+        "at": [0, 0.68, 0],
+        "scale": [0.34, 0.34, 0.78]
+      },
+      {
+        "id": "belly",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "cream",
+        "at": [0, 0.53, 0.06],
+        "scale": [0.24, 0.08, 0.5],
+        "lod": 1
+      },
+      {
+        "id": "neck",
+        "op": "primitive",
+        "shape": "taper",
+        "color": "wood",
+        "at": [0, 0.94, 0.34],
+        "rotate": [18, 0, 0],
+        "scale": [0.16, 0.44, 0.16]
+      },
+      {
+        "id": "head",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "wood",
+        "at": [0, 1.14, 0.48],
+        "scale": [0.22, 0.2, 0.3]
+      },
+      {
+        "id": "muzzle",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "cream",
+        "at": [0, 1.1, 0.66],
+        "scale": [0.15, 0.13, 0.18]
+      },
+      {
+        "id": "ears",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "ear",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "bark",
+            "at": [0.12, 1.27, 0.4],
+            "rotate": [0, 0, 24],
+            "scale": [0.08, 0.15, 0.05],
+            "lod": 1
+          }
+        ]
+      },
+      {
+        "id": "antlers",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "beam",
+            "op": "primitive",
+            "shape": "taper",
+            "color": "bark",
+            "at": [0.08, 1.4, 0.4],
+            "rotate": [0, 0, -10],
+            "scale": [0.04, 0.34, 0.04],
+            "lod": 1
+          },
+          {
+            "id": "tine",
+            "op": "primitive",
+            "shape": "taper",
+            "color": "bark",
+            "at": [0.17, 1.5, 0.4],
+            "rotate": [0, 0, -38],
+            "scale": [0.035, 0.2, 0.035],
+            "lod": 1
+          }
+        ]
+      },
+      {
+        "id": "tail",
+        "op": "primitive",
+        "shape": "rock",
+        "color": "cream",
+        "at": [0, 0.74, -0.41],
+        "scale": [0.13, 0.12, 0.1],
+        "lod": 1
+      }
+    ],
+    "boar": [
+      {
+        "id": "legs",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "foreleg",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "bark",
+            "at": [0.14, 0.16, 0.18],
+            "scale": [0.1, 0.32, 0.1]
+          },
+          {
+            "id": "hindleg",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "bark",
+            "at": [0.14, 0.16, -0.2],
+            "scale": [0.1, 0.32, 0.1]
+          }
+        ]
+      },
+      {
+        "id": "body",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "shadow",
+        "at": [0, 0.46, 0],
+        "scale": [0.48, 0.42, 0.78]
+      },
+      {
+        "id": "ridge",
+        "op": "primitive",
+        "shape": "rock",
+        "color": "plum",
+        "at": [0, 0.68, -0.06],
+        "scale": [0.3, 0.14, 0.56],
+        "lod": 1
+      },
+      {
+        "id": "head",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "shadow",
+        "at": [0, 0.43, 0.38],
+        "scale": [0.38, 0.34, 0.34]
+      },
+      {
+        "id": "snout",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "rose",
+        "at": [0, 0.38, 0.57],
+        "scale": [0.2, 0.16, 0.16]
+      },
+      {
+        "id": "tusks",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "tusk",
+            "op": "primitive",
+            "shape": "crystal",
+            "color": "cream",
+            "at": [0.12, 0.34, 0.55],
+            "rotate": [12, 0, -20],
+            "scale": [0.05, 0.2, 0.05],
+            "lod": 1
+          }
+        ]
+      },
+      {
+        "id": "ears",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "ear",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "slate",
+            "at": [0.16, 0.65, 0.32],
+            "rotate": [0, 0, -28],
+            "scale": [0.1, 0.15, 0.05],
+            "lod": 1
+          }
+        ]
+      },
+      {
+        "id": "tail",
+        "op": "primitive",
+        "shape": "rock",
+        "color": "bark",
+        "at": [0, 0.5, -0.45],
+        "scale": [0.09, 0.11, 0.09],
+        "lod": 1
+      }
+    ],
+    "guardian": [
+      {
+        "id": "legs",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "leg",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "slate",
+            "at": [0.18, 0.23, 0],
+            "scale": [0.24, 0.46, 0.28]
+          }
+        ]
+      },
+      {
+        "id": "torso",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "stone",
+        "at": [0, 0.77, 0],
+        "scale": [0.68, 0.62, 0.46]
+      },
+      {
+        "id": "core",
+        "op": "primitive",
+        "shape": "crystal",
+        "color": "jade",
+        "at": [0, 0.81, 0.22],
+        "scale": [0.2, 0.3, 0.12],
+        "lod": 0
+      },
+      {
+        "id": "shoulders",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "shoulder",
+            "op": "primitive",
+            "shape": "rock",
+            "color": "slate",
+            "at": [0.43, 0.98, 0],
+            "scale": [0.28, 0.28, 0.34]
+          },
+          {
+            "id": "arm",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "stone",
+            "at": [0.46, 0.68, 0.04],
+            "rotate": [0, 0, 6],
+            "scale": [0.18, 0.52, 0.22]
+          },
+          {
+            "id": "hand",
+            "op": "primitive",
+            "shape": "rock",
+            "color": "shadow",
+            "at": [0.49, 0.38, 0.1],
+            "scale": [0.23, 0.22, 0.25]
+          }
+        ]
+      },
+      {
+        "id": "head",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "slate",
+        "at": [0, 1.26, 0.02],
+        "scale": [0.34, 0.32, 0.34]
+      },
+      {
+        "id": "eyes",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "eye",
+            "op": "primitive",
+            "shape": "crystal",
+            "color": "jade",
+            "at": [0.09, 1.28, 0.2],
+            "scale": [0.065, 0.09, 0.05],
+            "lod": 0
+          }
+        ]
+      },
+      {
+        "id": "brow",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "shadow",
+        "at": [0, 1.39, 0.1],
+        "scale": [0.3, 0.08, 0.16],
+        "lod": 1
+      }
+    ],
+    "campfire": [
+      {
+        "id": "ring",
+        "op": "repeat",
+        "count": 6,
+        "children": [
+          {
+            "id": "stone",
+            "op": "primitive",
+            "shape": "rock",
+            "color": "shadow",
+            "at": [0.25, 0.06, 0],
+            "scale": [0.14, 0.12, 0.14]
+          }
+        ],
+        "turn": [0, 60, 0]
+      },
+      {
+        "id": "logs",
+        "op": "mirror",
+        "axis": "z",
+        "children": [
+          {
+            "id": "log",
+            "op": "primitive",
+            "shape": "taper",
+            "color": "bark",
+            "at": [0.06, 0.13, 0],
+            "rotate": [0, 0, 68],
+            "scale": [0.1, 0.44, 0.1]
+          }
+        ]
+      },
+      {
+        "id": "flame",
+        "op": "primitive",
+        "shape": "crystal",
+        "color": "gold",
+        "at": [0, 0.3, 0],
+        "scale": [0.2, 0.34, 0.2],
+        "lod": 0
+      },
+      {
+        "id": "ember",
+        "op": "primitive",
+        "shape": "crystal",
+        "color": "roof",
+        "at": [0.04, 0.25, 0.04],
+        "scale": [0.11, 0.2, 0.11],
+        "lod": 1
+      }
+    ],
+    "workbench": [
+      {
+        "id": "legs",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "inner",
+            "op": "mirror",
+            "axis": "z",
+            "children": [
+              {
+                "id": "leg",
+                "op": "primitive",
+                "shape": "bevel",
+                "color": "wood",
+                "at": [0.32, 0.18, 0.18],
+                "scale": [0.08, 0.36, 0.08]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "top",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "wood",
+        "at": [0, 0.4, 0],
+        "scale": [0.8, 0.1, 0.48]
+      },
+      {
+        "id": "anvil",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "shadow",
+        "at": [0.22, 0.5, 0],
+        "scale": [0.16, 0.14, 0.18],
+        "lod": 1
+      },
+      {
+        "id": "plank",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "plaster",
+        "at": [-0.18, 0.47, 0.04],
+        "scale": [0.24, 0.05, 0.16],
+        "lod": 0
+      }
+    ],
+    "furnace": [
+      {
+        "id": "body",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "stone",
+        "at": [0, 0.26, 0],
+        "scale": [0.56, 0.52, 0.5]
+      },
+      {
+        "id": "mouth",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "shadow",
+        "at": [0, 0.28, 0.23],
+        "scale": [0.26, 0.22, 0.08]
+      },
+      {
+        "id": "fire",
+        "op": "primitive",
+        "shape": "crystal",
+        "color": "gold",
+        "at": [0, 0.27, 0.27],
+        "scale": [0.15, 0.2, 0.05],
+        "lod": 0
+      },
+      {
+        "id": "chimney",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "slate",
+        "at": [0, 0.64, -0.08],
+        "scale": [0.32, 0.36, 0.3]
+      },
+      {
+        "id": "cap",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "slate",
+        "at": [0, 0.84, -0.08],
+        "scale": [0.42, 0.08, 0.38],
+        "lod": 1
+      }
+    ],
+    "advanced_forge": [
+      {
+        "id": "base",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "stone",
+        "at": [0, 0.24, 0],
+        "scale": [0.68, 0.48, 0.6]
+      },
+      {
+        "id": "anvil",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "shadow",
+        "at": [0, 0.55, 0.06],
+        "scale": [0.44, 0.18, 0.28]
+      },
+      {
+        "id": "core",
+        "op": "primitive",
+        "shape": "crystal",
+        "color": "jade",
+        "at": [0, 0.72, -0.04],
+        "scale": [0.2, 0.34, 0.2],
+        "lod": 0
+      },
+      {
+        "id": "hood",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "slate",
+        "at": [0, 0.82, -0.02],
+        "scale": [0.5, 0.16, 0.48],
+        "lod": 1
+      }
+    ],
+    "wall": [
+      {
+        "id": "foot",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "shadow",
+        "at": [0, 0.05, 0],
+        "scale": [0.98, 0.1, 0.24]
+      },
+      {
+        "id": "body",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "plaster",
+        "at": [0, 0.4, 0],
+        "scale": [0.94, 0.62, 0.2]
+      },
+      {
+        "id": "beam",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "wood",
+        "at": [0, 0.74, 0],
+        "scale": [0.96, 0.1, 0.24],
+        "lod": 1
+      }
+    ],
+    "stone_wall": [
+      {
+        "id": "blocks",
+        "op": "repeat",
+        "count": 3,
+        "children": [
+          {
+            "id": "block",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "stone",
+            "at": [-0.31, 0.31, 0],
+            "scale": [0.3, 0.62, 0.26]
+          }
+        ],
+        "step": [0.31, 0, 0]
+      },
+      {
+        "id": "cap",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "shadow",
+        "at": [0, 0.67, 0],
+        "scale": [0.98, 0.1, 0.32],
+        "lod": 1
+      }
+    ],
+    "floor": [
+      {
+        "id": "slab",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "wood",
+        "at": [0, 0.06, 0],
+        "scale": [0.96, 0.12, 0.96]
+      },
+      {
+        "id": "inlay",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "bark",
+        "at": [0, 0.13, 0],
+        "scale": [0.68, 0.03, 0.68],
+        "lod": 1
+      }
+    ],
+    "roof": [
+      {
+        "id": "gable",
+        "op": "primitive",
+        "shape": "wedge",
+        "color": "roof",
+        "at": [0, 0.25, 0],
+        "scale": [0.96, 0.5, 0.96]
+      },
+      {
+        "id": "ridge",
+        "op": "primitive",
+        "shape": "slab",
+        "color": "bark",
+        "at": [0, 0.51, 0],
+        "scale": [0.09, 0.08, 0.98],
+        "lod": 1
+      }
+    ],
+    "door": [
+      {
+        "id": "posts",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "post",
+            "op": "primitive",
+            "shape": "bevel",
+            "color": "bark",
+            "at": [0.34, 0.42, 0],
+            "scale": [0.12, 0.84, 0.14]
+          }
+        ]
+      },
+      {
+        "id": "lintel",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "bark",
+        "at": [0, 0.84, 0],
+        "scale": [0.84, 0.14, 0.16]
+      },
+      {
+        "id": "panel",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "wood",
+        "at": [0, 0.42, 0.03],
+        "scale": [0.54, 0.72, 0.09]
+      },
+      {
+        "id": "handle",
+        "op": "primitive",
+        "shape": "crystal",
+        "color": "gold",
+        "at": [0.16, 0.42, 0.09],
+        "scale": [0.07, 0.07, 0.05],
+        "lod": 0
+      }
+    ],
+    "community_hall": [
+      {
+        "id": "foundation",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "shadow",
+        "at": [0, 0.08, 0],
+        "scale": [0.94, 0.16, 0.9]
+      },
+      {
+        "id": "walls",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "plaster",
+        "at": [0, 0.4, 0],
+        "scale": [0.84, 0.5, 0.78]
+      },
+      {
+        "id": "roof",
+        "op": "primitive",
+        "shape": "wedge",
+        "color": "roof",
+        "at": [0, 0.8, 0],
+        "scale": [0.96, 0.4, 0.94]
+      },
+      {
+        "id": "door",
+        "op": "primitive",
+        "shape": "bevel",
+        "color": "bark",
+        "at": [0, 0.3, 0.4],
+        "scale": [0.22, 0.42, 0.06]
+      },
+      {
+        "id": "windows",
+        "op": "mirror",
+        "axis": "x",
+        "children": [
+          {
+            "id": "window",
+            "op": "primitive",
+            "shape": "crystal",
+            "color": "gold",
+            "at": [0.29, 0.46, 0.4],
+            "scale": [0.1, 0.14, 0.05],
+            "lod": 1
+          }
+        ]
+      },
+      {
+        "id": "crown",
+        "op": "primitive",
+        "shape": "crystal",
+        "color": "jade",
+        "at": [0, 1.08, 0],
+        "scale": [0.14, 0.2, 0.14],
+        "lod": 0
       }
     ]
   }

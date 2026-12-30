@@ -39,8 +39,8 @@ derived.** Original remains the default renderer and the rollback path.
 | `.../terrain/index.ts` | Three adapters, contour/strata shaders, water tide, reversible ground-cover mask (`maskCover`). |
 | `.../procedural/grammar.ts` | Catalog validation, FNV-1a cosmetic hash, bounded expansion to primitive transforms and sockets. |
 | `.../procedural/bake.ts` | Indexed vertex-colored geometry with corrected mirror winding and socket matrices. |
-| `.../procedural/catalog.json` | Authored MIT recipes: palette roles, modules, variants for all nine generator templates, gather kinds, eleven construction kinds and six design styles. |
-| `.../procedural/index.ts` | Semantic adapters and the retained geometry pool (`retainStrataModels`). |
+| `.../procedural/catalog.json` | Authored MIT recipes: palette roles, modules and variants for allowed entity templates 1–15, gather kinds, all gameplay/content construction kinds, six design styles, six site templates and four wildlife kinds. |
+| `.../procedural/index.ts` | Semantic adapters (`strataModel`, `strataResource`, `strataSiteModel`, `strataWildlife`, `strataBuilding`) and the retained geometry pool (`retainStrataModels`). |
 | `.../render/surfaceQueue.ts` + `meshWorker.ts` | One-job mesh worker with generation tokens, nearest-first scheduling, 5 s timeout fallback to main thread and per-frame upload budget. |
 | `.../render/strataEntities.ts` | Per-chunk instance buckets shared by baked geometry; diff-only reconciliation on edits. |
 | `.../render/crowd.ts` | Original traveler rig, three detail tiers, spatial grid, bounded labels and crowd counters. |
@@ -99,7 +99,7 @@ LOD never merges a chunk border.
   prefixed by its 4-byte little-endian byte length, followed by the final
   avalanche (`>>16`, `0x7feb352d`, `>>15`, `0x846ca68b`, `>>16`, unsigned).
   Golden vectors are pinned in `tests/render/strata-art.test.ts`; the catalog
-  digest is `3668ad32` (chest semantic added for gameplay-v1). Never use it for signatures or entity IDs.
+  digest is `7de73ba4` (wildlife and content-registry building recipes added to gameplay-v1). Never use it for signatures or entity IDs.
 - **Grammar** (`freeworld/shape-grammar/1`): primitives (`box`, `slab`, `bevel`,
   `wedge`, `hex`, `taper`, `cone`, `rock`, `crystal`, `blade`), `group`,
   `module`, `choose`, `repeat`, `mirror`, `if`, `socket`, `empty`. Palette keys
@@ -117,14 +117,17 @@ LOD never merges a chunk border.
 - **Selection**: variant = `visualHash([..., stableId, semanticName, 'silhouette']) % options.length`;
   weighted choices hash style, root and node path. Same inputs give the same
   model across order, browser and reload.
-- **Pooling**: `strataModel` for the nine generator templates and
-  `strataResource` for gather kinds 1–5 are cached by root/LOD and retained by
-  renderers via `retainStrataModels`; only the last renderer disposal releases
-  them. Realm-specific buildings are built per kind/style/growth and disposed
-  when their last reference is gone. Unknown semantic IDs fall back to a
-  neutral box; unknown art style falls back to the first validated recipe.
-  Coverage is checked against Rust template numbers and construction kinds by
-  `scripts/art/validate.ts`.
+- **Pooling**: `strataModel` for generator templates 1–15 (template 10 uses the
+  crystal/ore silhouette, 11–15 the neutral marker; valid protocol IDs never
+  fall back to Original geometry), `strataResource` for gather kinds 1–5,
+  `strataSiteModel` for the six site templates and `strataWildlife` for rabbit,
+  deer, boar and guardian are cached by root/LOD and retained by renderers via
+  `retainStrataModels`; only the last renderer disposal releases them.
+  Realm-specific buildings are built per kind/style/growth and disposed when
+  their last reference is gone. Unknown semantic IDs fall back to a neutral
+  box; unknown art style falls back to the first validated recipe. Coverage is
+  checked against Rust template numbers, construction kinds and wildlife kinds
+  by `scripts/art/validate.ts`.
 
 ## Renderer integration and lifecycle
 

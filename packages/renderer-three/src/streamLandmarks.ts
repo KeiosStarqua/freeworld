@@ -3,7 +3,7 @@
 // writes state or claims authoritative gameplay position/health.
 import * as T from 'three'
 import { Batch, geometries, type ShapeName } from './art.ts'
-import { strataSiteModel } from './procedural/index.ts'
+import { strataSiteModel, strataWildlife } from './procedural/index.ts'
 import {
   anchorYaw,
   planWildlife,
@@ -195,7 +195,12 @@ export class LandmarkModelStore {
   wildlifeGeometry(
     visual: WildlifeVisual,
     style: LandmarkStyle,
+    lod: Detail = 0,
   ): T.BufferGeometry {
+    if (style === 'strata') {
+      const pooled = strataWildlife(visual.kind, visual.kind, lod)
+      if (pooled) return pooled
+    }
     const key = `wildlife:${style}:${visual.kind}`
     const cached = this.geometries.get(key)
     if (cached) return cached.geometry
@@ -335,7 +340,7 @@ export function buildWildlifeGroup(
             flatShading: true,
           })
     const mesh = new T.InstancedMesh(
-      store.wildlifeGeometry(visual, style),
+      store.wildlifeGeometry(visual, style, lod),
       material,
       items.length,
     )

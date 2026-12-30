@@ -10,6 +10,7 @@ import {
   templates,
   validateCatalog,
   visualHash,
+  wildlife,
   type Lod,
 } from './grammar.ts'
 
@@ -63,13 +64,23 @@ function pooled(name: string, id: string, lod: Lod) {
 }
 
 export function strataModel(template: number, id: string, lod: Lod) {
-  if (Number.isInteger(template) && template >= 1 && template <= templates.length)
-    return pooled(templates[template - 1], id, lod)
+  if (!Number.isInteger(template) || template < 1 || template > 15) return
+  const name =
+    template <= templates.length
+      ? templates[template - 1]
+      : template === 10
+        ? 'ore'
+        : 'unknown'
+  return pooled(name, id, lod)
 }
 const resources = ['pine', 'rock', 'grass', 'ore', 'broadleaf']
 export function strataResource(kind: number, id: string, lod: Lod) {
   if (Number.isInteger(kind) && kind >= 1 && kind <= resources.length)
     return pooled(resources[kind - 1], id, lod)
+}
+/** Pooled Strata silhouette for a canonical wildlife kind. */
+export function strataWildlife(kind: string, id: string, lod: Lod) {
+  if (wildlife.includes(kind)) return pooled(kind, id, lod)
 }
 
 const siteVariants: Record<string, string> = {
