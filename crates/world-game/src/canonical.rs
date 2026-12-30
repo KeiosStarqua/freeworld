@@ -125,6 +125,10 @@ mod tests {
         assert_eq!(world.seed, DEFAULT_SEED);
         assert_eq!(world.epoch, 1);
         assert_eq!(world.bounds, Bounds::default());
+        assert_eq!(
+            world.world_id.hex(),
+            "9bce1b77a739275f0635d5f7da7221dc911adb1ac56f7e8aa45d9d87cf0a60af"
+        );
     }
 
     #[test]
