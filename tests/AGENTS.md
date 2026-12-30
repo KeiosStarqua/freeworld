@@ -22,11 +22,12 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `lab/` — P14 offline model tests for shuffled/partitioned v2 batches (`lab/AGENTS.md`).
 - `regression/` — P15 security-review regressions/positive controls (`regression/AGENTS.md`).
 - `architecture/` — monorepo dependency-boundary checks (`architecture/AGENTS.md`): legacy graph checks plus dependency-cruiser rules.
-- `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract, including local Graphics style/lighting/detail switching (`e2e/AGENTS.md`).
+- `e2e/` — Playwright browser baseline against built `artifacts/web/` with selector/`data-testid` contract, including local Graphics style/lighting/detail switching and authoritative gameplay panel smoke (`e2e/AGENTS.md`).
 - `world-storage/` — World Storage v1 codec parity with Rust vectors, generator WASM golden/halo/negative tests, streamed renderer mesh builders, cache/streamer/shard-sync/patch-reader/reconcile tests and canonical WSv1 rules (`canonical-rules.test.ts`, `patch-sync.test.ts`; `world-storage/AGENTS.md`).
 - `content/` — `content/gameplay-v1` registry validation, digest pinning, reference/cycle/net-gain checks.
 - `motion/collision-nav.test.ts` — fixed-point collision, slope/water/reach/build/teleport checks and bounded octile A*.
-- `sync/regional-presence.test.ts` — bounded regional presence transport, cadence, hysteresis and expiry (UI hint only); `sync/regional-presence-store.test.ts` — WSv1 store/session wiring (cadence, hysteresis, caps, dedup, convergence, opt-out, expiry) over the filtered shared-log transport.
+- `sync/regional-presence.test.ts` — bounded regional presence transport, cadence, hysteresis and expiry (UI hint only); `sync/regional-presence-store.test.ts` — WSv1 store/session wiring (cadence, hysteresis, caps, dedup, convergence, opt-out, expiry) over the filtered shared-log transport; `sync/regional-presence-transport.test.ts` and `tests/runtime/ws1-presence.test.ts` cover the injected real presence contract transport + fallback.
+- `node/` — live isolated-node scripts (`world-storage-node.ts`, `gameplay-browser.ts` two-browser shared E2E, `gameplay-loop.ts` automated WASM loop soak); `presence/` — live per-region presence contract integration script (`presence-node.ts`). These are driven by `scripts/freenet/test-*.sh` or `node tests/node/gameplay-loop.ts`.
 - `identity/` — vault crypto unit tests (`vault.test.ts`), live isolated-node vault contract integration (`vault-node.ts`, driven by `scripts/freenet/test-vault-node.sh`) and Freenet website E2E (`vault-website.ts`, driven by `scripts/freenet/test-vault-website.sh`).
 
 ## Local Contracts
@@ -54,7 +55,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `node --test tests/world-storage/*.test.ts` — World Storage v1 tests (17 pass in the Strata verification run).
 - `node --test tests/render/*.test.ts` — P12 + Strata terrain/art/crowd/stream tests.
 - `pnpm art:validate` — Strata catalog coverage/bounds/budgets.
-- `pnpm test:e2e` — 11 Chromium baseline specs (includes Graphics settings switch).
+- `pnpm test:e2e` — 12 Chromium specs (11 baseline incl. Graphics settings switch + gameplay panel smoke).
 - `node --test tests/regression/*.test.mjs` — P15 remediation regressions/controls (all pass; 15 tests).
 - `node --test tests/lab/model.test.ts` — P14 offline model suite.
 - `node --test tests/architecture/*.test.mjs` — monorepo boundary graph and dependency-cruiser error-severity checks.

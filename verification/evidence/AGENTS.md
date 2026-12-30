@@ -14,6 +14,7 @@ Raw, sanitized verification evidence referenced by task reports and release gate
 - `P06/`..`P15/` — per-package sanitized evidence and child `AGENTS.md` files for P06 motion, P07 governance/passport, P08 economy, P09 migrations, P10 encounters, P11 progression, P12 render, P13 UI/playtest, P14 private lab, P15 security review/remediation.
 - `P16/` — P16 release engineering evidence (`P16/AGENTS.md`): integration/static wiring checks, clean builds, checksums/manifest verification, Node test reruns, SBOM, release gate outputs, hygiene and environment records.
 - `strata-v1/` — Strata presentation evidence (`strata-v1/AGENTS.md`): checks log, artifact hashes, gallery fixtures, browser JSON, isolated network/client JSON and release report.
+- `gameplay-v1/` — gameplay completion evidence (`gameplay-v1/AGENTS.md` / `README.md`): presence and world-storage live isolated-node logs, two-browser shared E2E, loop soak JSON, and 100-client isolated load output.
 
 ## Local Contracts
 
@@ -30,6 +31,7 @@ Raw, sanitized verification evidence referenced by task reports and release gate
 - P03 evidence is reproduced by `P03_WRITE_EVIDENCE=1 node --test tests/convergence/convergence.test.mjs` (Node JS mirror only; Rust native/WASM and v2 contract/fdev remain BLOCKED in this environment; v1 fdev merge is a preserved-v1 contract check), `node --test tests/v2/protocol.test.mjs`, `node --test tests/rules.test.mjs` and `node --test tests/fixtures/reed-landing.test.mjs`.
 - P16 evidence is reproduced by `bash scripts/release/build-clean.sh`, `bash scripts/release/update-checksums.sh`, `node scripts/release/manifest.mjs`, `bash scripts/release/verify-release.sh`, `bash scripts/release/gate-all.sh || true`, `node scripts/release/sbom.mjs`, `npm test` and the full Node suite.
 - `strata-v1/` evidence is reproduced by `pnpm art:validate`, `pnpm art:fixtures`, `node scripts/art/browser.ts`, `pnpm test:e2e`, `bash scripts/lab/netns.sh node scripts/art/network.ts [--clients]`, and the release commands recorded in `verification/evidence/strata-v1/README.md`.
+- `gameplay-v1/` evidence is reproduced by `bash scripts/freenet/test-presence-node.sh`, `test-world-storage-node.sh`, `test-gameplay-browser.sh`, `node tests/node/gameplay-loop.ts`, `bash scripts/lab/netns.sh node scripts/art/network.ts --clients`, and the commands in `verification/evidence/gameplay-v1/README.md`.
 
 ## Child DOX Index
 

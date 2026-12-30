@@ -124,22 +124,33 @@ roadmap and ADR 0014 for canonical WSv1 rules.
   patch reader, watches loaded chunks and applies verified shard updates through
   its renderer subscription; `runtime.getWs1PatchStatus()` / `ws1.onPatchStatus`
   expose verified-shard/degraded mode, and node failures fall back to locally
-  generated chunks with a notice. The write path is available on the browser
-  storage helper (contract-WASM validated in unit tests with a fake node), while
-  UI editing/sync and a real shared writers allowlist remain to be wired. Live
-  node shared-read/UI sync still needs an end-to-end check.
-- **Presence** (`packages/world-client`): shared WSv1 sessions now wire
-  `RegionalPresenceManager` into `store.ts` through `regionalTransport.ts`:
-  heartbeat feeds its position, the sweep ticks interest/expiry, and `view.visitors`
-  shows only maintained-region samples via the presence book. It provides bounded
-  region-grid interest with subscribe/unsubscribe hysteresis, adaptive 2 Hz
-  moving / 6 s idle cadence, per-region latest-sample caps, deterministic overflow,
-  session/seq handoff dedup and UI-only 15 s expiry (live-only, never durable state
-  or replay). Legacy non-ws1 domains keep the existing v1 `Here`/`PresenceChannel`
-  path unchanged. Transport caveat: the current node client opens one game
-  contract key per socket and no per-region presence contract exists, so region
-  keys are logical filters over signed v1 `Here` packets on the shared game
-  contract, not real per-region Freenet contracts.
+  generated chunks with a notice. `WorldEditController` (`editor.ts`) derives
+  deterministic revisions from streamer + verified remote shards, signs terrain
+  (`editable`) and entity (`editEntity`) records for a writer in the world's fixed
+  `writers` allowlist, applies them optimistically to the streamer, writes via
+  `WorldPatchWriter` and supports bounded `pendingStatus`/`retryPending`. Runtime
+  commands `editWorldTerrain`/`editWorldEntity`/`retryWorldEdits` and the Worlds
+  panel editor expose this at the selected reachable tile when the session
+  identity is an authorized writer (fixed-allowlist reads/writes stay disabled for
+  unauthorized travelers by protocol policy; the default shared world's synthetic
+  owner is read-only). Live-node read/write/overwrite/removal/unauthorized/reload
+  E2E passed in `scripts/freenet/test-world-storage-node.sh`.
+- **Presence** (`packages/world-client`): shared WSv1 sessions wire
+  `RegionalPresenceManager` into `store.ts`: heartbeat feeds its position, the
+  sweep ticks interest/expiry, and `view.visitors` shows only maintained-region
+  samples via the presence book. It provides bounded region-grid interest with
+  subscribe/unsubscribe hysteresis, adaptive 2 Hz moving / 6 s idle cadence,
+  per-region latest-sample caps, deterministic overflow, session/seq handoff dedup
+  and UI-only 15 s expiry (live-only, never durable state or replay). With
+  `FW_WS1_PRESENCE_WASM` (`artifacts/wasm/world-presence.wasm`, contract
+  `contracts/presence`), WSv1 publishes and subscribes per-region contracts
+  through `PresenceContractTransport` (canonical `FWPR1` params per world
+  prefix/epoch/realm/region, latest signed sample per author, ≤64 authors,
+  live-only baseline + unseen-packet delivery). Missing contract WASM falls back
+  to the older filtered shared-game-log transport; legacy non-ws1 domains keep
+  the v1 `Here`/`PresenceChannel` path unchanged. Two-browser isolated-node E2E
+  verifies the region contract holds both authors, Map travelers render, and a
+  signed Name action converges across browsers.
 - **Bounded history foundation** (`crates/world-protocol/src/checkpoint.rs`):
   canonical archive segments/chunking, chain validate/divergence, tail-extension
   vs full-replay planning, storage budget/summary metrics and optional
@@ -168,14 +179,16 @@ pnpm content:validate
 pnpm typecheck
 ```
 
-## Remaining integration work
+## Remaining validation (non-feature)
 
-- Wire UI edit/apply to the bounded terrain/entity `WorldPatchWriter`, configure
-  a real shared writers allowlist/owner (the default synthetic `world.owner`
-  cannot sign records), and verify live-node shared read/write end-to-end.
-- Replace the region-filtered shared-log presence transport with real per-region
-  presence contract subscriptions once a presence contract and multi-key node
-  transport exist; add real multi-browser and load evidence.
-- Full browser/desktop/mobile playtest and 30–60 minute loop validation, plus a
-  real cooperative browser playtest of the encounter/village/market/handoff
-  panels (Node/WASM action tests and existing e2e smoke cover the wiring).
+- Public-write policy remains intentionally fixed-allowlist: the default shared
+  world's synthetic owner cannot sign terrain/entity records, so its editor is
+  read-only; worlds configured with an authorized writer allowlist can edit and
+  write (live-node E2E passes).
+- Human 30–60 minute feel/onboarding review and physical desktop/mobile GPU
+  session are still human validation steps; automated coverage now includes the
+  loop soak (`tests/node/gameplay-loop.ts`, 385 accepted actions), two-browser
+  shared E2E, 100-client isolated-node load, presence/world-storage node tests
+  and the e2e gameplay panel spec.
+- WAN/multi-host partisan/sybil stress and true per-region privacy are not claimed
+  beyond the isolated loopback-node evidence.

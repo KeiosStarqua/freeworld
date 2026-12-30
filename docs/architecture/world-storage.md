@@ -109,20 +109,28 @@ crates/world-protocol ── contracts/world-storage (6 feature-gated WASMs incl
    subscribers; notifications from the persistent socket fan out by contract key.
 4. A local edit is signed (`signTerrainRecord`/`signEntityRecord`), applied
    optimistically and stored in the separate `pending` store; status is `pending`.
-5. `WorldPatchWriter` validates local records (binding/allowlist/value/signature) and
-   caps records/shards; `syncTerrainShard`/`syncEntityShard` read and verify remote
-   state, merge by max rank (never blind overwrite), PUT an absent contract from
-   merged state or UPDATE only differing records; only then are pending entries
-   deleted. Re-writing identical content is a no-op (`synced`). The browser helper
-   exposes this writer, but UI edit/sync and a real shared writers allowlist are not
-   wired yet; default shared writers is the synthetic `world.owner`, which cannot
-   sign records.
+5. `WorldEditController` signs bounded terrain/entity records for a signer in the
+   fixed `writers` allowlist (`canWrite`), derives deterministic revisions from
+   streamer + verified remote shards under a per-chunk lock, applies them
+   optimistically to `WorldStreamer`, and writes via `WorldPatchWriter`;
+   `syncTerrainShard`/`syncEntityShard` validate local/remote records, merge by max
+   rank (never blind overwrite), PUT absent contracts or UPDATE differing records,
+   and only then clear pending; failures keep pending retryable. Runtime commands
+   `editWorldTerrain`/`editWorldEntity`/`retryWorldEdits` + the Worlds panel expose
+   this for authorized writers at the reachable selected tile; unauthorized
+   travelers see read-only status. The default shared world's synthetic owner cannot
+   sign records, so public writes stay disabled by the protocol's fixed-allowlist
+   policy; a real owner/writer identity (isolated-node E2E) can create, overwrite,
+   remove and reload verified patches.
 6. Missing contracts never mean verified empty; the base terrain renders with a sync
    status. Public writes remain NOT ready for MVP; default policy is fixed allowlist.
-7. Shared presence uses signed v1 `Here` packets in the same game log (heartbeat,
-   latest sample per author, 13-digit timestamp parent bounded to ±72 tiles / ±360°).
-   Receivers turn them into 15-second-visibility visitor samples; out-of-range
-   positions are skipped rather than rejected by the contract.
+7. Shared WSv1 presence uses real per-region contracts (`contracts/presence`,
+   `artifacts/wasm/world-presence.wasm`): one bounded contract per world prefix,
+   epoch, realm and region with ≤64 latest signed `Here` samples per author; the
+   client subscribes to maintained regions, suppresses persisted baselines, delivers
+   unseen packets, and expires UI samples locally. Without the presence WASM it falls
+   back to filtered signed `Here` packets on the shared game log. Legacy non-ws1
+   presence is unchanged.
 
 ## Commands
 
@@ -136,23 +144,27 @@ node --test tests/world-storage/*.test.ts
 node --test tests/render/*.test.ts            # Original + Strata terrain/models/crowd/stream
 ```
 
-## Not yet done
+## Validation boundaries
 
-- Archive/export `.freeworld` package, epoch migration pilot, entity write/slot
-  allocation UI. Isolated 3-node game-log convergence and restart-C coverage exists
-  (`scripts/art/network.ts`, `verification/evidence/strata-v1/clients.json`); WAN and
-  two-browser shared-world checks remain open.
-- Shared terrain/entity verified reads now run in shared browser mode; UI edit/apply
-  to the bounded writer, real shared writers allowlist/owner setup and live-node
-  shared read/write E2E remain open. Writer contract round-trip unit tests emulate the
-  Freenet contract ABI against the real terrain/entities WASM exports.
-- WSv1 gameplay rules now query canonical `fw-geography-1` terrain (`tile`/`resources`
-  engine ops, `entity_at` + deterministic surface stone/crystal layer) and accept the
-  canonical world bounds instead of ±72 (ADR 0014). The existing published game
-  contract key is unchanged only for reads by old clients; rule code changes create a
-  new contract key and require explicit migration for old state.
+- Archive/export `.freeworld` package is separate P09 tooling; isolated 3-node
+  game-log convergence/restart and 100-client load pass
+  (`scripts/art/network.ts`, `verification/evidence/gameplay-v1/load-clients.json`);
+  studied WAN/multi-host runs remain out of scope.
+- Verified terrain/entity reads, UI/signed edit/apply through `WorldEditController`
+  + `WorldPatchWriter`, and live isolated-node read/write/overwrite/removal/reload
+  pass (`scripts/freenet/test-world-storage-node.sh`, unit contract-WASM host
+  tests). Per-region presence contracts pass isolated-node and two-browser E2E
+  (`scripts/freenet/test-presence-node.sh`, `scripts/freenet/test-gameplay-browser.sh`).
+  Public open-world terrain writes remain disabled by fixed-allowlist policy;
+  configured writer identities are required.
+- WSv1 gameplay rules query canonical `fw-geography-1` terrain (`tile`/`resources`
+  engine ops, `entity_at` + deterministic surface stone/crystal layer) and use
+  canonical bounds instead of ±72 (ADR 0014); epoch 2 is the gameplay-v1 profile
+  (ADR 0015), old epoch-1 state remains read-only.
 - Persistent node transport opens one websocket with bounded in-flight/queue,
   reconnect/backoff and clean close; FreenetWsApi correlates replies by contract key
   (no wire request id), and it has no unsubscribe request so persistent mode closes a
   subscription by removing its listener while one-shot mode closes the socket.
-- Measured capacity/admission envelope; public write remains disabled.
+- Measured capacity/admission envelope: 2/8/16/32/64/100 WS clients converge with
+  0 errors on 3 isolated nodes (100-client update p95 ~955 ms); WAN/100-browser real
+  network remains unmeasured.

@@ -1,0 +1,9 @@
+OK: deterministic test identity is in the writers allowlist
+OK: signed terrain edit PUT and verified remote read
+OK: terrain revision+1 UPDATE wins remotely
+OK: signed entity place PUT and verified remote read
+OK: entity removal revision+1 UPDATE hides entity
+OK: unauthorized signer rejected before mutation
+OK: fresh connection/streamer sees verified terrain override and entity removal
+World Storage node integration passed
+Test log: /tmp/tmp.VjBsvbVNQR

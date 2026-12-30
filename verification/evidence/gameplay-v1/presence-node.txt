@@ -1,0 +1,7 @@
+OK: publish created region contract via PUT
+OK: subscribe baseline suppresses persisted sample
+OK: newer sample delivered and overrides old state
+OK: second region contract is independent
+OK: second author delivered; state holds both authors
+Presence node integration passed
+Test log: /tmp/tmp.OpXPnva5yJ

@@ -1,0 +1,108 @@
+{
+  "schema": "freeworld.gameplay.v1.loop-soak",
+  "timestamp": "2026-12-30T11:36:45.426Z",
+  "domain": "freeworld/v1/ws1-9bce1b77a739275f-e2",
+  "epoch": 2,
+  "actions": 385,
+  "rejected": 9,
+  "rejectionReasons": {
+    "Error: Inventory is too heavy": 1,
+    "Error: Quest is not active": 4,
+    "Error: Quest prerequisite not completed": 4
+  },
+  "resourceTilesTouched": 144,
+  "elapsedMs": 10789,
+  "actionP50Ms": 15.958,
+  "actionP95Ms": 34.676,
+  "finalBag": {
+    "axe": 1,
+    "bread": 11,
+    "fiber": 8,
+    "pick": 1,
+    "seed": 114,
+    "stone": 10,
+    "wood": 4
+  },
+  "finalSurvival": {
+    "effort_counter": 996,
+    "hp": 100,
+    "hunger": 61,
+    "spawn_anchor": {
+      "realm": "haven",
+      "x": 0,
+      "z": 8
+    },
+    "stamina": 64,
+    "status": "Alive"
+  },
+  "skills": {
+    "Combat": {
+      "skill_id": "Combat",
+      "unlocked_milestones": [],
+      "xp": 0
+    },
+    "Construction": {
+      "skill_id": "Construction",
+      "unlocked_milestones": [],
+      "xp": 15
+    },
+    "Cooking": {
+      "skill_id": "Cooking",
+      "unlocked_milestones": [],
+      "xp": 0
+    },
+    "Crafting": {
+      "skill_id": "Crafting",
+      "unlocked_milestones": [
+        "crafting:2"
+      ],
+      "xp": 204
+    },
+    "Exploration": {
+      "skill_id": "Exploration",
+      "unlocked_milestones": [],
+      "xp": 5
+    },
+    "Farming": {
+      "skill_id": "Farming",
+      "unlocked_milestones": [
+        "farming:2"
+      ],
+      "xp": 239
+    },
+    "Mining": {
+      "skill_id": "Mining",
+      "unlocked_milestones": [
+        "mining:2"
+      ],
+      "xp": 54
+    },
+    "Smithing": {
+      "skill_id": "Smithing",
+      "unlocked_milestones": [],
+      "xp": 0
+    },
+    "Woodcutting": {
+      "skill_id": "Woodcutting",
+      "unlocked_milestones": [
+        "woodcutting:2"
+      ],
+      "xp": 84
+    }
+  },
+  "activeQuests": [],
+  "completedQuests": [
+    "welcome_to_the_frontier"
+  ],
+  "world": {
+    "cleared": 143,
+    "buildings": [
+      "-48,-46",
+      "-48,-47",
+      "-48,-48"
+    ],
+    "containers": [
+      "-48,-46"
+    ]
+  }
+}

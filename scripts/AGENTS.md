@@ -10,6 +10,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `build/build.ts` — production build entry; runs `build-vite.ts`.
 - `build/compile.sh` — builds browser and contract WASM targets for `contracts/world` with cargo, copies to `artifacts/wasm/{engine,contract}.wasm`, verifies contract exports, regenerates `artifacts/keys/key` with `fdev` from `artifacts/wasm/contract.wasm` + `artifacts/genesis/atlas`.
 - `build/compile-chat.sh` — builds the separate `contracts/world-chat/` contract into `artifacts/wasm/worldchat.wasm` + `artifacts/genesis/worldchat.{params,genesis.json}` + `artifacts/keys/worldchat.id` (run cargo through pueue; never touches the game artifacts).
+- `build/compile-presence.sh` — builds the separate bounded per-region presence contract `contracts/presence/` into `artifacts/wasm/world-presence.wasm` (run cargo through pueue; fixes FWPR1 params per world/epoch/realm/region).
 - `build/compile-vault.sh` — builds `contracts/identity-vault*` into `artifacts/wasm/identity-vault.wasm` and `identity-vault-delegate.wasm` (frozen once published; run cargo through pueue).
 - `build/compile-worldgen.sh` — builds `crates/worldgen` into `artifacts/wasm/worldgen.wasm` (raw JSON ABI: `reserve`/`run`/`size`).
 - `build/compile-world-storage.sh` — builds the six World Storage v1 contract WASMs (`artifacts/wasm/world-storage-{head,epoch,terrain,entities,manifest,game}.wasm`) plus the browser game-rules engine (`artifacts/wasm/world-storage-engine.wasm`) and verifies exports.
@@ -19,6 +20,9 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `freenet/test-chat-node.sh` — isolated local-node World channel integration (port 17611, runs `tests/chat/world-node.ts`).
 - `freenet/test-vault-node.sh` — isolated local-node identity vault integration (port 17612, runs `tests/identity/vault-node.ts`).
 - `freenet/test-vault-website.sh` — isolated local-node published-website identity vault E2E (port 17613, Playwright `tests/identity/vault-website.ts`).
+- `freenet/test-presence-node.sh` — isolated local-node per-region presence contract integration (port 17614, `tests/presence/presence-node.ts`).
+- `freenet/test-world-storage-node.sh` — isolated local-node signed terrain/entity edit/write/reload E2E with a real writers allowlist (port 17615, `tests/node/world-storage-node.ts`).
+- `freenet/test-gameplay-browser.sh` — isolated local-node two-browser shared-world E2E (port 17616, publishes `artifacts/web` as two websites so each context has its own vault identity; `tests/node/gameplay-browser.ts` verifies presence contract authors, Map travelers and shared Name action convergence).
 - `freenet/atlas.mjs`, `freenet/host-map.mjs` — atlas and map hosting/creation helpers.
 - `freenet/play-freenet.sh` — local launcher for solo/multiplayer (local node on port 7510; must never reuse 7509).
 - `freenet/node.sh`, `freenet/publish.sh`, `freenet/publish-state.sh`, `freenet/test-node.sh` — local/network Freenet node lifecycle and integration test driver (publish scripts also publish/verify the world-chat contract when `artifacts/wasm/worldchat.wasm` exists).
@@ -53,6 +57,7 @@ Build, compile, serve, publish, and local-node automation for FreeWorld.
 - `bash scripts/build/compile-worldgen.sh` / `compile-world-storage.sh` — World Storage v1 WASM builds (run through pueue).
 - `npm run build:vite` — Vite shell build; two runs must be byte-identical (see `docs/architecture/vite-shell.md`).
 - `bash scripts/freenet/test-node.sh` — local node integration test (requires `freenet`/`fdev` in `.tools/` or PATH).
+- `node tests/node/gameplay-loop.ts` — automated WASM rules loop soak (writes `verification/evidence/gameplay-v1/loop-soak.json`); `bash scripts/freenet/test-presence-node.sh`, `test-world-storage-node.sh`, `test-gameplay-browser.sh` — isolated-node presence/write/two-browser E2E; `bash scripts/lab/netns.sh node scripts/art/network.ts --clients` — 3-node/100-client convergence load.
 - `node scripts/bench/p01.ts --out verification/evidence/P01` — P01 benchmark harness (heavy; pueue).
 - `pnpm art:validate`, `pnpm art:preview`, `pnpm art:fixtures`, `node scripts/art/browser.ts`, `bash scripts/lab/netns.sh node scripts/art/network.ts --clients` — Strata catalog/gallery/browser/network evidence.
 - `bash scripts/bench/node-integration.sh` — bounded local node integration wrapper.
