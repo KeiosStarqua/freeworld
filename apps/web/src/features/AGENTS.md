@@ -9,14 +9,14 @@ no-props public surface through `index.ts`; components read runtime state only t
 
 ## Ownership
 
-- `inventory/` — `PackPanel`, `CraftPanel` (Pack/Craft side panels).
-- `trading/` — `MarketPanel` (Market side panel).
+- `inventory/` — `PackPanel`, `CraftPanel` (Pack/Craft side panels), `InventoryGrid` (24-slot authoritative grid/slot actions), `ChestSection` (selected chest/drops).
+- `trading/` — `MarketPanel` plus `MarketSections` (escrow market orders and signed handoffs).
 - `goals/` — `GuidePanel` (full Guide side panel; the compact HUD goal card lives in `widgets/hud`).
 - `building/` — `BuildPanel`, `WorkshopPanel` (selected-tile building and create-world forms).
-- `governance/` — `VillagePanel` (land/halls/nations).
+- `governance/` — `VillagePanel` (land/halls/nations), `VillageSections` (authoritative villages/projects/policies and parties).
 - `worlds/` — `WorldsPanel` (realm overview, map import/export, sync).
 - `world-map/` — `MapPanel` (big map, travelers, home, landmarks; includes `EncounterSection`).
-- `combat/` — `EncounterSection` (local P10 preview embedded in Map).
+- `combat/` — `EncounterSection` (authoritative Rust encounters plus clearly-labelled local P10 preview embedded in Map).
 - `social/` — `TravelerList`, `PeerSafetyRow` (shared traveler rows and local mute/block actions).
 - `chat/` — `ChatDock`, `ChatToggle` (ephemeral World/This-device chat plus the external
   Community room link).

@@ -344,6 +344,8 @@ export interface RegionalPresenceManagerOptions {
   retryBaseMs?: number
   retryMaxMs?: number
   now?: () => number
+  /** Optional UI presentation hook fired for each accepted remote sample. */
+  onSample?: (sample: RegionalPresenceSample, regionKey: string) => void
 }
 
 export interface RegionalPlayerPosition {
@@ -449,6 +451,7 @@ export class RegionalPresenceManager {
   retryBaseMs: number
   retryMaxMs: number
   now: () => number
+  onSample: ((sample: RegionalPresenceSample, regionKey: string) => void) | null
 
   stats: RegionalPresenceStats
   player: PlayerState | null
@@ -529,6 +532,7 @@ export class RegionalPresenceManager {
       throw new RegionalPresenceError('BAD_RETRY_MAX')
     }
     this.now = options.now ?? (() => Date.now())
+    this.onSample = options.onSample ?? null
 
     this.stats = {
       published: 0,
@@ -1256,7 +1260,13 @@ export class RegionalPresenceManager {
     table.set(author, sample)
     this.latestByAuthor.set(author, { seqNum, regionKey })
     this.stats.accepted++
-    return { accepted: true, sample: { ...sample } }
+    const copy = { ...sample }
+    if (this.onSample) {
+      try {
+        this.onSample({ ...copy }, regionKey)
+      } catch {}
+    }
+    return { accepted: true, sample: copy }
   }
 
   visibleSamples({

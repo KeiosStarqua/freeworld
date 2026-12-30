@@ -7,7 +7,8 @@ Market side-panel feature ported from the legacy `view.js` `Market` case: barter
 ## Ownership
 
 - `index.ts` — public surface: `MarketPanel` (takes no props).
-- `MarketPanel.tsx` — offer form (you offer/want item selects, quantities, optional quest title), post listing, open listings with cancel/accept actions, selected/selected-gone notices.
+- `MarketPanel.tsx` — offer form (you offer/want item selects, quantities, optional quest title), post listing, open listings with cancel/accept actions, selected/selected-gone notices; renders `EscrowMarketSection` and `HandoffSection`.
+- `MarketSections.tsx` — authoritative escrow market deposit/withdraw/order/fill/cancel/expire (`selectMarkets`) and signed handoff open/deposit/withdraw/propose/accept/cancel (`selectHandoffs`); runtime signs canonical handoff terms with the session identity.
 
 ## Local Contracts
 

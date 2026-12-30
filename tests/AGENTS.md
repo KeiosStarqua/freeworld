@@ -26,7 +26,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `world-storage/` — World Storage v1 codec parity with Rust vectors, generator WASM golden/halo/negative tests, streamed renderer mesh builders, cache/streamer/shard-sync/patch-reader/reconcile tests and canonical WSv1 rules (`canonical-rules.test.ts`, `patch-sync.test.ts`; `world-storage/AGENTS.md`).
 - `content/` — `content/gameplay-v1` registry validation, digest pinning, reference/cycle/net-gain checks.
 - `motion/collision-nav.test.ts` — fixed-point collision, slope/water/reach/build/teleport checks and bounded octile A*.
-- `sync/regional-presence.test.ts` — bounded regional presence transport, cadence, hysteresis and expiry (UI hint only).
+- `sync/regional-presence.test.ts` — bounded regional presence transport, cadence, hysteresis and expiry (UI hint only); `sync/regional-presence-store.test.ts` — WSv1 store/session wiring (cadence, hysteresis, caps, dedup, convergence, opt-out, expiry) over the filtered shared-log transport.
 - `identity/` — vault crypto unit tests (`vault.test.ts`), live isolated-node vault contract integration (`vault-node.ts`, driven by `scripts/freenet/test-vault-node.sh`) and Freenet website E2E (`vault-website.ts`, driven by `scripts/freenet/test-vault-website.sh`).
 
 ## Local Contracts

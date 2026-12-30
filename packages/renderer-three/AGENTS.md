@@ -7,7 +7,9 @@ P12 rendering optimization and governance helpers: 16 x 16 static chunks, tile d
 ## Ownership
 
 - `src/streamModels.ts` bakes procedural parts into vertex-colored models. Cache the nine generator templates across chunks. Realm buildings share geometry by kind and growth until buildings or designs change. Ground cover belongs to its chunk and ignores picking. Select instanced trees at the trunk.
-- `src/streamRenderer.ts` — `createStreamRenderer`: infinite streamed chunk renderer for World Storage v1 (`streamWorld.ts` builders), radius 2 load / radius 3 keep, camera/pointer movement with motion-package swept collision (`../../motion/src/index.ts`), building/resource/unloaded-chunk blocking and bounded A* click-to-move (goal tile may be a resource; adjacent stop), map drawing and `WorldRenderer` API. `info()` exposes canonical `resourceAt(x,z)` from loaded canonical entities plus engine surface resources (`resources` op). `createWorldRenderer` picks it when `options.stream` is provided; legacy fixed-grid `scene.ts` otherwise. Additive Strata features: `setStyle('original'|'strata')`, `setLighting`, optional `RenderStream.subscribe`, worker-backed `SurfaceQueue`, per-chunk entity reconciliation and real stats.
+- `src/streamRenderer.ts` — `createStreamRenderer`: infinite streamed chunk renderer for World Storage v1 (`streamWorld.ts` builders), radius 2 load / radius 3 keep, camera/pointer movement with motion-package swept collision (`../../motion/src/index.ts`), building/resource/unloaded-chunk blocking and bounded A* click-to-move (goal tile may be a resource; adjacent stop), map drawing and `WorldRenderer` API. `info()` exposes canonical `resourceAt(x,z)` from loaded canonical entities plus engine surface resources (`resources` op), additive `sites`/`wildlife` descriptor arrays, and the handle exposes `sitesNear(x,z,r)` / `wildlifeNear(x,z)` visual queries (engine `sites`/`wildlife` ops; no state writes). POI markers are scene-level and reconciled by stable site ID (bounded 24, radius 96, LRU query cache); per-chunk wildlife is bounded (max 8/chunk, 64 total) and decorative-only (cosmetic idle/wander freezes under reduced motion; blocked tiles hide it; encounter/loot authority stays in the rules engine). `createWorldRenderer` picks it when `options.stream` is provided; legacy fixed-grid `scene.ts` otherwise. Additive Strata features: `setStyle('original'|'strata')`, `setLighting`, optional `RenderStream.subscribe`, worker-backed `SurfaceQueue`, per-chunk entity reconciliation and real stats.
+- `src/render/landmarks.ts` — pure (no Three/DOM) canonical landmark helpers: `LandmarkQueries` bounded engine-backed `sitesNear`/`wildlifeInChunk` LRU caches, `planSites`/`planWildlife`/`mergeWildlife` stable-ID dedupe + caps, `siteVisual`/`wildlifeVisual` template mappings, deterministic `wildlifePose`/`anchorYaw`.
+- `src/streamLandmarks.ts` — Three.js landmark builders: `LandmarkModelStore` renderer-owned geometry/material cache (Strata uses pooled procedural site models; Original uses baked vertex-colored models; wildlife uses shared baked silhouette geometry), `buildSiteMarker`, `buildWildlifeGroup`, `animateWildlifeGroup`; per-chunk wildlife materials are disposed with the chunk, pooled/owned landmark assets with style switch/teardown.
 - `src/terrain/` — Strata terrain sampling, mesh/water/cover buffers, shaders, `maskCover`; see `src/terrain/AGENTS.md`.
 - `src/procedural/` — validated MIT shape catalog, cosmetic hash, baker, retained model pool; see `src/procedural/AGENTS.md`.
 - `src/render/surfaceQueue.ts`, `meshWorker.ts` — one-job mesh worker with generation-token discard, nearest-first ordering, timeout fallback and per-frame upload budget; `FW_MESH_WORKER` is inlined at build.
@@ -36,6 +38,7 @@ P12 rendering optimization and governance helpers: 16 x 16 static chunks, tile d
 - `ChunkRenderer` never disposes shared `geometries`/`materials` from `art.js`; only per-chunk InstancedMesh buffers.
 - LOD/quality/foliage/style/lighting changes must never alter collision, resource availability, selections or gameplay state. Strata uses `surfaceAt` only for visual anchors; keep `sampleHeightAt` exports and canonical geometry unchanged. Original stays the default style.
 - No dynamic code evaluation or external assets; bundled by esbuild into the standalone/hosted CSP builds.
+- Site/wildlife rendering is presentational only: never hide/claim authoritative encounter, loot or HP state from local poses; cache sizes, radii, marker counts and per-chunk wildlife caps stay bounded; clear query caches/markers on realm change, style switch, chunk unload and dispose.
 
 ## Work Guidance
 
@@ -46,7 +49,7 @@ P12 rendering optimization and governance helpers: 16 x 16 static chunks, tile d
 
 ## Verification
 
-- `node --test tests/render/*.test.ts` — pure module, ChunkRenderer reuse/disposal, art Batch compatibility, listener/dispose lifecycle and Strata terrain/art/crowd/stream tests.
+- `node --test tests/render/*.test.ts` — pure module, ChunkRenderer reuse/disposal, art Batch compatibility, listener/dispose lifecycle, Strata terrain/art/crowd/stream tests and landmark site/wildlife query/mapping/cache/build tests (`landmarks.test.ts`).
 - `pnpm art:validate`; `node scripts/art/browser.ts` (standalone Strata browser checks).
 - `node tests/render/benchmark.ts --out verification/evidence/P12` — FW-037/038 Node harness (browser/GPU/physical-mobile metrics remain UNTESTED/BLOCKED without runners).
 

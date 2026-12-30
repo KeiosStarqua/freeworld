@@ -41,3 +41,4 @@ export function createWorldRenderer(options: WorldRendererOptions): WorldRendere
 
 export * from './streamWorld.ts'
 export * from './streamRenderer.ts'
+export * from './render/landmarks.ts'

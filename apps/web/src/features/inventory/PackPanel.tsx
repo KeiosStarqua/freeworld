@@ -10,8 +10,10 @@ import {
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 import { SurvivalStatus } from '../character/index.ts'
 import { PeerSafetyRow } from '../social/index.ts'
+import { ChestSection } from './ChestSection.tsx'
 import { ConsentBlock } from './ConsentBlock.tsx'
 import { DurabilityBar, EquipmentList } from './EquipmentList.tsx'
+import { InventoryGrid } from './InventoryGrid.tsx'
 import { SyncSection } from './SyncSection.tsx'
 
 const FOOD_ITEMS = new Set(['berries', 'bread', 'stew'])
@@ -49,6 +51,8 @@ export function PackPanel() {
       <ConsentBlock />
       <SurvivalStatus />
       <h2>{tr('economy.inventory')}</h2>
+      <InventoryGrid />
+      <ChestSection />
       {inv.showPredicted ? (
         <p>
           <small>{tr('economy.predictedHint')}</small>

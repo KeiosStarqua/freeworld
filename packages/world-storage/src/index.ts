@@ -11,4 +11,15 @@ export * from './streamer.ts'
 export * from './patches.ts'
 export * from './reconcile.ts'
 export * from './sync.ts'
-export { WorldStorageNode, type StorageNodeOptions, type NodeSubscribeOptions } from './node.ts'
+export * from './writer.ts'
+export * from './browserRuntime.ts'
+export {
+  WorldStorageNode,
+  openPersistentNodeSocket,
+  type StorageNodeOptions,
+  type NodeSubscribeOptions,
+  type WorldStorageNodeLike,
+  type PersistentNodeSocket,
+  type PersistentSocketHandlers,
+  type PersistentSocketFactory,
+} from './node.ts'

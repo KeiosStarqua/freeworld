@@ -7,7 +7,8 @@ React `VillagePanel` ported from the legacy `Village` side-panel section
 
 ## Ownership
 
-- `VillagePanel.tsx` — Land and membership section; hall rows, nation status/membership actions.
+- `VillagePanel.tsx` — Land and membership section; hall rows, nation status/membership actions; renders `VillageGovernance` and `PartySection`.
+- `VillageSections.tsx` — authoritative village/project/policy/owner/treasury controls (`selectVillages`) and party controls (`selectParties`) via runtime commands.
 - `index.ts` — public surface (`VillagePanel`).
 
 ## Local Contracts

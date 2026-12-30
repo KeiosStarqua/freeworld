@@ -26,7 +26,7 @@ test('ART-02 named streams, UTF-8 lengths, catalog and normalized expansion stay
   assert.equal(visualHash(['']), 3367137797)
   assert.equal(visualHash(['zero', '🪷', 'cây']), 3350748077)
   assert.notEqual(visualHash(['ab', 'c']), visualHash(['a', 'bc']))
-  assert.equal(catalogDigest, '8e39392e')
+  assert.equal(catalogDigest, '3668ad32')
   assert.equal(
     catalogFingerprint({
       ...data,

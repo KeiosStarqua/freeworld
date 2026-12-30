@@ -33,6 +33,12 @@ import {
   SWEEP_INTERVAL_MS,
 } from './sync/presence.ts'
 import {
+  RegionalPresenceManager,
+  applyRegionalSampleToBook,
+  regionForQuantized,
+} from './sync/regionalPresence.ts'
+import { SharedContractRegionalTransport } from './sync/regionalTransport.ts'
+import {
   ChatChannel,
   LocalChatTransport,
   WORLD_ROOM,
@@ -76,6 +82,7 @@ import type {
   StagedRestore,
   TraceEvent,
   V1Action,
+  VerifiedPacket,
   WorldView,
   WriterStats,
 } from './types.ts'
@@ -124,6 +131,17 @@ function isPresencePacket(packet: SignedPacket): boolean {
   }
 }
 
+function parseWs1Domain(
+  domain: unknown,
+): { worldId: string; epoch: number } | null {
+  if (typeof domain !== 'string') return null
+  const match = /^freeworld\/v1\/ws1-([0-9a-fA-F]{16,})-e([0-9]+)$/.exec(domain)
+  if (!match) return null
+  const epoch = Number(match[2])
+  if (!Number.isSafeInteger(epoch) || epoch < 0 || epoch > 4_294_967_295) return null
+  return { worldId: match[1].slice(0, 16).toLowerCase(), epoch }
+}
+
 export interface WorldSession {
   readonly engine: Engine
   readonly pk: string
@@ -131,6 +149,7 @@ export interface WorldSession {
   readonly stats: SessionStats
   readonly outbox: Outbox
   readonly presence: PresenceChannel
+  readonly regionalPresence: RegionalPresenceManager | null
   readonly chat: ChatChannelLike
   readonly worldChat: ChatChannelLike | null
   readonly reconcileStats: ReconcileStats
@@ -487,6 +506,145 @@ export async function session(
   })
   let reconnectAttempt = 0
 
+  const regionalDomain = parseWs1Domain(domain)
+  let regional: {
+    manager: RegionalPresenceManager
+    transport: SharedContractRegionalTransport
+    realm: string
+    identityPk: string
+    authors: Map<string, string>
+  } | null = null
+
+  function disposeRegional(): void {
+    if (!regional) return
+    const current = regional
+    regional = null
+    try {
+      current.manager.close()
+    } catch {}
+    try {
+      current.transport.close()
+    } catch {}
+    for (const author of current.authors.keys()) {
+      book.entries.delete(author)
+    }
+  }
+
+  function syncRegionalPresenceView(nowMs = now()): void {
+    if (!regional) return
+    const current = regional
+    try {
+      current.manager.pruneExpired(nowMs)
+    } catch {}
+    const visible = current.manager
+      .visibleSamples({ now: nowMs })
+      .filter((sample) => current.manager.maintained.has(sample.regionKey))
+    const visibleAuthors = new Set<string>()
+    for (const sample of visible) {
+      visibleAuthors.add(sample.author)
+      try {
+        applyRegionalSampleToBook(book, sample, { fresh: true, now: sample.receivedAt })
+      } catch {}
+      current.authors.set(sample.author, sample.regionKey)
+    }
+    for (const author of [...current.authors.keys()]) {
+      if (visibleAuthors.has(author)) continue
+      current.authors.delete(author)
+      book.entries.delete(author)
+    }
+  }
+
+  function ensureRegionalPresence(realm: string): typeof regional {
+    if (!regionalDomain || !domain) return null
+    if (regional && regional.realm === realm && regional.identityPk === identity.pk) {
+      return regional
+    }
+    disposeRegional()
+    const transport = new SharedContractRegionalTransport({
+      publish: async (_regionKey, packet) => {
+        if (!presence.enabled) {
+          const error = Error('presence opted out') as Error & { code?: string }
+          error.code = 'OPTED_OUT'
+          throw error
+        }
+        if (!wire || wire.closed || !wire.ready) {
+          const error = Error('transport not connected') as Error & { code?: string }
+          error.code = 'NOT_CONNECTED'
+          throw error
+        }
+        return wire.send([packet])
+      },
+    })
+    const manager = new RegionalPresenceManager({
+      identity,
+      worldId: regionalDomain.worldId,
+      epoch: regionalDomain.epoch,
+      realm,
+      domain,
+      transport,
+      now,
+      viewRadius: 1,
+      // 9 visible regions plus one boundary band held for unsubscribe debounce.
+      maxRegions: 12,
+      onSample: () => {
+        if (closed) return
+        syncRegionalPresenceView(now())
+        refreshPresenceView()
+      },
+    })
+    regional = {
+      manager,
+      transport,
+      realm,
+      identityPk: identity.pk,
+      authors: new Map(),
+    }
+    return regional
+  }
+
+  function routeRegionalPresence(packet: SignedPacket, info: VerifiedPacket): boolean {
+    if (!regional || info.version !== 1) return false
+    const current = regional
+    if (info.realm !== current.manager.realm) return false
+    const action = info.body[4]
+    if (!action || typeof action !== 'object' || !('Here' in action)) return false
+    const here = (action as { Here?: unknown }).Here
+    if (!Array.isArray(here) || here.length !== 3) return false
+    const [x, z] = here as unknown[]
+    if (
+      typeof x !== 'number' ||
+      typeof z !== 'number' ||
+      !Number.isInteger(x) ||
+      !Number.isInteger(z)
+    ) {
+      return false
+    }
+    let regionKey: string
+    try {
+      regionKey = regionForQuantized(
+        current.manager.worldId,
+        current.manager.epoch,
+        info.realm,
+        x,
+        z,
+        current.manager.regionTiles,
+      ).key
+    } catch {
+      return false
+    }
+    return current.transport.deliver(regionKey, packet) > 0
+  }
+
+  async function tickRegionalPresence(nowMs = now()): Promise<void> {
+    if (closed || !regional || !presence.enabled) return
+    try {
+      await regional.manager.tick(nowMs)
+    } catch {}
+    if (closed) return
+    syncRegionalPresenceView(now())
+    refreshPresenceView()
+  }
+
   function markTemporary(reason: string | undefined): void {
     stats.temporaryReason = reason || stats.temporaryReason || 'storage'
   }
@@ -521,6 +679,13 @@ export async function session(
         continue
       }
       if (info.presence) {
+        if (regionalDomain) {
+          // Regional presence is live-only: GET/bootstrap snapshots must not
+          // resurrect stale UI samples after reconnect.
+          const presenceFresh = opts.fresh ?? source !== 'get'
+          if (presenceFresh && routeRegionalPresence(packet, info)) presenceActivity = true
+          continue
+        }
         if (
           info.version === 1 &&
           (await applyLegacyPresence(packet, {
@@ -787,6 +952,7 @@ export async function session(
       mode = 'Freenet'
       await presence.resume().catch(() => {})
       await reconcile('reconnect', { force: true })
+      if (regional && presence.enabled) await tickRegionalPresence(now())
       update?.(currentView())
     } catch (error) {
       if (myEpoch === epoch && !closed) offline(error)
@@ -935,7 +1101,20 @@ export async function session(
       // Local display of own sample is filtered by renderer/store.pk.
       refreshPresenceView()
     }
-    await publishHere(realm, x, z, yaw).catch(() => {})
+    if (regionalDomain) {
+      if (presence.enabled && extra.visible !== false) {
+        const current = ensureRegionalPresence(realm)
+        if (current) {
+          try {
+            await current.manager.update({ x, z, yaw })
+          } catch {}
+          syncRegionalPresenceView(now())
+          refreshPresenceView()
+        }
+      }
+    } else {
+      await publishHere(realm, x, z, yaw).catch(() => {})
+    }
     return result
   }
 
@@ -943,8 +1122,15 @@ export async function session(
     if (sweepTimer) return
     const intervalFn = options.setIntervalFn ?? setInterval
     sweepTimer = intervalFn(() => {
-      const removed = presence.sweep(now())
-      if (removed.length) refreshPresenceView()
+      const nowMs = now()
+      const removed = presence.sweep(nowMs)
+      if (regional) {
+        syncRegionalPresenceView(nowMs)
+        if (presence.enabled && wire && wire.ready) {
+          void tickRegionalPresence(nowMs)
+        }
+      }
+      if (removed.length || regional) refreshPresenceView()
     }, presenceOptions.sweepIntervalMs ?? SWEEP_INTERVAL_MS) as ReturnType<typeof setInterval>
     if (options.unrefTimers && hasUnref(sweepTimer)) sweepTimer.unref()
   }
@@ -1017,6 +1203,7 @@ export async function session(
     if (sweepTimer) (options.clearIntervalFn ?? clearInterval)(sweepTimer)
     healthTimer = null
     sweepTimer = null
+    disposeRegional()
     presence.close()
     chat.close()
     worldChat?.close()
@@ -1051,6 +1238,9 @@ export async function session(
     },
     get presence() {
       return presence
+    },
+    get regionalPresence() {
+      return regional?.manager ?? null
     },
     get chat() {
       return chat
@@ -1110,6 +1300,7 @@ export async function session(
           }
           identity = incoming
           presence.identity = incoming
+          disposeRegional()
           chat.identity = incoming
           if (worldChat) worldChat.identity = incoming
           presence.resumed = false

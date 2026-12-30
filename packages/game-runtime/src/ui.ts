@@ -49,5 +49,5 @@ export {
   MAX_CHAT_CHARS,
   chatReportInput,
 } from '@freeworld/chat-client'
-export { newIdentity } from '@freeworld/wasm-bindings'
+export { newIdentity, signMessage } from '@freeworld/wasm-bindings'
 export { session } from '@freeworld/world-client'

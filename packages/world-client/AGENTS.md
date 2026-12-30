@@ -6,9 +6,9 @@ Browser durable world client: saved world state (`store.ts`), sync/outbox/storag
 
 ## Ownership
 
-- `src/store.ts` — `session` app state, `freeworld-v2-*` saves, outbox/sync integration, staged traveler restore, explicit-confirmation map import, legacy v1 read-only opt-in, replay against the shared rules engine. Shared heartbeat publishes signed v1 `Here` presence packets to the contract log (respecting `presence.enabled`, throttled when static) while local v2 `PresenceChannel` stays a same-page fallback. Exports the public `WorldSession` interface.
+- `src/store.ts` — `session` app state, `freeworld-v2-*` saves, outbox/sync integration, staged traveler restore, explicit-confirmation map import, legacy v1 read-only opt-in, replay against the shared rules engine. Legacy/shared v1 heartbeat publishes signed v1 `Here` presence packets to the contract log (respecting `presence.enabled`, throttled when static) while local v2 `PresenceChannel` stays a same-page fallback. Shared WSv1 (`freeworld/v1/ws1-*`) sessions drive `RegionalPresenceManager` from the heartbeat (region-grid subscriptions with hysteresis, 2 Hz moving / 6 s idle cadence, caps, dedup, UI-only 15 s expiry), routing incoming `Here` samples only for maintained regions into the presence book/`view.visitors`; regional presence is live-only and never enters durable state or replay. Exports the public `WorldSession` interface (`regionalPresence` exposes the active manager).
 - `src/types.ts` — local public/session/store/sync types (re-exported from `src/index.ts`); `TODO(protocol-types)` tracks convergence with `packages/protocol-types` once that package is final.
-- `src/sync/` — P04 storage/outbox/coordination/presence/map-import/v2-adapter/projection/verify helpers + `atomic-file.ts`/`map-file.ts` for Node host-map tooling. `presence.ts` exports `PresenceBook`, `PresenceChannel`, `LocalPresenceTransport` and their options/result types; WSv1 presence bounds extend to canonical ±1048576 tiles while legacy v1 verifies at ±7200 hundredths. `regionalPresence.ts` adds bounded region-grid interest/subscription, adaptive sample cadence, per-region latest-sample caps, deterministic overflow/expiry and session/seq handoff dedup driven by a transport interface (not yet wired into `store.ts`).
+- `src/sync/` — P04 storage/outbox/coordination/presence/map-import/v2-adapter/projection/verify helpers + `atomic-file.ts`/`map-file.ts` for Node host-map tooling. `presence.ts` exports `PresenceBook`, `PresenceChannel`, `LocalPresenceTransport` and their options/result types; WSv1 presence bounds extend to canonical ±1048576 tiles while legacy v1 verifies at ±7200 hundredths. `regionalPresence.ts` implements bounded region-grid interest/subscription, adaptive sample cadence, per-region latest-sample caps, deterministic overflow/expiry, session/seq handoff dedup and an optional `onSample` presentation hook; wired into `store.ts` for WSv1. `regionalTransport.ts` is the `RegionalPresenceTransport` adapter: because the current node transport opens one game contract key per socket and no per-region presence contract exists, region keys are logical filters over signed v1 `Here` packets sent on the shared game contract (no per-region Freenet contract subscriptions).
 - Transport (`DurableTransportClient`), packet, and batch primitives are owned by `packages/freenet-client/` and re-exported through `src/sync/index.ts` for compatibility.
 
 ## Local Contracts
@@ -30,9 +30,9 @@ Browser durable world client: saved world state (`store.ts`), sync/outbox/storag
 ## Verification
 
 - Typecheck: `npx tsc -p tsconfig.json 2>&1 | grep '^packages/world-client/'` must be empty.
-- `node --test tests/sync/*.test.mjs tests/migrations/*.test.mjs tests/convergence/*.test.mjs tests/rules.test.ts tests/browser-v2/*.test.mjs` (timing-sensitive presence test assumes an unloaded host).
-- `node --test tests/chat/store.test.ts tests/chat/world.test.ts tests/regression/*.test.mjs` for session/chat/regression coverage.
-- `P04_WRITE_EVIDENCE=1 node --test tests/sync/*.test.mjs` regenerates sanitized `verification/evidence/P04/` artifacts.
+- `node --test --test-concurrency=1 tests/sync/*.test.ts` (timing-sensitive presence test assumes an unloaded host); `tests/sync/regional-presence-store.test.ts` covers WSv1 store wiring.
+- `node --test tests/chat/store.test.ts tests/chat/world.test.ts tests/regression/*.test.ts` for session/chat/regression coverage.
+- `P04_WRITE_EVIDENCE=1 node --test tests/sync/*.test.ts` regenerates sanitized `verification/evidence/P04/` artifacts.
 
 ## Child DOX Index
 

@@ -1,13 +1,33 @@
 import { bytesConcat, toHex } from './codec.ts'
 import { fromHex, type Hex } from './crypto.ts'
-import { CHUNK_SIZE, HALO, HALO_SAMPLES, NO_WATER, PROTOCOL } from './constants.ts'
+import {
+  CHUNK_SIZE,
+  HALO,
+  HALO_SAMPLES,
+  MAX_COORD,
+  MIN_COORD,
+  NO_WATER,
+  PROTOCOL,
+} from './constants.ts'
 import type {
   BaseChunk,
   EntityDescriptor,
   MacroSample,
   RegionSummary,
+  SiteDescriptor,
+  WildlifeDescriptor,
   WorldConfig,
 } from './types.ts'
+
+const MAX_SITE_QUERY_RADIUS = 1024
+const MIN_CHUNK_COORD = Math.floor(MIN_COORD / CHUNK_SIZE)
+const MAX_CHUNK_COORD = Math.floor(MAX_COORD / CHUNK_SIZE)
+
+function integerInRange(value: number, min: number, max: number, label: string): number {
+  if (!Number.isInteger(value)) throw new RangeError(`${label} must be an integer`)
+  if (value < min || value > max) throw new RangeError(`${label} out of range`)
+  return value
+}
 
 interface WasmExports {
   memory: WebAssembly.Memory
@@ -121,6 +141,39 @@ export class WorldGenerator {
       cx,
       cz,
     }).entities
+  }
+
+  /** Canonical POIs within `r` tiles (clamped 0..1024), nearest first. */
+  sites(world: WorldConfig, x: number, z: number, r = 64): SiteDescriptor[] {
+    integerInRange(x, MIN_COORD, MAX_COORD, 'Site x')
+    integerInRange(z, MIN_COORD, MAX_COORD, 'Site z')
+    if (typeof r !== 'number' || !Number.isFinite(r)) {
+      throw new RangeError('Site radius must be a finite number')
+    }
+    const radius = Math.max(0, Math.min(MAX_SITE_QUERY_RADIUS, Math.trunc(r)))
+    const raw = this.request<{ sites: SiteDescriptor[] }>({
+      op: 'sites',
+      ...worldFields(world),
+      x,
+      z,
+      r: radius,
+    })
+    if (!Array.isArray(raw.sites)) throw Error('Generator returned malformed sites')
+    return raw.sites
+  }
+
+  /** Canonical wildlife anchors owned by chunk `(cx, cz)`, sorted by stable ID. */
+  wildlife(world: WorldConfig, cx: number, cz: number): WildlifeDescriptor[] {
+    integerInRange(cx, MIN_CHUNK_COORD, MAX_CHUNK_COORD, 'Wildlife chunk x')
+    integerInRange(cz, MIN_CHUNK_COORD, MAX_CHUNK_COORD, 'Wildlife chunk z')
+    const raw = this.request<{ wildlife: WildlifeDescriptor[] }>({
+      op: 'wildlife',
+      ...worldFields(world),
+      cx,
+      cz,
+    })
+    if (!Array.isArray(raw.wildlife)) throw Error('Generator returned malformed wildlife')
+    return raw.wildlife
   }
 }
 

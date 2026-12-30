@@ -99,6 +99,12 @@ export default defineConfig({
     FW_WS1_GAME_WASM: JSON.stringify(optionalBase64(root + 'artifacts/wasm/world-storage-game.wasm')),
     FW_WS1_ENGINE_WASM: JSON.stringify(optionalBase64(root + 'artifacts/wasm/world-storage-engine.wasm')),
     FW_WS1_WORLDGEN_WASM: JSON.stringify(optionalBase64(root + 'artifacts/wasm/worldgen.wasm')),
+    FW_WS1_TERRAIN_WASM: JSON.stringify(
+      optionalBase64(root + 'artifacts/wasm/world-storage-terrain.wasm'),
+    ),
+    FW_WS1_ENTITIES_WASM: JSON.stringify(
+      optionalBase64(root + 'artifacts/wasm/world-storage-entities.wasm'),
+    ),
   },
   build: {
     target: 'es2022',

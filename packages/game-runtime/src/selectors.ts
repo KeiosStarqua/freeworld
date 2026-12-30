@@ -26,7 +26,21 @@ import seasonsRaw from '../../../content/seasons/registry.json' with { type: 'js
 import skillsRaw from '../../../content/gameplay-v1/skills.json' with { type: 'json' }
 import questsRaw from '../../../content/gameplay-v1/quests.json' with { type: 'json' }
 import type { StringKey } from '@freeworld/ui'
-import type { RuntimeState, RuntimePlayer, RuntimeRealm } from './types.ts'
+import type {
+  RuntimeBuilding,
+  RuntimeDrop,
+  RuntimeHandoffOffer,
+  RuntimeInventory,
+  RuntimeMarket,
+  RuntimeParty,
+  RuntimePlayer,
+  RuntimeProject,
+  RuntimeRealm,
+  RuntimeState,
+  RuntimeVillage,
+  RuntimeVillagePolicy,
+  RuntimeUniqueItem,
+} from './types.ts'
 
 export { CATEGORIES, LOCALES, NEXT_GOALS, reasonCodesFor, toolSummaries, firstSessionSteps, encountersForRealm, gridLookup }
 
@@ -407,7 +421,7 @@ export function selectTravelers(state: RuntimeState): TravelerRow[] {
 
 export function selectInventory(state: RuntimeState) {
   const pending = state.outboxRecords.filter((r) => r.state !== 'ObservedInState')
-  return inventoryProjection({
+  const projection = inventoryProjection({
     game: selectGame(state) as never,
     pk: state.session.pk,
     confirmedBag: state.confirmedBag,
@@ -419,6 +433,7 @@ export function selectInventory(state: RuntimeState) {
     hasParked: boolean
     showPredicted: boolean
   }
+  return { ...projection, inventory: selectInventoryModel(state) }
 }
 
 export function selectMarket(state: RuntimeState) {
@@ -553,6 +568,7 @@ export function selectEncounters(state: RuntimeState) {
     view: state.encounter.view,
     journal: state.encounter.journal,
     activeId: state.encounter.activeId,
+    world: selectWorldEncounters(state),
   }
 }
 
@@ -1168,6 +1184,633 @@ export function selectEquipment(state: RuntimeState): EquipmentModel {
     Object.keys(unique).length > 0 ||
     Object.keys(durabilityByItem).length > 0
   return { present, equipped, carried, durabilityByItem }
+}
+
+// ---- authoritative inventory, chest, encounters, villages, parties, markets, handoffs ----
+
+export interface InventorySlotView {
+  slotId: number
+  item: string
+  label: string
+  qty: number
+  quality: number
+  instanceId: string | null
+  durability: DurabilityView | null
+  equippedSlot: string | null
+  unique: boolean
+}
+
+export interface EquippedSlotView {
+  slot: string
+  item: string
+  label: string
+  durability: DurabilityView | null
+}
+
+export interface InventoryModel {
+  present: boolean
+  owner: string
+  capacitySlots: number
+  usedSlots: number
+  weight100: number
+  weightLimit100: number
+  weight: number
+  weightLimit: number
+  weightPct: number
+  cells: (InventorySlotView | null)[]
+  slots: InventorySlotView[]
+  equipment: EquippedItemView[]
+  equippedSlots: EquippedSlotView[]
+  uniqueItems: Record<string, RuntimeUniqueItem>
+  revision: number
+}
+
+const equippedSlotByInstance = (raw: RuntimeInventory | null): Map<string, string> => {
+  const map = new Map<string, string>()
+  if (!raw || !isRecord(raw.equipment)) return map
+  for (const [slot, ref] of Object.entries(raw.equipment)) {
+    if (typeof ref === 'string') map.set(ref, slot)
+    else if (isRecord(ref) && typeof ref.instance_id === 'string')
+      map.set(ref.instance_id, slot)
+  }
+  return map
+}
+
+export function inventoryModelFrom(raw: unknown): InventoryModel {
+  const empty: InventoryModel = {
+    present: false,
+    owner: '',
+    capacitySlots: 24,
+    usedSlots: 0,
+    weight100: 0,
+    weightLimit100: 4000,
+    weight: 0,
+    weightLimit: 40,
+    weightPct: 0,
+    cells: Array.from({ length: 24 }, () => null),
+    slots: [],
+    equipment: [],
+    equippedSlots: [],
+    uniqueItems: {},
+    revision: 0,
+  }
+  if (!isRecord(raw)) return empty
+  const inv = raw as RuntimeInventory
+  const capacityRaw = Number(inv.capacity_slots)
+  const capacitySlots = Number.isFinite(capacityRaw) && capacityRaw > 0 ? Math.floor(capacityRaw) : 24
+  const uniqueItems: Record<string, RuntimeUniqueItem> = isRecord(inv.unique_items)
+    ? (inv.unique_items as Record<string, RuntimeUniqueItem>)
+    : {}
+  const equippedMap = equippedSlotByInstance(inv)
+  const cells: (InventorySlotView | null)[] = Array.from({ length: capacitySlots }, () => null)
+  const slots: InventorySlotView[] = []
+  const rawSlots = inv.slots
+  const entries: [string, unknown][] = Array.isArray(rawSlots)
+    ? rawSlots.map((value, index) => [String(index), value])
+    : isRecord(rawSlots)
+      ? Object.entries(rawSlots)
+      : []
+  for (const [key, value] of entries) {
+    if (!isRecord(value)) continue
+    const stack = value
+    const item = typeof stack.item_id === 'string' ? stack.item_id : ''
+    if (!item) continue
+    const slotNum = Number(stack.slot_id)
+    const slotId = Number.isFinite(slotNum) ? Math.floor(slotNum) : Number(key)
+    if (!Number.isFinite(slotId) || slotId < 0 || slotId >= capacitySlots) continue
+    const instanceId =
+      typeof stack.instance_id === 'string' && stack.instance_id ? stack.instance_id : null
+    const uniqueRecord = instanceId && isRecord(uniqueItems[instanceId]) ? uniqueItems[instanceId] : null
+    const durability =
+      toDurability(uniqueRecord ?? { durability: stack.durability }) ?? toDurability(stack.durability)
+    const qtyRaw = Number(stack.qty)
+    const qty = Number.isFinite(qtyRaw) && qtyRaw > 0 ? Math.floor(qtyRaw) : 1
+    const qualityRaw = Number(stack.quality)
+    const row: InventorySlotView = {
+      slotId,
+      item,
+      label: humanizeId(item),
+      qty,
+      quality: Number.isFinite(qualityRaw) ? qualityRaw : 0,
+      instanceId,
+      durability,
+      equippedSlot: instanceId ? equippedMap.get(instanceId) ?? null : null,
+      unique: Boolean(instanceId),
+    }
+    slots.push(row)
+    cells[slotId] = row
+  }
+  slots.sort((a, b) => a.slotId - b.slotId)
+  const weightRaw = Number(inv.weight_100)
+  const weight100 = Number.isFinite(weightRaw) && weightRaw >= 0 ? Math.floor(weightRaw) : 0
+  const limitRaw = Number(inv.weight_limit_100)
+  const weightLimit100 =
+    Number.isFinite(limitRaw) && limitRaw > 0 ? Math.floor(limitRaw) : 4000
+  const equipment: EquippedItemView[] = []
+  const equippedSlots: EquippedSlotView[] = []
+  if (isRecord(inv.equipment)) {
+    const byInstance = new Map(slots.filter((s) => s.instanceId).map((s) => [s.instanceId!, s]))
+    for (const [slot, ref] of Object.entries(inv.equipment)) {
+      let instanceId: string | null = null
+      let item = ''
+      if (typeof ref === 'string') {
+        instanceId = ref
+        const record = uniqueItems[ref]
+        if (isRecord(record)) item = typeof record.item_id === 'string' ? record.item_id : ref
+        else {
+          const stack = byInstance.get(ref)
+          if (stack) item = stack.item
+          else item = ref
+        }
+      } else if (isRecord(ref)) {
+        instanceId = typeof ref.instance_id === 'string' ? ref.instance_id : null
+        const record = instanceId && isRecord(uniqueItems[instanceId]) ? uniqueItems[instanceId] : null
+        item =
+          typeof ref.item_id === 'string'
+            ? ref.item_id
+            : isRecord(record) && typeof record.item_id === 'string'
+              ? record.item_id
+              : ''
+      }
+      if (!item) continue
+      const record = instanceId ? uniqueItems[instanceId] : null
+      const stack = instanceId ? byInstance.get(instanceId) : undefined
+      const durability =
+        toDurability(record ?? undefined) ?? (stack ? stack.durability : null)
+      equipment.push({
+        slot: humanizeId(slot),
+        item,
+        label: humanizeId(item),
+        durability,
+      })
+      equippedSlots.push({
+        slot,
+        item,
+        label: humanizeId(item),
+        durability,
+      })
+    }
+  }
+  const revisionRaw = Number(inv.revision)
+  return {
+    present: true,
+    owner: typeof inv.owner === 'string' ? inv.owner : '',
+    capacitySlots,
+    usedSlots: slots.length,
+    weight100,
+    weightLimit100,
+    weight: Math.round(weight100) / 100,
+    weightLimit: Math.round(weightLimit100) / 100,
+    weightPct: clampPercent((weight100 / Math.max(1, weightLimit100)) * 100),
+    cells,
+    slots,
+    equipment,
+    equippedSlots,
+    uniqueItems,
+    revision: Number.isFinite(revisionRaw) ? revisionRaw : 0,
+  }
+}
+
+export function selectInventoryModel(state: RuntimeState): InventoryModel {
+  return inventoryModelFrom(selectMe(state).inventory)
+}
+
+export interface TargetTileModel {
+  tile: [number, number] | null
+  building: RuntimeBuilding | null
+  drops: RuntimeDrop[]
+  chest: InventoryModel | null
+}
+
+export function selectTargetTile(state: RuntimeState): TargetTileModel {
+  const info = state.rendererInfo
+  const world = selectWorld(state)
+  const tile: [number, number] | null = info?.target
+    ? [Math.round(info.target[0]), Math.round(info.target[1])]
+    : null
+  if (!tile || !world) return { tile, building: null, drops: [], chest: null }
+  const key = `${tile[0]},${tile[1]}`
+  const building = world.buildings?.[key] ?? null
+  const drops = Array.isArray(world.drops?.[key]) ? world.drops![key] : []
+  const chestRaw = building?.kind === 'chest' ? world.containers?.[key] : null
+  return {
+    tile,
+    building,
+    drops,
+    chest: chestRaw ? inventoryModelFrom(chestRaw) : null,
+  }
+}
+
+export interface EncounterParticipantView {
+  pk: string
+  label: string
+  hp: number
+  maxHp: number
+  stamina: number
+  maxStamina: number
+  status: string
+  missing: boolean
+  missingTurns: number
+  contribution: number
+  choice: string
+  isMe: boolean
+}
+
+export interface EncounterRewardView {
+  rewardId: string
+  status: string
+  bundle: { item: string; qty: number }[]
+  escrow: { item: string; qty: number }[]
+}
+
+export interface WorldEncounterModel {
+  id: string
+  templateId: string
+  difficulty: number
+  site: string
+  x: number
+  z: number
+  generation: number
+  phase: string
+  turn: number
+  turnCap: number
+  enemy: {
+    hp: number
+    maxHp: number
+    stamina: number
+    maxStamina: number
+    status: string
+    telegraph: { code: string; damage: number; target: string | null; turn: number } | null
+  }
+  participants: EncounterParticipantView[]
+  reward: EncounterRewardView | null
+  storyGranted: boolean
+  peaceful: boolean
+  peacefulStoryId: string | null
+  closedReason: string | null
+  myParticipant: EncounterParticipantView | null
+  canJoin: boolean
+  canBegin: boolean
+  canChoose: boolean
+  canRetreat: boolean
+  canResolve: boolean
+  canPeaceful: boolean
+  canSettle: boolean
+  canClaim: boolean
+  canMissing: boolean
+  canRespawn: boolean
+}
+
+const lootRows = (raw: unknown): { item: string; qty: number }[] => {
+  if (Array.isArray(raw)) {
+    return raw
+      .map((entry) => {
+        if (!isRecord(entry)) return null
+        const item = typeof entry.item_id === 'string' ? entry.item_id : ''
+        const qty = Number(entry.qty)
+        if (!item || !Number.isFinite(qty)) return null
+        return { item, qty: Math.max(0, Math.floor(qty)) }
+      })
+      .filter((v): v is { item: string; qty: number } => v !== null)
+  }
+  if (isRecord(raw)) {
+    return Object.entries(raw)
+      .map(([item, qty]) => ({ item, qty: Math.max(0, Math.floor(Number(qty) || 0)) }))
+      .filter((v) => v.qty > 0)
+  }
+  return []
+}
+
+const choiceLabel = (choice: unknown): string => {
+  if (typeof choice === 'string') return choice
+  if (!isRecord(choice)) return ''
+  const [kind] = Object.keys(choice)
+  if (!kind) return ''
+  if (kind === 'Attack' && isRecord(choice.Attack)) {
+    return `${String(choice.Attack.style || 'light')} attack`
+  }
+  if (kind === 'UseItem' && isRecord(choice.UseItem)) return `use ${String(choice.UseItem.item_ref || '')}`
+  if (kind === 'Support' && isRecord(choice.Support)) return `support ${String(choice.Support.target || '').slice(0, 8)}`
+  return kind
+}
+
+export function selectWorldEncounters(state: RuntimeState): WorldEncounterModel[] {
+  const game = selectGame(state)
+  const all = game?.encounters?.encounters
+  if (!isRecord(all)) return []
+  const realm = state.realm
+  const pk = state.session.pk
+  const out: WorldEncounterModel[] = []
+  for (const [id, raw] of Object.entries(all)) {
+    if (!isRecord(raw)) continue
+    const enc = raw as unknown as {
+      id?: string
+      template_id?: string
+      difficulty?: number
+      target?: Record<string, unknown>
+      phase?: string
+      turn?: number
+      turn_cap?: number
+      max_participants?: number
+      enemy?: Record<string, unknown>
+      participants?: Record<string, unknown>
+      choices?: Record<string, unknown>
+      reward_state?: Record<string, unknown>
+      story_granted?: boolean
+      peaceful?: boolean
+      peaceful_story_id?: string | null
+      closed_reason?: string | null
+    }
+    const target = isRecord(enc.target) ? enc.target : {}
+    if (typeof target.realm === 'string' && target.realm && target.realm !== realm) continue
+    const phase = typeof enc.phase === 'string' ? enc.phase : 'waiting'
+    const turn = Number.isFinite(Number(enc.turn)) ? Number(enc.turn) : 0
+    const enemyRaw = isRecord(enc.enemy) ? enc.enemy : {}
+    const telegraphRaw = isRecord(enemyRaw.telegraph) ? enemyRaw.telegraph : null
+    const choicesRaw = isRecord(enc.choices) ? enc.choices : {}
+    const participants: EncounterParticipantView[] = []
+    if (isRecord(enc.participants)) {
+      for (const [member, value] of Object.entries(enc.participants)) {
+        if (!isRecord(value)) continue
+        const hp = Math.max(0, Math.floor(Number(value.hp) || 0))
+        const maxHp = Math.max(1, Math.floor(Number(value.max_hp) || 100))
+        const stamina = Math.max(0, Math.floor(Number(value.stamina) || 0))
+        const maxStamina = Math.max(1, Math.floor(Number(value.max_stamina) || 100))
+        participants.push({
+          pk: member,
+          label: selectWho(state, member),
+          hp,
+          maxHp,
+          stamina,
+          maxStamina,
+          status: typeof value.status === 'string' ? value.status : 'active',
+          missing: value.missing === true,
+          missingTurns: Math.max(0, Math.floor(Number(value.missing_turns) || 0)),
+          contribution: Math.max(0, Math.floor(Number(value.contribution) || 0)),
+          choice: choiceLabel(choicesRaw[member]),
+          isMe: member === pk,
+        })
+      }
+      participants.sort((a, b) => (a.pk < b.pk ? -1 : a.pk > b.pk ? 1 : 0))
+    }
+    const myParticipant = participants.find((p) => p.isMe) ?? null
+    let reward: EncounterRewardView | null = null
+    const rewardState = isRecord(enc.reward_state) ? enc.reward_state : {}
+    if (isRecord(rewardState.rewards)) {
+      for (const [rewardId, entry] of Object.entries(rewardState.rewards)) {
+        if (!isRecord(entry)) continue
+        if (entry.player_pk !== pk) continue
+        reward = {
+          rewardId: typeof entry.reward_id === 'string' ? entry.reward_id : rewardId,
+          status: typeof entry.status === 'string' ? entry.status : 'pending',
+          bundle: lootRows(entry.bundle),
+          escrow: lootRows(entry.escrow_bundle),
+        }
+        break
+      }
+    }
+    const site = typeof target.site === 'string' ? target.site : ''
+    const x = Math.round(Number(target.x) || 0)
+    const z = Math.round(Number(target.z) || 0)
+    const generation = Math.max(0, Math.floor(Number(target.enemy_generation) || 0))
+    const maxParticipants = Math.max(1, Math.floor(Number(enc.max_participants ?? 4) || 4))
+    const active = participants.filter((p) => p.status === 'active' && !p.missing)
+    const settled = phase === 'settled'
+    const canJoin =
+      phase === 'waiting' && !myParticipant && participants.length < maxParticipants
+    const canBegin = phase === 'waiting' && !!myParticipant
+    const canChoose =
+      phase === 'collect_choices' &&
+      !!myParticipant &&
+      myParticipant.status === 'active' &&
+      !myParticipant.missing &&
+      !choicesRaw[pk]
+    const canResolve = phase === 'collect_choices' && active.length > 0
+    const canPeaceful =
+      phase === 'waiting' &&
+      !enc.peaceful &&
+      !!myParticipant &&
+      myParticipant.status === 'active' &&
+      !myParticipant.missing
+    const canSettle =
+      !settled && (phase === 'victory' || phase === 'defeat' || phase === 'retreat')
+    const canClaim =
+      !enc.peaceful &&
+      (phase === 'victory' || settled) &&
+      reward !== null &&
+      reward.status !== 'claimed'
+    out.push({
+      id: typeof enc.id === 'string' ? enc.id : id,
+      templateId: typeof enc.template_id === 'string' ? enc.template_id : '',
+      difficulty: Math.max(0, Math.floor(Number(enc.difficulty) || 0)),
+      site,
+      x,
+      z,
+      generation,
+      phase,
+      turn,
+      turnCap: Math.max(0, Math.floor(Number(enc.turn_cap) || 0)),
+      enemy: {
+        hp: Math.max(0, Math.floor(Number(enemyRaw.hp) || 0)),
+        maxHp: Math.max(1, Math.floor(Number(enemyRaw.max_hp) || 1)),
+        stamina: Math.max(0, Math.floor(Number(enemyRaw.stamina) || 0)),
+        maxStamina: Math.max(1, Math.floor(Number(enemyRaw.max_stamina) || 1)),
+        status: typeof enemyRaw.status === 'string' ? enemyRaw.status : 'alive',
+        telegraph: telegraphRaw
+          ? {
+              code: typeof telegraphRaw.code === 'string' ? telegraphRaw.code : '',
+              damage: Math.max(0, Math.floor(Number(telegraphRaw.damage) || 0)),
+              target:
+                typeof telegraphRaw.target === 'string' && telegraphRaw.target
+                  ? telegraphRaw.target
+                  : null,
+              turn: Math.max(0, Math.floor(Number(telegraphRaw.turn) || 0)),
+            }
+          : null,
+      },
+      participants,
+      reward,
+      storyGranted: enc.story_granted === true,
+      peaceful: enc.peaceful === true,
+      peacefulStoryId: typeof enc.peaceful_story_id === 'string' ? enc.peaceful_story_id : null,
+      closedReason: typeof enc.closed_reason === 'string' ? enc.closed_reason : null,
+      myParticipant,
+      canJoin,
+      canBegin,
+      canChoose,
+      canRetreat: canChoose,
+      canResolve,
+      canPeaceful,
+      canSettle,
+      canClaim,
+      canMissing: !!myParticipant && !myParticipant.missing && myParticipant.status === 'active' && !settled && phase !== 'waiting',
+      canRespawn: !!myParticipant && (myParticipant.status === 'downed' || myParticipant.hp <= 0),
+    })
+  }
+  const rank = (phase: string): number =>
+    phase === 'settled' ? 3 : phase === 'victory' || phase === 'defeat' || phase === 'retreat' ? 2 : 1
+  out.sort((a, b) => {
+    const r = rank(a.phase) - rank(b.phase)
+    if (r !== 0) return r
+    return a.id < b.id ? -1 : a.id > b.id ? 1 : 0
+  })
+  return out
+}
+
+export interface VillageView {
+  id: string
+  name: string
+  founder_pk: string
+  claim: [number, number][]
+  policy_version: number
+  policy: RuntimeVillagePolicy
+  roles: Record<string, string>
+  membership_requests: string[]
+  treasury: Record<string, number>
+  projects: (RuntimeProject & { id: string })[]
+  pending_owner: unknown
+  last_active_tick: number
+  revision: number
+  myRole: string
+  isMember: boolean
+  owner: string | null
+}
+
+export function selectVillages(state: RuntimeState) {
+  const game = selectGame(state)
+  const raw = game?.villages
+  const pk = state.session.pk
+  if (!isRecord(raw)) return { present: false, villages: [] as VillageView[], revision: 0 }
+  const villagesRaw = isRecord(raw.villages) ? raw.villages : {}
+  const villages: VillageView[] = Object.entries(villagesRaw)
+    .filter(([, value]) => isRecord(value))
+    .map(([id, value]) => {
+      const village = value as RuntimeVillage
+      const roles = isRecord(village.roles) ? village.roles : {}
+      const myRole = typeof roles[pk] === 'string' ? roles[pk] : 'Visitor'
+      const ownerEntry = Object.entries(roles).find(([, role]) => role === 'Owner')
+      const projectsRaw = isRecord(village.projects) ? village.projects : {}
+      const projects = Object.values(projectsRaw)
+        .filter((p): p is RuntimeProject => isRecord(p) && typeof p.id === 'string')
+      const policyRaw: Record<string, unknown> = isRecord(village.policy) ? village.policy : {}
+      return {
+        id: typeof village.id === 'string' ? village.id : id,
+        name: typeof village.name === 'string' ? village.name : typeof village.id === 'string' ? village.id : id,
+        founder_pk: typeof village.founder_pk === 'string' ? village.founder_pk : '',
+        claim: Array.isArray(village.claim) ? (village.claim as [number, number][]) : [],
+        policy_version: Math.max(0, Math.floor(Number(village.policy_version) || 0)),
+        policy: {
+          admission_open: policyRaw.admission_open !== false,
+          visitor_harvest: policyRaw.visitor_harvest === true,
+          visitor_build: policyRaw.visitor_build === true,
+          visitor_storage: policyRaw.visitor_storage === true,
+          visitor_door: policyRaw.visitor_door === true,
+          steward_recovery_ticks: Math.max(1, Math.floor(Number(policyRaw.steward_recovery_ticks) || 1000)),
+        },
+        roles: roles as Record<string, string>,
+        membership_requests: Array.isArray(village.membership_requests)
+          ? (village.membership_requests as string[])
+          : [],
+        treasury: isRecord(village.treasury) ? (village.treasury as Record<string, number>) : {},
+        projects,
+        pending_owner: village.pending_owner ?? null,
+        last_active_tick: Math.max(0, Math.floor(Number(village.last_active_tick) || 0)),
+        revision: Math.max(0, Math.floor(Number(village.revision) || 0)),
+        myRole,
+        isMember: typeof roles[pk] === 'string',
+        owner: ownerEntry ? ownerEntry[0] : null,
+      }
+    })
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return {
+    present: true,
+    villages,
+    revision: Math.max(0, Math.floor(Number(raw.revision) || 0)),
+  }
+}
+
+export function selectParties(state: RuntimeState) {
+  const game = selectGame(state)
+  const raw = game?.parties
+  const pk = state.session.pk
+  if (!isRecord(raw)) {
+    return { present: false, parties: [] as RuntimeParty[], membership: {} as Record<string, string>, myPartyId: null as string | null }
+  }
+  const partiesRaw = isRecord(raw.parties) ? raw.parties : {}
+  const membership = isRecord(raw.membership) ? (raw.membership as Record<string, string>) : {}
+  const parties = Object.entries(partiesRaw)
+    .filter(([, value]) => isRecord(value))
+    .map(([id, value]) => ({
+      ...(value as RuntimeParty),
+      id: typeof (value as RuntimeParty).id === 'string' ? (value as RuntimeParty).id : id,
+      members: Array.isArray((value as RuntimeParty).members) ? (value as RuntimeParty).members : [],
+      invited: Array.isArray((value as RuntimeParty).invited) ? (value as RuntimeParty).invited : [],
+    }))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return {
+    present: true,
+    parties,
+    membership,
+    myPartyId: typeof membership[pk] === 'string' ? membership[pk] : null,
+  }
+}
+
+export function selectMarkets(state: RuntimeState) {
+  const game = selectGame(state)
+  const raw = game?.markets
+  if (!isRecord(raw)) return { present: false, markets: [] as RuntimeMarket[] }
+  const markets = Object.entries(raw)
+    .filter(([, value]) => isRecord(value))
+    .map(([id, value]) => ({
+      ...(value as RuntimeMarket),
+      id: typeof (value as RuntimeMarket).id === 'string' ? (value as RuntimeMarket).id : id,
+      orders: isRecord((value as RuntimeMarket).orders)
+        ? ((value as RuntimeMarket).orders as Record<string, never>)
+        : {},
+    }))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  return { present: true, markets }
+}
+
+export function selectHandoffs(state: RuntimeState) {
+  const game = selectGame(state)
+  const raw = game?.handoffs
+  const pk = state.session.pk
+  if (!isRecord(raw)) {
+    return {
+      present: false,
+      offers: [] as (RuntimeHandoffOffer & { id: string })[],
+      account: null as { items: Record<string, number>; capacity: number } | null,
+      revision: 0,
+    }
+  }
+  const offersRaw = isRecord(raw.offers) ? raw.offers : {}
+  const offers = Object.entries(offersRaw)
+    .filter(([, value]) => isRecord(value))
+    .map(([id, value]) => ({
+      ...(value as RuntimeHandoffOffer),
+      id:
+        isRecord((value as RuntimeHandoffOffer).terms) &&
+        typeof (value as RuntimeHandoffOffer).terms?.id === 'string'
+          ? String((value as RuntimeHandoffOffer).terms?.id)
+          : id,
+    }))
+    .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+  const accounts = isRecord(raw.accounts) ? raw.accounts : {}
+  const mine = accounts[pk]
+  const account =
+    isRecord(mine)
+      ? {
+          items: isRecord(mine.items) ? (mine.items as Record<string, number>) : {},
+          capacity: Math.max(0, Math.floor(Number(mine.capacity) || 0)),
+        }
+      : null
+  return {
+    present: true,
+    offers,
+    account,
+    revision: Math.max(0, Math.floor(Number(raw.revision) || 0)),
+  }
 }
 
 export { tr, errorText as selectErrorText }

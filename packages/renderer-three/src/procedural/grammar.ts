@@ -40,6 +40,7 @@ export const buildings = [
   'path',
   'mill',
   'tent',
+  'chest',
 ]
 export const styles = ['jade', 'sun', 'tide', 'rose', 'flame', 'cairn']
 export type Lod = 0 | 1 | 2

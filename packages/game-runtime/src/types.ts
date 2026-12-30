@@ -27,6 +27,391 @@ export type { Locale }
 /** Engine callable exposed by the durable store (`store.engine`). */
 export type EngineFn = (op: string, params?: Record<string, unknown>) => unknown
 
+/** JSON Action union handled by the current rules engine (wire: docs/architecture/gameplay-wire.md). */
+export interface RuntimeActionMap {
+  Name: string
+  Gather: [number, number]
+  Craft: string
+  Build: [number, number, string, string]
+  Remove: [number, number]
+  Tend: [number, number]
+  Reap: [number, number]
+  Home: [number, number]
+  Nation: string
+  Join: string
+  Law: boolean
+  Leave: null
+  Offer: [string, number, string, number, string]
+  Buy: string
+  Cancel: string
+  Realm: [string, number, number, number, boolean]
+  Travel: [number, number]
+  Return: null
+  Design: [string, number, string, number]
+  Note: [number, number, string]
+  Here: [number, number, number]
+  Eat: string
+  Rest: [number, number]
+  QuestAccept: string
+  QuestClaim: string
+  Inventory: RuntimeInventoryAction
+  ChestStore: { x: number; z: number; item_id: string; qty: number }
+  ChestTake: { x: number; z: number; item_id: string; qty: number }
+  Drop: { x: number; z: number; item_id: string; qty: number }
+  Pickup: { x: number; z: number; item_id: string; qty: number }
+  EncounterStart: { template: string; site: string; x: number; z: number; generation: number }
+  EncounterJoin: string
+  EncounterBegin: string
+  EncounterChoice: { encounter: string; turn: number; choice: unknown }
+  EncounterResolve: { encounter: string; turn: number }
+  EncounterRetreat: string
+  EncounterPeaceful: { encounter: string; story_id: string }
+  EncounterSettle: string
+  EncounterClaim: string
+  EncounterMissing: string
+  EncounterRespawn: string
+  VillageFound: { id: string; name: string; x: number; z: number; w: number; h: number }
+  VillageExpand: { village: string; x: number; z: number; w: number; h: number }
+  VillageJoin: { village: string }
+  VillageRequest: { village: string }
+  VillageApprove: { village: string; target: string; role: string }
+  VillageReject: { village: string; target: string }
+  VillageInvite: { village: string; target: string }
+  VillageSetRole: { village: string; target: string; role: string }
+  VillageKick: { village: string; target: string }
+  VillageLeave: { village: string }
+  VillageSetPolicy: { village: string; policy: RuntimeVillagePolicy }
+  VillageProposeOwner: { village: string; target: string }
+  VillageAcceptOwner: { village: string }
+  VillageCancelOwner: { village: string }
+  VillageRecover: { village: string }
+  VillageDeposit: { village: string; items: Record<string, number> }
+  VillageWithdraw: { village: string; items: Record<string, number>; approver: string | null }
+  VillageProjectCreate: {
+    village: string
+    id: string
+    definition: string
+    x: number
+    z: number
+    required: Record<string, number>
+  }
+  VillageProjectContribute: { village: string; id: string; items: Record<string, number> }
+  VillageProjectBlock: { village: string; id: string; reason: string }
+  VillageProjectCancel: { village: string; id: string }
+  VillageProjectComplete: { village: string; id: string }
+  PartyCreate: { id: string; capacity: number }
+  PartyInvite: { party: string; target: string }
+  PartyAccept: { party: string }
+  PartyKick: { target: string }
+  PartyLeave: null
+  MarketDeposit: { market: string; items: Record<string, number> }
+  MarketWithdraw: { market: string; items: Record<string, number> }
+  MarketOrder: {
+    market: string
+    id: string
+    give: Record<string, number>
+    want: Record<string, number>
+    qty: number
+    visibility: string
+    expires: number | null
+  }
+  MarketFill: { market: string; id: string; qty: number }
+  MarketCancel: { market: string; id: string }
+  MarketExpire: { market: string; id: string }
+  HandoffOpen: { capacity: number }
+  HandoffDeposit: { items: Record<string, number> }
+  HandoffWithdraw: { items: Record<string, number> }
+  HandoffPropose: {
+    id: string
+    counterparty: string
+    give: Record<string, number>
+    want: Record<string, number>
+    sig: string
+  }
+  HandoffAccept: { id: string; sig: string }
+  HandoffCancel: { id: string; sig: string }
+}
+
+export interface RuntimeInventoryAction {
+  MoveStack?: { from: number; to: number; count: number }
+  SplitStack?: { from: number; to: number; count: number }
+  MergeStack?: { from: number; to: number }
+  Equip?: { slot_id: number; target: string }
+  Unequip?: { from: string; to: number }
+  UseItem?: { slot_id: number }
+  UseTool?: {
+    source: { Slot?: number; Equipped?: string }
+    tool_type: string
+    min_tier: number
+    durability_cost: number
+  }
+  Repair?: { slot_id: number; units: number }
+  Salvage?: { slot_id: number }
+}
+
+export interface RuntimeVillagePolicy {
+  admission_open: boolean
+  visitor_harvest: boolean
+  visitor_build: boolean
+  visitor_storage: boolean
+  visitor_door: boolean
+  steward_recovery_ticks: number
+}
+
+/** Inventory slot projection (Player.inventory). */
+export interface RuntimeInventorySlot {
+  slot_id?: number
+  item_id?: string
+  qty?: number
+  quality?: number
+  instance_id?: string | null
+  durability?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeUniqueItem {
+  instance_id?: string
+  item_id?: string
+  durability?: number
+  quality?: number
+  binding?: string | null
+  metadata_hash?: string
+  [key: string]: unknown
+}
+
+export interface RuntimeInventory {
+  owner?: string
+  capacity_slots?: number
+  weight_limit_100?: number
+  weight_100?: number
+  slots?: Record<string, RuntimeInventorySlot> | RuntimeInventorySlot[]
+  unique_items?: Record<string, RuntimeUniqueItem>
+  equipment?: Record<string, unknown>
+  revision?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeDrop {
+  drop_id?: string
+  owner?: string
+  item_id?: string
+  qty?: number
+  quality?: number
+  unique?: unknown
+  [key: string]: unknown
+}
+
+export interface RuntimeSiteDescriptor {
+  id: string
+  template?: number
+  template_id?: string
+  name?: string
+  x: number
+  y?: number
+  z: number
+  safe_zone?: boolean
+  discovery_radius?: number
+  encounter_template_id?: string | null
+  [key: string]: unknown
+}
+
+export interface RuntimeWildlifeDescriptor {
+  id: string
+  template?: number
+  wildlife_id?: string
+  species?: string
+  behavior?: string
+  x: number
+  y?: number
+  z: number
+  chunk_x?: number
+  chunk_z?: number
+  hp?: number
+  encounter_template_id?: string | null
+  [key: string]: unknown
+}
+
+export interface RuntimeRewardEntry {
+  reward_id?: string
+  player_pk?: string
+  bundle?: { item_id?: string; qty?: number }[] | Record<string, number>
+  status?: string
+  escrow_bundle?: { item_id?: string; qty?: number }[] | Record<string, number>
+  [key: string]: unknown
+}
+
+export interface RuntimeCombatant {
+  pk?: string
+  hp?: number
+  max_hp?: number
+  stamina?: number
+  max_stamina?: number
+  status?: string
+  missing?: boolean
+  missing_turns?: number
+  contribution?: number
+  threat?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeEncounter {
+  id: string
+  template_id?: string
+  difficulty?: number
+  target?: {
+    world?: string
+    realm?: string
+    site?: string
+    template?: string
+    x?: number
+    z?: number
+    enemy_generation?: number
+  }
+  phase?: string
+  turn?: number
+  turn_cap?: number
+  max_participants?: number
+  enemy?: {
+    template?: string
+    hp?: number
+    max_hp?: number
+    stamina?: number
+    max_stamina?: number
+    status?: string
+    telegraph?: {
+      turn?: number
+      code?: string
+      damage?: number
+      stamina_cost?: number
+      stamina_gain?: number
+      target?: string | null
+    } | null
+  }
+  participants?: Record<string, RuntimeCombatant>
+  choices?: Record<string, unknown>
+  reward_state?: {
+    material_rewards_granted?: boolean
+    generation_consumed?: boolean
+    rewards?: Record<string, RuntimeRewardEntry>
+    claimed_reward_ids?: string[]
+  }
+  story_granted?: boolean
+  peaceful?: boolean
+  peaceful_story_id?: string | null
+  closed_reason?: string | null
+  [key: string]: unknown
+}
+
+export interface RuntimeEncounters {
+  encounters?: Record<string, RuntimeEncounter>
+  active_by_actor?: Record<string, string>
+  active_by_target?: Record<string, string>
+  consumed_generations?: string[]
+  max_participants?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeProject {
+  id: string
+  definition_id?: string
+  target?: [number, number]
+  required?: Record<string, number>
+  funded?: Record<string, number>
+  contributors?: Record<string, Record<string, number>>
+  status?: string
+  blocked_reason?: string | null
+  completion_effect?: string | null
+  [key: string]: unknown
+}
+
+export interface RuntimeVillage {
+  id: string
+  founder_pk?: string
+  name?: string
+  claim?: [number, number][]
+  policy_version?: number
+  policy?: RuntimeVillagePolicy
+  roles?: Record<string, string>
+  membership_requests?: string[]
+  treasury?: Record<string, number>
+  projects?: Record<string, RuntimeProject>
+  pending_owner?: unknown
+  last_active_tick?: number
+  revision?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeVillages {
+  land?: { roads?: unknown; spawns?: unknown }
+  villages?: Record<string, RuntimeVillage>
+  revision?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeParty {
+  id: string
+  leader?: string
+  members?: string[]
+  invited?: string[]
+  capacity?: number
+  version?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeParties {
+  parties?: Record<string, RuntimeParty>
+  membership?: Record<string, string>
+  revision?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeOrder {
+  id: string
+  market_id?: string
+  seller_pk?: string
+  escrow_bundle?: Record<string, number>
+  want_bundle?: Record<string, number>
+  escrow_remaining?: Record<string, number>
+  quantity?: number
+  filled?: number
+  status?: string
+  created_tick?: number
+  expires_at_tick?: number | null
+  version?: number
+  visibility?: string
+  [key: string]: unknown
+}
+
+export interface RuntimeMarket {
+  id: string
+  orders?: Record<string, RuntimeOrder>
+  accounts?: Record<string, Record<string, number>>
+  revision?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeHandoffOffer {
+  terms?: {
+    id?: string
+    proposer?: string
+    counterparty?: string
+    give?: Record<string, number>
+    want?: Record<string, number>
+  }
+  proposer_sig?: string
+  counterparty_sig?: string | null
+  status?: string
+  version?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeHandoffs {
+  accounts?: Record<string, { items?: Record<string, number>; capacity?: number }>
+  offers?: Record<string, RuntimeHandoffOffer>
+  revision?: number
+  [key: string]: unknown
+}
+
 /** Optional additive survival projection from newer rules engines. */
 export interface RuntimeSurvival {
   hp?: number
@@ -79,7 +464,7 @@ export interface RuntimePlayer {
   survival?: RuntimeSurvival
   progress?: RuntimeProgress
   equipment?: Record<string, unknown>
-  inventory?: Record<string, unknown>
+  inventory?: RuntimeInventory
   unique_items?: Record<string, unknown>
   durability?: Record<string, unknown>
   [key: string]: unknown
@@ -120,6 +505,8 @@ export interface RuntimeRealm {
   cleared?: Iterable<string> | Record<string, unknown>
   trades?: Record<string, RuntimeTrade>
   nations?: Record<string, RuntimeNation>
+  containers?: Record<string, RuntimeInventory>
+  drops?: Record<string, RuntimeDrop[]>
   [key: string]: unknown
 }
 
@@ -136,6 +523,11 @@ export interface RuntimeGame {
   realms: Record<string, RuntimeRealm | undefined>
   designs?: Record<string, RuntimeDesign>
   history: HistoryEntry[]
+  encounters?: RuntimeEncounters
+  villages?: RuntimeVillages
+  parties?: RuntimeParties
+  markets?: Record<string, RuntimeMarket>
+  handoffs?: RuntimeHandoffs
   [key: string]: unknown
 }
 

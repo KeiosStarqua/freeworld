@@ -32,11 +32,12 @@ import {
   t,
   validateMapImport,
   gridLookup,
+  signMessage,
 } from './ui.ts'
 import { loadKeymap, prefersReducedMotion, saveKeymap } from './input.ts'
 import encountersRaw from '../../../content/encounters/registry.json' with { type: 'json' }
 import reedRaw from '../../../examples/Reed-Landing.json' with { type: 'json' }
-import type { RuntimePorts, StoragePort } from './ports.ts'
+import type { RuntimePorts, StoragePort, Ws1PatchStatus } from './ports.ts'
 import type {
   AdapterStateSnapshot,
   AnnouncementState,
@@ -61,8 +62,11 @@ import type {
   RenderStatsLike,
   RuntimeBook,
   RuntimeRealm,
+  RuntimeSiteDescriptor,
   RuntimeState,
   RuntimeView,
+  RuntimeWildlifeDescriptor,
+  RuntimeVillagePolicy,
   SelectionToken,
   SessionSummary,
   StagedRestore,
@@ -76,6 +80,7 @@ import {
   WorldStreamer,
   codeHash,
   contractKeyBase58,
+  openBrowserWorldStorage,
   resolveWorld,
   encodeParams,
   gameDomain,
@@ -83,6 +88,9 @@ import {
   openWorldCache,
   resolveChunk,
   toHex,
+  type BrowserWorldStorage,
+  type PatchReader,
+  type WorldStorageNodeLike,
 } from '@freeworld/world-storage'
 import type {
   RuntimeWorldInfo,
@@ -195,6 +203,19 @@ export interface RuntimeCommands {
   rest(): Promise<ActionOut>
   acceptQuest(id: string): Promise<ActionOut>
   claimQuest(id: string): Promise<ActionOut>
+  // inventory, equipment, drops and chests
+  moveStack(from: number, to: number, count: number): Promise<ActionOut>
+  splitStack(from: number, to: number, count: number): Promise<ActionOut>
+  mergeStack(from: number, to: number): Promise<ActionOut>
+  equip(slotId: number, target: string): Promise<ActionOut>
+  unequip(from: string, to: number): Promise<ActionOut>
+  useItem(slotId: number): Promise<ActionOut>
+  repair(slotId: number, units: number): Promise<ActionOut>
+  salvage(slotId: number): Promise<ActionOut>
+  dropItem(item: string, qty: number): Promise<ActionOut>
+  pickupItem(item: string, qty: number): Promise<ActionOut>
+  chestStore(x: number, z: number, item: string, qty: number): Promise<ActionOut>
+  chestTake(x: number, z: number, item: string, qty: number): Promise<ActionOut>
   build(tile: [number, number], kind: string, arg?: string, opts?: { selectionToken?: SelectionToken }): Promise<ActionOut>
   placeDesign(tile: [number, number], design: string, opts?: { selectionToken?: SelectionToken }): Promise<ActionOut>
   remove(tile: [number, number], opts?: { selectionToken?: SelectionToken }): Promise<ActionOut | null>
@@ -238,11 +259,85 @@ export interface RuntimeCommands {
   chooseGoal(code: string): void
   toggleTaskDismissed(): void
   hideTip(): void
+  // local P10 preview (sandbox/debug only; authoritative encounters below)
   startEncounter(id: string, opts?: { peaceful?: boolean }): void
   chooseEncounter(action: string): void
   resolveEncounter(): void
   retryEncounter(): void
   closeEncounter(): void
+  // authoritative encounters
+  startWorldEncounter(input?: { template?: string; site?: string; x?: number; z?: number; generation?: number }): Promise<ActionOut>
+  joinEncounter(id: string): Promise<ActionOut>
+  beginEncounter(id: string): Promise<ActionOut>
+  encounterChoice(id: string, turn: number, choice: unknown): Promise<ActionOut>
+  resolveEncounterAction(id: string, turn: number): Promise<ActionOut>
+  retreatEncounter(id: string): Promise<ActionOut>
+  peacefulEncounter(id: string, storyId: string): Promise<ActionOut>
+  settleEncounter(id: string): Promise<ActionOut>
+  claimEncounter(id: string): Promise<ActionOut>
+  missingEncounter(id: string): Promise<ActionOut>
+  respawnEncounter(id: string): Promise<ActionOut>
+  // villages, projects and governance
+  foundVillage(input: { id?: string; name?: string; x?: number; z?: number; w?: number; h?: number }): Promise<ActionOut>
+  expandVillage(village: string, x: number, z: number, w: number, h: number): Promise<ActionOut>
+  joinVillage(village: string): Promise<ActionOut>
+  requestVillage(village: string): Promise<ActionOut>
+  approveVillage(village: string, target: string, role?: string): Promise<ActionOut>
+  rejectVillage(village: string, target: string): Promise<ActionOut>
+  inviteVillage(village: string, target: string): Promise<ActionOut>
+  setVillageRole(village: string, target: string, role: string): Promise<ActionOut>
+  kickVillage(village: string, target: string): Promise<ActionOut>
+  leaveVillage(village: string): Promise<ActionOut>
+  setVillagePolicy(village: string, policy: RuntimeVillagePolicy): Promise<ActionOut>
+  proposeVillageOwner(village: string, target: string): Promise<ActionOut>
+  acceptVillageOwner(village: string): Promise<ActionOut>
+  cancelVillageOwner(village: string): Promise<ActionOut>
+  recoverVillage(village: string): Promise<ActionOut>
+  depositVillage(village: string, items: Record<string, number>): Promise<ActionOut>
+  withdrawVillage(village: string, items: Record<string, number>, approver?: string | null): Promise<ActionOut>
+  createVillageProject(
+    village: string,
+    input: { id: string; definition: string; x: number; z: number; required: Record<string, number> },
+  ): Promise<ActionOut>
+  contributeVillageProject(village: string, id: string, items: Record<string, number>): Promise<ActionOut>
+  blockVillageProject(village: string, id: string, reason: string): Promise<ActionOut>
+  cancelVillageProject(village: string, id: string): Promise<ActionOut>
+  completeVillageProject(village: string, id: string): Promise<ActionOut>
+  // parties
+  createParty(id: string, capacity?: number): Promise<ActionOut>
+  inviteParty(party: string, target: string): Promise<ActionOut>
+  acceptParty(party: string): Promise<ActionOut>
+  kickParty(target: string): Promise<ActionOut>
+  leaveParty(): Promise<ActionOut>
+  // markets
+  depositMarket(market: string, items: Record<string, number>): Promise<ActionOut>
+  withdrawMarket(market: string, items: Record<string, number>): Promise<ActionOut>
+  createMarketOrder(
+    market: string,
+    input: {
+      id: string
+      give: Record<string, number>
+      want: Record<string, number>
+      qty: number
+      visibility?: string
+      expires?: number | null
+    },
+  ): Promise<ActionOut>
+  fillMarketOrder(market: string, id: string, qty: number): Promise<ActionOut>
+  cancelMarketOrder(market: string, id: string): Promise<ActionOut>
+  expireMarketOrder(market: string, id: string): Promise<ActionOut>
+  // signed handoffs
+  openHandoff(capacity?: number): Promise<ActionOut>
+  depositHandoff(items: Record<string, number>): Promise<ActionOut>
+  withdrawHandoff(items: Record<string, number>): Promise<ActionOut>
+  proposeHandoff(input: {
+    id: string
+    counterparty: string
+    give: Record<string, number>
+    want: Record<string, number>
+  }): Promise<ActionOut>
+  acceptHandoff(id: string): Promise<ActionOut>
+  cancelHandoff(id: string): Promise<ActionOut>
   // chat
   setChatOpen(open: boolean): void
   setChatTab(tab: 'world' | 'device'): void
@@ -293,6 +388,7 @@ export interface GameRuntime {
   attachRenderer(container: unknown): void
   getRenderer(): GameRenderer | null
   getActionsAdapter(): ActionAdapterLocal | null
+  getWs1PatchStatus(): Ws1PatchStatus
   tr(key: string, params?: Record<string, unknown>): string
   errText(error: unknown, params?: Record<string, unknown>): string
   notice(message: string, hold?: boolean): void
@@ -300,6 +396,34 @@ export interface GameRuntime {
   draftSnapshot(): Record<string, string>
   who(pk: string): string
   labels(): { resources: readonly string[]; descriptions: Readonly<Record<string, string>> }
+  sitesNear(x: number, z: number, radius?: number): RuntimeSiteDescriptor[]
+  wildlifeInChunk(cx: number, cz: number): RuntimeWildlifeDescriptor[]
+}
+
+export interface RuntimeHandoffTerms {
+  id: string
+  proposer: string
+  counterparty: string
+  give: Record<string, number>
+  want: Record<string, number>
+}
+
+const canonicalBundle = (items: Record<string, number>): string => {
+  const sorted = Object.keys(items)
+    .sort()
+    .map((key) => `${JSON.stringify(key)}:${Math.max(0, Math.floor(Number(items[key]) || 0))}`)
+  return `{${sorted.join(',')}}`
+}
+
+/** Canonical `serde_json::to_vec(&HandoffTerms)` bytes (field order + BTreeMap keys). */
+export function canonicalHandoffBytes(terms: RuntimeHandoffTerms): Uint8Array {
+  const text =
+    `{"id":${JSON.stringify(terms.id)},` +
+    `"proposer":${JSON.stringify(terms.proposer)},` +
+    `"counterparty":${JSON.stringify(terms.counterparty)},` +
+    `"give":${canonicalBundle(terms.give)},` +
+    `"want":${canonicalBundle(terms.want)}}`
+  return new TextEncoder().encode(text)
 }
 
 function emptySession(): SessionSummary {
@@ -425,7 +549,11 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let worldMode: 'ws1' | 'v1' = ports.worldMode ?? (ports.ws1 ? 'ws1' : 'v1')
   let ws1Info: RuntimeWorldInfo | null = null
   let ws1Identity: Identity | null = null
+  let signingIdentity: Identity | null = ports.session?.identity ?? null
   let ws1Stream: ChunkSource | null = null
+  let ws1Storage: BrowserWorldStorage | null = null
+  let ws1Status: Ws1PatchStatus = { mode: 'disabled', terrain: 'unknown', entities: 'unknown' }
+  let ws1StatusNoticeShown = false
   let rendererHasStream: boolean | null = null
   let renderer: GameRenderer | null = null
   let rendererContainer: unknown = null
@@ -1300,6 +1428,596 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     return doAction({ Design: [input.name, input.shape, input.ingredient, input.cost] })
   }
 
+  // ---- authoritative inventory / encounter / social commands ----------------
+  function intArg(value: unknown, label: string, min = 0): number {
+    const n = Number(value)
+    if (!Number.isFinite(n) || !Number.isInteger(n) || n < min)
+      throw coded('NUMBER_RANGE', `${label} must be a whole number of at least ${min}`)
+    return n
+  }
+  function qtyArg(value: unknown): number {
+    const n = Number(value)
+    if (!Number.isFinite(n) || !Number.isInteger(n) || n < 1)
+      throw coded('NUMBER_RANGE', 'Enter a quantity of at least 1')
+    return n
+  }
+  function textArg(value: unknown, label: string): string {
+    const text = typeof value === 'string' ? value.trim() : ''
+    if (!text) throw coded('INVALID_INPUT', `${label} is required`)
+    return text
+  }
+  function itemArg(value: unknown): string {
+    const item = typeof value === 'string' ? value.trim() : ''
+    if (!item) throw coded('ITEM_REQUIRED', 'Choose an item first')
+    return item
+  }
+  function bundleArg(items: Record<string, number> | undefined, allowEmpty = false): Record<string, number> {
+    const out: Record<string, number> = {}
+    for (const [rawKey, rawQty] of Object.entries(items || {})) {
+      const key = itemArg(rawKey)
+      const qty = Number(rawQty)
+      if (!Number.isFinite(qty) || !Number.isInteger(qty) || qty < 1)
+        throw coded('NUMBER_RANGE', 'Enter positive item quantities')
+      out[key] = qty
+    }
+    if (!allowEmpty && !Object.keys(out).length) throw coded('ITEM_REQUIRED', 'Choose an item first')
+    return out
+  }
+  function reachTile(x: number, z: number): void {
+    const info = renderer?.info() || get().rendererInfo
+    if (!info) return
+    if (
+      Array.isArray(info.target) &&
+      Math.round(info.target[0]) === x &&
+      Math.round(info.target[1]) === z
+    ) {
+      if (renderer && info.distance > 2.22) throw coded('MOVE_CLOSER', 'Move closer to this tile first')
+      return
+    }
+    const pos = info.pos || [0, 8]
+    if (Math.hypot(pos[0] - x, pos[1] - z) > 2.22)
+      throw coded('MOVE_CLOSER', 'Move closer to this tile first')
+  }
+  function targetTile(requireReach = true): [number, number] {
+    const info = renderer?.info() || get().rendererInfo
+    if (Array.isArray(info?.target)) {
+      const tile: [number, number] = [Math.round(info.target[0]), Math.round(info.target[1])]
+      if (requireReach) reachTile(tile[0], tile[1])
+      return tile
+    }
+    const pos = info?.pos || [0, 8]
+    return [Math.round(pos[0]), Math.round(pos[1])]
+  }
+  function engineJson<T>(op: string, params: Record<string, unknown>): T | null {
+    if (!currentSession) return null
+    try {
+      return currentSession.engine(op, params) as T
+    } catch {
+      return null
+    }
+  }
+  function sitesNear(x: number, z: number, radius = 64): RuntimeSiteDescriptor[] {
+    const raw = engineJson<{ sites?: RuntimeSiteDescriptor[] }>('sites', {
+      x: Math.round(x),
+      z: Math.round(z),
+      r: Math.max(0, Math.min(1024, Math.round(radius))),
+    })
+    return Array.isArray(raw?.sites) ? raw.sites : []
+  }
+  function wildlifeInChunk(cx: number, cz: number): RuntimeWildlifeDescriptor[] {
+    const raw = engineJson<{ wildlife?: RuntimeWildlifeDescriptor[] }>('wildlife', {
+      cx: Math.round(cx),
+      cz: Math.round(cz),
+    })
+    return Array.isArray(raw?.wildlife) ? raw.wildlife : []
+  }
+
+  async function moveStack(from: number, to: number, count: number): Promise<ActionOut> {
+    return doAction({
+      Inventory: {
+        MoveStack: { from: intArg(from, 'From slot', 0), to: intArg(to, 'To slot', 0), count: qtyArg(count) },
+      },
+    })
+  }
+  async function splitStack(from: number, to: number, count: number): Promise<ActionOut> {
+    return doAction({
+      Inventory: {
+        SplitStack: { from: intArg(from, 'From slot', 0), to: intArg(to, 'To slot', 0), count: qtyArg(count) },
+      },
+    })
+  }
+  async function mergeStack(from: number, to: number): Promise<ActionOut> {
+    return doAction({
+      Inventory: { MergeStack: { from: intArg(from, 'From slot', 0), to: intArg(to, 'To slot', 0) } },
+    })
+  }
+  async function equip(slotId: number, target: string): Promise<ActionOut> {
+    return doAction({
+      Inventory: {
+        Equip: { slot_id: intArg(slotId, 'Slot', 0), target: textArg(target, 'Equipment slot') },
+      },
+    })
+  }
+  async function unequip(from: string, to: number): Promise<ActionOut> {
+    return doAction({
+      Inventory: { Unequip: { from: textArg(from, 'Equipment slot'), to: intArg(to, 'To slot', 0) } },
+    })
+  }
+  async function useItem(slotId: number): Promise<ActionOut> {
+    return doAction({ Inventory: { UseItem: { slot_id: intArg(slotId, 'Slot', 0) } } })
+  }
+  async function repair(slotId: number, units: number): Promise<ActionOut> {
+    return doAction({
+      Inventory: { Repair: { slot_id: intArg(slotId, 'Slot', 0), units: qtyArg(units) } },
+    })
+  }
+  async function salvage(slotId: number): Promise<ActionOut> {
+    return doAction({ Inventory: { Salvage: { slot_id: intArg(slotId, 'Slot', 0) } } })
+  }
+  async function dropItem(item: string, qty: number): Promise<ActionOut> {
+    const [x, z] = targetTile(true)
+    return doAction({ Drop: { x, z, item_id: itemArg(item), qty: qtyArg(qty) } })
+  }
+  async function pickupItem(item: string, qty: number): Promise<ActionOut> {
+    const [x, z] = targetTile(true)
+    return doAction({ Pickup: { x, z, item_id: itemArg(item), qty: qtyArg(qty) } })
+  }
+  async function chestStore(x: number, z: number, item: string, qty: number): Promise<ActionOut> {
+    reachTile(Math.round(x), Math.round(z))
+    return doAction({
+      ChestStore: { x: Math.round(x), z: Math.round(z), item_id: itemArg(item), qty: qtyArg(qty) },
+    })
+  }
+  async function chestTake(x: number, z: number, item: string, qty: number): Promise<ActionOut> {
+    reachTile(Math.round(x), Math.round(z))
+    return doAction({
+      ChestTake: { x: Math.round(x), z: Math.round(z), item_id: itemArg(item), qty: qtyArg(qty) },
+    })
+  }
+
+  // Authoritative encounters: pick the matching site/wildlife descriptor near the
+  // target tile through engine `sites`/`wildlife`; Rust validates the rest.
+  async function startWorldEncounter(
+    input: { template?: string; site?: string; x?: number; z?: number; generation?: number } = {},
+  ): Promise<ActionOut> {
+    let x: number
+    let z: number
+    if (typeof input.x === 'number' && typeof input.z === 'number') {
+      x = Math.round(input.x)
+      z = Math.round(input.z)
+      reachTile(x, z)
+    } else {
+      const [tx, tz] = targetTile(true)
+      x = tx
+      z = tz
+    }
+    const sites = sitesNear(x, z, 16)
+    const wildlife: RuntimeWildlifeDescriptor[] = []
+    const seenWildlife = new Set<string>()
+    const cx0 = Math.floor((x - 8) / 32)
+    const cx1 = Math.floor((x + 8) / 32)
+    const cz0 = Math.floor((z - 8) / 32)
+    const cz1 = Math.floor((z + 8) / 32)
+    for (let cz = cz0; cz <= cz1; cz++) {
+      for (let cx = cx0; cx <= cx1; cx++) {
+        for (const w of wildlifeInChunk(cx, cz)) {
+          if (seenWildlife.has(w.id)) continue
+          seenWildlife.add(w.id)
+          if (Math.max(Math.abs(w.x - x), Math.abs(w.z - z)) <= 8) wildlife.push(w)
+        }
+      }
+    }
+    const wantedSite = input.site ? input.site.trim() : ''
+    type Candidate = {
+      id: string
+      x: number
+      z: number
+      template: string
+      dist: number
+    }
+    const candidates: Candidate[] = []
+    for (const s of sites) {
+      const alias = typeof s.template_id === 'string' ? s.template_id : ''
+      if (wantedSite && s.id !== wantedSite && alias !== wantedSite) continue
+      if (typeof s.encounter_template_id !== 'string' || !s.encounter_template_id) continue
+      candidates.push({
+        id: s.id,
+        x: s.x,
+        z: s.z,
+        template: s.encounter_template_id,
+        dist: Math.max(Math.abs(s.x - x), Math.abs(s.z - z)),
+      })
+    }
+    for (const w of wildlife) {
+      const alias = typeof w.wildlife_id === 'string' ? w.wildlife_id : ''
+      if (wantedSite && w.id !== wantedSite && alias !== wantedSite) continue
+      if (typeof w.encounter_template_id !== 'string' || !w.encounter_template_id) continue
+      candidates.push({
+        id: w.id,
+        x: w.x,
+        z: w.z,
+        template: w.encounter_template_id,
+        dist: Math.max(Math.abs(w.x - x), Math.abs(w.z - z)),
+      })
+    }
+    let pool = candidates
+    const wantedTemplate = input.template ? input.template.trim() : ''
+    if (wantedTemplate) pool = pool.filter((c) => c.template === wantedTemplate)
+    pool.sort((a, b) => a.dist - b.dist || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
+    const chosen = pool[0]
+    if (!chosen)
+      throw coded('NO_ENCOUNTER_TARGET', 'No encounter site or wildlife is close to this tile')
+    const template = wantedTemplate || chosen.template
+    const genInput = Number(input.generation)
+    let generation: number
+    if (Number.isFinite(genInput) && genInput > 0) {
+      generation = Math.floor(genInput)
+    } else {
+      const encounters = get().view?.game?.encounters?.encounters || {}
+      const related = Object.values(encounters).filter((e) => {
+        const target = e?.target
+        if (!target) return false
+        return (
+          target.site === chosen.id ||
+          (target.x === x && target.z === z && target.template === template)
+        )
+      })
+      const active = related.find((e) => e?.phase !== 'settled')
+      const activeGen = Number(active?.target?.enemy_generation)
+      if (active && Number.isFinite(activeGen)) generation = activeGen
+      else
+        generation =
+          related.reduce((max, e) => Math.max(max, Number(e?.target?.enemy_generation) || 0), 0) + 1
+    }
+    return doAction({
+      EncounterStart: { template, site: chosen.id, x, z, generation },
+    })
+  }
+  async function joinEncounter(id: string): Promise<ActionOut> {
+    return doAction({ EncounterJoin: textArg(id, 'Encounter') })
+  }
+  async function beginEncounter(id: string): Promise<ActionOut> {
+    return doAction({ EncounterBegin: textArg(id, 'Encounter') })
+  }
+  async function encounterChoice(id: string, turn: number, choice: unknown): Promise<ActionOut> {
+    return doAction({
+      EncounterChoice: { encounter: textArg(id, 'Encounter'), turn: intArg(turn, 'Turn', 1), choice },
+    })
+  }
+  async function resolveEncounterAction(id: string, turn: number): Promise<ActionOut> {
+    return doAction({
+      EncounterResolve: { encounter: textArg(id, 'Encounter'), turn: intArg(turn, 'Turn', 1) },
+    })
+  }
+  async function retreatEncounter(id: string): Promise<ActionOut> {
+    return doAction({ EncounterRetreat: textArg(id, 'Encounter') })
+  }
+  async function peacefulEncounter(id: string, storyId: string): Promise<ActionOut> {
+    return doAction({
+      EncounterPeaceful: { encounter: textArg(id, 'Encounter'), story_id: textArg(storyId, 'Story') },
+    })
+  }
+  async function settleEncounter(id: string): Promise<ActionOut> {
+    return doAction({ EncounterSettle: textArg(id, 'Encounter') })
+  }
+  async function claimEncounter(id: string): Promise<ActionOut> {
+    return doAction({ EncounterClaim: textArg(id, 'Encounter') })
+  }
+  async function missingEncounter(id: string): Promise<ActionOut> {
+    return doAction({ EncounterMissing: textArg(id, 'Encounter') })
+  }
+  async function respawnEncounter(id: string): Promise<ActionOut> {
+    return doAction({ EncounterRespawn: textArg(id, 'Encounter') })
+  }
+
+  async function foundVillage(input: {
+    id?: string
+    name?: string
+    x?: number
+    z?: number
+    w?: number
+    h?: number
+  }): Promise<ActionOut> {
+    const [tx, tz] = typeof input.x === 'number' && typeof input.z === 'number'
+      ? [Math.round(input.x), Math.round(input.z)]
+      : targetTile(false)
+    const x = tx
+    const z = tz
+    const id = (input.id || '').trim() || `v${x}_${z}`.replace(/-/g, 'm')
+    const name = (input.name || '').trim() || 'Village'
+    return doAction({
+      VillageFound: {
+        id,
+        name,
+        x,
+        z,
+        w: intArg(input.w ?? 3, 'Width', 1),
+        h: intArg(input.h ?? 3, 'Height', 1),
+      },
+    })
+  }
+  async function expandVillage(village: string, x: number, z: number, w: number, h: number): Promise<ActionOut> {
+    return doAction({
+      VillageExpand: {
+        village: textArg(village, 'Village'),
+        x: intArg(x, 'X'),
+        z: intArg(z, 'Z'),
+        w: intArg(w, 'Width', 1),
+        h: intArg(h, 'Height', 1),
+      },
+    })
+  }
+  async function joinVillage(village: string): Promise<ActionOut> {
+    return doAction({ VillageJoin: { village: textArg(village, 'Village') } })
+  }
+  async function requestVillage(village: string): Promise<ActionOut> {
+    return doAction({ VillageRequest: { village: textArg(village, 'Village') } })
+  }
+  async function approveVillage(village: string, target: string, role = 'Member'): Promise<ActionOut> {
+    return doAction({
+      VillageApprove: {
+        village: textArg(village, 'Village'),
+        target: textArg(target, 'Traveler'),
+        role: textArg(role, 'Role'),
+      },
+    })
+  }
+  async function rejectVillage(village: string, target: string): Promise<ActionOut> {
+    return doAction({
+      VillageReject: { village: textArg(village, 'Village'), target: textArg(target, 'Traveler') },
+    })
+  }
+  async function inviteVillage(village: string, target: string): Promise<ActionOut> {
+    return doAction({
+      VillageInvite: { village: textArg(village, 'Village'), target: textArg(target, 'Traveler') },
+    })
+  }
+  async function setVillageRole(village: string, target: string, role: string): Promise<ActionOut> {
+    return doAction({
+      VillageSetRole: {
+        village: textArg(village, 'Village'),
+        target: textArg(target, 'Traveler'),
+        role: textArg(role, 'Role'),
+      },
+    })
+  }
+  async function kickVillage(village: string, target: string): Promise<ActionOut> {
+    return doAction({
+      VillageKick: { village: textArg(village, 'Village'), target: textArg(target, 'Traveler') },
+    })
+  }
+  async function leaveVillage(village: string): Promise<ActionOut> {
+    return doAction({ VillageLeave: { village: textArg(village, 'Village') } })
+  }
+  async function setVillagePolicy(village: string, policy: RuntimeVillagePolicy): Promise<ActionOut> {
+    return doAction({
+      VillageSetPolicy: {
+        village: textArg(village, 'Village'),
+        policy: {
+          admission_open: policy.admission_open !== false,
+          visitor_harvest: policy.visitor_harvest === true,
+          visitor_build: policy.visitor_build === true,
+          visitor_storage: policy.visitor_storage === true,
+          visitor_door: policy.visitor_door === true,
+          steward_recovery_ticks: intArg(policy.steward_recovery_ticks ?? 1000, 'Recovery ticks', 1),
+        },
+      },
+    })
+  }
+  async function proposeVillageOwner(village: string, target: string): Promise<ActionOut> {
+    return doAction({
+      VillageProposeOwner: {
+        village: textArg(village, 'Village'),
+        target: textArg(target, 'Traveler'),
+      },
+    })
+  }
+  async function acceptVillageOwner(village: string): Promise<ActionOut> {
+    return doAction({ VillageAcceptOwner: { village: textArg(village, 'Village') } })
+  }
+  async function cancelVillageOwner(village: string): Promise<ActionOut> {
+    return doAction({ VillageCancelOwner: { village: textArg(village, 'Village') } })
+  }
+  async function recoverVillage(village: string): Promise<ActionOut> {
+    return doAction({ VillageRecover: { village: textArg(village, 'Village') } })
+  }
+  async function depositVillage(village: string, items: Record<string, number>): Promise<ActionOut> {
+    return doAction({
+      VillageDeposit: { village: textArg(village, 'Village'), items: bundleArg(items) },
+    })
+  }
+  async function withdrawVillage(
+    village: string,
+    items: Record<string, number>,
+    approver: string | null = null,
+  ): Promise<ActionOut> {
+    return doAction({
+      VillageWithdraw: {
+        village: textArg(village, 'Village'),
+        items: bundleArg(items),
+        approver: approver ? approver.trim() : null,
+      },
+    })
+  }
+  async function createVillageProject(
+    village: string,
+    input: { id: string; definition: string; x: number; z: number; required: Record<string, number> },
+  ): Promise<ActionOut> {
+    return doAction({
+      VillageProjectCreate: {
+        village: textArg(village, 'Village'),
+        id: textArg(input.id, 'Project id'),
+        definition: textArg(input.definition, 'Definition'),
+        x: intArg(input.x, 'X'),
+        z: intArg(input.z, 'Z'),
+        required: bundleArg(input.required),
+      },
+    })
+  }
+  async function contributeVillageProject(
+    village: string,
+    id: string,
+    items: Record<string, number>,
+  ): Promise<ActionOut> {
+    return doAction({
+      VillageProjectContribute: {
+        village: textArg(village, 'Village'),
+        id: textArg(id, 'Project id'),
+        items: bundleArg(items),
+      },
+    })
+  }
+  async function blockVillageProject(village: string, id: string, reason: string): Promise<ActionOut> {
+    return doAction({
+      VillageProjectBlock: {
+        village: textArg(village, 'Village'),
+        id: textArg(id, 'Project id'),
+        reason: textArg(reason, 'Reason'),
+      },
+    })
+  }
+  async function cancelVillageProject(village: string, id: string): Promise<ActionOut> {
+    return doAction({
+      VillageProjectCancel: { village: textArg(village, 'Village'), id: textArg(id, 'Project id') },
+    })
+  }
+  async function completeVillageProject(village: string, id: string): Promise<ActionOut> {
+    return doAction({
+      VillageProjectComplete: { village: textArg(village, 'Village'), id: textArg(id, 'Project id') },
+    })
+  }
+
+  async function createParty(id: string, capacity = 4): Promise<ActionOut> {
+    return doAction({
+      PartyCreate: { id: textArg(id, 'Party id'), capacity: intArg(capacity, 'Capacity', 1) },
+    })
+  }
+  async function inviteParty(party: string, target: string): Promise<ActionOut> {
+    return doAction({
+      PartyInvite: { party: textArg(party, 'Party'), target: textArg(target, 'Traveler') },
+    })
+  }
+  async function acceptParty(party: string): Promise<ActionOut> {
+    return doAction({ PartyAccept: { party: textArg(party, 'Party') } })
+  }
+  async function kickParty(target: string): Promise<ActionOut> {
+    return doAction({ PartyKick: { target: textArg(target, 'Traveler') } })
+  }
+  async function leaveParty(): Promise<ActionOut> {
+    return doAction('PartyLeave')
+  }
+
+  async function depositMarket(market: string, items: Record<string, number>): Promise<ActionOut> {
+    return doAction({
+      MarketDeposit: { market: textArg(market, 'Market'), items: bundleArg(items) },
+    })
+  }
+  async function withdrawMarket(market: string, items: Record<string, number>): Promise<ActionOut> {
+    return doAction({
+      MarketWithdraw: { market: textArg(market, 'Market'), items: bundleArg(items) },
+    })
+  }
+  async function createMarketOrder(
+    market: string,
+    input: {
+      id: string
+      give: Record<string, number>
+      want: Record<string, number>
+      qty: number
+      visibility?: string
+      expires?: number | null
+    },
+  ): Promise<ActionOut> {
+    const expires =
+      input.expires === null || input.expires === undefined
+        ? null
+        : intArg(input.expires, 'Expires', 0)
+    return doAction({
+      MarketOrder: {
+        market: textArg(market, 'Market'),
+        id: textArg(input.id, 'Order id'),
+        give: bundleArg(input.give),
+        want: bundleArg(input.want),
+        qty: intArg(input.qty, 'Quantity', 1),
+        visibility: textArg(input.visibility || 'Public', 'Visibility'),
+        expires,
+      },
+    })
+  }
+  async function fillMarketOrder(market: string, id: string, qty: number): Promise<ActionOut> {
+    return doAction({
+      MarketFill: {
+        market: textArg(market, 'Market'),
+        id: textArg(id, 'Order id'),
+        qty: intArg(qty, 'Quantity', 1),
+      },
+    })
+  }
+  async function cancelMarketOrder(market: string, id: string): Promise<ActionOut> {
+    return doAction({
+      MarketCancel: { market: textArg(market, 'Market'), id: textArg(id, 'Order id') },
+    })
+  }
+  async function expireMarketOrder(market: string, id: string): Promise<ActionOut> {
+    return doAction({
+      MarketExpire: { market: textArg(market, 'Market'), id: textArg(id, 'Order id') },
+    })
+  }
+
+  async function handoffSignature(terms: RuntimeHandoffTerms): Promise<string> {
+    const identity = signingIdentity ?? ws1Identity
+    if (!identity)
+      throw coded('SIGNER_UNAVAILABLE', 'Signing identity is not available in this session')
+    return signMessage(identity, canonicalHandoffBytes(terms))
+  }
+  function handoffTerms(id: string): RuntimeHandoffTerms {
+    const offers = get().view?.game?.handoffs?.offers || {}
+    const offer = offers[id]
+    const terms = offer?.terms
+    if (!terms) throw coded('HANDOFF_NOT_FOUND', 'Handoff offer not found')
+    return {
+      id: terms.id || id,
+      proposer: String(terms.proposer || ''),
+      counterparty: String(terms.counterparty || ''),
+      give: terms.give || {},
+      want: terms.want || {},
+    }
+  }
+  async function openHandoff(capacity = 10): Promise<ActionOut> {
+    return doAction({ HandoffOpen: { capacity: intArg(capacity, 'Capacity', 1) } })
+  }
+  async function depositHandoff(items: Record<string, number>): Promise<ActionOut> {
+    return doAction({ HandoffDeposit: { items: bundleArg(items) } })
+  }
+  async function withdrawHandoff(items: Record<string, number>): Promise<ActionOut> {
+    return doAction({ HandoffWithdraw: { items: bundleArg(items) } })
+  }
+  async function proposeHandoff(input: {
+    id: string
+    counterparty: string
+    give: Record<string, number>
+    want: Record<string, number>
+  }): Promise<ActionOut> {
+    const id = textArg(input.id, 'Handoff id')
+    const counterparty = textArg(input.counterparty, 'Counterparty')
+    const give = bundleArg(input.give)
+    const want = bundleArg(input.want, true)
+    const proposer = currentSession?.pk || get().session.pk
+    const terms: RuntimeHandoffTerms = { id, proposer, counterparty, give, want }
+    const sig = await handoffSignature(terms)
+    return doAction({ HandoffPropose: { id, counterparty, give, want, sig } })
+  }
+  async function acceptHandoff(id: string): Promise<ActionOut> {
+    const offerId = textArg(id, 'Handoff id')
+    const sig = await handoffSignature(handoffTerms(offerId))
+    return doAction({ HandoffAccept: { id: offerId, sig } })
+  }
+  async function cancelHandoff(id: string): Promise<ActionOut> {
+    const offerId = textArg(id, 'Handoff id')
+    const sig = await handoffSignature(handoffTerms(offerId))
+    return doAction({ HandoffCancel: { id: offerId, sig } })
+  }
+
   // ---- traveler / map import-export ----------------------------------------
   async function backupTraveler(password: string): Promise<{ ok: boolean; file?: string; message?: string; code?: string }> {
     const res = await (actionsAdapter as ActionAdapterLocal).backupTraveler(password)
@@ -1581,23 +2299,44 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     }
   }
 
-  async function ensureWs1GameContract(
-    options: Record<string, unknown>,
-    world: { worldId: Uint8Array; epoch: number; owner: Uint8Array },
-    sharedOverride: boolean | null | undefined,
-  ): Promise<void> {
+  function isWs1Shared(sharedOverride: boolean | null | undefined): boolean {
     const loc = ports.location
-    const shared =
-      typeof sharedOverride === 'boolean'
-        ? sharedOverride
-        : !!(
-            loc &&
-            loc.pathname.startsWith('/v1/contract/web/') &&
-            ['http:', 'https:'].includes(loc.protocol)
-          )
-    if (!shared || !ports.ws1 || !loc) return
-    const url = `${loc.protocol === 'https:' ? 'wss:' : 'ws:'}//${loc.host}/v1/contract/command`
-    const node = new WorldStorageNode({ url, timeoutMs: 15000 })
+    if (typeof sharedOverride === 'boolean') return sharedOverride
+    return !!(
+      loc &&
+      loc.pathname.startsWith('/v1/contract/web/') &&
+      ['http:', 'https:'].includes(loc.protocol)
+    )
+  }
+
+  function ws1NodeUrl(): string | null {
+    const loc = ports.location
+    if (!loc) return null
+    return `${loc.protocol === 'https:' ? 'wss:' : 'ws:'}//${loc.host}/v1/contract/command`
+  }
+
+  function setWs1PatchStatus(next: Ws1PatchStatus): void {
+    ws1Status = next
+    ports.ws1?.onPatchStatus?.(next)
+  }
+
+  async function closeWs1Storage(): Promise<void> {
+    const storage = ws1Storage
+    ws1Storage = null
+    ws1StatusNoticeShown = false
+    if (storage) {
+      try {
+        await storage.close()
+      } catch {}
+    }
+    setWs1PatchStatus({ mode: 'disabled', terrain: 'unknown', entities: 'unknown' })
+  }
+
+  async function ensureWs1GameContract(
+    world: { worldId: Uint8Array; epoch: number; owner: Uint8Array },
+    node: WorldStorageNodeLike,
+  ): Promise<void> {
+    if (!ports.ws1) return
     const params = gameParams(world.worldId, world.epoch, world.owner)
     const paramBytes = encodeParams(params)
     const wasm = ports.ws1.gameContractWasm
@@ -1605,7 +2344,6 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     if (!existing) {
       await node.put(wasm, paramBytes, new TextEncoder().encode('[]'))
     }
-    void options
   }
 
   async function prepareWs1(
@@ -1620,6 +2358,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       sessionOptions.identity = identity
     }
     ws1Identity = identity
+    signingIdentity = identity as Identity
     const world = resolveWorld(identity.pk)
     const params = gameParams(world.worldId, world.epoch, world.owner)
     const key = contractKeyBase58(codeHash(ws1.gameContractWasm), encodeParams(params))
@@ -1628,14 +2367,106 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     sessionOptions.key = key
     sessionOptions.wasmBytes = ws1.engineWasm
     sessionOptions.skipLegacy = true
-    try {
-      await ensureWs1GameContract(sessionOptions, world, sharedOverride)
-    } catch (error) {
-      notice(
-        'World Storage v1 game contract could not be published to the node: ' +
-          (error instanceof Error ? error.message : String(error)),
-        true,
-      )
+    const shared = isWs1Shared(sharedOverride)
+    if (shared) {
+      let node = ws1.node ?? null
+      let nodeOwned = false
+      if (!node) {
+        const url = ws1NodeUrl()
+        if (url) {
+          node = new WorldStorageNode({
+            url,
+            timeoutMs: 15000,
+            persistent: true,
+            maxInFlight: 4,
+            maxQueue: 64,
+            reconnectAttempts: 1,
+            reconnectBaseMs: 250,
+            reconnectMaxMs: 5000,
+          })
+          nodeOwned = true
+        }
+      }
+      if (node) {
+        try {
+          await ensureWs1GameContract(world, node)
+        } catch (error) {
+          notice(
+            'World Storage v1 game contract could not be published to the node: ' +
+              (error instanceof Error ? error.message : String(error)),
+            true,
+          )
+        }
+      }
+      const terrainWasm = ws1.terrainWasm
+      const entityWasm = ws1.entityWasm
+      const writers = ws1.writers?.length ? ws1.writers : [world.owner]
+      if (ws1.patchReader) setWs1PatchStatus({ mode: 'active', terrain: 'unknown', entities: 'unknown' })
+      if (node && terrainWasm && entityWasm && !ws1.patchReader) {
+        try {
+          const storage = await openBrowserWorldStorage({
+            url: ws1NodeUrl() ?? undefined,
+            node,
+            ownsNode: nodeOwned,
+            terrainWasm,
+            entityWasm,
+            world: { worldId: world.worldId, epoch: world.epoch },
+            owner: world.owner,
+            writers,
+            timeoutMs: 5000,
+            retries: 1,
+            retryDelayMs: 50,
+            maxInFlight: 4,
+            maxQueue: 64,
+            reconnectAttempts: 2,
+            reconnectBaseMs: 250,
+            reconnectMaxMs: 4000,
+            pollIntervalMs: 1500,
+            maxPollIntervalMs: 30000,
+            periodicIntervalMs: 30000,
+            onStatus: (next) => {
+              setWs1PatchStatus({
+                mode: next.mode,
+                terrain: next.terrain,
+                entities: next.entities,
+                ...(next.watchedChunks !== undefined
+                  ? { watchedChunks: next.watchedChunks }
+                  : {}),
+                ...(next.lastError ? { lastError: next.lastError } : {}),
+              })
+              if (
+                (next.mode === 'degraded' ||
+                  next.terrain === 'offline' ||
+                  next.terrain === 'error' ||
+                  next.entities === 'offline' ||
+                  next.entities === 'error') &&
+                !ws1StatusNoticeShown
+              ) {
+                ws1StatusNoticeShown = true
+                notice(
+                  'Verified terrain/entity storage unavailable; using locally generated chunks' +
+                    (next.lastError ? ': ' + next.lastError : ''),
+                  true,
+                )
+              }
+            },
+          })
+          ws1Storage = storage
+          // Storage owns the node lifecycle (including an owned persistent socket).
+          node = null
+        } catch (error) {
+          notice(
+            'World Storage v1 verified shard reader unavailable: ' +
+              (error instanceof Error ? error.message : String(error)),
+            true,
+          )
+        }
+      }
+      if (node && nodeOwned) {
+        try {
+          await node.close?.()
+        } catch {}
+      }
     }
     const generator = await WorldGenerator.fromBytes(ws1.worldgenWasm as unknown as BufferSource)
     const cache = await openWorldCache()
@@ -1644,6 +2475,9 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       generate:ws1.worker?.generate,
       world: { worldId: world.worldId, epoch: world.epoch, seed: world.seed },
       cache,
+      ...((ws1.patchReader ?? ws1Storage?.reader)
+        ? { patches: (ws1.patchReader ?? ws1Storage!.reader) as PatchReader }
+        : {}),
     })
     ws1Info = {
       kind: 'ws1',
@@ -1653,11 +2487,46 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       key,
       domain,
     }
+    const storage = ws1Storage
     return {
       stream: {
         subscribe: (receive:(chunk:StreamChunkDataLike)=>void) => streamer.subscribe(chunk=>receive(chunk as unknown as StreamChunkDataLike)),
-        loadChunk: async (cx: number, cz: number) =>
-          resolveChunk(await streamer.loadChunk(cx, cz)) as unknown as StreamChunkDataLike,
+        loadChunk: async (cx: number, cz: number) => {
+          const chunk = await streamer.loadChunk(cx, cz)
+          if (storage && !disposed && ws1Storage === storage) {
+            try {
+              storage.watchChunk(cx, cz, (update) => {
+                if (disposed || ws1Storage !== storage) return
+                if (update.status !== 'verified') return
+                try {
+                  if (update.kind === 'terrain') {
+                    streamer.applyRemoteRecords(
+                      cx,
+                      cz,
+                      update.records as Parameters<WorldStreamer['applyRemoteRecords']>[2],
+                    )
+                  } else {
+                    streamer.applyRemoteEntityRecords(
+                      cx,
+                      cz,
+                      update.records as Parameters<WorldStreamer['applyRemoteEntityRecords']>[2],
+                    )
+                  }
+                } catch {}
+              })
+            } catch (error) {
+              if (!ws1StatusNoticeShown) {
+                ws1StatusNoticeShown = true
+                notice(
+                  'World Storage v1 shard subscription unavailable: ' +
+                    (error instanceof Error ? error.message : String(error)),
+                  true,
+                )
+              }
+            }
+          }
+          return resolveChunk(chunk) as unknown as StreamChunkDataLike
+        },
       },
     }
   }
@@ -1670,6 +2539,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     const kind = opts.profileKind
     const reed = !!opts.reed
     const sharedOverride = opts.sharedOverride
+    await closeWs1Storage()
     if (currentSession) {
       try {
         currentSession.close()
@@ -1734,6 +2604,9 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     ) => Promise<StoredSession>
     const nextStore = await sessionFn(updateView as (view: RuntimeView) => void, notice, sessionOptions)
     currentSession = nextStore as StoredSession
+    if (sessionOptions.identity && typeof sessionOptions.identity === 'object' && !ws1Identity) {
+      signingIdentity = sessionOptions.identity as Identity
+    }
     if (useWs1 && ws1Identity && nextStore.storage?.available) {
       const storage = nextStore.storage as unknown as {
         getIdentity?(): Promise<Identity | null>
@@ -1929,6 +2802,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   function dispose(): void {
     if (disposed) return
     disposed = true
+    void closeWs1Storage()
     ports.ws1?.worker?.dispose()
     if (heartbeatTimer !== null) {
       try {
@@ -2101,6 +2975,18 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     rest,
     acceptQuest,
     claimQuest,
+    moveStack,
+    splitStack,
+    mergeStack,
+    equip,
+    unequip,
+    useItem,
+    repair,
+    salvage,
+    dropItem,
+    pickupItem,
+    chestStore,
+    chestTake,
     build,
     placeDesign,
     remove,
@@ -2146,6 +3032,56 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     resolveEncounter,
     retryEncounter,
     closeEncounter,
+    startWorldEncounter,
+    joinEncounter,
+    beginEncounter,
+    encounterChoice,
+    resolveEncounterAction,
+    retreatEncounter,
+    peacefulEncounter,
+    settleEncounter,
+    claimEncounter,
+    missingEncounter,
+    respawnEncounter,
+    foundVillage,
+    expandVillage,
+    joinVillage,
+    requestVillage,
+    approveVillage,
+    rejectVillage,
+    inviteVillage,
+    setVillageRole,
+    kickVillage,
+    leaveVillage,
+    setVillagePolicy,
+    proposeVillageOwner,
+    acceptVillageOwner,
+    cancelVillageOwner,
+    recoverVillage,
+    depositVillage,
+    withdrawVillage,
+    createVillageProject,
+    contributeVillageProject,
+    blockVillageProject,
+    cancelVillageProject,
+    completeVillageProject,
+    createParty,
+    inviteParty,
+    acceptParty,
+    kickParty,
+    leaveParty,
+    depositMarket,
+    withdrawMarket,
+    createMarketOrder,
+    fillMarketOrder,
+    cancelMarketOrder,
+    expireMarketOrder,
+    openHandoff,
+    depositHandoff,
+    withdrawHandoff,
+    proposeHandoff,
+    acceptHandoff,
+    cancelHandoff,
     setChatOpen,
     setChatTab,
     sendChat,
@@ -2186,6 +3122,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     attachRenderer,
     getRenderer: () => renderer,
     getActionsAdapter: () => actionsAdapter,
+    getWs1PatchStatus: () => ({ ...ws1Status }),
     tr,
     errText,
     notice,
@@ -2193,6 +3130,8 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     draftSnapshot: () => drafts.snapshot(),
     who: (pk: string) => selectors.selectWho(get(), pk),
     labels: () => ({ resources: selectors.RESOURCES, descriptions: selectors.ITEM_DESCRIPTIONS }),
+    sitesNear,
+    wildlifeInChunk,
   }
   void chime
   return runtime

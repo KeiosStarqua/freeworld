@@ -1,4 +1,4 @@
-import type {WorldConfig,BaseChunk} from '@freeworld/world-storage'
+import type {WorldConfig,BaseChunk,PatchReader,WorldStorageNodeLike} from '@freeworld/world-storage'
 // Injected browser/network/renderer ports. Node tests pass plain fakes; the
 // browser app wires localStorage, location, clock, Web Audio and Three.js.
 import type { DurableStorage, Identity, SessionOptions } from '@freeworld/world-client'
@@ -41,6 +41,21 @@ export interface MatchMediaPort {
   (query: string): { matches: boolean } | null | undefined
 }
 
+export type Ws1PatchShardState =
+  | 'unknown'
+  | 'verified'
+  | 'not-found'
+  | 'offline'
+  | 'error'
+
+export interface Ws1PatchStatus {
+  mode: 'disabled' | 'active' | 'degraded' | 'closed'
+  terrain: Ws1PatchShardState
+  entities: Ws1PatchShardState
+  watchedChunks?: number
+  lastError?: string
+}
+
 export interface Ws1Ports {
   /** World Storage Protocol v1 game contract WASM (for contract key derivation / publishing). */
   gameContractWasm: Uint8Array
@@ -48,6 +63,18 @@ export interface Ws1Ports {
   engineWasm: Uint8Array
   /** Deterministic worldgen WASM (`worldgen.wasm`). */
   worldgenWasm: Uint8Array
+  /** Optional terrain shard contract WASM (world-storage-terrain.wasm); falls back to gameContractWasm. */
+  terrainWasm?: Uint8Array
+  /** Optional entities shard contract WASM (world-storage-entities.wasm); falls back to gameContractWasm. */
+  entityWasm?: Uint8Array
+  /** Optional writers allowlist override for shard contracts (defaults to [world.owner]). */
+  writers?: Uint8Array[]
+  /** Optional injected node transport for tests/headless runtimes instead of opening a websocket. */
+  node?: WorldStorageNodeLike
+  /** Optional injected verified PatchReader (headless tests); takes precedence over node-created storage. */
+  patchReader?: PatchReader
+  /** Optional hook observing verified-shard persistence status. */
+  onPatchStatus?: (status: Ws1PatchStatus) => void
   worker?:{generate(world:WorldConfig,cx:number,cz:number):Promise<BaseChunk|undefined>;dispose():void}
 }
 

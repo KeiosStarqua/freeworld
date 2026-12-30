@@ -2,6 +2,7 @@ import { Fragment, useState } from 'react'
 import type { ReactNode } from 'react'
 import { selectors, type GameRuntime } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
+import { PartySection, VillageGovernance } from './VillageSections.tsx'
 
 function runCommand(runtime: GameRuntime, fn: () => unknown): void {
   try {
@@ -154,6 +155,8 @@ export function VillagePanel() {
           </Fragment>
         )
       })}
+      <VillageGovernance />
+      <PartySection />
     </>
   )
 }

@@ -39,6 +39,7 @@
     "fence": ["fence"],
     "path": ["path"],
     "tent": ["tent"],
+    "chest": ["chest"],
     "jade": ["jade"],
     "sun": ["sun"],
     "tide": ["tide"],
@@ -1174,6 +1175,32 @@
         "color": "bark",
         "at": [0, 0.239, 0.465],
         "scale": [0.354, 0.478, 0.068]
+      }
+    ],
+    "chest": [
+      {
+        "id": "body",
+        "op": "primitive",
+        "shape": "box",
+        "color": "wood",
+        "at": [0, 0.2, 0],
+        "scale": [0.8, 0.4, 0.55]
+      },
+      {
+        "id": "lid",
+        "op": "primitive",
+        "shape": "box",
+        "color": "bark",
+        "at": [0, 0.44, 0],
+        "scale": [0.84, 0.08, 0.6]
+      },
+      {
+        "id": "latch",
+        "op": "primitive",
+        "shape": "box",
+        "color": "gold",
+        "at": [0, 0.33, 0.29],
+        "scale": [0.14, 0.14, 0.04]
       }
     ],
     "portal": [

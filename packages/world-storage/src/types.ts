@@ -45,6 +45,52 @@ export interface MacroSample {
   height: number
 }
 
+export interface ResourceSpawn {
+  resource_id: string
+  min_count: number
+  max_count: number
+}
+
+export interface SiteDescriptor {
+  id: string
+  template: number
+  template_id: string
+  name: string
+  /** Canonical anchor tile and terrain height (raw eighth-tile units). */
+  x: number
+  y: number
+  z: number
+  anchor_ax: number
+  anchor_az: number
+  biome: string
+  min_distance: number
+  footprint_width: number
+  footprint_depth: number
+  footprint_radius: number
+  discovery_radius: number
+  safe_zone: boolean
+  service_npc_templates: string[]
+  resource_spawns: ResourceSpawn[]
+  encounter_template_id: string | null
+}
+
+export interface WildlifeDescriptor {
+  id: string
+  template: number
+  wildlife_id: string
+  species: string
+  behavior: string
+  x: number
+  y: number
+  z: number
+  chunk_x: number
+  chunk_z: number
+  hp: number
+  damage_min: number
+  damage_max: number
+  encounter_template_id: string | null
+}
+
 export interface RegionSummary {
   rx: number
   rz: number

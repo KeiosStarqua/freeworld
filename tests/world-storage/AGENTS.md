@@ -8,11 +8,14 @@ Node tests for World Storage Protocol v1: Rust/TS codec parity, generator WASM/n
 
 - `codec.test.ts` — params/records/epoch/state/summary/delta parity against `tests/fixtures/world-storage/v1/codec-vectors.json`, WebCrypto signature verification.
 - `game.test.ts` — game params/domain derivation, `defaultWorld` fixed seed/ownership and shared identity resolution.
-- `generator.test.ts` — WASM golden vectors, halo seam equality, negative/far coordinates.
+- `generator.test.ts` — WASM golden vectors, halo seam equality, negative/far coordinates, deterministic/bounded canonical `sites`/`wildlife` ABI queries (radius clamp, coordinate/chunk bounds validation, frozen chunk goldens unchanged).
 - `renderer.test.ts` — terrain mesh, shared template geometry, ID deduplication and ground cover offsets on dry and flooded chunks.
 - `streamer.test.ts` — in-memory cache, overrides/reset, PUT/UPDATE sync and tampered remote rejection.
 - `patch-sync.test.ts` — `NodePatchReader` terrain/entity verification, explicit not-found vs offline/timeout/invalid errors, bounded retries and page fan-out, streamer atomic patch apply/pending preservation/deterministic entity resolution, shard snapshot/version roots, and `openShardReconcile` subscribe→gap GET/dedup/generation fencing/polling backoff with a fake transport.
 - `canonical-rules.test.ts` — WSv1 engine `tile`/`resources` parity with canonical `worldgen`, canonical gather/craft/build beyond the legacy ±72 map, contested gather convergence, and preserved legacy finite-map behavior.
+- `node-transport.test.ts` — persistent `WorldStorageNode` one-socket concurrent reply correlation, bounded in-flight/queue, timeout/drop/reconnect backoff, disconnect recovery, subscription listener fan-out and clean close, plus persistent `NodePatchReader` tampered-shard rejection.
+- `browser-runtime.test.ts` — bounded `WorldPatchWriter` terrain/entity contract round-trip through the real terrain/entities WASM `validate_state`/`update_state` exports (in-memory emulated contract ABI), caps/idempotence/tamper rejection, and `openBrowserWorldStorage` GET→subscribe→gap-GET→notification verified updates, bounded watched chunks and close.
+- `runtime-persistence.test.ts` — shared headless runtime loads verified shards via an injected node transport, exposes `getWs1PatchStatus`/`onPatchStatus`, falls back to local generation with notice/status when the node is unavailable, and honors an injected `PatchReader`.
 
 ## Local Contracts
 

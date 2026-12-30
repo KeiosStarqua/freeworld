@@ -3,6 +3,10 @@ import type { QualityGovernor } from './render/quality.ts'
 import type { Keymap, KeymapJSON } from './render/accessibility.ts'
 import type { StructureBuilding } from './art.ts'
 import type { StreamChunkData } from './streamWorld.ts'
+import type {
+  SiteDescriptorLike,
+  WildlifeDescriptorLike,
+} from './render/landmarks.ts'
 
 /** Terrain tile: `[heightEighths, resourceKind]` (kind 0 = none, 1..5 resources). */
 export type GridTile = readonly [number, number]
@@ -65,6 +69,10 @@ export interface SceneInfo {
   peers: string[]
   travelers: [string, number, number][]
   distance: number
+  /** Rendered canonical site markers near the player (visual queries only). */
+  sites?: readonly SiteDescriptorLike[]
+  /** Decorative canonical wildlife anchors in loaded chunks (visual only). */
+  wildlife?: readonly WildlifeDescriptorLike[]
 }
 
 export interface RenderStats {
@@ -101,6 +109,10 @@ export interface WorldRenderer {
   moveKey(e: Pick<KeyboardEvent, 'code' | 'repeat'>): void
   /** Clear held keys, click-to-move path and virtual stick. */
   stop(): void
+  /** Canonical POI descriptors within radius (clamped 0..1024); no state writes. */
+  sitesNear?(x: number, z: number, r?: number): SiteDescriptorLike[]
+  /** Canonical wildlife descriptors owned by the chunk at tile (x, z). */
+  wildlifeNear?(x: number, z: number): WildlifeDescriptorLike[]
   /** Virtual joystick axes in [-1, 1]; mutate in place. */
   stick: { x: number; z: number }
   drawMap(canvas: HTMLCanvasElement, big?: boolean): void

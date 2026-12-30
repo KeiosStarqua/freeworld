@@ -72,6 +72,20 @@ export function strataResource(kind: number, id: string, lod: Lod) {
     return pooled(resources[kind - 1], id, lod)
 }
 
+const siteVariants: Record<string, string> = {
+  village: 'hall',
+  abandoned_camp: 'tent',
+  ore_deposit: 'ore',
+  ruins: 'cairn',
+  scenic_viewpoint: 'beacon',
+  forest_grove: 'grove',
+}
+/** Pooled Strata model for a canonical site template; callers only scale/place it. */
+export function strataSiteModel(templateId: string, id: string, lod: Lod) {
+  if (!Object.hasOwn(siteVariants, templateId)) return
+  return pooled(siteVariants[templateId]!, id, lod)
+}
+
 /** Contextual geometry belongs to the active realm. The caller pools by kind, style and growth. */
 export function strataBuilding(building: StructureBuilding, designs: StructureDesigns) {
   const { kind, growth } = building

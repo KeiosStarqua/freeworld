@@ -367,6 +367,10 @@ export function structure(
   } else if (k === 'tent') {
     put('pyramid', 0xdf733f, 0, 0.44, 0, 1, 0.99, 1, Math.PI / 4)
     box(0x573c36, 0, 0.158, 0.438, 0.26, 0.36, 0.092)
+  } else if (k === 'chest') {
+    box(timber, 0, 0.2, 0, 0.62, 0.4, 0.44)
+    box(0x573c36, 0, 0.44, 0, 0.66, 0.09, 0.48)
+    box(brass, 0, 0.34, 0.235, 0.12, 0.14, 0.04)
   } else if (k === 'fence') {
     for (const i of [-1, 1]) box(timber, i * 0.41, 0.29, 0, 0.1, 0.62, 0.12)
     for (const h of [0.22, 0.45]) box(0xcd8650, 0, h, 0, 1, 0.081, 0.09)

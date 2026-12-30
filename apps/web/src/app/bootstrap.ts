@@ -12,6 +12,9 @@ import { createWorldRenderer, type WorldRendererOptions } from '@freeworld/rende
 
 import { bootWebVault } from './vault.ts'
 
+declare const FW_WS1_TERRAIN_WASM: string
+declare const FW_WS1_ENTITIES_WASM: string
+
 let soundCtx: AudioContext | null = null
 
 function chimePort(notes: readonly number[]): void {
@@ -66,8 +69,21 @@ function ws1Ports(): RuntimePorts['ws1'] | undefined {
   const worldgen = base64Bytes(
     typeof FW_WS1_WORLDGEN_WASM === 'undefined' ? '' : FW_WS1_WORLDGEN_WASM,
   )
+  const terrain = base64Bytes(
+    typeof FW_WS1_TERRAIN_WASM === 'undefined' ? '' : FW_WS1_TERRAIN_WASM,
+  )
+  const entities = base64Bytes(
+    typeof FW_WS1_ENTITIES_WASM === 'undefined' ? '' : FW_WS1_ENTITIES_WASM,
+  )
   if (!game || !engine || !worldgen) return undefined
-  return { gameContractWasm: game, engineWasm: engine, worldgenWasm: worldgen, worker:createWorldWorker(worldgen) }
+  return {
+    gameContractWasm: game,
+    engineWasm: engine,
+    worldgenWasm: worldgen,
+    ...(terrain ? { terrainWasm: terrain } : {}),
+    ...(entities ? { entityWasm: entities } : {}),
+    worker: createWorldWorker(worldgen),
+  }
 }
 
 export function browserPorts(): RuntimePorts {

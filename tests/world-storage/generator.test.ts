@@ -5,6 +5,7 @@ import {
   HALO_SAMPLES,
   NO_WATER,
   WorldGenerator,
+  defaultWorld,
   fromHex,
 } from '../../packages/world-storage/src/index.ts'
 
@@ -62,4 +63,72 @@ test('negative-coordinate chunks share halo vertices and beyond-old-map chunks w
     farA.entities.map((e) => e.id),
     [...farA.entities.map((e) => e.id)].sort(),
   )
+})
+
+test('canonical sites are deterministic, bounded and validate coordinates/radius', async () => {
+  const gen = await WorldGenerator.fromBytes(wasm)
+  const world = defaultWorld()
+  const before = gen.chunk(world, 0, 0)
+  const sites = gen.sites(world, 0, 0, 1024)
+  assert.ok(sites.length > 0 && sites.length <= 64)
+  assert.deepEqual(gen.sites(world, 0, 0, 1024), sites)
+  // Radius is clamped to the canonical 0..1024 window.
+  assert.deepEqual(gen.sites(world, 0, 0, 9999), sites)
+  assert.ok(gen.sites(world, 0, 0, 0).length <= 1)
+  assert.deepEqual(gen.sites(world, 0, 0, -25), gen.sites(world, 0, 0, 0))
+  for (const site of sites) {
+    assert.equal(typeof site.id, 'string')
+    assert.equal(typeof site.template_id, 'string')
+    assert.ok(site.id.length > 0 && site.template_id.length > 0)
+    assert.ok(Number.isInteger(site.x) && Number.isInteger(site.z))
+    assert.ok(Number.isInteger(site.y))
+    assert.ok(Array.isArray(site.resource_spawns))
+    assert.ok(Array.isArray(site.service_npc_templates))
+    assert.equal(typeof site.safe_zone, 'boolean')
+    assert.ok(site.encounter_template_id === null || typeof site.encounter_template_id === 'string')
+  }
+  // Negative border queries stay deterministic and distinct from the origin.
+  const neg = gen.sites(world, -512, -512, 1024)
+  assert.ok(neg.length > 0 && neg.length <= 64)
+  assert.deepEqual(gen.sites(world, -512, -512, 1024), neg)
+  assert.notDeepEqual(
+    neg.map((s) => s.id),
+    sites.map((s) => s.id),
+  )
+  assert.throws(() => gen.sites(world, 0.5, 0), RangeError)
+  assert.throws(() => gen.sites(world, 0, 0.5), RangeError)
+  assert.throws(() => gen.sites(world, 1_048_576, 0), RangeError)
+  assert.throws(() => gen.sites(world, 0, -1_048_577), RangeError)
+  assert.throws(() => gen.sites(world, 0, 0, Number.NaN), RangeError)
+  assert.throws(() => gen.sites(world, 0, 0, Number.POSITIVE_INFINITY), RangeError)
+  // Site queries never alter frozen chunk output.
+  assert.deepEqual(Array.from(gen.chunk(world, 0, 0).heights), Array.from(before.heights))
+  assert.deepEqual(gen.chunk(world, 0, 0).entities, before.entities)
+})
+
+test('canonical wildlife is deterministic per chunk, handles negative chunks and validates bounds', async () => {
+  const gen = await WorldGenerator.fromBytes(wasm)
+  const world = defaultWorld()
+  const rabbit = gen.wildlife(world, 5, 0)
+  assert.ok(rabbit.length > 0 && rabbit.length <= 6)
+  assert.deepEqual(gen.wildlife(world, 5, 0), rabbit)
+  assert.deepEqual(
+    rabbit.map((w) => w.id),
+    [...rabbit.map((w) => w.id)].sort(),
+  )
+  assert.equal(rabbit[0]!.chunk_x, 5)
+  assert.equal(rabbit[0]!.chunk_z, 0)
+  assert.equal(rabbit[0]!.wildlife_id, 'rabbit')
+  assert.equal(typeof rabbit[0]!.behavior, 'string')
+  assert.equal(typeof rabbit[0]!.species, 'string')
+  assert.ok(Number.isInteger(rabbit[0]!.x) && Number.isInteger(rabbit[0]!.z))
+  const deer = gen.wildlife(world, -5, -4)
+  assert.ok(deer.length > 0)
+  assert.deepEqual(gen.wildlife(world, -5, -4), deer)
+  assert.equal(deer[0]!.chunk_x, -5)
+  assert.equal(deer[0]!.chunk_z, -4)
+  assert.ok(deer[0]!.x < 0 && deer[0]!.z < 0)
+  assert.throws(() => gen.wildlife(world, 0.5, 0), RangeError)
+  assert.throws(() => gen.wildlife(world, 32_768, 0), RangeError)
+  assert.throws(() => gen.wildlife(world, 0, -32_769), RangeError)
 })

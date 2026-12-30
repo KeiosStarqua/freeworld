@@ -7,6 +7,7 @@ import {
   selectors,
 } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
+import { EscrowMarketSection, HandoffSection } from './MarketSections.tsx'
 
 // Market panel (legacy "Market" tab): barter/quest form and open listings.
 export function MarketPanel() {
@@ -227,6 +228,8 @@ export function MarketPanel() {
           <small>{tr('economy.listingGone')}</small>
         </p>
       ) : null}
+      <EscrowMarketSection />
+      <HandoffSection />
     </>
   )
 }

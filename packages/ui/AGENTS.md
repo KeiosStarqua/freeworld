@@ -9,7 +9,10 @@ projections and the local encounter preview controller.
 ## Ownership
 
 - `strings.ts` — English + Vietnamese player copy, stable error codes and
-  `translateError`; all display text stays out of reducers.
+  `translateError`; all display text stays out of reducers. Includes the
+  authoritative inventory/encounter/village/party/market/handoff copy and
+  error codes (`ITEM_REQUIRED`, `INVALID_INPUT`, `NO_ENCOUNTER_TARGET`,
+  `SIGNER_UNAVAILABLE`, `HANDOFF_NOT_FOUND`).
 - `machine.ts` — journey/identity state machines, selection epoch guard, draft
   store and profile-scoped reset helper.
 - `adapter.ts` — one action entry point for game actions, purchases, retries,

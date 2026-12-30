@@ -99,7 +99,7 @@ LOD never merges a chunk border.
   prefixed by its 4-byte little-endian byte length, followed by the final
   avalanche (`>>16`, `0x7feb352d`, `>>15`, `0x846ca68b`, `>>16`, unsigned).
   Golden vectors are pinned in `tests/render/strata-art.test.ts`; the catalog
-  digest is `8e39392e`. Never use it for signatures or entity IDs.
+  digest is `3668ad32` (chest semantic added for gameplay-v1). Never use it for signatures or entity IDs.
 - **Grammar** (`freeworld/shape-grammar/1`): primitives (`box`, `slab`, `bevel`,
   `wedge`, `hex`, `taper`, `cone`, `rock`, `crystal`, `blade`), `group`,
   `module`, `choose`, `repeat`, `mirror`, `if`, `socket`, `empty`. Palette keys

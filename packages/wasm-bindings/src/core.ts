@@ -25,6 +25,14 @@ export async function newIdentity(): Promise<SigningIdentity> {
   }
 }
 
+/** Sign arbitrary message bytes with the traveler key; returns 128 lowercase hex chars. */
+export async function signMessage(
+  identity: Pick<SigningIdentity, 'key'>,
+  message: Uint8Array,
+): Promise<string> {
+  return hex(await crypto.subtle.sign('Ed25519', identity.key, message as BufferSource))
+}
+
 export async function sign(
   identity: SigningIdentity,
   domain: string,

@@ -4,6 +4,23 @@ import {StrataCrowd,strataTraveller} from './render/crowd.ts'
 import {SurfaceQueue,type Detail} from './render/surfaceQueue.ts'
 import {reconcileEntities,entityResource} from './render/strataEntities.ts'
 import {
+  LandmarkQueries,
+  MAX_SITE_MARKERS,
+  MAX_WILDLIFE_TOTAL,
+  SITE_RENDER_RADIUS,
+  mergeWildlife,
+  planSites,
+  siteVisual,
+  type SiteDescriptorLike,
+  type WildlifeDescriptorLike,
+} from './render/landmarks.ts'
+import {
+  LandmarkModelStore,
+  animateWildlifeGroup,
+  buildSiteMarker,
+  buildWildlifeGroup,
+} from './streamLandmarks.ts'
+import {
   validateSweptSegment,
   positionToTile,
   findNavPath,
@@ -299,6 +316,15 @@ export function createStreamRenderer(
   const buildingGroup = new T.Group()
   buildingGroup.name = 'stream-buildings'
   scene.add(buildingGroup)
+  const siteGroup = new T.Group()
+  siteGroup.name = 'stream-sites'
+  scene.add(siteGroup)
+  const landmarks = new LandmarkQueries(engine)
+  const landmarkStore = new LandmarkModelStore()
+  const siteMeshes = new Map<string, T.Mesh>()
+  let activeSites: SiteDescriptorLike[] = []
+  let siteKey = ''
+  let siteStyle = ''
 
   const pos = new T.Vector3()
   const stick = { x: 0, z: 0 }
@@ -326,6 +352,66 @@ export function createStreamRenderer(
     }catch{out=[]}
     extraCache.set(key,out)
     return out
+  }
+  function wildlifeFor(chunk: StreamChunkData): WildlifeDescriptorLike[] {
+    try {
+      return landmarks.wildlifeInChunk(chunk.cx, chunk.cz)
+    } catch {
+      return []
+    }
+  }
+  function visibleWildlife(): WildlifeDescriptorLike[] {
+    const lists: WildlifeDescriptorLike[][] = []
+    for (const chunk of chunkData.values()) lists.push(wildlifeFor(chunk))
+    return mergeWildlife(lists, MAX_WILDLIFE_TOTAL)
+  }
+  function clearSiteMarkers(): void {
+    siteMeshes.clear()
+    siteGroup.clear()
+    activeSites = []
+    siteKey = ''
+    siteStyle = ''
+  }
+  function updateSites(force = false): void {
+    const pcx = Math.floor(pos.x / CHUNK_SIZE)
+    const pcz = Math.floor(pos.z / CHUNK_SIZE)
+    const key = chunkKey(pcx, pcz)
+    const style = strata ? 'strata' : 'original'
+    if (!force && key === siteKey && style === siteStyle) return
+    siteKey = key
+    siteStyle = style
+    let raw: SiteDescriptorLike[] = []
+    try {
+      raw = landmarks.sitesNear(
+        pcx * CHUNK_SIZE + CHUNK_SIZE / 2,
+        pcz * CHUNK_SIZE + CHUNK_SIZE / 2,
+        SITE_RENDER_RADIUS,
+      )
+    } catch {
+      raw = []
+    }
+    const planned = planSites(raw, pos.x, pos.z, MAX_SITE_MARKERS)
+    activeSites = planned
+    const live = new Set<string>()
+    for (const site of planned) {
+      live.add(site.id)
+      const signature = `${style}:${site.template_id}:${site.template}:${site.x},${site.y},${site.z}:${site.footprint_radius ?? 2}`
+      const existing = siteMeshes.get(site.id)
+      if (existing && existing.userData.signature === signature) continue
+      if (existing) {
+        siteGroup.remove(existing)
+        siteMeshes.delete(site.id)
+      }
+      const mesh = buildSiteMarker(site, landmarkStore, style, 0)
+      mesh.userData.signature = signature
+      siteGroup.add(mesh)
+      siteMeshes.set(site.id, mesh)
+    }
+    for (const [id, mesh] of siteMeshes) {
+      if (live.has(id)) continue
+      siteGroup.remove(mesh)
+      siteMeshes.delete(id)
+    }
   }
   function entityIndex(chunk: StreamChunkData): Map<string, StreamEntity> {
     let index=entityIndexCache.get(chunk)
@@ -459,13 +545,19 @@ export function createStreamRenderer(
   function enqueue(key:string,data:StreamChunkData,lod:Detail){
     details.set(key,lod)
     queue.put(key,{chunk:data,lod,strata,apply(surface){
+      const wildlife=wildlifeFor(data)
       const group=strata?buildSurface(data,lod,surface,tide):buildStreamedChunkGroup(data,blocked,extraEntities(data))
       if(strata){
         const instances=new T.Group()
         instances.name='anchors'
         metrics.entityChanges+=reconcileEntities(instances,data,lod,blocked,extraEntities(data))
         group.add(instances)
+        const wild=buildWildlifeGroup(data,blocked,wildlife,'strata',landmarkStore,lod)
+        if(wild.children.length)group.add(wild)
         maskCover(group,blocked,resourceAt)
+      }else{
+        const wild=buildWildlifeGroup(data,blocked,wildlife,'original',landmarkStore,0)
+        if(wild.children.length)group.add(wild)
       }
       const previous=chunkGroups.get(key)
       if(previous){chunkRoot.remove(previous);disposeObject(previous)}
@@ -516,6 +608,23 @@ export function createStreamRenderer(
     resize();updateDetail(true)
   })
 
+  function replaceWildlife(group: T.Group, data: StreamChunkData, lod: Detail): void {
+    const previous = group.children.find((c) => c.userData.wildlife !== undefined)
+    if (previous) {
+      group.remove(previous)
+      disposeObject(previous)
+    }
+    const wild = buildWildlifeGroup(
+      data,
+      blocked,
+      wildlifeFor(data),
+      strata ? 'strata' : 'original',
+      landmarkStore,
+      strata ? lod : 0,
+    )
+    if (wild.children.length) group.add(wild)
+  }
+
   function disposeObject(group: T.Object3D): void {
     group.traverse((o) => {
       const mesh = o as T.Mesh
@@ -547,6 +656,8 @@ export function createStreamRenderer(
     details.delete(key)
     queue.drop(key)
     metrics.droppedChunks++
+    const [cx, cz] = key.split(',').map(Number)
+    if (Number.isFinite(cx) && Number.isFinite(cz)) landmarks.dropChunk(cx, cz)
     const group = chunkGroups.get(key)
     if (group) {
       chunkRoot.remove(group)
@@ -561,6 +672,8 @@ export function createStreamRenderer(
     queue.clear(); for (const key of [...chunkData.keys()]) dropChunk(key)
     chunkData.clear()
     chunkRoot.clear()
+    landmarks.clear()
+    clearSiteMarkers()
     inFlight.clear()
     failedAt.clear()
     lastCcx = NaN
@@ -640,6 +753,8 @@ export function createStreamRenderer(
           metrics.entityChanges+=reconcileEntities(group,data,detail(data),blocked,extraEntities(data))
           maskCover(chunkGroups.get(key)!,blocked,resourceAt)
         }
+        const chunkGroup = chunkGroups.get(key)
+        if (chunkGroup) replaceWildlife(chunkGroup, data, detail(data))
       }else{
         enqueue(key,data,detail(data))
       }
@@ -659,7 +774,11 @@ export function createStreamRenderer(
     disposePeers()
     disposeBuildings()
     rebuildBuildings()
+    clearSiteMarkers()
+    landmarks.clear()
+    landmarkStore.dispose()
     updateDetail(true)
+    updateSites(true)
     change()
   }
 
@@ -675,6 +794,7 @@ export function createStreamRenderer(
       )
         dropChunk(key)
     }
+    updateSites()
     updateDetail()
     const now = Date.now()
     for(const [key,when] of failedAt)if(now-when>=RETRY_MS)failedAt.delete(key)
@@ -1101,6 +1221,14 @@ export function createStreamRenderer(
       c.fillStyle = '#fff6dd'
       c.fillRect(x - 0.5, z - 0.5, 1, 1)
     }
+    for (const site of activeSites) {
+      const visual = siteVisual(site.template_id, site.template)
+      c.fillStyle = '#' + visual.accent.toString(16).padStart(6, '0')
+      c.fillRect(site.x - 0.9, site.z - 0.9, 1.8, 1.8)
+      c.strokeStyle = 'rgba(23,55,60,.8)'
+      c.lineWidth = 0.25
+      c.strokeRect(site.x - 0.9, site.z - 0.9, 1.8, 1.8)
+    }
     if (home) {
       c.fillStyle = '#fa5021'
       c.beginPath()
@@ -1172,6 +1300,9 @@ export function createStreamRenderer(
     }
     queue.tick(pcx,pcz,coarse?2:3)
     displayPeers(dt, time / 1000)
+    for (const chunkGroup of chunkRoot.children)
+      for (const child of chunkGroup.children)
+        if (child.userData.wildlife) animateWildlifeGroup(child, time / 1000, reducedMotion)
     if (time - lastMapChange > 150) {
       lastMapChange = time
       change()
@@ -1230,11 +1361,11 @@ export function createStreamRenderer(
       },
       chunkStates: chunkData.size,
       pendingChunkRequests: inFlight.size,
-      counters:{loadedChunks:chunkData.size,failedChunks:failedAt.size,...metrics,...queue.stats},
+      counters:{loadedChunks:chunkData.size,failedChunks:failedAt.size,sites:siteMeshes.size,...metrics,...queue.stats,...landmarks.stats},
       culling:strata?crowd.stats():{visible:Object.keys(others).length,culled:0},
       shadows:{refreshes:metrics.frames,dirty:renderer.shadowMap.needsUpdate,nearbyOnly:false},
       allocations:{frameBudgetUsed:queue.stats.lastSliceMs,frameBudgetMax:coarse?2:3,rejectedUnits:queue.stats.discarded},
-      resources:{chunks:chunkGroups.size,buildings:placed.size,peers:visiblePeers().length,
+      resources:{chunks:chunkGroups.size,buildings:placed.size,sites:siteMeshes.size,peers:visiblePeers().length,
         ...renderer.info.memory,calls:renderer.info.render.calls,triangles:renderer.info.render.triangles,instances,materials:materials.size,bufferBytes:bytes},
       context:{...context},
       scheduler:{runs:queue.stats.submitted,steps:queue.stats.applied,busy:pending>0},
@@ -1268,7 +1399,15 @@ export function createStreamRenderer(
         peers: peersNow.map(p=>p[0]),
         travelers: peersNow.map(([key, x, z]) => [key, x, z]),
         distance: Math.hypot(pos.x - target[0], pos.z - target[1]),
+        sites: activeSites.slice(),
+        wildlife: visibleWildlife(),
       }
+    },
+    sitesNear(x: number, z: number, r = 64) {
+      return landmarks.sitesNear(x, z, r)
+    },
+    wildlifeNear(x: number, z: number) {
+      return landmarks.wildlifeNear(x, z)
     },
     goToPeer(key) {
       const peer = visiblePeers().find(([k]) => k === key)
@@ -1347,6 +1486,9 @@ export function createStreamRenderer(
       disposeChunks()
       disposePeers()
       disposeBuildings()
+      clearSiteMarkers()
+      landmarks.clear()
+      landmarkStore.dispose()
       light.shadow.map?.dispose()
       light.shadow.map = null
       sky.geometry.dispose()
