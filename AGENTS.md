@@ -141,6 +141,13 @@ Design every UI against the [Apple Human Interface Guidelines](https://developer
 
 Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) for every icon in the UI. Pick the official package for the stack (React: `@phosphor-icons/react`, Vue: `@phosphor-icons/vue`, web: `@phosphor-icons/web`, or the matching port). Do not mix in another icon set.
 
+## Project skills
+
+- Project-scoped Agent Skills are installed in `.agents/skills/` (175 skills) and tracked in `skills-lock.json`; OpenCode and other `.agents`-aware agents discover them automatically.
+- Sources: `ronkenx9/game-design-director`, `gamedev-skills/awesome-gamedev-agent-skills` (incl. `router`), `sbenson2/game-development`, `abagames/agentic-gamedev-skills`, `edhahn/agent-skills` (`game-designer`), `MengTo/Skills` (`agent-skills/game-development` only).
+- Install/update through the skills CLI from the repo root (`npx -y skills add <owner/repo> -p -a opencode -y`); do not hand-edit installed skill folders.
+- For any game-development task, load the `router` skill first and follow the skill it points to.
+
 ## Child DOX Index
 
 - `contracts/world-chat/AGENTS.md` — separate World-channel Rust/WASM contract (bounded signed public room); outputs `artifacts/wasm/worldchat.wasm` + `artifacts/keys/worldchat.id`.
