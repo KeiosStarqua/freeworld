@@ -1212,13 +1212,16 @@ export function createStreamRenderer(
     c.fillStyle = '#288d99'
     c.fillRect(0, 0, s, s)
     c.save()
+    // The minimap follows the player; the world map stays origin-centred to match its click mapping.
+    const centerX = big ? 0 : pos.x
+    const centerZ = big ? 0 : pos.z
     c.translate(s / 2, s / 2)
     c.scale(unit, unit)
-    c.translate(-pos.x, -pos.z)
-    const x0 = Math.floor(pos.x - half)
-    const x1 = Math.ceil(pos.x + half)
-    const z0 = Math.floor(pos.z - half)
-    const z1 = Math.ceil(pos.z + half)
+    c.translate(-centerX, -centerZ)
+    const x0 = Math.floor(centerX - half)
+    const x1 = Math.ceil(centerX + half)
+    const z0 = Math.floor(centerZ - half)
+    const z1 = Math.ceil(centerZ + half)
     for (let tz = z0; tz <= z1; tz++)
       for (let tx = x0; tx <= x1; tx++) {
         const [cx, cz] = tileToChunk(tx, tz)

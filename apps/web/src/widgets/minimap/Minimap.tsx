@@ -1,11 +1,16 @@
 import { selectHud } from '@freeworld/game-runtime'
+import { useEffect, useRef } from 'react'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 
-// HUD minimap button (legacy #mapButton): renderer draws into #mini on each change;
-// the HUD coordinate label comes from selectHud.
+// HUD minimap button (legacy #mapButton): every runtime update redraws #mini through
+// commands.drawMap; the HUD coordinate label comes from selectHud.
 export function Minimap() {
   const runtime = useRuntime()
   const hud = useRuntimeStore(selectHud)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  useEffect(() => {
+    if (canvasRef.current) runtime.commands.drawMap(canvasRef.current, false)
+  })
   return (
     <button
       id="mapButton"
@@ -17,6 +22,7 @@ export function Minimap() {
       className="fw-glass pointer-events-auto absolute top-[23px] right-[26px] size-[150px] touch-manipulation rounded-full border-2 border-gold-pale p-[5px] compact:top-4 compact:right-3 compact:size-[100px] compact:p-[3px]"
     >
       <canvas
+        ref={canvasRef}
         id="mini"
         width={290}
         height={290}

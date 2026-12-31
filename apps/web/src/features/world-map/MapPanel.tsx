@@ -23,10 +23,10 @@ export function MapPanel() {
   const realm = selectors.selectRealm(state)
   const home = me.homes?.[realm]
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: redraw the canvas when the panel render epoch or realm changes.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: redraw the canvas on every runtime update (render epoch, realm, or renderer position/chunks).
   useEffect(() => {
     if (canvasRef.current) runtime.commands.drawMap(canvasRef.current, true)
-  }, [runtime, state.renderEpoch, realm])
+  }, [runtime, state.renderEpoch, state.rendererInfo, realm])
 
   const onCanvasClick = (e: MouseEvent<HTMLCanvasElement>) => {
     const rect = e.currentTarget.getBoundingClientRect()

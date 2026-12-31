@@ -21,6 +21,22 @@ async function openApp(page: Page): Promise<void> {
   await expect(page.locator(selectors.boot)).toBeHidden({ timeout: 45_000 })
 }
 
+// A map canvas is usable only once it has painted more than its blank background.
+async function mapPainted(page: Page, selector: string): Promise<boolean> {
+  return page.locator(selector).evaluate((node) => {
+    const canvas = node as HTMLCanvasElement
+    const data = canvas.getContext('2d')?.getImageData(0, 0, canvas.width, canvas.height).data
+    if (!data) return false
+    const colors = new Set<number>()
+    for (let i = 0; i < data.length; i += 4) {
+      if (data[i + 3] === 0) continue
+      colors.add((data[i] << 16) | (data[i + 1] << 8) | data[i + 2])
+      if (colors.size > 1) return true
+    }
+    return false
+  })
+}
+
 async function startSolo(page: Page): Promise<void> {
   // The game auto-configures and enters the world directly; no blocking setup or name form.
   await expect(page.locator(selectors.hud)).toBeVisible()
@@ -60,6 +76,7 @@ test('auto-config enters the world directly with the WebGL canvas and HUD', asyn
   expect(gl).toBe(true)
   await expect(page.locator(selectors.hud)).toBeVisible()
   await expect(page.locator(selectors.menuBar)).toBeVisible()
+  await expect.poll(() => mapPainted(page, '#mini'), { timeout: 20_000 }).toBe(true)
   expect(errors).toEqual([])
 })
 
@@ -98,6 +115,7 @@ test('opens the Map panel', async ({ page }) => {
   await expect(page.locator(selectors.panel)).toBeVisible()
   await expect(page.locator(selectors.panelHeading)).toHaveText(TEXT.panelHeadings.map)
   await expect(page.locator(selectors.mapCanvas)).toBeVisible()
+  await expect.poll(() => mapPainted(page, selectors.mapCanvas), { timeout: 20_000 }).toBe(true)
   await expect(page.locator(selectors.panelBody)).toContainText('Travelers here')
 })
 

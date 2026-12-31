@@ -9,7 +9,8 @@ and the encounters section.
 
 - `MapPanel.tsx` — port of legacy `view.js` `case 'Map'`. Reads `useRuntime`/`useRuntimeStore`
   from `src/app/runtime.tsx` and pure selectors from `@freeworld/game-runtime`; draws the canvas
-  only through `commands.drawMap(canvas, true)`.
+  only through `commands.drawMap(canvas, true)`, redrawing whenever `rendererInfo`,
+  `renderEpoch` or realm updates so the streamed map stays live and click mapping stays aligned.
 - `index.ts` — public surface: `MapPanel` (no props).
 - Map interactions (`walkTo` from canvas click/keyboard, `markHome`/`recallHome`, landmark
   `Walk`) go through `runtime.commands`; no game logic lives here.

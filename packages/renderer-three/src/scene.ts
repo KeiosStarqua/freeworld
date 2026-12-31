@@ -57,7 +57,6 @@ const R = 72,
   TAU = Math.PI * 2
 const clamp = (n: number, a: number, b: number): number =>
   Math.max(a, Math.min(b, n))
-const $ = (id: string) => document.getElementById(id) as HTMLCanvasElement | null
 const flagColor = 0xe14721
 const LOAD_RADIUS = 52
 
@@ -1209,9 +1208,6 @@ export function createScene(
     flushChunkWork()
     displayPeers(dt, time / 1000)
     if (time - mapTime > 105) {
-      drawMap($('mini')!)
-      const big = $('big')
-      if (big && big.getBoundingClientRect().width) drawMap(big, true)
       change()
       mapTime = time
     }
