@@ -733,6 +733,12 @@ export interface AnnouncementState {
   seq: number
 }
 
+export interface HarvestState {
+  target: [number, number]
+  resource: number
+  progress: number
+}
+
 export interface CorrectionWithMessage extends Correction {
   message: string
 }
@@ -765,6 +771,7 @@ export interface RuntimeState {
   rendererInfo: RendererInfo | null
   rendererStats: RenderStatsLike | null
   quality: RenderQuality | null
+  harvest: HarvestState | null
   encounterRegistry: unknown | null
   goal: unknown | null
   goalState: GoalState

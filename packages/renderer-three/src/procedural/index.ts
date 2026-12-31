@@ -48,7 +48,14 @@ function pooled(name: string, id: string, lod: Lod) {
   const cached = cache.get(key)
   if (cached) return cached
   const geometry = bake(expand(art, root, lod))
-  const scale = name === 'hall' ? 2.4 : name === 'hut' || name === 'mill' ? 1.9 : 1
+  const scale =
+    name === 'hall'
+      ? 2.4
+      : name === 'hut' || name === 'mill'
+        ? 1.9
+        : name === 'pine' || name === 'broadleaf'
+          ? 1.8
+          : 1
   if (scale !== 1) {
     geometry.scale(scale, scale, scale)
     for (const matrix of Object.values(geometry.userData.sockets) as number[][]) {

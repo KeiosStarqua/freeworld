@@ -50,6 +50,7 @@ import type {
   EngineFn,
   GameRenderer,
   GoalState,
+  HarvestState,
   IdentityGate,
   JourneyState,
   LocalReport,
@@ -109,6 +110,9 @@ import * as selectors from './selectors.ts'
 
 const TAB_ORDER = ['Pack', 'Craft', 'Build', 'Village', 'Market', 'Map', 'Worlds', 'Journal']
 const QUALITY_NAMES = ['high', 'shadow-512', 'shadow-256', 'dpr-1.25', 'dpr-1.0', 'foliage-low']
+const TREE_RESOURCES = new Set([1, 5])
+const TREE_HARVEST_MS = 2000
+const HARVEST_TICK_MS = 50
 
 const coded = (code: string, message?: string): Error => {
   const err = Error(message || code) as Error & { code?: string }
@@ -205,7 +209,7 @@ export interface RuntimeCommands {
   doAction(action: unknown, exit?: boolean, options?: Record<string, unknown>): Promise<ActionOut>
   checkReach(): void
   interact(): Promise<ActionOut | null>
-  gather(target: [number, number], opts?: { check?: boolean; selectionToken?: SelectionToken }): Promise<ActionOut>
+  gather(target: [number, number], opts?: { check?: boolean; selectionToken?: SelectionToken; timed?: boolean }): Promise<ActionOut>
   harvest(target: [number, number]): Promise<ActionOut>
   water(target: [number, number]): Promise<ActionOut>
   travel(target: [number, number]): Promise<ActionOut>
@@ -604,6 +608,8 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   let disposed = false
   let heartbeatTimer: unknown = null
   let presenceTimer: unknown = null
+  let harvestTimer: unknown = null
+  let harvestResolve: ((result: ActionOut) => void) | null = null
 
   // Chat state (ephemeral; memory only).
   let chatOpen = false
@@ -634,6 +640,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     rendererInfo: null,
     rendererStats: null,
     quality: null,
+    harvest: null,
     encounterRegistry,
     goal: null,
     goalState,
@@ -1069,6 +1076,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
 
   // ---- profile reset --------------------------------------------------------
   function profileResetState(): void {
+    cancelTreeHarvest()
     resetProfileScopedUi({ selection, drafts } as never)
     actionsAdapter?.resetProfileScoped?.()
     corrections = []
@@ -1224,6 +1232,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
 
   // ---- panels ---------------------------------------------------------------
   function openPanel(name: string): void {
+    cancelTreeHarvest()
     activePanel = name
     try {
       renderer?.stop()
@@ -1323,7 +1332,69 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     const info = renderer.info()
     if (info.distance > 2.22) throw coded('MOVE_CLOSER', 'Move closer to this tile first')
   }
+  function clearHarvestTimer(): void {
+    if (harvestTimer !== null) {
+      try {
+        clearIntervalFn(harvestTimer)
+      } catch {}
+      harvestTimer = null
+    }
+  }
+  function cancelTreeHarvest(): void {
+    const resolve = harvestResolve
+    harvestResolve = null
+    clearHarvestTimer()
+    if (get().harvest) set({ harvest: null })
+    resolve?.({ ok: false, code: 'HARVEST_CANCELLED', message: 'Harvest interrupted' })
+  }
+  function harvestTree(
+    target: [number, number],
+    resource: number,
+    options: Record<string, unknown> = {},
+  ): Promise<ActionOut> {
+    cancelTreeHarvest()
+    const startedAt = now()
+    return new Promise<ActionOut>((resolve) => {
+      harvestResolve = resolve
+      const stop = (result: ActionOut): void => {
+        if (harvestResolve === resolve) harvestResolve = null
+        clearHarvestTimer()
+        if (get().harvest) set({ harvest: null })
+        resolve(result)
+      }
+      const tick = (): void => {
+        const current = get().harvest
+        if (!current) return
+        const info = renderer?.info() ?? get().rendererInfo
+        const valid =
+          !!info &&
+          info.target[0] === target[0] &&
+          info.target[1] === target[1] &&
+          info.distance <= 2.22 &&
+          info.resource === resource
+        if (!valid) {
+          stop({ ok: false, code: 'HARVEST_CANCELLED', message: 'Harvest interrupted' })
+          return
+        }
+        const progress = Math.min(1, Math.max(0, (now() - startedAt) / TREE_HARVEST_MS))
+        if (progress >= 1) {
+          clearHarvestTimer()
+          if (harvestResolve === resolve) harvestResolve = null
+          if (get().harvest) set({ harvest: null })
+          void doAction({ Gather: target }, false, options).then(resolve, (error: unknown) => {
+            resolve({ ok: false, code: 'HARVEST_FAILED', message: String(error), error })
+          })
+          return
+        }
+        const next: HarvestState = { target, resource, progress }
+        set({ harvest: next })
+      }
+      set({ harvest: { target, resource, progress: 0 } })
+      harvestTimer = setIntervalFn(tick, HARVEST_TICK_MS)
+    })
+  }
   async function interact(): Promise<ActionOut | null> {
+    if (get().harvest) return null
     const prompt = selectors.selectPrompt(get())
     if (prompt.kind === 'walk') {
       if (prompt.target && renderer) renderer.go(prompt.target[0], prompt.target[1])
@@ -1333,14 +1404,29 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       openPanel('Build')
       return null
     }
+    const info = renderer?.info() ?? get().rendererInfo
+    const action = prompt.action as { Gather?: [number, number] } | null | undefined
+    if (prompt.kind === 'gather' && info && TREE_RESOURCES.has(info.resource) && action?.Gather) {
+      return harvestTree(action.Gather, info.resource)
+    }
     if (prompt.action !== null && prompt.action !== undefined) return doAction(prompt.action)
     return null
   }
   async function gather(
     target: [number, number],
-    opts: { check?: boolean; selectionToken?: SelectionToken } = {},
+    opts: { check?: boolean; selectionToken?: SelectionToken; timed?: boolean } = {},
   ): Promise<ActionOut> {
     if (opts.check) checkReach()
+    const info = renderer?.info() ?? get().rendererInfo
+    if (
+      opts.timed &&
+      info &&
+      TREE_RESOURCES.has(info.resource) &&
+      info.target[0] === target[0] &&
+      info.target[1] === target[1]
+    ) {
+      return harvestTree(target, info.resource, { selectionToken: opts.selectionToken })
+    }
     return doAction({ Gather: target }, false, { selectionToken: opts.selectionToken })
   }
   async function harvest(target: [number, number]): Promise<ActionOut> {
@@ -1426,6 +1512,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     return doAction({ Home: pos.map(Math.round) })
   }
   function recallHome(): void {
+    cancelTreeHarvest()
     actionsAdapter?.teleport(() => renderer?.goHome())
     closePanel()
   }
@@ -3178,6 +3265,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   function dispose(): void {
     if (disposed) return
     disposed = true
+    cancelTreeHarvest()
     void closeWs1Storage()
     ports.ws1?.worker?.dispose()
     if (heartbeatTimer !== null) {
@@ -3287,6 +3375,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
       result.handled = true
       return result
     }
+    if (action && action !== 'interact') cancelTreeHarvest()
     if (action === 'jump' || ev.code === 'Space') result.preventDefault = true
     try {
       renderer?.moveKey({ code: ev.code, repeat: ev.repeat })
@@ -3295,6 +3384,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     return result
   }
   function moveKey(ev: { code: string; repeat?: boolean }): void {
+    cancelTreeHarvest()
     try {
       renderer?.moveKey(ev)
     } catch {}
@@ -3306,6 +3396,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
   }
   function setStick(x: number, z: number): void {
     if (!renderer) return
+    if (x || z) cancelTreeHarvest()
     renderer.stick.x = x
     renderer.stick.z = z
   }
@@ -3313,11 +3404,13 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     renderer?.zoom(step)
   }
   function walkTo(x: number, z: number): void {
+    cancelTreeHarvest()
     actionsAdapter?.teleport(() => renderer?.go(x, z))
     set(syncAdapterPatch())
     closePanel()
   }
   function walkToPeer(pk: string): void {
+    cancelTreeHarvest()
     const res = actionsAdapter?.teleport(() => renderer?.goToPeer(pk))
     set(syncAdapterPatch())
     if (res?.result) closePanel()

@@ -291,6 +291,7 @@ export interface HudModel {
   compass: { leftPct: number; label: string }[]
   promptLabel: string
   promptKey: string
+  harvest: { progress: number; label: string } | null
   note: string
   task: {
     title: string
@@ -369,6 +370,14 @@ export function selectHud(state: RuntimeState): HudModel {
   const note = Array.isArray(noteEntry) && typeof noteEntry[1] === 'string' ? (noteEntry[1] as string) : ''
   const key = state.keymap.bindings.interact?.[0] || 'KeyE'
   const keyLabel = key.startsWith('Key') ? key.slice(3) : key.replace('Arrow', '')
+  const harvest = state.harvest
+    ? {
+        progress: Math.max(0, Math.min(1, state.harvest.progress)),
+        label: tr(state, 'prompt.harvesting', {
+          resource: (RESOURCES[state.harvest.resource] || '').toLowerCase(),
+        }),
+      }
+    : null
   return {
     realmName: world?.name || '',
     modeText: '· ' + mode + (peers.length ? ' +' + peers.length : ''),
@@ -376,8 +385,9 @@ export function selectHud(state: RuntimeState): HudModel {
     coords: Math.round(pos[0]) + ' , ' + Math.round(pos[1]),
     bearing: yaw + '°',
     compass: selectCompass(yaw),
-    promptLabel: prompt.label,
+    promptLabel: harvest ? harvest.label : prompt.label,
     promptKey: keyLabel,
+    harvest,
     note,
     task,
   }

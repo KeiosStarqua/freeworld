@@ -98,6 +98,7 @@ update reactively. Legacy DOM code may also use `ports.onNotice`.
 | `view` | `RuntimeView \| null` | engine view with merged presence visitors |
 | `realm` | `string` | active realm id |
 | `rendererInfo` | `RendererInfo \| null` | `target, resource, height, pos, dir, yaw, peers, travelers, distance` |
+| `harvest` | `{ target, resource, progress } \| null` | active timed tree-harvest channel (2 s); cleared on completion/cancel |
 | `rendererStats` | `RenderStatsLike \| null` | renderer stats for Profile |
 | `quality` | `RenderQuality \| null` | `{ level, name, manual }` |
 | `encounterRegistry` | `unknown \| null` | loaded content registry |
@@ -129,7 +130,7 @@ Pure functions `(state: RuntimeState) => value`:
 - `selectGame`, `selectView`, `selectRealm`, `selectBook`, `selectPk`,
   `selectShared`, `selectPresenceEnabled`, `selectMe`, `selectWorld`
 - `selectPrompt(state)` → `{ kind, label, target, action, openTab, buildingKind }`
-- `selectHud(state)` → `{ realmName, modeText, isFreenet, coords, bearing, compass, promptLabel, promptKey, note, task }`
+- `selectHud(state)` → `{ realmName, modeText, isFreenet, coords, bearing, compass, promptLabel, promptKey, harvest, note, task }`; while a tree harvest channel is active `harvest` carries `{ progress, label }` and `promptLabel` shows the harvesting copy.
 - `selectPlayerName(state, pk)`, `selectWho(state, pk)`,
   `selectPlainItem(state, k)`, `selectItemText(state, k, n)`,
   `selectHave(state, k)`, `selectWorldName(state, id)`
@@ -199,8 +200,8 @@ Gameplay (all return `Promise<ActionOut>` where `ActionOut = { ok, code?, messag
 | `act(action, options?)` | raw engine action + adapter options (`exit`, `selectionToken`, `requireConsent`, `consent`) | one door for every action |
 | `doAction(action, exit?, options?)` | same + chime on success | legacy HUD/buttons path |
 | `checkReach()` | — | throws `MOVE_CLOSER` if target distance > 2.22 |
-| `interact()` | — | runs `selectPrompt` action (walk/inspect/enter/harvest/water/gather/build) |
-| `gather(tile, {check?, selectionToken?})`, `harvest(tile)`, `water(tile)`, `travel(tile)`, `craft(recipe)` | tile/recipe | `{ Gather/Reap/Tend/Travel/Craft }` |
+| `interact()` | — | runs `selectPrompt` action (walk/inspect/enter/harvest/water/gather/build); pine/oak gather starts the 2 s timed harvest channel (progress in `harvest`/HUD, cancels on move/target change/panel) |
+| `gather(tile, {check?, selectionToken?, timed?})`, `harvest(tile)`, `water(tile)`, `travel(tile)`, `craft(recipe)` | tile/recipe | `{ Gather/Reap/Tend/Travel/Craft }`; `timed: true` uses the same 2 s tree-harvest channel, other resources/options stay immediate |
 | `build(tile, kind, arg?, {selectionToken?})` | arg = portal destination / hall name / `''` | checks reach, exits panel |
 | `placeDesign(tile, design, {selectionToken?})` | custom design place | checks reach, exits |
 | `remove(tile, {selectionToken?})` | confirm port | checks reach |

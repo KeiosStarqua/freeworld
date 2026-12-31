@@ -12,6 +12,8 @@ import {
 } from './art.ts'
 
 const models = new Map<number, T.BufferGeometry>()
+// Wild trees read as full-size forest trees next to the ~1-unit traveler.
+export const TREE_SCALE = 1.8
 
 function bake(parts: Batch, scale: number): T.BufferGeometry {
   const positions: number[] = []
@@ -117,6 +119,7 @@ export function streamModel(template: number): T.BufferGeometry | undefined {
     case 5:
     case 6:
       tree(parts, template === 5)
+      scale = TREE_SCALE
       break
     case 7:
       cactus(parts)

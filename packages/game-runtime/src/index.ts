@@ -19,6 +19,7 @@ export type {
   EncounterSnapshot,
   EngineFn,
   GameRenderer,
+  HarvestState,
   HistoryEntry,
   NoticeState,
   RendererFactoryOptions,

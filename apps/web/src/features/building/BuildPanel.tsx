@@ -94,7 +94,9 @@ export function BuildPanel() {
           <button
             type="button"
             onClick={() =>
-              runCommand(runtime, () => runtime.commands.gather(t, { check: true, selectionToken }))
+              runCommand(runtime, () =>
+                runtime.commands.gather(t, { check: true, selectionToken, timed: true }),
+              )
             }
           >
             Gather {RESOURCES[r]}

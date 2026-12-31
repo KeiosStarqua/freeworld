@@ -167,6 +167,21 @@ export function Hud({ children }: { children?: ReactNode }) {
           </kbd>
           {hud.promptLabel}
         </button>
+        {hud.harvest ? (
+          <div
+            role="progressbar"
+            aria-label={hud.harvest.label}
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={Math.round(hud.harvest.progress * 100)}
+            className="mx-auto mt-1.5 h-1.5 w-40 max-w-[60vw] overflow-hidden rounded-full bg-[#0d2425a6]"
+          >
+            <i
+              className="block h-full rounded-full bg-gold transition-[width] duration-75"
+              style={{ width: `${Math.round(hud.harvest.progress * 100)}%` }}
+            />
+          </div>
+        ) : null}
         <div
           id="note"
           className="fw-glass mt-1.5 max-w-[320px] rounded-lg px-2.5 py-[5px] font-serif text-[15px] italic [overflow-wrap:anywhere] empty:hidden"

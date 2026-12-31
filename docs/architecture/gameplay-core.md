@@ -71,7 +71,12 @@ roadmap and ADR 0014 for canonical WSv1 rules.
   - `streamRenderer.ts` removes the legacy grid overlay, resolves resources from
     canonical chunk entities plus `resources` surface entities, renders crystal
     models, hides harvested/building entities in both Original and Strata, and
-    exposes `resourceAt(x,z)` for starter goals and prompts.
+    exposes `resourceAt(x,z)` for starter goals and prompts. Wild tree models
+    render at 1.8× scale in both Original (`streamModels.ts` `TREE_SCALE`) and
+    Strata (`procedural/index.ts` pooled `pine`/`broadleaf`).
+  - Tree gathering is a 2 s client interaction channel in the runtime
+    (`harvest` state, HUD progress bar, cancelled by movement/selection/panel);
+    the authoritative `Gather` action is unchanged and remains deterministic.
   - Movement uses `packages/motion` collision helpers (buildings, resources,
     steep slopes, unloaded chunks) and bounded A* click-to-move (blocked goal
     tiles stop adjacent).

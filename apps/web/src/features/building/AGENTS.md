@@ -24,6 +24,8 @@ field notes (`BuildPanel`), create-realm and publish-design forms (`WorkshopPane
   `NUMBER_RANGE`, shown via `runtime.notice(runtime.errText(e))`).
 - Build/design/note actions pass the current `runtime.commands.selectionToken(target,'tile')` to
   guard stale targets; command errors are surfaced with `runtime.notice(runtime.errText(e))`.
+- The resource Gather button calls `gather(t, { check: true, selectionToken, timed: true })` so tree
+  harvesting uses the same timed HUD progress channel as the HUD interact button.
 - A building whose projected `have/need` is short swaps its Build button for a guidance button
   (`Craft first` → Craft panel when a recipe exists, else `Gather first` → Guide); it submits no
   rejected action.
