@@ -5,10 +5,62 @@ import {
   chunkKey,
   chunkLocal,
   chunkWindow,
+  followRouteStep,
   sampleHeightAt,
   tileToChunk,
+  type Tile2,
 } from '../../packages/renderer-three/src/streamRenderer.ts'
+import {
+  findNavPath,
+  positionToTile,
+  validateSweptSegment,
+} from '../../packages/motion/src/index.ts'
 import type { StreamChunkData } from '../../packages/renderer-three/src/streamWorld.ts'
+
+test('click-to-walk follows tile centers without cutting blocked corners', () => {
+  const blocked = new Set(['-1,1', '0,3', '1,4'])
+  const blockedAt = (x: number, z: number) => blocked.has(`${x},${z}`)
+  const found = findNavPath(
+    {
+      cellState: (x, z) =>
+        (x === 2 && z === 7) || !blockedAt(x, z) ? 'walkable' : 'blocked',
+    },
+    { x: 0, z: 0 },
+    { x: 2, z: 7 },
+  )
+  assert.equal(found.ok, true)
+  const goal: Tile2 = [2, 7]
+  const route = found.path.slice(1).map((t) => [t.x, t.z] as Tile2)
+  const pos = { x: 0, z: 0 }
+  const seen = new Set<string>()
+  for (let i = 0; i < 400; i++) {
+    const step = followRouteStep(pos, route, goal, 2.86 * 0.095)
+    if (step.stop) break
+    const from = { x: Math.round(pos.x * 100), z: Math.round(pos.z * 100) }
+    const to = {
+      x: Math.round((pos.x + step.dx) * 100),
+      z: Math.round((pos.z + step.dz) * 100),
+    }
+    const start = positionToTile(from)
+    const res = validateSweptSegment(
+      {
+        heightAt: () => 10,
+        isBlocked: (t) =>
+          t.x === start.x && t.z === start.z ? false : blockedAt(t.x, t.z),
+      },
+      from,
+      to,
+    )
+    pos.x = res.end.x / 100
+    pos.z = res.end.z / 100
+    for (const k of [`${Math.floor(pos.x)},${Math.floor(pos.z)}`]) {
+      assert.ok(!blocked.has(k), `entered blocked tile ${k}`)
+      seen.add(k)
+    }
+  }
+  assert.ok(Math.hypot(pos.x - goal[0], pos.z - goal[1]) < 0.85, 'reached goal')
+  assert.ok(seen.size > 2)
+})
 
 function fakeChunk(
   cx: number,

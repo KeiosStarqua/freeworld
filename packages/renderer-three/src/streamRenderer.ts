@@ -98,6 +98,29 @@ const disposeMaterial = (material: T.Material | T.Material[] | undefined): void 
 
 export type Tile2 = [number, number]
 
+/**
+ * Next click-to-walk displacement toward a tile-center route. Clamps each step
+ * to the waypoint so the traveler lands on the center instead of cutting across
+ * a blocked corner tile; the final goal may stop within `stopRadius`.
+ */
+export function followRouteStep(
+  pos: { x: number; z: number },
+  route: Tile2[],
+  goal: Tile2,
+  maxStep: number,
+  stopRadius = 0.85,
+): { dx: number; dz: number; stop: boolean } {
+  while (route.length && Math.hypot(pos.x - route[0]![0], pos.z - route[0]![1]) < 0.02)
+    route.shift()
+  const wp = route[0] ?? goal
+  const dx = wp[0] - pos.x
+  const dz = wp[1] - pos.z
+  const dist = Math.hypot(dx, dz)
+  if (!route.length && dist < stopRadius) return { dx: 0, dz: 0, stop: true }
+  if (dist <= maxStep || dist === 0) return { dx, dz, stop: false }
+  return { dx: (dx / dist) * maxStep, dz: (dz / dist) * maxStep, stop: false }
+}
+
 /** Chunk containing a world tile (floor division by 32). */
 export function tileToChunk(tileX: number, tileZ: number): Tile2 {
   return [
@@ -1111,23 +1134,30 @@ export function createStreamRenderer(
       route = []
       manual = false
     }
+    const wet = floorAt(pos.x, pos.z) < 0
+    const speed = wet ? 1.5 : held('run') ? 5.1 : 2.86
     if (path) {
-      while (route.length && Math.hypot(pos.x - route[0]![0], pos.z - route[0]![1]) < 0.45)
-        route.shift()
-      const wp = route[0] ?? path
-      dx = wp[0] - pos.x
-      dz = wp[1] - pos.z
-      if (!route.length && Math.hypot(dx, dz) < 0.85) {
+      const step = followRouteStep(pos, route, path, speed * dt)
+      if (step.stop) {
         dx = dz = 0
         path = null
+      } else {
+        dx = step.dx
+        dz = step.dz
+      }
+    } else {
+      const r = Math.hypot(dx, dz)
+      if (r > 0.01) {
+        dx = (dx / r) * speed * dt
+        dz = (dz / r) * speed * dt
+      } else {
+        dx = dz = 0
       }
     }
     const r = Math.hypot(dx, dz)
-    const wet = floorAt(pos.x, pos.z) < 0
     if (r > 0.01) {
-      const speed = wet ? 1.5 : held('run') ? 5.1 : 2.86
       dir = Math.atan2(-dx, -dz)
-      if (stepTo(pos.x + (dx / r) * speed * dt, pos.z + (dz / r) * speed * dt)) {
+      if (stepTo(pos.x + dx, pos.z + dz)) {
         pace += dt * speed * 4
         if (!manual)
           target = [
