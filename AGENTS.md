@@ -146,6 +146,7 @@ Use [Phosphor Icons](https://github.com/phosphor-icons/homepage#phosphor-icons) 
 - Project-scoped Agent Skills are installed in `.agents/skills/` (175 skills) and tracked in `skills-lock.json`; OpenCode and other `.agents`-aware agents discover them automatically.
 - Sources: `ronkenx9/game-design-director`, `gamedev-skills/awesome-gamedev-agent-skills` (incl. `router`), `sbenson2/game-development`, `abagames/agentic-gamedev-skills`, `edhahn/agent-skills` (`game-designer`), `MengTo/Skills` (`agent-skills/game-development` only).
 - Install/update through the skills CLI from the repo root (`npx -y skills add <owner/repo> -p -a opencode -y`); do not hand-edit installed skill folders.
+- Mandatory: use these skills to improve FreeWorld gameplay, game feel, UI/UX, visuals, audio, content, testing, and release quality. Load the relevant skill(s) before designing or coding a FreeWorld change and follow their workflow; do not rely on ad-hoc practice.
 - For any game-development task, load the `router` skill first and follow the skill it points to.
 
 ## Child DOX Index
