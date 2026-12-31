@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Authored plain-data content registries consumed by game rules, browser client and contract tooling.
+Authored plain-data content registries used for validation, tooling and art catalogs. Runtime gameplay rules live in Rust (`crates/world-game`); the browser reads recipes/buildings/quests/skills from the engine `book` ABI, not from these JSON files.
 
 ## Ownership
 

@@ -68,6 +68,25 @@ externally tagged:
   keep their instance id and durability through drop/pickup. Unknown item ids,
   zero quantities, over-quantity and out-of-bounds coordinates are rejected.
 
+### Survival and progression
+
+| Action | JSON |
+|---|---|
+| Respawn (only while downed) | `"Respawn"` |
+
+- `"Respawn"` calls `Survival::respawn()`: valid only when the player's survival
+  status is `Downed`; otherwise rejected (`Traveler is not downed`) with no
+  state change. On success HP becomes `50`, stamina `100` and status `Alive`.
+- Starter quests are completable through implemented actions: `build:campfire`
+  and `build:hut` (`a_place_to_rest`), `build:workbench`/`craft:chest`/
+  `repair:tool` (`a_workshop`), `travel` via a portal (`beyond_the_shore`), and
+  `offer`/`buy` via legacy `Offer`/`Buy` (`neighbor_in_need`).
+- Build costs include `campfire` (`wood 3`, `stone 3`) and `workbench`
+  (`plank 4`, `stone 2`).
+- Progress events emitted by successful actions: `repair:tool` on
+  `Inventory(Repair)`, `travel` on `Travel`, `offer` on `Offer`, `buy` on `Buy`
+  (plus the existing gather/craft/build/tend/harvest/eat/rest events).
+
 ### Encounters
 
 Canonical (`ws1-*`) domains only; legacy domains return
@@ -306,7 +325,12 @@ balances available for withdrawal.
   `"wildlife"` with `{...,cx,cz}` returns `{"wildlife":[WildlifeDescriptor...]}`.
 - Browser engine ABI (`crates/world-game/src/browser.rs`): canonical domains
   add `"sites" {domain,x,z,r?}` (radius clamped 0..1024) and `"wildlife"
-  {domain,cx,cz}`; legacy domains return empty arrays. `tile`, `resources`,
-  `book` (`craft` now includes `chest`), `merge`, `try`, `reset` are unchanged.
+  {domain,cx,cz}`; legacy domains return empty arrays. `"book"` returns
+  `{craft, build, quests, skills}`: `craft`/`build` are the authoritative recipe
+  and build-cost maps; `quests` is `progression::quest_registry()`; `skills` is
+  `{maxLevel, xpThresholds (10 cumulative values starting at 0), ids,
+  milestones}` from `progression`. `tile`, `resources`, `merge`, `try`, `reset`
+  are unchanged. The browser UI reads quests/skills from `book`, never from
+  `content/gameplay-v1/*.json`.
 - Rust helpers in `canonical.rs`: `sites_near(x,z,radius)`, `site_at(x,z)`,
   `wildlife_in_chunk(cx,cz)`, `wildlife_at(x,z)`.

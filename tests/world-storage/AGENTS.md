@@ -7,9 +7,10 @@ Node tests for World Storage Protocol v1: Rust/TS codec parity, generator WASM/n
 ## Ownership
 
 - `codec.test.ts` — params/records/epoch/state/summary/delta parity against `tests/fixtures/world-storage/v1/codec-vectors.json`, WebCrypto signature verification.
-- `game.test.ts` — game params/domain derivation, `defaultWorld` fixed seed/ownership and shared identity resolution.
+- `game.test.ts` — game params/domain derivation, `defaultWorld` fixed seed/ownership (epoch 3 per ADR 0017) and shared identity resolution.
+- `migration-epoch.test.ts` — epoch-3 default domain/key split, epoch-1/epoch-2 packet and state rejection by the epoch-3 engine and real game contract, and canonical inventory/bag replay sync.
 - `generator.test.ts` — WASM golden vectors, halo seam equality, negative/far coordinates, deterministic/bounded canonical `sites`/`wildlife` ABI queries (radius clamp, coordinate/chunk bounds validation, frozen chunk goldens unchanged).
-- `terrace-profile.test.ts` — experimental `strata-terrace-1` dry-height quantization, water preservation, halo seams, generator/engine tile/site/wildlife parity, Gather/Craft/Build/Home actions, 0.5-tile traversable steps vs blocked cliffs, and default `ws1` heights unchanged.
+- `terrace-profile.test.ts` — experimental `strata-terrace-1` dry-height quantization, water preservation, halo seams, generator/engine tile/site/wildlife parity, Gather/Craft/Build/Home actions, 0.5-tile traversable steps vs blocked cliffs, and default `ws1` heights/domain (`-e3`, ADR 0017) unchanged.
 - `renderer.test.ts` — terrain mesh, shared template geometry, ID deduplication and ground cover offsets on dry and flooded chunks.
 - `stream-renderer.test.ts` — chunk math/height sampling and click-to-move waypoint regression (`followRouteStep` reaches goals around blocked corner tiles without cutting or stalling).
 - `streamer.test.ts` — in-memory cache, overrides/reset, PUT/UPDATE sync and tampered remote rejection.

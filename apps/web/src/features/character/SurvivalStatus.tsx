@@ -1,4 +1,4 @@
-import { Bed, ForkKnife, Heart, Lightning, Warning } from '@phosphor-icons/react'
+import { Bed, ForkKnife, Heart, Heartbeat, Lightning, Warning } from '@phosphor-icons/react'
 import { selectors } from '@freeworld/game-runtime'
 import { useRuntime, useRuntimeStore } from '../../app/runtime.tsx'
 
@@ -87,17 +87,33 @@ export function SurvivalStatus() {
         </p>
       ) : null}
       <div className="fw-buttons">
-        <button
-          type="button"
-          onClick={() => run(() => runtime.commands.rest())}
-          aria-describedby="survival-rest-hint"
-        >
-          <Bed size={14} aria-hidden="true" /> {tr('survival.rest')}
-        </button>
+        {survival.downed ? (
+          <button
+            type="button"
+            onClick={() => run(() => runtime.commands.respawn())}
+            aria-describedby="survival-respawn-hint"
+          >
+            <Heartbeat size={14} aria-hidden="true" /> {tr('survival.respawn')}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => run(() => runtime.commands.rest())}
+            aria-describedby="survival-rest-hint"
+          >
+            <Bed size={14} aria-hidden="true" /> {tr('survival.rest')}
+          </button>
+        )}
       </div>
-      <p id="survival-rest-hint">
-        <small>{tr('survival.restHint')}</small>
-      </p>
+      {survival.downed ? (
+        <p id="survival-respawn-hint">
+          <small>{tr('survival.respawnHint')}</small>
+        </p>
+      ) : (
+        <p id="survival-rest-hint">
+          <small>{tr('survival.restHint')}</small>
+        </p>
+      )}
     </section>
   )
 }

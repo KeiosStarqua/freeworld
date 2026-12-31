@@ -52,7 +52,7 @@ Automated checks for the game rules, v2 protocol/sync/governance/economy/progres
 - `node --test tests/fixtures/reed-landing.test.ts` — P01 fixtures, FW-002 and FW-003 negative control.
 - `tests/runtime/ws1.test.ts` also asserts the shared default world's origin spawn tile `(0,0)` is dry land with trees.
 - `tests/render/strata-terrain.test.ts` covers GEO-03/04/05/07/08/09 preview; `strata-art.test.ts` ART-01/02/04/05/06; `strata-crowd.test.ts` ACT-01/02; `strata-stream.test.ts` STR-01/02/03 + COMP-01.
-- `node --test tests/world-storage/*.test.ts` — World Storage v1 tests incl. terrace-profile canonical parity/actions/steps (ADR 0016).
+- `node --test tests/world-storage/*.test.ts` — World Storage v1 tests incl. terrace-profile canonical parity/actions/steps (ADR 0016) and epoch-3 default profile/migration rejection (ADR 0017).
 - `node --test tests/render/*.test.ts` — P12 + Strata terrain/art/crowd/stream tests.
 - `pnpm art:validate` — Strata catalog coverage/bounds/budgets.
 - `pnpm test:e2e` — 13 Chromium specs (12 baseline incl. Graphics settings switch + terrace test world + gameplay panel smoke).

@@ -114,7 +114,7 @@ export interface EngineResultMap {
   grid: unknown
   tile: { height: number; water: boolean; resource: number; structure?: boolean }
   resources: { resources: { id: string; template: number; x: number; z: number; resource: number }[] }
-  book: { craft: unknown; build: unknown }
+  book: { craft: unknown; build: unknown; quests?: unknown; skills?: unknown }
   merge: EngineState
   try: EngineState
   reset: EngineState

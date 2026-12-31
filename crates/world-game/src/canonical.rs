@@ -14,8 +14,8 @@ use freeworld_worldgen::world::World;
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-/// Pinned default shared-world epoch (gameplay-v1 migration, ADR 0015).
-pub const DEFAULT_EPOCH: u32 = 2;
+/// Pinned default shared-world epoch (rules change migration, ADR 0017).
+pub const DEFAULT_EPOCH: u32 = 3;
 /// Pinned default shared-world seed (`packages/world-storage/src/ids.ts`).
 pub const DEFAULT_SEED: [u8; 16] = [
     0xd5, 0x6b, 0x7d, 0xaf, 0x01, 0xec, 0x5e, 0x1b, 0x58, 0x88, 0x78, 0x36, 0x2a, 0x2c, 0xc4, 0x7c,

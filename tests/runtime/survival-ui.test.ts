@@ -12,10 +12,131 @@ import type { RuntimeState } from '../../packages/game-runtime/src/types.ts'
 
 const pk = 'a'.repeat(64)
 
+const BOOK = {
+  craft: { plank: [['wood', 2]] },
+  build: {
+    campfire: [['wood', 3]],
+    tent: [['cloth', 2]],
+    farm: [['wood', 2]],
+    workbench: [['plank', 2]],
+  },
+  quests: [
+    {
+      id: 'welcome_to_the_frontier',
+      version: 1,
+      prerequisites: [],
+      objectives: [{ event: 'reach', id: 'reach_resource', required: 1 }],
+      rewards: [],
+      scope: 'player',
+      repeat_policy: 'once',
+      source: 'harbor_guide',
+    },
+    {
+      id: 'first_tools',
+      version: 1,
+      prerequisites: ['welcome_to_the_frontier'],
+      objectives: [
+        { event: 'gather', id: 'wood', required: 3 },
+        { event: 'gather', id: 'stone', required: 3 },
+        { event: 'craft', id: 'stone_tool', required: 1 },
+      ],
+      rewards: [],
+      scope: 'player',
+      repeat_policy: 'once',
+      source: 'harbor_guide',
+    },
+    {
+      id: 'a_place_to_rest',
+      version: 1,
+      prerequisites: ['first_tools'],
+      objectives: [
+        { event: 'build', id: 'campfire', required: 1 },
+        { event: 'build', id: 'shelter', required: 1 },
+      ],
+      rewards: [],
+      scope: 'player',
+      repeat_policy: 'once',
+      source: 'harbor_guide',
+    },
+    {
+      id: 'food_for_tomorrow',
+      version: 1,
+      prerequisites: ['a_place_to_rest'],
+      objectives: [
+        { event: 'plant', id: 'plant', required: 1 },
+        { event: 'tend', id: 'tend', required: 2 },
+        { event: 'harvest', id: 'harvest', required: 3 },
+        { event: 'cook', id: 'bread', required: 1 },
+      ],
+      rewards: [],
+      scope: 'player',
+      repeat_policy: 'once',
+      source: 'village_elder',
+    },
+    {
+      id: 'a_workshop',
+      version: 1,
+      prerequisites: ['food_for_tomorrow'],
+      objectives: [
+        { event: 'build', id: 'workbench', required: 1 },
+        { event: 'build', id: 'chest', required: 1 },
+        { event: 'repair', id: 'repair', required: 1 },
+      ],
+      rewards: [],
+      scope: 'player',
+      repeat_policy: 'once',
+      source: 'village_elder',
+    },
+    {
+      id: 'beyond_the_shore',
+      version: 1,
+      prerequisites: ['a_workshop'],
+      objectives: [{ event: 'discover', id: 'discover', required: 1 }],
+      rewards: [],
+      scope: 'player',
+      repeat_policy: 'once',
+      source: 'harbor_guide',
+    },
+    {
+      id: 'neighbor_in_need',
+      version: 1,
+      prerequisites: ['beyond_the_shore'],
+      objectives: [
+        { event: 'post_listing', id: 'post_listing', required: 1 },
+        { event: 'complete_trade', id: 'complete_trade', required: 1 },
+      ],
+      rewards: [],
+      scope: 'player',
+      repeat_policy: 'once',
+      source: 'village_elder',
+    },
+  ],
+  skills: {
+    maxLevel: 10,
+    xpThresholds: [0, 30, 80, 160, 280, 450, 700, 1000, 1400, 1900],
+    ids: [
+      'woodcutting',
+      'mining',
+      'farming',
+      'construction',
+      'smithing',
+      'crafting',
+      'cooking',
+      'exploration',
+      'combat',
+    ],
+    milestones: [
+      { id: 'woodcutting:2', skill: 'Woodcutting', level: 2, perk: { kind: 'yield_bonus', target: 'wood', amount: 1 } },
+      { id: 'mining:2', skill: 'Mining', level: 2, perk: { kind: 'yield_bonus', target: 'stone', amount: 1 } },
+    ],
+  },
+}
+
 function stateWithPlayer(player: Record<string, unknown>): RuntimeState {
   return {
     locale: 'en',
     realm: 'haven',
+    book: BOOK,
     session: { pk },
     view: {
       game: {
@@ -115,6 +236,11 @@ test('skills selector reads progression thresholds and xp to next level', () => 
   assert.ok(fishing)
   assert.equal(fishing.level, 1)
   assert.equal(skills.skills.filter((s) => s.id === 'woodcutting').length, 1)
+  assert.deepEqual(wood.milestones, [{ id: 'woodcutting:2', level: 2, unlocked: true }])
+  assert.deepEqual(mining.milestones, [{ id: 'mining:2', level: 2, unlocked: false }])
+
+  const noBook = { ...stateWithPlayer({ progress: { skills: { Woodcutting: { skill_id: 'Woodcutting', xp: 30 } } } }), book: null }
+  assert.equal(selectSkills(noBook).present, false)
 })
 
 test('quest selector projects active objectives, claimability and available quests', () => {
@@ -129,15 +255,14 @@ test('quest selector projects active objectives, claimability and available ques
         active_quests: {
           welcome_to_the_frontier: {
             quest_id: 'welcome_to_the_frontier',
-            objective_counters: { gather_wood: 1 },
-            objective_requirements: { gather_wood: 2 },
+            objective_counters: { reach_resource: 0 },
             completed: false,
             claimed: false,
           },
           a_workshop: {
             quest_id: 'a_workshop',
-            objective_counters: { build_workbench: 1, build_chest: 1, repair_axe: 1 },
-            objective_requirements: { build_workbench: 1, build_chest: 1, repair_axe: 1 },
+            objective_counters: { workbench: 1, chest: 1, repair: 1 },
+            objective_requirements: { workbench: 1, chest: 1, repair: 1 },
             completed: true,
             claimed: false,
           },
@@ -154,10 +279,10 @@ test('quest selector projects active objectives, claimability and available ques
   assert.equal(welcome.completed, false)
   assert.equal(welcome.canClaim, false)
   assert.deepEqual(welcome.objectives[0], {
-    id: 'gather_wood',
-    label: 'Gather Wood',
-    progress: 1,
-    count: 2,
+    id: 'reach_resource',
+    label: 'Reach Resource',
+    progress: 0,
+    count: 1,
     done: false,
   })
   const workshop = quests.active.find((q) => q.id === 'a_workshop')
@@ -169,6 +294,16 @@ test('quest selector projects active objectives, claimability and available ques
   assert.ok(quests.available.some((q) => q.id === 'food_for_tomorrow' && q.canAccept))
   assert.equal(quests.available.some((q) => q.id === 'first_tools'), false)
   assert.deepEqual(quests.unlocked, ['recipe:plank'])
+
+  const noBook = {
+    ...stateWithPlayer({
+      progress: {
+        active_quests: { welcome_to_the_frontier: { quest_id: 'welcome_to_the_frontier' } },
+      },
+    }),
+    book: null,
+  }
+  assert.equal(selectQuests(noBook).present, false)
 })
 
 test('equipment selector projects equipped and carried durability when present', () => {
@@ -291,6 +426,9 @@ test('runtime survival/quest commands dispatch the additive action payloads', as
       { QuestAccept: 'welcome_to_the_frontier' },
       { QuestClaim: 'a_workshop' },
     ])
+
+    await runtime.commands.respawn()
+    assert.deepEqual(calls[calls.length - 1], 'Respawn')
 
     // No camp at the selected target: rest reports the rounded player position.
     renderer._info.target = [0, 7]

@@ -160,7 +160,7 @@ export function Hud({ children }: { children?: ReactNode }) {
           id="act"
           type="button"
           onClick={() => void runtime.commands.interact()}
-          className="fw-glass mx-auto flex min-h-11 items-center gap-2.5 rounded-control border-[#ffd789ab] pt-[9px] pr-[18px] pb-[9px] pl-2.5 font-bold"
+          className="fw-glass pointer-events-auto mx-auto flex min-h-11 touch-manipulation items-center gap-2.5 rounded-control border-[#ffd789ab] pt-[9px] pr-[18px] pb-[9px] pl-2.5 font-bold"
         >
           <kbd className="rounded-md bg-[#ffe29a] px-2 py-1.5 text-[#263829] shadow-[0_2px_#af7942]">
             {hud.promptKey}

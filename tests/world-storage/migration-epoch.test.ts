@@ -17,9 +17,11 @@ const engineWasm = fs.readFileSync('artifacts/wasm/world-storage-engine.wasm')
 const gameWasm = fs.readFileSync('artifacts/wasm/world-storage-game.wasm')
 const world = defaultWorld()
 const epoch1Domain = gameDomain(world.worldId, 1)
-const epoch2Domain = gameDomain(world.worldId, world.epoch)
+const epoch2Domain = gameDomain(world.worldId, 2)
+const epoch3Domain = gameDomain(world.worldId, world.epoch)
 const params1 = encodeParams(gameParams(world.worldId, 1, world.owner))
-const params2 = encodeParams(gameParams(world.worldId, world.epoch, world.owner))
+const params2 = encodeParams(gameParams(world.worldId, 2, world.owner))
+const params3 = encodeParams(gameParams(world.worldId, world.epoch, world.owner))
 const encoder = new TextEncoder()
 
 const u32 = (n: number) => {
@@ -110,53 +112,58 @@ class GameContractHost {
   }
 }
 
-test('epoch 2 gameplay profile changes default domain/key but keeps the shared world identity', () => {
-  assert.equal(world.epoch, 2)
+test('epoch 3 gameplay profile changes default domain/key but keeps the shared world identity', () => {
+  assert.equal(world.epoch, 3)
+  assert.equal(epoch3Domain, 'freeworld/v1/ws1-9bce1b77a739275f-e3')
   assert.equal(epoch2Domain, 'freeworld/v1/ws1-9bce1b77a739275f-e2')
   assert.equal(epoch1Domain, 'freeworld/v1/ws1-9bce1b77a739275f-e1')
   assert.equal(toHex(world.worldId), '9bce1b77a739275f0635d5f7da7221dc911adb1ac56f7e8aa45d9d87cf0a60af')
   assert.equal(toHex(world.seed), 'd56b7daf01ec5e1b588878362a2cc47c')
   assert.equal(toHex(world.owner), 'dc1bed87b749a7e14c2b865823113fe22c40d92fae481ece730bd6200f32e324')
-  assert.equal(gameParams(world.worldId, world.epoch, world.owner).epoch, 2)
+  assert.equal(gameParams(world.worldId, world.epoch, world.owner).epoch, 3)
   const hash = codeHash(new Uint8Array(gameWasm))
-  const key1 = contractKeyBase58(hash, params1)
   const key2 = contractKeyBase58(hash, params2)
-  assert.notEqual(key1, key2)
-  assert.equal(key2, contractKeyBase58(hash, encodeParams(gameParams(world.worldId, 2, world.owner))))
-  assert.notEqual(key2, '9b9Sq3qCbwr5DWDkpaKDgrM8wojCVbHJSTPYa4CcKhka')
+  const key3 = contractKeyBase58(hash, params3)
+  assert.notEqual(key2, key3)
+  assert.equal(key3, contractKeyBase58(hash, encodeParams(gameParams(world.worldId, 3, world.owner))))
+  assert.notEqual(key3, key2)
 })
 
-test('epoch-1 packets and state are rejected by the epoch-2 engine and game contract', async () => {
+test('epoch-1 and epoch-2 packets and state are rejected by the epoch-3 engine and game contract', async () => {
   const identity = await newIdentity()
-  const legacy = await sign(identity, epoch1Domain, 'haven', 'root', { Gather: [2, 7] })
-  const current = await sign(identity, epoch2Domain, 'haven', 'root', { Gather: [2, 7] })
+  const legacy1 = await sign(identity, epoch1Domain, 'haven', 'root', { Gather: [2, 7] })
+  const legacy2 = await sign(identity, epoch2Domain, 'haven', 'root', { Gather: [2, 7] })
+  const current = await sign(identity, epoch3Domain, 'haven', 'root', { Gather: [2, 7] })
 
-  const engine = await createEngine(engineWasm, epoch2Domain)
-  assert.throws(() => engine('reset', { events: [legacy] }), /Wrong atlas|Malformed action/)
+  const engine = await createEngine(engineWasm, epoch3Domain)
+  assert.throws(() => engine('reset', { events: [legacy1] }), /Wrong atlas|Malformed action/)
+  assert.throws(() => engine('reset', { events: [legacy2] }), /Wrong atlas|Malformed action/)
   const accepted = engine('reset', { events: [current] })
   assert.deepEqual(accepted.view.rejected, {})
   assert.ok(accepted.view.game.players[identity.pk]?.inventory)
 
   const contract = new GameContractHost(new Uint8Array(gameWasm))
-  const legacyState = encoder.encode(JSON.stringify([legacy]))
+  const legacy1State = encoder.encode(JSON.stringify([legacy1]))
+  const legacy2State = encoder.encode(JSON.stringify([legacy2]))
   const currentState = encoder.encode(JSON.stringify([current]))
-  assert.throws(() => contract.validateState(params2, legacyState), /validate_state rejected/)
-  const legacyNext = contract.updateState(params1, encoder.encode('[]'), legacyState)
-  contract.validateState(params1, legacyNext)
-  assert.throws(() => contract.validateState(params2, legacyNext), /validate_state rejected/)
+  assert.throws(() => contract.validateState(params3, legacy1State), /validate_state rejected/)
+  assert.throws(() => contract.validateState(params3, legacy2State), /validate_state rejected/)
+  const legacy2Next = contract.updateState(params2, encoder.encode('[]'), legacy2State)
+  contract.validateState(params2, legacy2Next)
+  assert.throws(() => contract.validateState(params3, legacy2Next), /validate_state rejected/)
   assert.throws(
-    () => contract.updateState(params2, encoder.encode('[]'), legacyState),
+    () => contract.updateState(params3, encoder.encode('[]'), legacy2State),
     /update_state (failed|returned error)/,
   )
-  const next = contract.updateState(params2, encoder.encode('[]'), currentState)
-  contract.validateState(params2, next)
-  assert.throws(() => contract.validateState(params1, next), /validate_state rejected/)
+  const next = contract.updateState(params3, encoder.encode('[]'), currentState)
+  contract.validateState(params3, next)
+  assert.throws(() => contract.validateState(params2, next), /validate_state rejected/)
 })
 
 // The browser engine ABI accepts signed packet logs, not pre-projected state JSON;
 // legacy bag-only Player/Game JSON migration is covered by the Rust
 // migrate_legacy_bag and gameplay_integration tests.
-test('epoch-2 canonical inventory and bag stay synced with deterministic unique instances on replay', async () => {
+test('epoch-3 canonical inventory and bag stay synced with deterministic unique instances on replay', async () => {
   const identity = await newIdentity()
   const actions = [
     { Name: 'Scout' },
@@ -167,11 +174,11 @@ test('epoch-2 canonical inventory and bag stay synced with deterministic unique 
   let parent = 'root'
   const events = []
   for (const action of actions) {
-    const packet = await sign(identity, epoch2Domain, 'haven', parent, action as never)
+    const packet = await sign(identity, epoch3Domain, 'haven', parent, action as never)
     parent = await authenticatedId(packet)
     events.push(packet)
   }
-  const engine = await createEngine(engineWasm, epoch2Domain)
+  const engine = await createEngine(engineWasm, epoch3Domain)
   const first = engine('reset', { events })
   const second = engine('reset', { events })
   assert.deepEqual(first, second)

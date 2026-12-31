@@ -6,6 +6,7 @@ import { authenticatedId } from '../../packages/freenet-client/src/packet.ts'
 import { WorldGenerator } from '../../packages/world-storage/src/generator.ts'
 import {
   defaultWorld,
+  gameDomain,
   terraceGameDomain,
   terraceWorld,
 } from '../../packages/world-storage/src/ids.ts'
@@ -18,6 +19,7 @@ const defaultEngineWasm = fs.readFileSync('artifacts/wasm/world-storage-engine.w
 const terraceEngineWasm = fs.readFileSync('artifacts/wasm/world-storage-engine-terrace.wasm')
 const world = defaultWorld()
 const terrace = terraceWorld()
+const defaultDomain = gameDomain(world.worldId, world.epoch)
 const terraceDomain = terraceGameDomain(terrace.worldId, terrace.epoch)
 
 test('terrace profile quantizes dry vertices, preserves water and shares halo seams', async () => {
@@ -184,11 +186,12 @@ test('terrace steps are traversable while taller cliffs stay blocked', async () 
 })
 
 test('default engine still targets the ws1 canonical world, not the wst terrace domain', async () => {
-  const defaultEngine = await createEngine(defaultEngineWasm, 'freeworld/v1/ws1-9bce1b77a739275f-e2')
+  const defaultEngine = await createEngine(defaultEngineWasm, defaultDomain)
   const terraceEngine = await createEngine(terraceEngineWasm, terraceDomain)
   const plain = defaultEngine('tile', { x: 2, z: 7 })
   const stepped = terraceEngine('tile', { x: 2, z: 7 })
   assert.equal(plain.height, 9)
   assert.equal(stepped.height, 8)
-  assert.equal(terraceDomain, 'freeworld/v1/wst-9bce1b77a739275f-e2')
+  assert.equal(defaultDomain, 'freeworld/v1/ws1-9bce1b77a739275f-e3')
+  assert.equal(terraceDomain, 'freeworld/v1/wst-9bce1b77a739275f-e3')
 })

@@ -68,7 +68,7 @@ try {
   await sleep(9000)
 
   // Both browsers publish a real per-region presence contract sample under the
-  // shared epoch-2 world (region 0,0 / realm haven around the spawn tile).
+  // shared epoch-3 world (region 0,0 / realm haven around the spawn tile).
   const world = defaultWorld()
   const worldPrefix = toHex(world.worldId).slice(0, 16)
   const params = encodePresenceParams({

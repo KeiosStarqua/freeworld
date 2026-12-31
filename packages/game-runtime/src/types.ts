@@ -52,6 +52,7 @@ export interface RuntimeActionMap {
   Here: [number, number, number]
   Eat: string
   Rest: [number, number]
+  Respawn: null
   QuestAccept: string
   QuestClaim: string
   Inventory: RuntimeInventoryAction
@@ -544,9 +545,46 @@ export interface RuntimeView {
   [key: string]: unknown
 }
 
+export interface RuntimeBookQuestObjective {
+  event?: string
+  id?: string
+  required?: number
+  [key: string]: unknown
+}
+
+export interface RuntimeBookQuest {
+  id: string
+  version?: number
+  prerequisites?: string[]
+  objectives?: RuntimeBookQuestObjective[]
+  rewards?: unknown
+  scope?: string
+  repeat_policy?: string
+  source?: string
+  [key: string]: unknown
+}
+
+export interface RuntimeBookSkillMilestone {
+  id?: string
+  skill?: string
+  level?: number
+  perk?: unknown
+  [key: string]: unknown
+}
+
+export interface RuntimeBookSkills {
+  maxLevel?: number
+  xpThresholds?: number[]
+  ids?: string[]
+  milestones?: RuntimeBookSkillMilestone[]
+  [key: string]: unknown
+}
+
 export interface RuntimeBook {
   craft: Record<string, readonly [string, number][]>
   build: Record<string, readonly [string, number][]>
+  quests?: RuntimeBookQuest[]
+  skills?: RuntimeBookSkills
   [key: string]: unknown
 }
 

@@ -562,6 +562,7 @@ pub enum Action {
     Join(String),
     Law(bool),
     Leave,
+    Respawn,
     Offer(String, u32, String, u32, String),
     Buy(String),
     Cancel(String),
@@ -1136,6 +1137,8 @@ pub fn costs() -> Map<&'static str, Vec<(&'static str, u32)>> {
         ("mill", vec![("plank", 2), ("cloth", 1)]),
         ("tent", vec![("cloth", 1), ("wood", 1)]),
         ("chest", vec![("plank", 4)]),
+        ("campfire", vec![("wood", 3), ("stone", 3)]),
+        ("workbench", vec![("plank", 4), ("stone", 2)]),
     ])
 }
 impl Game {
@@ -1476,6 +1479,10 @@ impl Game {
                 p.memberships.remove(world);
                 "left a nation".into()
             }
+            Action::Respawn => {
+                p.survival.respawn().map_err(survival_err)?;
+                "respawned".into()
+            }
             Action::Law(closed) => {
                 self.realms
                     .get_mut(world)
@@ -1506,6 +1513,7 @@ impl Game {
                 }
                 inv_pay(&mut p.inventory, &[(give, *n)])?;
                 sync_bag(&mut p);
+                apply_effects(&mut p, id, None, &["offer".to_string()])?;
                 self.realms.get_mut(world).unwrap().trades.insert(
                     id.into(),
                     Trade {
@@ -1547,6 +1555,7 @@ impl Game {
                 )?;
                 sync_bag(&mut seller);
                 sync_bag(&mut p);
+                apply_effects(&mut p, id, None, &["buy".to_string()])?;
                 self.realms.get_mut(world).unwrap().trades.remove(order);
                 updated.push((t.by.clone(), seller));
                 "completed an exchange".into()
@@ -1584,6 +1593,7 @@ impl Game {
                 let b = w.buildings.get(&key).ok_or("No gateway here")?;
                 require(b.kind == "portal", "Choose a gateway")?;
                 p.realm = b.label.clone();
+                apply_effects(&mut p, id, None, &["travel".to_string()])?;
                 format!("entered {}", self.realms[&p.realm].name)
             }
             Action::Return => {
@@ -1711,6 +1721,12 @@ impl Game {
                         }
                         sync_bag(&mut p);
                         "used an item".into()
+                    }
+                    InventoryAction::Repair { .. } => {
+                        p.inventory.apply(act).map_err(inv_err)?;
+                        sync_bag(&mut p);
+                        apply_effects(&mut p, id, None, &["repair:tool".to_string()])?;
+                        "repaired a tool".into()
                     }
                     _ => {
                         p.inventory.apply(act).map_err(inv_err)?;

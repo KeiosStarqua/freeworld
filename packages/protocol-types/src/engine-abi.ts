@@ -62,6 +62,8 @@ export interface EngineResourcesResult {
 export interface EngineBookResult {
   craft: unknown
   build: unknown
+  quests?: unknown
+  skills?: unknown
 }
 
 export interface EngineResultMap {

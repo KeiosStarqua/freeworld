@@ -7,7 +7,7 @@ Versioned plain-data gameplay registry for the survival MMO spec (Phases 04–08
 ## Ownership
 
 - `manifest.json` — schema `freeworld.gameplay.manifest.v1`, `contentVersion`, registry version, sorted file list, sha256 `pinnedDigest`.
-- `items.json`, `recipes.json`, `buildings.json`, `survival.json`, `skills.json`, `quests.json`, `biomes.json`, `wildlife.json`, `npcs.json`, `sites.json` — data files; each declares its `freeworld.gameplay.v1.<name>` schema and matching `contentVersion`.
+- `items.json`, `recipes.json`, `buildings.json`, `survival.json`, `skills.json`, `quests.json`, `biomes.json`, `wildlife.json`, `npcs.json`, `sites.json` — data files; each declares its `freeworld.gameplay.v1.<name>` schema and matching `contentVersion`. This registry is design/validation/art-catalog data only; the runtime gameplay authority (recipes, build costs, quests, skills) is `crates/world-game` exposed through the `book` ABI.
 - `content/AGENTS.md` indexes this child; validator/test tooling lives in `scripts/content/validate.ts` and `tests/content/registry.test.ts`.
 
 ## Local Contracts

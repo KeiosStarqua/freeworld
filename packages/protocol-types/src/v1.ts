@@ -25,6 +25,7 @@ export type V1Action =
   | { Here: [number, number, number] }
   | { Eat: string }
   | { Rest: [number, number] }
+  | 'Respawn'
   | { QuestAccept: string }
   | { QuestClaim: string }
 

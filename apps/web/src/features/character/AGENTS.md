@@ -20,12 +20,14 @@ panels `Traveler` and `Journal` and the `askName`/restore handlers.
   disabled contribution buttons, unlock tiers).
 - `SurvivalStatus.tsx` — survival HUD section (`selectSurvival`): HP/hunger/stamina bars with
   numeric text and `role="progressbar"` ARIA values, low-stat/downed warnings (text + icon,
-  never color alone), spawn anchor and the `commands.rest()` action. Renders nothing when a
-  legacy engine omits `survival`.
+  never color alone), spawn anchor and the `commands.rest()` action; when downed it shows the
+  `commands.respawn()` action instead of Rest. Renders nothing when a legacy engine omits
+  `survival`.
 - `CharacterProgress.tsx` — `SkillsSection` (`selectSkills`: per-skill level, XP and progress
-  bar from gameplay-v1 thresholds), `QuestBoard` (`selectQuests`: active objectives/counters,
-  Accept → `commands.acceptQuest`, Claim → `commands.claimQuest`, completed/unlocked lists)
-  and `CharacterProgress` combining both. Exports `QuestBoard` for `features/goals`.
+  bar from the authoritative Rust `book.skills` thresholds/milestones), `QuestBoard`
+  (`selectQuests`: active objectives/counters from `book.quests`, Accept →
+  `commands.acceptQuest`, Claim → `commands.claimQuest`, completed/unlocked lists) and
+  `CharacterProgress` combining both. Exports `QuestBoard` for `features/goals`.
 - `index.ts` — public surface: `TravelerPanel`, `JournalPanel`, `SurvivalStatus`,
   `CharacterProgress`, `QuestBoard`, `SkillsSection` (all take no props).
 

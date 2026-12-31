@@ -1,7 +1,7 @@
 use freeworld_world_game::game::{Action, Game, Player};
 use freeworld_world_game::profile::Profile;
 use freeworld_world_game::progression::{CharacterProgress, SkillId};
-use freeworld_world_game::survival::{SurvivalStatus};
+use freeworld_world_game::survival::{SurvivalStatus, RESPAWN_STAMINA};
 use freeworld_world_game::terrain;
 
 fn profile() -> Profile {
@@ -378,6 +378,336 @@ fn quest_accept_advance_and_claim_once_credits_items() {
         bread_after
     );
     assert_eq!(serde_json::to_value(&game.players[&pk()]).unwrap(), snap);
+}
+
+#[test]
+fn respawn_recovers_only_a_downed_player() {
+    let mut game = fresh_player_game();
+    {
+        let player = game.players.get_mut(&pk()).unwrap();
+        player.survival.status = SurvivalStatus::Downed;
+        player.survival.hp = 0;
+        player.survival.stamina = 0;
+    }
+    apply(&mut game, "respawn", Action::Respawn).unwrap();
+    let player = &game.players[&pk()];
+    assert_eq!(player.survival.hp, 50);
+    assert_eq!(player.survival.stamina, RESPAWN_STAMINA);
+    assert_eq!(player.survival.stamina, 100);
+    assert_eq!(player.survival.status, SurvivalStatus::Alive);
+
+    // Alive players are rejected and state is unchanged.
+    let before = serde_json::to_value(&game).unwrap();
+    assert_eq!(
+        apply(&mut game, "respawn-again", Action::Respawn),
+        Err("Traveler is not downed")
+    );
+    assert_eq!(serde_json::to_value(&game).unwrap(), before);
+    game.validate().unwrap();
+}
+
+#[test]
+fn respawn_action_serializes_as_unit_variant() {
+    let encoded = serde_json::to_string(&Action::Respawn).unwrap();
+    assert_eq!(encoded, "\"Respawn\"");
+    let decoded: Action = serde_json::from_str(&encoded).unwrap();
+    assert!(matches!(decoded, Action::Respawn));
+}
+
+fn apply_as(
+    game: &mut Game,
+    who: &str,
+    id: &str,
+    action: Action,
+) -> Result<(), &'static str> {
+    game.apply(id, who, "haven", &action)
+}
+
+fn find_resources(
+    seed: u32,
+    resources: &[u8],
+    count: usize,
+    used: &mut Vec<(i32, i32)>,
+) -> Vec<(i32, i32)> {
+    let mut found = Vec::new();
+    for x in -terrain::R..=terrain::R {
+        for z in -terrain::R..=terrain::R {
+            if found.len() == count {
+                return found;
+            }
+            if used.contains(&(x, z)) {
+                continue;
+            }
+            if resources.contains(&terrain::tile(seed, x, z).1) {
+                used.push((x, z));
+                found.push((x, z));
+            }
+        }
+    }
+    assert_eq!(found.len(), count, "not enough resource tiles");
+    found
+}
+
+fn act(game: &mut Game, who: &str, id: &str, action: Action) {
+    apply_as(game, who, id, action).unwrap_or_else(|e| panic!("{id}: {e}"));
+}
+
+#[test]
+fn every_starter_quest_completes_through_real_actions() {
+    let seed = 7351;
+    let a = pk();
+    let b = format!("{:064x}", 2);
+    let mut used = Vec::new();
+    let a_wood = find_resources(seed, &[1, 5], 5, &mut used);
+    let b_wood = a_wood[4];
+    let stone = find_resources(seed, &[2], 5, &mut used);
+    let crystal = find_resources(seed, &[4], 1, &mut used)[0];
+    let mut game = fresh_game();
+
+    // welcome_to_the_frontier: gather any resource.
+    act(
+        &mut game,
+        &a,
+        "a-accept-welcome",
+        Action::QuestAccept("welcome_to_the_frontier".into()),
+    );
+    act(
+        &mut game,
+        &a,
+        "a-gather-s0",
+        Action::Gather(stone[0].0, stone[0].1),
+    );
+    game.apply(
+        "a-claim-welcome",
+        &a,
+        "haven",
+        &Action::QuestClaim("welcome_to_the_frontier".into()),
+    )
+    .unwrap();
+
+    // first_tools: 3 gather wood, 3 gather stone, 1 craft tool.
+    act(
+        &mut game,
+        &a,
+        "a-accept-tools",
+        Action::QuestAccept("first_tools".into()),
+    );
+    for (index, tile) in a_wood[..3].iter().enumerate() {
+        act(
+            &mut game,
+            &a,
+            &format!("a-gather-w{index}"),
+            Action::Gather(tile.0, tile.1),
+        );
+    }
+    for (index, tile) in stone[1..4].iter().enumerate() {
+        act(
+            &mut game,
+            &a,
+            &format!("a-gather-s{}", index + 1),
+            Action::Gather(tile.0, tile.1),
+        );
+    }
+    act(&mut game, &a, "a-craft-axe", Action::Craft("axe".into()));
+    game.apply(
+        "a-claim-tools",
+        &a,
+        "haven",
+        &Action::QuestClaim("first_tools".into()),
+    )
+    .unwrap();
+
+    // neighbor_in_need: player A offers and buys, player B offers and buys.
+    act(
+        &mut game,
+        &a,
+        "a-accept-neighbor",
+        Action::QuestAccept("neighbor_in_need".into()),
+    );
+    act(
+        &mut game,
+        &a,
+        "a-offer",
+        Action::Offer("wood".into(), 1, "stone".into(), 1, "Trade".into()),
+    );
+    act(
+        &mut game,
+        &b,
+        "b-gather-w",
+        Action::Gather(b_wood.0, b_wood.1),
+    );
+    act(
+        &mut game,
+        &b,
+        "b-gather-s",
+        Action::Gather(stone[4].0, stone[4].1),
+    );
+    act(
+        &mut game,
+        &b,
+        "b-offer",
+        Action::Offer("wood".into(), 1, "stone".into(), 1, "Trade".into()),
+    );
+    act(&mut game, &a, "a-buy", Action::Buy("b-offer".into()));
+    act(&mut game, &b, "b-buy", Action::Buy("a-offer".into()));
+    game.apply(
+        "a-claim-neighbor",
+        &a,
+        "haven",
+        &Action::QuestClaim("neighbor_in_need".into()),
+    )
+    .unwrap();
+
+    // a_place_to_rest: build a campfire and a hut, then rest to recover.
+    act(
+        &mut game,
+        &a,
+        "a-accept-rest",
+        Action::QuestAccept("a_place_to_rest".into()),
+    );
+    act(
+        &mut game,
+        &a,
+        "a-build-campfire",
+        Action::Build(1, 8, "campfire".into(), String::new()),
+    );
+    act(&mut game, &a, "a-craft-plank-1", Action::Craft("plank".into()));
+    act(
+        &mut game,
+        &a,
+        "a-build-hut",
+        Action::Build(0, 8, "hut".into(), String::new()),
+    );
+    game.apply(
+        "a-claim-rest",
+        &a,
+        "haven",
+        &Action::QuestClaim("a_place_to_rest".into()),
+    )
+    .unwrap();
+    act(&mut game, &a, "a-rest", Action::Rest(0, 8));
+
+    // food_for_tomorrow: farm, tend, harvest, bake bread.
+    act(
+        &mut game,
+        &a,
+        "a-accept-food",
+        Action::QuestAccept("food_for_tomorrow".into()),
+    );
+    act(
+        &mut game,
+        &a,
+        "a-build-farm",
+        Action::Build(2, 8, "farm".into(), String::new()),
+    );
+    act(&mut game, &a, "a-tend-1", Action::Tend(2, 8));
+    act(&mut game, &a, "a-tend-2", Action::Tend(2, 8));
+    act(&mut game, &a, "a-reap", Action::Reap(2, 8));
+    act(&mut game, &a, "a-craft-bread", Action::Craft("bread".into()));
+    game.apply(
+        "a-claim-food",
+        &a,
+        "haven",
+        &Action::QuestClaim("food_for_tomorrow".into()),
+    )
+    .unwrap();
+
+    // a_workshop: workbench, chest, and repairing a used tool.
+    act(
+        &mut game,
+        &a,
+        "a-accept-workshop",
+        Action::QuestAccept("a_workshop".into()),
+    );
+    act(
+        &mut game,
+        &a,
+        "a-gather-w3",
+        Action::Gather(a_wood[3].0, a_wood[3].1),
+    );
+    // a_wood[4] belongs to B; find a fresh tile for A's second workbench gather.
+    let extra_wood = find_resources(seed, &[1, 5], 1, &mut used)[0];
+    act(
+        &mut game,
+        &a,
+        "a-gather-w4",
+        Action::Gather(extra_wood.0, extra_wood.1),
+    );
+    act(&mut game, &a, "a-craft-plank-2", Action::Craft("plank".into()));
+    act(&mut game, &a, "a-craft-plank-3", Action::Craft("plank".into()));
+    act(
+        &mut game,
+        &a,
+        "a-build-workbench",
+        Action::Build(3, 8, "workbench".into(), String::new()),
+    );
+    act(&mut game, &a, "a-craft-plank-4", Action::Craft("plank".into()));
+    act(&mut game, &a, "a-craft-plank-5", Action::Craft("plank".into()));
+    act(
+        &mut game,
+        &a,
+        "a-build-chest",
+        Action::Build(0, 9, "chest".into(), String::new()),
+    );
+    let axe_slot = game.players[&a].inventory.find_slot("axe").unwrap();
+    act(
+        &mut game,
+        &a,
+        "a-repair",
+        Action::Inventory(freeworld_world_game::inventory::InventoryAction::Repair {
+            slot_id: axe_slot,
+            units: 1,
+        }),
+    );
+    game.apply(
+        "a-claim-workshop",
+        &a,
+        "haven",
+        &Action::QuestClaim("a_workshop".into()),
+    )
+    .unwrap();
+
+    // beyond_the_shore: build a portal and travel to another realm.
+    act(
+        &mut game,
+        &a,
+        "a-accept-shore",
+        Action::QuestAccept("beyond_the_shore".into()),
+    );
+    act(
+        &mut game,
+        &a,
+        "a-gather-crystal",
+        Action::Gather(crystal.0, crystal.1),
+    );
+    act(
+        &mut game,
+        &a,
+        "a-build-portal",
+        Action::Build(4, 8, "portal".into(), "ember".into()),
+    );
+    act(&mut game, &a, "a-travel", Action::Travel(4, 8));
+    assert_eq!(game.players[&a].realm, "ember");
+    game.apply(
+        "a-claim-shore",
+        &a,
+        "ember",
+        &Action::QuestClaim("beyond_the_shore".into()),
+    )
+    .unwrap();
+    let completed = &game.players[&a].progress.completed_quests;
+    for quest in [
+        "welcome_to_the_frontier",
+        "first_tools",
+        "a_place_to_rest",
+        "food_for_tomorrow",
+        "a_workshop",
+        "beyond_the_shore",
+        "neighbor_in_need",
+    ] {
+        assert!(completed.contains(quest), "missing {quest}");
+    }
+    game.validate().unwrap();
 }
 
 #[test]

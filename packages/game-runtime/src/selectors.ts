@@ -23,10 +23,10 @@ import {
   gridLookup,
 } from './ui.ts'
 import seasonsRaw from '../../../content/seasons/registry.json' with { type: 'json' }
-import skillsRaw from '../../../content/gameplay-v1/skills.json' with { type: 'json' }
-import questsRaw from '../../../content/gameplay-v1/quests.json' with { type: 'json' }
 import type { StringKey } from '@freeworld/ui'
 import type {
+  RuntimeBookQuest,
+  RuntimeBookQuestObjective,
   RuntimeBuilding,
   RuntimeDrop,
   RuntimeHandoffOffer,
@@ -798,25 +798,6 @@ export function selectSurvival(state: RuntimeState): SurvivalModel {
   }
 }
 
-interface SkillMilestoneDef {
-  id?: string
-  level?: number
-}
-
-interface SkillDef {
-  id?: string
-  name?: string
-  milestones?: SkillMilestoneDef[]
-}
-
-interface SkillRegistryFile {
-  maxLevel?: number
-  xpThresholds?: number[]
-  skills?: SkillDef[]
-}
-
-const skillRegistry = skillsRaw as SkillRegistryFile
-
 export interface SkillView {
   id: string
   name: string
@@ -846,33 +827,34 @@ const normalizeSkillId = (value: unknown): string =>
 export function selectSkills(state: RuntimeState): SkillsModel {
   const progress = selectMe(state).progress
   if (!isRecord(progress)) return { present: false, skills: [] }
+  const bookSkills = state.book?.skills
+  if (!isRecord(bookSkills)) return { present: false, skills: [] }
   const rawSkills = isRecord(progress.skills) ? progress.skills : {}
-  const thresholds = Array.isArray(skillRegistry.xpThresholds)
-    ? skillRegistry.xpThresholds.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0)
+  const thresholds = Array.isArray(bookSkills.xpThresholds)
+    ? bookSkills.xpThresholds.filter((n): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0)
     : []
   const table = thresholds.length ? thresholds : [0]
   const maxLevel =
-    typeof skillRegistry.maxLevel === 'number' && skillRegistry.maxLevel > 0
-      ? skillRegistry.maxLevel
+    typeof bookSkills.maxLevel === 'number' && bookSkills.maxLevel > 0
+      ? bookSkills.maxLevel
       : Math.max(1, table.length)
   const thresholdAt = (level: number): number => table[Math.max(0, Math.min(table.length - 1, level - 1))] ?? 0
-  const registry = Array.isArray(skillRegistry.skills) ? skillRegistry.skills : []
+  const registryIds = (Array.isArray(bookSkills.ids) ? bookSkills.ids : [])
+    .map(normalizeSkillId)
+    .filter(Boolean)
+  const milestoneDefs = (Array.isArray(bookSkills.milestones) ? bookSkills.milestones : []).filter(isRecord)
   const entryById = new Map<string, Record<string, unknown>>()
   for (const [key, value] of Object.entries(rawSkills)) {
     if (!isRecord(value)) continue
     const id = normalizeSkillId(value.skill_id ?? key) || normalizeSkillId(key)
     if (id) entryById.set(id, value)
   }
-  const ids = [
-    ...registry.map((skill) => normalizeSkillId(skill.id)).filter(Boolean),
-    ...[...entryById.keys()].filter((id) => !registry.some((skill) => normalizeSkillId(skill.id) === id)),
-  ]
+  const ids = [...registryIds, ...[...entryById.keys()].filter((id) => !registryIds.includes(id))]
   const seen = new Set<string>()
   const skills: SkillView[] = []
   for (const id of ids) {
     if (!id || seen.has(id)) continue
     seen.add(id)
-    const def = registry.find((skill) => normalizeSkillId(skill.id) === id)
     const raw = entryById.get(id)
     const xpRaw = Number(raw?.xp)
     const xp = Number.isFinite(xpRaw) ? Math.max(0, Math.floor(xpRaw)) : 0
@@ -897,8 +879,8 @@ export function selectSkills(state: RuntimeState): SkillsModel {
           ? Object.keys(unlockedRaw)
           : [],
     )
-    const milestones = (def?.milestones ?? [])
-      .filter((m): m is { id?: string; level?: number } => isRecord(m))
+    const milestones = milestoneDefs
+      .filter((m) => normalizeSkillId(m.skill) === id)
       .map((m) => {
         const milestoneId = String(m.id ?? '')
         const milestoneLevel = Math.max(1, Math.round(Number(m.level) || 1))
@@ -910,7 +892,7 @@ export function selectSkills(state: RuntimeState): SkillsModel {
       })
     skills.push({
       id,
-      name: def?.name || humanizeId(id),
+      name: humanizeId(id),
       xp,
       level,
       maxLevel,
@@ -925,23 +907,15 @@ export function selectSkills(state: RuntimeState): SkillsModel {
   return { present: true, skills }
 }
 
-interface QuestObjectiveDef {
-  id?: string
-  kind?: string
-  target?: string
-  count?: number
+const QUEST_TITLES: Readonly<Record<string, string>> = {
+  welcome_to_the_frontier: 'Welcome to the Frontier',
+  first_tools: 'First Tools',
+  a_place_to_rest: 'A Place to Rest',
+  food_for_tomorrow: 'Food for Tomorrow',
+  a_workshop: 'A Workshop',
+  beyond_the_shore: 'Beyond the Shore',
+  neighbor_in_need: 'Neighbor in Need',
 }
-
-interface QuestDef {
-  id?: string
-  title?: string
-  prerequisites?: string[]
-  objectives?: QuestObjectiveDef[]
-}
-
-const questRegistry = ((questsRaw as { quests?: QuestDef[] }).quests || []).filter(
-  (quest): quest is QuestDef & { id: string } => isRecord(quest) && typeof quest.id === 'string',
-)
 
 export interface QuestObjectiveView {
   id: string
@@ -973,7 +947,12 @@ export interface QuestsModel {
 export function selectQuests(state: RuntimeState): QuestsModel {
   const progress = selectMe(state).progress
   if (!isRecord(progress)) return { present: false, active: [], available: [], completed: [], unlocked: [] }
-  const defs = new Map(questRegistry.map((quest) => [quest.id, quest]))
+  const bookQuests = state.book?.quests
+  if (!Array.isArray(bookQuests)) return { present: false, active: [], available: [], completed: [], unlocked: [] }
+  const questDefs = bookQuests.filter(
+    (quest): quest is RuntimeBookQuest => isRecord(quest) && typeof quest.id === 'string' && quest.id.length > 0,
+  )
+  const defs = new Map(questDefs.map((quest) => [quest.id, quest]))
   const completedRaw = progress.completed_quests
   const completedIds: string[] = (
     Array.isArray(completedRaw)
@@ -983,7 +962,7 @@ export function selectQuests(state: RuntimeState): QuestsModel {
         : []
   ).filter(Boolean)
   const completedSet = new Set(completedIds)
-  const titleFor = (id: string): string => defs.get(id)?.title || humanizeId(id)
+  const titleFor = (id: string): string => QUEST_TITLES[id] || humanizeId(id)
   const activeRaw = progress.active_quests
   const activeEntries: [string, unknown][] = Array.isArray(activeRaw)
     ? activeRaw.flatMap((value): [string, unknown][] => {
@@ -1004,7 +983,7 @@ export function selectQuests(state: RuntimeState): QuestsModel {
     const def = defs.get(id)
     const counters = isRecord(entry.objective_counters) ? entry.objective_counters : {}
     const requirements = isRecord(entry.objective_requirements) ? entry.objective_requirements : {}
-    const defObjectives = new Map<string, QuestObjectiveDef>()
+    const defObjectives = new Map<string, RuntimeBookQuestObjective>()
     for (const objective of def?.objectives || []) {
       if (isRecord(objective) && typeof objective.id === 'string') defObjectives.set(objective.id, objective)
     }
@@ -1016,7 +995,7 @@ export function selectQuests(state: RuntimeState): QuestsModel {
     const objectives: QuestObjectiveView[] = objectiveIds.map((objectiveId) => {
       const defObjective = defObjectives.get(objectiveId)
       const countRaw = Number(requirements[objectiveId])
-      const count = Number.isFinite(countRaw) && countRaw > 0 ? Math.round(countRaw) : Math.max(1, Number(defObjective?.count) || 1)
+      const count = Number.isFinite(countRaw) && countRaw > 0 ? Math.round(countRaw) : Math.max(1, Number(defObjective?.required) || 1)
       const progressRaw = Number(counters[objectiveId])
       const value = Number.isFinite(progressRaw) ? Math.max(0, Math.min(count, Math.floor(progressRaw))) : 0
       return {
@@ -1041,7 +1020,7 @@ export function selectQuests(state: RuntimeState): QuestsModel {
     })
   }
   const available: QuestView[] = []
-  for (const def of questRegistry) {
+  for (const def of questDefs) {
     const id = def.id
     if (activeIds.has(id) || completedSet.has(id)) continue
     const prerequisites = Array.isArray(def.prerequisites)
@@ -1050,7 +1029,7 @@ export function selectQuests(state: RuntimeState): QuestsModel {
     if (!prerequisites.every((prereq) => completedSet.has(prereq))) continue
     available.push({
       id,
-      title: def.title || humanizeId(id),
+      title: titleFor(id),
       status: 'available',
       objectives: [],
       completed: false,

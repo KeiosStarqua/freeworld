@@ -77,8 +77,8 @@ export function gameParams(worldId: Uint8Array, epoch: number, owner: Uint8Array
 // Flip to true to re-enable private per-identity worlds instead of the shared default world.
 export const IDENTITY_WORLDS_ENABLED = false
 
-// Epoch 2 is the gameplay-v1 rules profile (canonical WSv1 plus inventory/encounters/villages); epoch 1 stays read-only (ADR 0015).
-const DEFAULT_WORLD_EPOCH = 2
+// Epoch 3 is the gameplay-v1 rules profile (canonical WSv1 plus inventory/encounters/villages, plus respawn action, campfire/workbench build costs, starter quest events and authoritative book ABI); epochs 1-2 stay read-only (ADR 0015, ADR 0017).
+const DEFAULT_WORLD_EPOCH = 3
 
 // Pinned default seed: origin (0, 0) is a grassy forest with nearby trees so new
 // travelers spawn on land instead of open ocean. Keep worldId/owner/nonce fixed.

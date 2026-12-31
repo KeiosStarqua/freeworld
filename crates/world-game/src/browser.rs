@@ -139,7 +139,23 @@ fn dispatch(r: Request) -> Result<Value> {
             };
             Ok(json!({"wildlife": wildlife}))
         }
-        "book" => Ok(json!({"craft":game::recipes(),"build":game::costs()})),
+        "book" => {
+            let xp_thresholds: Vec<u32> = std::iter::once(0)
+                .chain(progression::XP_THRESHOLDS)
+                .collect();
+            let skill_ids: Vec<&str> = progression::SKILL_IDS.iter().map(|s| s.id()).collect();
+            Ok(json!({
+                "craft": game::recipes(),
+                "build": game::costs(),
+                "quests": progression::quest_registry(),
+                "skills": {
+                    "maxLevel": progression::MAX_LEVEL,
+                    "xpThresholds": xp_thresholds,
+                    "ids": skill_ids,
+                    "milestones": progression::milestone_registry(),
+                }
+            }))
+        }
         "merge" | "try" | "reset" => LOG.with(|l| {
             let mut log = if r.op == "reset" {
                 Log::default()
@@ -169,6 +185,50 @@ fn dispatch(r: Request) -> Result<Value> {
         _ => Err("Bad operation"),
     }
 }
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn book_includes_authoritative_quests_and_skills() {
+        let value = dispatch(Request {
+            domain: "freeworld/v1/ws1-0123456789abcdef-e3".into(),
+            op: "book".into(),
+            seed: None,
+            events: None,
+            x: None,
+            z: None,
+            cx: None,
+            cz: None,
+            r: None,
+        })
+        .unwrap();
+        let quests = value["quests"].as_array().expect("quests");
+        assert_eq!(quests.len(), progression::quest_registry().len());
+        assert!(quests.iter().any(|q| q["id"] == "neighbor_in_need"));
+        let skills = &value["skills"];
+        assert_eq!(skills["maxLevel"], progression::MAX_LEVEL);
+        let thresholds = skills["xpThresholds"].as_array().expect("xpThresholds");
+        let expected: Vec<Value> = std::iter::once(0u32)
+            .chain(progression::XP_THRESHOLDS)
+            .map(Value::from)
+            .collect();
+        assert_eq!(thresholds, &expected);
+        assert_eq!(thresholds.len(), 10);
+        assert_eq!(
+            skills["ids"].as_array().expect("ids").len(),
+            progression::SKILL_IDS.len()
+        );
+        assert!(!skills["milestones"]
+            .as_array()
+            .expect("milestones")
+            .is_empty());
+        assert!(value["craft"]["axe"].is_array());
+        assert!(value["build"]["campfire"].is_array());
+        assert!(value["build"]["workbench"].is_array());
+    }
+}
+
 #[no_mangle]
 pub extern "C" fn reserve(n: usize) -> *mut u8 {
     let b = vec![0u8; n].into_boxed_slice();

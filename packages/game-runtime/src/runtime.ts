@@ -216,6 +216,7 @@ export interface RuntimeCommands {
   craft(recipe: string): Promise<ActionOut>
   eat(item: string): Promise<ActionOut>
   rest(): Promise<ActionOut>
+  respawn(): Promise<ActionOut>
   acceptQuest(id: string): Promise<ActionOut>
   claimQuest(id: string): Promise<ActionOut>
   // inventory, equipment, drops and chests
@@ -1458,6 +1459,9 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     }
     const pos = info?.pos || [0, 8]
     return doAction({ Rest: [Math.round(pos[0]), Math.round(pos[1])] })
+  }
+  async function respawn(): Promise<ActionOut> {
+    return doAction('Respawn')
   }
   async function acceptQuest(id: string): Promise<ActionOut> {
     const quest = typeof id === 'string' ? id.trim() : ''
@@ -3450,6 +3454,7 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     craft,
     eat,
     rest,
+    respawn,
     acceptQuest,
     claimQuest,
     moveStack,

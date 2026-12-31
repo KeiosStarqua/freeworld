@@ -661,7 +661,7 @@ fn starter_quests() -> Vec<QuestDef> {
             id: "beyond_the_shore".into(),
             version: 1,
             prerequisites: vec!["welcome_to_the_frontier".into()],
-            objectives: vec![objective("discover:landmark", "landmark", 1)],
+            objectives: vec![objective("travel", "discover", 1)],
             rewards: vec![
                 Xp {
                     skill: SkillId::Exploration,
@@ -680,8 +680,8 @@ fn starter_quests() -> Vec<QuestDef> {
             version: 1,
             prerequisites: vec!["welcome_to_the_frontier".into()],
             objectives: vec![
-                objective("visit:board", "visit", 1),
-                objective("deliver:goods", "deliver", 1),
+                objective("offer", "post_listing", 1),
+                objective("buy", "complete_trade", 1),
             ],
             rewards: vec![
                 Unlock {
