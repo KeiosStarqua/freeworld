@@ -36,3 +36,5 @@ node_modules/
 /test-results/
 /playwright-report/
 /blob-report/
+# Local tool state (truyencli SQLite db)
+/.truyencli/
