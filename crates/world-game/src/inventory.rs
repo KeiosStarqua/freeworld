@@ -51,6 +51,8 @@ pub enum EquipmentSlot {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum UseEffect {
     Food { hunger: u8 },
+    Drink { hunger: u8 },
+    Heal { hp: u8 },
 }
 
 /// Static content definition for an item id.
@@ -95,9 +97,12 @@ pub const ITEM_IDS: &[&str] = &[
     "iron_ingot",
     "clay",
     "fuel",
+    "water",
+    "hide",
     "berries",
     "bread",
     "stew",
+    "bandage",
     "axe",
     "pick",
     "copper_axe",
@@ -219,9 +224,22 @@ pub fn item_def(id: &str) -> Option<ItemDef> {
         "iron_ingot" => material("iron_ingot", 32, 100),
         "clay" => material("clay", 64, 60),
         "fuel" => material("fuel", 64, 40),
+        "water" => {
+            let mut def = base("water", ItemCategory::Food, 32, 20, Rarity::Common);
+            def.tags = vec!["water".to_string(), "drink".to_string()];
+            def.use_effect = Some(UseEffect::Drink { hunger: 5 });
+            def
+        }
+        "hide" => material("hide", 32, 30),
         "berries" => food("berries", 5, 8),
         "bread" => food("bread", 10, 20),
         "stew" => food("stew", 20, 35),
+        "bandage" => {
+            let mut def = base("bandage", ItemCategory::Food, 32, 5, Rarity::Common);
+            def.tags = vec!["medical".to_string(), "cloth".to_string()];
+            def.use_effect = Some(UseEffect::Heal { hp: 15 });
+            def
+        }
         "axe" => tool(
             "axe",
             ToolType::Axe,

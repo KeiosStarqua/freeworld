@@ -192,6 +192,6 @@ test('default engine still targets the ws1 canonical world, not the wst terrace 
   const stepped = terraceEngine('tile', { x: 2, z: 7 })
   assert.equal(plain.height, 9)
   assert.equal(stepped.height, 8)
-  assert.equal(defaultDomain, 'freeworld/v1/ws1-9bce1b77a739275f-e3')
-  assert.equal(terraceDomain, 'freeworld/v1/wst-9bce1b77a739275f-e3')
+  assert.equal(defaultDomain, 'freeworld/v1/ws1-9bce1b77a739275f-e4')
+  assert.equal(terraceDomain, 'freeworld/v1/wst-9bce1b77a739275f-e4')
 })

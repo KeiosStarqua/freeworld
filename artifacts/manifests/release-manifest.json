@@ -6,7 +6,7 @@
   "builtBy": "P16 release engineering (offline clean JS bundle; Rust/WASM not rebuilt)",
   "sourceCommit": "70ce519741548915ca8deeedb816ab230e33e67d",
   "sourceState": "uncommitted candidate working tree based on sourceCommit; no commit/stage by P16",
-  "sourceDigest": "aa2d8ea86d5ebacfebccbccc3f5b8985b6583ef189a51dc11887cd8187cdacb4",
+  "sourceDigest": "936a84c6375791eeb8c9aea00f536109a75b759135297a12efca8c1776c944d6",
   "strataCatalog": {
     "sha256": "a2a0f179f4a29ff804dee4e5acdd856a39c08eca70918545f3c17478fdd2f00b",
     "bytes": 49527
@@ -70,8 +70,8 @@
   },
   "artifacts": {
     "artifacts/web/FreeWorld.html": {
-      "sha256": "bd7ac700b7d05636cd08df4893ead94f62f58a15aac625e3411ac25708496ea9",
-      "bytes": 9593457
+      "sha256": "7151d3c50a4bf3a1b2fce52e65bfedfb0a949b416d523bc441015ca1d5e9a2a4",
+      "bytes": 9658151
     },
     "artifacts/web/index.html": {
       "sha256": "dcbdb9cfb3c7b16415c468fd600958e7a7e0abbf693e2788a071426f1e9843fb",
@@ -82,8 +82,8 @@
       "bytes": 49908
     },
     "artifacts/web/world.js": {
-      "sha256": "cc9567d7657ee943c9fac9221403ed06dbf8b84f3496e71cd963ef0a22aca1be",
-      "bytes": 9543175
+      "sha256": "4b92347376ca45b2198fc156a14672a15ce9c6d63b165a510f7da03942a8ca88",
+      "bytes": 9607869
     },
     "artifacts/genesis/atlas": {
       "sha256": "d76e07f5db0fa9fef027dc5bb8fabdeb7d9837dd162dc89bb60101645ce10227",
@@ -118,8 +118,8 @@
       "bytes": 208508
     },
     "artifacts/wasm/world-storage-engine-terrace.wasm": {
-      "sha256": "ea4b8966ad898e3c8b31feaab6a95d22e69aa5d36414fb27746a433deec09d02",
-      "bytes": 1283134
+      "sha256": "734363c6f95f2295ec43abf06ef55d4ea86771505b89ca116e9b517d23026ed7",
+      "bytes": 1299360
     },
     "artifacts/wasm/world-storage-head.wasm": {
       "sha256": "3e6032b26d478ce8a686e82cec6a402cce9cb1966095566d98ec1e5561ffb7ac",
@@ -142,12 +142,12 @@
       "bytes": 152363
     },
     "artifacts/wasm/world-storage-game.wasm": {
-      "sha256": "a69507f652c467c1b94a3c0cb27396c30371afa72508f0356d4f9f7ce8f210f7",
-      "bytes": 1261108
+      "sha256": "ee9a631077bde5ad18a2ddc6ece4540a47bf46fe59b4258944ac79327a43d592",
+      "bytes": 1276690
     },
     "artifacts/wasm/world-storage-engine.wasm": {
-      "sha256": "73b32cc5a5491977c75a280c5b18cfad2444005870fe5f199e5c544969bc4ad4",
-      "bytes": 1283285
+      "sha256": "34d5b98b4441eef036bc5db95dad647712c364a389748f5fc8f67bc527df7001",
+      "bytes": 1299003
     },
     "artifacts/wasm/world-presence.wasm": {
       "sha256": "68e1ae74389b622c3ccb3cb656c7cc09ed92dd7a545606cd02ec93995a195e72",
@@ -222,7 +222,7 @@
     "advisoryAudit": "UNTESTED/BLOCKED (offline; npm audit/Cargo advisory unavailable)"
   },
   "build": {
-    "node": "v22.23.4",
+    "node": "v24.21.0",
     "npm": "10.9.9",
     "python3": "3.14.8",
     "esbuild": "0.28.2",

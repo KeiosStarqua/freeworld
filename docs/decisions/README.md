@@ -23,5 +23,6 @@ These records freeze P00 release boundaries before P01+ implementation depends o
 | [0015](0015-gameplay-v1-epoch-migration.md) | Gameplay-v1 rules profile: epoch 2 and explicit migration | Accepted |
 | [0016](0016-strata-terrace-profile.md) | Experimental `strata-terrace-1` canonical solo test-world profile | Accepted |
 | [0017](0017-gameplay-v1-epoch3-rules.md) | Gameplay-v1 rules profile: epoch 3 for respawn, build costs, quests and book ABI | Accepted |
+| [0018](0018-survival-combat-epoch4-rules.md) | Survival/combat rules profile: epoch 4 for healing, signed reach, gear-driven combat and encounter limits | Accepted |
 
 Rollback fixture: `tests/fixtures/legacy/v1/` (read-only copy of the supplied v1 tree, 57 files, `SHA256SUMS` digest `e0391f6f4d8191b47a6e02dedc267822dca5d6aca97db64e4d7cfe3568eec0b2`). Verification log: `verification/evidence/P00/fixture-sha256-verify.txt`.

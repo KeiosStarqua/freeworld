@@ -43,6 +43,17 @@ function fakeRenderer(options, info) {
   }
 }
 
+let liveInfo: { target: [number, number]; pos: [number, number]; distance: number; resource: number } | null = null
+
+// Model the traveler standing at the tile before a direct command. The runtime
+// signs this position (At) so the Rust reach check accepts nearby actions.
+function travelTo(tile: [number, number]): void {
+  if (!liveInfo) return
+  liveInfo.target = [tile[0], tile[1]]
+  liveInfo.pos = [tile[0], tile[1]]
+  liveInfo.distance = 0
+}
+
 async function boot() {
   const info = {
     target: [0, 7] as [number, number],
@@ -77,6 +88,7 @@ async function boot() {
       },
     },
   })
+  liveInfo = info
   runtime.attachRenderer('canvas')
   await runtime.start()
   return { runtime, info }
@@ -113,7 +125,9 @@ async function gatherSeveral(
   count: number,
 ): Promise<void> {
   for (let i = 0; i < count; i++) {
-    ok(await runtime.commands.gather(findTile(runtime, resource)), `gather ${resource} ${i}`)
+    const tile = findTile(runtime, resource)
+    travelTo(tile)
+    ok(await runtime.commands.gather(tile), `gather ${resource} ${i}`)
   }
 }
 
@@ -164,7 +178,9 @@ test('authoritative inventory move/split/merge/equip/repair/salvage/chest flow t
     assert.ok(equipment.equipped.some((row) => row.item === 'axe'))
 
     // Equipped items leave the slot grid; gathering with the tool spends durability.
-    ok(await runtime.commands.gather(findTile(runtime, 1)), 'gather with equipped axe')
+    const axeTile = findTile(runtime, 1)
+    travelTo(axeTile)
+    ok(await runtime.commands.gather(axeTile), 'gather with equipped axe')
     equipment = selectors.selectEquipment(runtime.store.getState())
     assert.ok((equipment.equipped[0]?.durability?.value ?? 0) < 100)
     ok(await runtime.commands.unequip('MainHand', freeSlot), 'unequip axe')

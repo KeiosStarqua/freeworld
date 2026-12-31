@@ -1163,6 +1163,23 @@ impl CharacterProgress {
         })
     }
 
+    /// Sum of unlocked YieldBonus milestone perks for one item id.
+    pub fn yield_bonus(&self, item: &str) -> u32 {
+        let mut bonus = 0u32;
+        for milestone in self.unlocked_milestones() {
+            if let Perk::YieldBonus {
+                item: perk_item,
+                amount,
+            } = &milestone.perk
+            {
+                if perk_item == item {
+                    bonus = bonus.saturating_add(*amount);
+                }
+            }
+        }
+        bonus
+    }
+
     /// Effort cost after unlocked milestone reductions, never below 1.
     pub fn effective_effort_cost(&self, base_cost: u8, action: &str) -> u8 {
         let mut reduction = 0u8;

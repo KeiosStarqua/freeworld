@@ -1,4 +1,5 @@
 use super::*;
+use crate::game::{Action, Game};
 use ed25519_dalek::{Signer, SigningKey};
 pub const DOMAIN: &str = "freeworld/v1/test";
 pub fn signed(seed: u8, x: i32, z: i32) -> Packet {
@@ -119,6 +120,103 @@ fn ws1_competing_gather_on_canonical_entity_converges() {
     let mut reverse = Log::default();
     reverse.append(domain, vec![b, a], true).unwrap();
     assert_eq!(json(&view), json(&reverse.view(domain).unwrap()));
+}
+
+#[test]
+fn ws1_signed_position_enforces_reach_for_spatial_actions() {
+    let domain = "freeworld/v1/ws1-0123456789abcdef-e4";
+    let mut game = Game::new(profile::parse(domain).unwrap());
+    let pk = "11".repeat(32);
+    game.apply("n1", &pk, "haven", &Action::Name("Scout".into()))
+        .unwrap();
+    let near = (2, 7);
+    assert!(canonical::tile_rule(near.0, near.1).resource > 0);
+    let mut far = None;
+    for x in 20..120 {
+        for z in -40..40 {
+            let rule = canonical::tile_rule(x, z);
+            if !rule.water && !rule.structure && matches!(rule.resource, canonical::RESOURCE_PINE | canonical::RESOURCE_BROADLEAF) {
+                far = Some((x, z));
+                break;
+            }
+        }
+        if far.is_some() {
+            break;
+        }
+    }
+    let (fx, fz) = far.expect("far canonical wood");
+    // No signed position yet: legacy clients keep the client-checked reach.
+    game.apply("g0", &pk, "haven", &Action::Gather(fx, fz)).unwrap();
+    // Once the traveler signs a position, distant actions are rejected.
+    game.apply("p1", &pk, "haven", &Action::At(2, 8)).unwrap();
+    assert_eq!(
+        game.apply("g1", &pk, "haven", &Action::Gather(fx, fz)).unwrap_err(),
+        "Too far away — move closer"
+    );
+    assert_eq!(
+        game.apply("b1", &pk, "haven", &Action::Build(fx, fz, "hut".into(), String::new())).unwrap_err(),
+        "Too far away — move closer"
+    );
+    assert_eq!(game.players[&pk].bag.get("wood").copied(), Some(3));
+    // Actions inside the signed reach still succeed.
+    game.apply("g2", &pk, "haven", &Action::Gather(near.0, near.1)).unwrap();
+    assert_eq!(game.players[&pk].bag.get("wood").copied(), Some(6));
+}
+
+#[test]
+fn ws1_tool_tier_and_woodcutting_milestone_increase_gather_yield() {
+    let domain = "freeworld/v1/ws1-0123456789abcdef-e4";
+    let mut game = Game::new(profile::parse(domain).unwrap());
+    let pk = "22".repeat(32);
+    game.apply("n1", &pk, "haven", &Action::Name("Scout".into()))
+        .unwrap();
+    {
+        let player = game.players.get_mut(&pk).unwrap();
+        player.inventory.grant("t:p:1", "copper_axe", 1).unwrap();
+        player.bag = player.inventory.item_totals();
+    }
+    game.apply("p1", &pk, "haven", &Action::At(2, 8)).unwrap();
+    // Base wood yield 3 + copper tool (tier 2) 4 = 7.
+    game.apply("g1", &pk, "haven", &Action::Gather(2, 7)).unwrap();
+    assert_eq!(game.players[&pk].bag.get("wood").copied(), Some(7));
+    // Woodcutting level 2 unlocks the +1 wood yield milestone.
+    game.players.get_mut(&pk).unwrap().progress.award_xp(
+        "test:xp",
+        progression::SkillId::Woodcutting,
+        30,
+    ).unwrap();
+    let mut second = None;
+    for x in 0..40 {
+        for z in 0..40 {
+            let rule = canonical::tile_rule(x, z);
+            if (x, z) != (2, 7) && !rule.water && rule.resource == canonical::RESOURCE_PINE {
+                second = Some((x, z));
+                break;
+            }
+        }
+        if second.is_some() {
+            break;
+        }
+    }
+    let (sx, sz) = second.expect("second wood tile");
+    game.apply("p2", &pk, "haven", &Action::At(sx, sz)).unwrap();
+    game.apply("g2", &pk, "haven", &Action::Gather(sx, sz)).unwrap();
+    assert_eq!(game.players[&pk].bag.get("wood").copied(), Some(7 + 8));
+}
+
+#[test]
+fn ws1_content_items_and_encounter_difficulty_are_authoritative() {
+    let bandage = inventory::item_def("bandage").expect("bandage item");
+    assert_eq!(bandage.use_effect, Some(inventory::UseEffect::Heal { hp: 15 }));
+    let water = inventory::item_def("water").expect("water item");
+    assert_eq!(water.use_effect, Some(inventory::UseEffect::Drink { hunger: 5 }));
+    let hide = inventory::item_def("hide").expect("hide item");
+    assert_eq!(hide.max_stack, 32);
+    assert!(game::recipes().contains_key("bandage"));
+    assert_eq!(encounter::TemplateId::SmallGame.difficulty(), 1);
+    assert_eq!(encounter::TemplateId::BoarCharge.difficulty(), 2);
+    assert_eq!(encounter::TemplateId::RuinGuardian.difficulty(), 3);
+    assert_eq!(encounter::TemplateId::RuinGuardian.combat_xp(), 15);
 }
 
 #[test]

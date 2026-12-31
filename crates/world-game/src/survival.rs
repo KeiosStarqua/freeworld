@@ -11,6 +11,7 @@ pub const STARTING_HP: u8 = 100;
 pub const STARTING_HUNGER: u8 = 80;
 pub const STARTING_STAMINA: u8 = 100;
 pub const REST_STAMINA_RECOVERY: u8 = 40;
+pub const REST_HP_RECOVERY: u8 = 5;
 pub const EFFORT_PER_HUNGER: u64 = 10;
 pub const RESPAWN_HP: u8 = 50;
 pub const RESPAWN_STAMINA: u8 = 100;
@@ -109,6 +110,7 @@ pub enum SurvivalError {
     NotDowned,
     NotEnoughStamina { required: u8, available: u8 },
     AlreadyFull,
+    AlreadyHealed,
     NoCamp,
     MissingRation,
     NotTired,
@@ -126,6 +128,7 @@ impl fmt::Display for SurvivalError {
                 write!(f, "needs {required} stamina, has {available}")
             }
             SurvivalError::AlreadyFull => write!(f, "hunger is already full"),
+            SurvivalError::AlreadyHealed => write!(f, "health is already full"),
             SurvivalError::NoCamp => write!(f, "rest requires a camp or bed"),
             SurvivalError::MissingRation => write!(f, "rest requires a ration"),
             SurvivalError::NotTired => write!(f, "stamina is already full"),
@@ -191,10 +194,22 @@ impl Survival {
     /// mutate the state. Hunger drops by one per ten total effort; at zero
     /// hunger the action costs HP equal to its stamina cost.
     pub fn spend_effort(&mut self, action: EffortAction) -> Result<SurvivalReceipt, SurvivalError> {
+        self.spend_effort_cost(action, action.stamina_cost())
+    }
+
+    /// Spend effort with a cost adjusted by progression milestones (never below
+    /// one). The cost is the stamina paid and the effort counted toward hunger.
+    pub fn spend_effort_cost(
+        &mut self,
+        _action: EffortAction,
+        cost: u8,
+    ) -> Result<SurvivalReceipt, SurvivalError> {
         if self.status == SurvivalStatus::Downed {
             return Err(SurvivalError::Downed);
         }
-        let cost = action.stamina_cost();
+        if cost == 0 {
+            return Err(SurvivalError::InvalidAmount);
+        }
         if self.stamina < cost {
             return Err(SurvivalError::NotEnoughStamina {
                 required: cost,
@@ -244,8 +259,10 @@ impl Survival {
         Ok(self.receipt(&before, 0, false))
     }
 
-    /// Rest at an owned/shared camp with a ration, restoring 40 stamina
-    /// (clamped to 100). The caller spends the ration when this succeeds.
+    /// Rest at an owned/shared camp with a ration, restoring 40 stamina and a
+    /// small amount of HP (clamped to 100). The caller spends the ration when
+    /// this succeeds. Resting is rejected when both stamina is full and HP is
+    /// full.
     pub fn rest(&mut self, at_camp: bool, with_ration: bool) -> Result<SurvivalReceipt, SurvivalError> {
         if self.status == SurvivalStatus::Downed {
             return Err(SurvivalError::Downed);
@@ -256,7 +273,7 @@ impl Survival {
         if !with_ration {
             return Err(SurvivalError::MissingRation);
         }
-        if self.stamina >= MAX_STAT {
+        if self.stamina >= MAX_STAT && self.hp >= MAX_STAT {
             return Err(SurvivalError::NotTired);
         }
         let before = self.clone();
@@ -264,7 +281,60 @@ impl Survival {
             .stamina
             .saturating_add(REST_STAMINA_RECOVERY)
             .min(MAX_STAT);
+        self.hp = self
+            .hp
+            .saturating_add(REST_HP_RECOVERY)
+            .min(MAX_STAT);
         Ok(self.receipt(&before, 0, true))
+    }
+
+    /// Drink water: restores hunger (clamped to 100), like a small meal.
+    pub fn drink(&mut self, hunger: u8) -> Result<SurvivalReceipt, SurvivalError> {
+        if self.status == SurvivalStatus::Downed {
+            return Err(SurvivalError::Downed);
+        }
+        if hunger == 0 {
+            return Err(SurvivalError::InvalidAmount);
+        }
+        if self.hunger >= MAX_STAT {
+            return Err(SurvivalError::AlreadyFull);
+        }
+        let before = self.clone();
+        self.hunger = self.hunger.saturating_add(hunger).min(MAX_STAT);
+        Ok(self.receipt(&before, 0, false))
+    }
+
+    /// Heal with a medical item (bandage). Rejected at full HP or while downed;
+    /// the caller spends the item only when this succeeds.
+    pub fn heal(&mut self, amount: u8) -> Result<SurvivalReceipt, SurvivalError> {
+        if self.status == SurvivalStatus::Downed {
+            return Err(SurvivalError::Downed);
+        }
+        if amount == 0 {
+            return Err(SurvivalError::InvalidAmount);
+        }
+        if self.hp >= MAX_STAT {
+            return Err(SurvivalError::AlreadyHealed);
+        }
+        let before = self.clone();
+        self.hp = self.hp.saturating_add(amount).min(MAX_STAT);
+        Ok(self.receipt(&before, 0, false))
+    }
+
+    /// Copy the final combat HP/stamina back into the shared survival state
+    /// once an encounter settles. A downed combatant downs the traveler.
+    pub fn sync_from_combat(&mut self, hp: u16, stamina: u16) -> Result<SurvivalReceipt, SurvivalError> {
+        if self.status == SurvivalStatus::Downed {
+            return Err(SurvivalError::Downed);
+        }
+        let before = self.clone();
+        let next_hp = hp.min(MAX_STAT as u16) as u8;
+        self.hp = next_hp;
+        self.stamina = stamina.min(MAX_STAT as u16) as u8;
+        if self.hp == 0 {
+            self.status = SurvivalStatus::Downed;
+        }
+        Ok(self.receipt(&before, 0, false))
     }
 
     /// Apply damage from an accepted hostile/environmental effect.
@@ -396,6 +466,16 @@ mod tests {
             }
         );
         assert_eq!(s, snapshot);
+        // Zero cost is invalid and does not mutate.
+        assert_eq!(
+            s.spend_effort_cost(EffortAction::Gather, 0).unwrap_err(),
+            SurvivalError::InvalidAmount
+        );
+        assert_eq!(s, snapshot);
+        // A reduced cost spends and counts exactly that cost.
+        let r = s.spend_effort_cost(EffortAction::Gather, 3).unwrap();
+        assert_eq!((s.stamina, s.effort_counter), (0, 3));
+        assert_eq!((r.stamina_delta, r.hunger_delta), (-3, 0));
 
         let mut s = fresh();
         s.effort_counter = u64::MAX;
@@ -498,6 +578,48 @@ mod tests {
             SurvivalError::NotTired
         );
         assert_eq!(s, snapshot);
+        assert_eq!(s.validate(), Ok(()));
+    }
+
+    #[test]
+    fn rest_also_heals_hp_and_bandage_and_water_match_content() {
+        let mut s = fresh();
+        s.hp = 60;
+        s.stamina = 30;
+        let r = s.rest(true, true).unwrap();
+        assert_eq!((s.hp, s.stamina), (65, 70));
+        assert_eq!(r.hp_delta, REST_HP_RECOVERY as i16);
+        s.hp = 99;
+        s.stamina = 100;
+        s.rest(true, true).unwrap();
+        assert_eq!(s.hp, 100);
+
+        let mut s = fresh();
+        s.hp = 50;
+        let r = s.heal(15).unwrap();
+        assert_eq!((s.hp, r.hp_delta), (65, 15));
+        s.hp = 100;
+        let snapshot = s.clone();
+        assert_eq!(s.heal(15).unwrap_err(), SurvivalError::AlreadyHealed);
+        assert_eq!(s.heal(0).unwrap_err(), SurvivalError::InvalidAmount);
+        assert_eq!(s, snapshot);
+
+        let mut s = fresh();
+        s.hunger = 40;
+        let r = s.drink(5).unwrap();
+        assert_eq!((s.hunger, r.hunger_delta), (45, 5));
+        s.hunger = 100;
+        assert_eq!(s.drink(5).unwrap_err(), SurvivalError::AlreadyFull);
+
+        let mut s = fresh();
+        s.hp = 70;
+        s.stamina = 50;
+        let r = s.sync_from_combat(30, 12).unwrap();
+        assert_eq!((s.hp, s.stamina), (30, 12));
+        assert_eq!((r.hp_delta, r.stamina_delta), (-40, -38));
+        s.sync_from_combat(0, 0).unwrap();
+        assert_eq!((s.hp, s.stamina, s.status), (0, 0, SurvivalStatus::Downed));
+        assert_eq!(s.sync_from_combat(10, 10).unwrap_err(), SurvivalError::Downed);
         assert_eq!(s.validate(), Ok(()));
     }
 

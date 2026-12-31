@@ -44,9 +44,13 @@ externally tagged:
   `{"Equipped":<EquipmentSlot>}`.
 - `InventoryAction::Grant`, `Drop` and `Pickup` are **rejected** inside
   `Action::Inventory` (`Grant` would mint; use `Action::Drop`/`Pickup` for the
-  world). `UseItem` with a food `use_effect` applies the matching
-  `Survival::eat` effect, consumes the item once, and emits the `eat:<item>`
-  progress event.
+  world). `UseItem` applies the item's `use_effect`: `Food { hunger }` calls
+  `Survival::eat` and emits `eat:<item>`; `Drink { hunger }` (`water`, +5) calls
+  `Survival::drink`; `Heal { hp }` (`bandage`, +15) calls `Survival::heal`.
+  A failed effect (full hunger/HP, downed) consumes nothing.
+- Registry additions: `water` (Food, stack 32, `Drink { hunger: 5 }`), `hide`
+  (Material, stack 32) and `bandage` (Food, stack 32, `Heal { hp: 15 }`).
+  `Craft("bandage")` costs `cloth 1 + fiber 1` and yields 2.
 - Slots are `0..24` (24 slots, weight limit `4000` = 40.00 units). `weight_100`
   is emitted in projection.
 
@@ -73,10 +77,22 @@ externally tagged:
 | Action | JSON |
 |---|---|
 | Respawn (only while downed) | `"Respawn"` |
+| Signed position | `{"At":[x,z]}` |
 
 - `"Respawn"` calls `Survival::respawn()`: valid only when the player's survival
   status is `Downed`; otherwise rejected (`Traveler is not downed`) with no
   state change. On success HP becomes `50`, stamina `100` and status `Alive`.
+- `Action::At(x, z)` stores `Player.at` (additive, omitted when absent). When
+  `at` is set, spatial actions (`Gather`, `Build`, `Remove`, `Tend`, `Reap`,
+  `Rest`, `Travel`, `Note`, `Drop`, `Pickup`, `ChestStore`, `ChestTake`,
+  `EncounterStart`) require Chebyshev distance ≤ 3 tiles from `at`
+  (`Too far away — move closer`). Players without `at` keep the legacy
+  client-checked reach.
+- `Rest` restores +40 stamina and +5 HP (ration spent; rejected only when both
+  are full). Gather/Craft/Build/Tend pay milestone-reduced stamina
+  (`effective_effort_cost`); `YieldBonus` milestones add to gather/harvest
+  yields; tool tier adds `+2` yield per tier and the highest-tier usable tool
+  is used.
 - Starter quests are completable through implemented actions: `build:campfire`
   and `build:hut` (`a_place_to_rest`), `build:workbench`/`craft:chest`/
   `repair:tool` (`a_workshop`), `travel` via a portal (`beyond_the_shore`), and
@@ -114,6 +130,18 @@ unless overridden. Encounter ids are returned in the history label; query
 | Missing | `{"EncounterMissing":"<encounter-id>"}` |
 | Respawn | `{"EncounterRespawn":"<encounter-id>"}` |
 
+- `EncounterStart` sets difficulty from the template (small_game 1,
+  boar_charge 2, ruin_guardian 3), starts combat HP/stamina from the traveler's
+  shared survival state and passes gear modifiers (MainHand tool tier as weapon
+  bonus, +1 armor per equipped non-weapon piece, caps 4/8). Attack damage adds
+  the weapon bonus; enemy strikes subtract armor after guard/dodge.
+- `EncounterSettle` writes the final combat HP/stamina back into every
+  participant's survival state once (first settle only).
+- `EncounterClaim` grants Combat XP (`5 × template difficulty`). Each traveler
+  can claim a reward from a given target site/template once
+  (`claimed_targets` stores `pk:site_key`, independent of the enemy
+  generation); a new generation cannot re-farm it (`You already claimed this
+  target`).
 - `Choice` JSON: `{"Attack":{"target":"enemy","style":"light"|"heavy"}}`,
   `"Guard"`, `"Dodge"`, `{"UseItem":{"item_ref":"berries"}}`,
   `{"Support":{"target":"<pk>"}}`, `"Retreat"`.
@@ -282,8 +310,9 @@ balances available for withdrawal.
   defaults + `Game` post-deserialize normalization).
 - Old item ids are preserved in the compact registry; legacy 32-hex community
   design item ids are accepted as stackable materials so old bags don't lose
-  them. Unknown non-hex items (e.g. encounter reward `hide`) still trigger
-  encounter escrow rather than inventing an item definition.
+  them. Encounter reward `hide` and the medical/drink items `bandage`/`water`
+  are now registered; other unknown non-hex items still trigger encounter
+  escrow rather than inventing an item definition.
 - `inventory.weight_100` is a computed serialization field (current weight in
   hundredths); it is ignored on deserialize.
 - `survival`/`progress` remain additive with existing defaults.
@@ -304,7 +333,7 @@ balances available for withdrawal.
   "history": [],
   "encounters": {
     "encounters": {}, "active_by_actor": {}, "active_by_target": {},
-    "consumed_generations": [], "max_participants": 4
+    "consumed_generations": [], "claimed_targets": [], "max_participants": 4
   },
   "villages": {"land": {"roads": [], "spawns": []}, "villages": {}, "revision": 0},
   "parties": {"parties": {}, "membership": {}, "revision": 0},

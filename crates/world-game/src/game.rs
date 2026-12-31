@@ -1,8 +1,8 @@
 //! Game projection. Every failed command must leave the economy unchanged.
 use super::canonical::{self, TileRule};
 use super::encounter::{
-    Choice, CombatantStatus, EncounterBook, EncounterError, JoinRequest, StartRequest, TargetRef,
-    TemplateId,
+    Choice, CombatModifiers, CombatantStatus, EncounterBook, EncounterError, JoinRequest,
+    StartRequest, TargetRef, TemplateId,
 };
 use super::inventory::{
     self, DroppedItem, Inventory, InventoryAction, InventoryError, MigrationError, ToolSource,
@@ -38,6 +38,7 @@ fn survival_err(err: SurvivalError) -> &'static str {
         SurvivalError::NotDowned => "Traveler is not downed",
         SurvivalError::NotEnoughStamina { .. } => "Not enough stamina",
         SurvivalError::AlreadyFull => "Hunger is already full",
+        SurvivalError::AlreadyHealed => "Health is already full",
         SurvivalError::NoCamp => "Rest requires your own camp or bed",
         SurvivalError::MissingRation => "Need food to rest",
         SurvivalError::NotTired => "Stamina is already full",
@@ -170,6 +171,7 @@ fn encounter_err(err: EncounterError) -> &'static str {
         EncounterError::ParallelEncounter => "Already in an active encounter",
         EncounterError::TargetBusy => "Another encounter is active here",
         EncounterError::GenerationConsumed => "Enemy generation is already consumed",
+        EncounterError::PlayerConsumed => "You already claimed this target",
         EncounterError::DuplicateEncounter => "Duplicate encounter",
         EncounterError::UnknownEncounter => "Unknown encounter",
         EncounterError::AlreadyJoined => "Already joined",
@@ -346,36 +348,49 @@ fn transfer_items(
     }
     Ok(())
 }
-fn use_best_tool(inv: &mut Inventory, tool_type: ToolType) -> bool {
-    let candidate = inv
+/// Uses the highest-tier usable tool of the requested type and returns its
+/// tier (higher tiers give a larger gather yield). Equipped tools win ties.
+fn use_best_tool(inv: &mut Inventory, tool_type: ToolType) -> Option<u8> {
+    let equipped = inv
         .equipment
         .get(&inventory::EquipmentSlot::MainHand)
         .and_then(|id| inv.unique_items.get(id))
-        .filter(|u| {
-            inventory::item_def(&u.item_id).is_some_and(|d| {
-                d.tool_type == Some(tool_type)
-                    && d.tool_tier.unwrap_or(0) >= 1
-                    && u.durability >= 1
-            })
-        })
-        .map(|u| (ToolSource::Equipped(inventory::EquipmentSlot::MainHand), u.instance_id.clone()))
-        .or_else(|| {
-            inv.slots.values().find_map(|s| {
-                let instance_id = s.instance_id.as_ref()?;
-                let u = inv.unique_items.get(instance_id)?;
-                let def = inventory::item_def(&u.item_id)?;
-                if def.tool_type == Some(tool_type)
-                    && def.tool_tier.unwrap_or(0) >= 1
-                    && u.durability >= 1
-                {
-                    Some((ToolSource::Slot(s.slot_id), instance_id.clone()))
-                } else {
-                    None
-                }
-            })
+        .and_then(|u| {
+            let def = inventory::item_def(&u.item_id)?;
+            (def.tool_type == Some(tool_type) && def.tool_tier.unwrap_or(0) >= 1 && u.durability >= 1)
+                .then(|| {
+                    (
+                        def.tool_tier.unwrap_or(0),
+                        ToolSource::Equipped(inventory::EquipmentSlot::MainHand),
+                    )
+                })
         });
-    let Some((source, _)) = candidate else {
-        return false;
+    let carried = inv
+        .slots
+        .values()
+        .filter_map(|s| {
+            let instance_id = s.instance_id.as_ref()?;
+            let u = inv.unique_items.get(instance_id)?;
+            let def = inventory::item_def(&u.item_id)?;
+            if def.tool_type == Some(tool_type)
+                && def.tool_tier.unwrap_or(0) >= 1
+                && u.durability >= 1
+            {
+                Some((def.tool_tier.unwrap_or(0), ToolSource::Slot(s.slot_id)))
+            } else {
+                None
+            }
+        })
+        .max_by_key(|candidate| candidate.0);
+    let (tier, source) = match (equipped, carried) {
+        (Some(equipped), Some(carried)) => {
+            if equipped.0 >= carried.0 {
+                equipped
+            } else {
+                carried
+            }
+        }
+        (equipped, carried) => equipped.or(carried)?,
     };
     inv.apply(&InventoryAction::UseTool {
         source,
@@ -383,7 +398,37 @@ fn use_best_tool(inv: &mut Inventory, tool_type: ToolType) -> bool {
         min_tier: 1,
         durability_cost: 1,
     })
-    .is_ok()
+    .ok()?;
+    Some(tier)
+}
+/// Deterministic combat bonuses from the traveler's equipped gear.
+fn combat_modifiers(inv: &Inventory) -> CombatModifiers {
+    let mut weapon_bonus = 0u16;
+    let mut armor = 0u16;
+    for (slot, instance_id) in &inv.equipment {
+        let Some(u) = inv.unique_items.get(instance_id) else {
+            continue;
+        };
+        let Some(def) = inventory::item_def(&u.item_id) else {
+            continue;
+        };
+        match slot {
+            inventory::EquipmentSlot::MainHand => {
+                if let Some(tier) = def.tool_tier {
+                    weapon_bonus = weapon_bonus.max(tier as u16);
+                }
+            }
+            _ => {
+                if u.durability >= 1 {
+                    armor = armor.saturating_add(1);
+                }
+            }
+        }
+    }
+    CombatModifiers {
+        weapon_bonus: weapon_bonus.min(super::encounter::MAX_WEAPON_BONUS),
+        armor: armor.min(super::encounter::MAX_ARMOR),
+    }
 }
 fn new_chest_inventory(owner: &str) -> Inventory {
     Inventory::with_limits(owner, CHEST_SLOTS, CHEST_WEIGHT_100)
@@ -576,6 +621,9 @@ pub enum Action {
     Rest(i32, i32),
     QuestAccept(String),
     QuestClaim(String),
+    /// Signed self-reported position used to validate reach for nearby actions.
+    /// Existing players without a position keep the legacy client-checked reach.
+    At(i32, i32),
     Inventory(inventory::InventoryAction),
     ChestStore {
         x: i32,
@@ -816,6 +864,8 @@ pub struct Player {
     pub survival: Survival,
     #[serde(default)]
     pub progress: CharacterProgress,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub at: Option<(i32, i32)>,
 }
 impl Default for Player {
     fn default() -> Self {
@@ -828,6 +878,7 @@ impl Default for Player {
             memberships: Map::new(),
             survival: default_survival(),
             progress: CharacterProgress::new(),
+            at: None,
         }
     }
 }
@@ -988,6 +1039,19 @@ impl Default for Game {
         game
     }
 }
+/// Tiles a traveler may act across once they have a signed position.
+const REACH_TILES: i32 = 3;
+
+fn check_reach(p: &Player, x: i32, z: i32) -> Check {
+    if let Some((ax, az)) = p.at {
+        require(
+            (ax - x).abs().max((az - z).abs()) <= REACH_TILES,
+            "Too far away — move closer",
+        )?;
+    }
+    Ok(())
+}
+
 pub fn pos(x: i32, z: i32) -> Result<String, &'static str> {
     require(
         (-R..=R).contains(&x) && (-R..=R).contains(&z),
@@ -1121,6 +1185,7 @@ pub fn recipes() -> Map<&'static str, Vec<(&'static str, u32)>> {
         ("lantern", vec![("crystal", 1), ("wood", 1)]),
         ("bread", vec![("grain", 2)]),
         ("pick", vec![("stone", 3), ("wood", 1)]),
+        ("bandage", vec![("cloth", 1), ("fiber", 1)]),
     ])
 }
 pub fn costs() -> Map<&'static str, Vec<(&'static str, u32)>> {
@@ -1222,6 +1287,7 @@ impl Game {
             }
             Action::Gather(x, z) => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 w.access(*x, *z, &member)?;
                 require(
                     !w.cleared.contains(&key) && !w.buildings.contains_key(&key),
@@ -1238,9 +1304,14 @@ impl Game {
                     4 => ("crystal", 1, Some(ToolType::Pick), EffortAction::Mining, SkillId::Mining),
                     _ => return Err("No resource on this tile"),
                 };
-                let boosted = tool.is_some_and(|t| use_best_tool(&mut p.inventory, t));
-                let amount = (n + if boosted { 2 } else { 0 }) * w.yield_rate as u32;
-                p.survival.spend_effort(effort).map_err(survival_err)?;
+                let tier = tool.and_then(|t| use_best_tool(&mut p.inventory, t)).unwrap_or(0);
+                let yield_bonus = p.progress.yield_bonus(k);
+                let amount = (n + 2 * tier as u32 + yield_bonus) * w.yield_rate as u32;
+                let effort_key = if matches!(res, 2 | 4) { "mining" } else { "gather" };
+                let cost = p.progress.effective_effort_cost(effort.stamina_cost(), effort_key);
+                p.survival
+                    .spend_effort_cost(effort, cost)
+                    .map_err(survival_err)?;
                 inv_grant_effect(&mut p, &format!("gather:{id}:{k}"), k, amount)?;
                 if matches!(res, 1 | 3 | 5) {
                     inv_grant_effect(&mut p, &format!("gather:{id}:seed"), "seed", 1)?;
@@ -1257,12 +1328,18 @@ impl Game {
                     (d.name.clone(), 1)
                 } else {
                     let r = recipes();
-                    let cost = r.get(k.as_str()).ok_or("Unknown recipe")?;
-                    inv_pay(&mut p.inventory, cost)?;
-                    (k.clone(), if k == "plank" { 2 } else { 1 })
+                    let recipe_cost = r.get(k.as_str()).ok_or("Unknown recipe")?;
+                    inv_pay(&mut p.inventory, recipe_cost)?;
+                    (
+                        k.clone(),
+                        if matches!(k.as_str(), "plank" | "bandage") { 2 } else { 1 },
+                    )
                 };
+                let effort_cost = p
+                    .progress
+                    .effective_effort_cost(EffortAction::Craft.stamina_cost(), "craft");
                 p.survival
-                    .spend_effort(EffortAction::Craft)
+                    .spend_effort_cost(EffortAction::Craft, effort_cost)
                     .map_err(survival_err)?;
                 inv_grant_effect(&mut p, &format!("craft:{id}:{k}"), k, q)?;
                 let mut events = vec![format!("craft:{k}")];
@@ -1278,6 +1355,7 @@ impl Game {
             }
             Action::Build(x, z, kind, label) => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 require(!w.buildings.contains_key(&key), "Tile already built on")?;
                 #[cfg(not(terrace_profile))]
                 let rule = rule_at(canonical, w.seed, *x, *z);
@@ -1325,8 +1403,11 @@ impl Game {
                     )?;
                     kind.clone()
                 };
+                let effort_cost = p
+                    .progress
+                    .effective_effort_cost(EffortAction::Build.stamina_cost(), "build");
                 p.survival
-                    .spend_effort(EffortAction::Build)
+                    .spend_effort_cost(EffortAction::Build, effort_cost)
                     .map_err(survival_err)?;
                 let mut events = vec![format!("build:{kind}")];
                 match kind.as_str() {
@@ -1369,6 +1450,7 @@ impl Game {
             }
             Action::Remove(x, z) => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 let b = w.buildings.get(&key).ok_or("No building")?;
                 require(
                     b.by == pk && b.kind != "hall",
@@ -1389,6 +1471,7 @@ impl Game {
             }
             Action::Tend(x, z) | Action::Reap(x, z) => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 let b = w.buildings.get(&key).ok_or("No planting here")?;
                 require(
                     b.by == pk && matches!(b.kind.as_str(), "farm" | "grove"),
@@ -1402,8 +1485,11 @@ impl Game {
                 } else {
                     require(b.growth >= need, "Water the planting first")?;
                 }
+                let effort_cost = p
+                    .progress
+                    .effective_effort_cost(EffortAction::Tend.stamina_cost(), "tend");
                 p.survival
-                    .spend_effort(EffortAction::Tend)
+                    .spend_effort_cost(EffortAction::Tend, effort_cost)
                     .map_err(survival_err)?;
                 if tending {
                     let events = vec!["tend:crop".to_string(), format!("tend:{kind}")];
@@ -1427,7 +1513,8 @@ impl Game {
                     };
                     let events = vec!["harvest:crop".to_string(), format!("harvest:{k}")];
                     apply_effects(&mut p, id, Some((SkillId::Farming, 3)), &events)?;
-                    inv_grant_effect(&mut p, &format!("reap:{id}:{k}"), k, 3 + bonus)?;
+                    let yield_bonus = p.progress.yield_bonus(if kind == "grove" { "wood" } else { "grain" });
+                    inv_grant_effect(&mut p, &format!("reap:{id}:{k}"), k, 3 + bonus + yield_bonus)?;
                     inv_grant_effect(&mut p, &format!("reap:{id}:seed"), "seed", 1)?;
                     sync_bag(&mut p);
                     self.realms
@@ -1590,6 +1677,7 @@ impl Game {
             }
             Action::Travel(x, z) => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 let b = w.buildings.get(&key).ok_or("No gateway here")?;
                 require(b.kind == "portal", "Choose a gateway")?;
                 p.realm = b.label.clone();
@@ -1627,6 +1715,7 @@ impl Game {
             Action::Note(x, z, msg) => {
                 text(msg, 80)?;
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 w.access(*x, *z, &member)?;
                 require(
                     w.notes.get(&key).is_none_or(|n| n.0 == pk),
@@ -1656,6 +1745,7 @@ impl Game {
             }
             Action::Rest(x, z) => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 let b = w
                     .buildings
                     .get(&key)
@@ -1707,17 +1797,26 @@ impl Game {
                     InventoryAction::Drop { .. } => return Err("Use the world drop action"),
                     InventoryAction::UseItem { .. } => {
                         let receipt = p.inventory.apply(act).map_err(inv_err)?;
-                        if let Some(UseEffect::Food { .. }) = receipt.use_effect {
-                            let item = receipt.item_id.clone().unwrap_or_default();
-                            let food = match item.as_str() {
-                                "berries" => Food::Berries,
-                                "bread" => Food::Bread,
-                                "stew" => Food::Stew,
-                                _ => return Err("Unknown food"),
-                            };
-                            p.survival.eat(food).map_err(survival_err)?;
-                            let events = vec![format!("eat:{item}")];
-                            apply_effects(&mut p, id, None, &events)?;
+                        match receipt.use_effect {
+                            Some(UseEffect::Food { .. }) => {
+                                let item = receipt.item_id.clone().unwrap_or_default();
+                                let food = match item.as_str() {
+                                    "berries" => Food::Berries,
+                                    "bread" => Food::Bread,
+                                    "stew" => Food::Stew,
+                                    _ => return Err("Unknown food"),
+                                };
+                                p.survival.eat(food).map_err(survival_err)?;
+                                let events = vec![format!("eat:{item}")];
+                                apply_effects(&mut p, id, None, &events)?;
+                            }
+                            Some(UseEffect::Drink { hunger }) => {
+                                p.survival.drink(hunger).map_err(survival_err)?;
+                            }
+                            Some(UseEffect::Heal { hp }) => {
+                                p.survival.heal(hp).map_err(survival_err)?;
+                            }
+                            None => {}
                         }
                         sync_bag(&mut p);
                         "used an item".into()
@@ -1737,6 +1836,7 @@ impl Game {
             }
             Action::ChestStore { x, z, item_id, qty } => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 require(*qty > 0, "Invalid quantity")?;
                 require(inventory::item_def(item_id).is_some(), "Unknown item")?;
                 let b = w.buildings.get(&key).ok_or("No chest here")?;
@@ -1759,6 +1859,7 @@ impl Game {
             }
             Action::ChestTake { x, z, item_id, qty } => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 require(*qty > 0, "Invalid quantity")?;
                 require(inventory::item_def(item_id).is_some(), "Unknown item")?;
                 let b = w.buildings.get(&key).ok_or("No chest here")?;
@@ -1781,6 +1882,7 @@ impl Game {
             }
             Action::Drop { x, z, item_id, qty } => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 require(*qty > 0, "Invalid quantity")?;
                 require(inventory::item_def(item_id).is_some(), "Unknown item")?;
                 let mut remaining = *qty;
@@ -1816,6 +1918,7 @@ impl Game {
             }
             Action::Pickup { x, z, item_id, qty } => {
                 let key = pos_for(canonical, *x, *z)?;
+                check_reach(&p, *x, *z)?;
                 require(*qty > 0, "Invalid quantity")?;
                 require(inventory::item_def(item_id).is_some(), "Unknown item")?;
                 let tile_drops = w.drops.get(&key).cloned().unwrap_or_default();
@@ -1879,6 +1982,7 @@ impl Game {
                 generation,
             } => {
                 require(canonical, "Encounters require a canonical world")?;
+                check_reach(&p, *x, *z)?;
                 require(
                     p.survival.status != SurvivalStatus::Downed,
                     "Traveler is downed",
@@ -1908,10 +2012,15 @@ impl Game {
                     &[pk],
                 );
                 req.in_safe_zone = safe_zone;
+                req.difficulty = template.difficulty();
                 req.inventory_snapshots
                     .insert(pk.into(), p.inventory.item_totals());
                 req.equipment_snapshots
                     .insert(pk.into(), equipment_ref(&p.inventory));
+                req.survival_snapshots
+                    .insert(pk.into(), (p.survival.hp, p.survival.stamina));
+                req.combat_modifiers
+                    .insert(pk.into(), combat_modifiers(&p.inventory));
                 let mut book = self.encounters.clone();
                 let encounter_id = book.start(&req).map_err(encounter_err)?;
                 self.encounters = book;
@@ -1942,6 +2051,8 @@ impl Game {
                 );
                 req.inventory_snapshot = p.inventory.item_totals();
                 req.equipment_snapshot_ref = equipment_ref(&p.inventory);
+                req.survival_snapshot = Some((p.survival.hp, p.survival.stamina));
+                req.combat_modifiers = combat_modifiers(&p.inventory);
                 let mut book = self.encounters.clone();
                 book.join(&req).map_err(encounter_err)?;
                 self.encounters = book;
@@ -2058,17 +2169,57 @@ impl Game {
                 if receipt.duplicate {
                     return Err("Encounter already settled");
                 }
+                // Write the final combat HP/stamina back into the shared survival
+                // state for every participant exactly once (first settle).
+                let results: Vec<(String, u16, u16)> = book
+                    .encounters
+                    .get(encounter_id)
+                    .map(|enc| {
+                        enc.participants
+                            .iter()
+                            .map(|(member, c)| (member.clone(), c.hp, c.stamina))
+                            .collect()
+                    })
+                    .unwrap_or_default();
+                for (member, hp, stamina) in results {
+                    if member == pk {
+                        if p.survival.status != SurvivalStatus::Downed {
+                            p.survival
+                                .sync_from_combat(hp, stamina)
+                                .map_err(survival_err)?;
+                        }
+                    } else if let Some(mut other) = self.players.get(&member).cloned() {
+                        sync_player(&mut other, &member)?;
+                        if other.survival.status != SurvivalStatus::Downed {
+                            other
+                                .survival
+                                .sync_from_combat(hp, stamina)
+                                .map_err(survival_err)?;
+                        }
+                        updated.push((member, other));
+                    }
+                }
                 self.encounters = book;
                 format!("settled encounter {encounter_id}")
             }
             Action::EncounterClaim(encounter_id) => {
                 let mut book = self.encounters.clone();
                 encounter_participant(&book, encounter_id, pk)?;
+                let template = book
+                    .encounters
+                    .get(encounter_id)
+                    .map(|enc| enc.template_id);
                 let outcome = book
                     .claim_reward(encounter_id, pk, &mut p.inventory)
                     .map_err(encounter_err)?;
                 sync_bag(&mut p);
                 self.encounters = book;
+                if let Some(template) = template {
+                    let xp = template.combat_xp();
+                    if xp > 0 {
+                        apply_effects(&mut p, id, Some((SkillId::Combat, xp)), &[])?;
+                    }
+                }
                 format!("reward {:?}: {:?}", outcome.status, outcome.delivered)
             }
             Action::EncounterMissing(encounter_id) => {
@@ -2559,6 +2710,11 @@ impl Game {
                     .map_err(domain_err)?;
                 self.handoffs = handoffs;
                 format!("cancelled handoff {offer_id}")
+            }
+            Action::At(x, z) => {
+                pos_for(canonical, *x, *z)?;
+                p.at = Some((*x, *z));
+                format!("now at {x}, {z}")
             }
             Action::Here(..) => return Err("Presence is separate"),
         };

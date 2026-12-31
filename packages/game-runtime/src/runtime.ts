@@ -1323,7 +1323,45 @@ export function createGameRuntime(options: CreateGameRuntimeOptions = {}): GameR
     set({ ...syncAdapterPatch(), ...syncSessionPatch() })
     return res
   }
+  // Spatial actions carry a target tile; WSv1 also records the traveler's
+  // signed position (Action::At) so the Rust rules can validate reach. The
+  // position is sent only when it is missing or the traveler moved more than
+  // one tile since the last signed sample, never on every action.
+  function spatialTile(action: unknown): [number, number] | null {
+    if (!action || typeof action !== 'object') return null
+    const record = action as Record<string, unknown>
+    for (const key of ['Gather', 'Build', 'Remove', 'Tend', 'Reap', 'Rest', 'Drop', 'Pickup', 'Travel', 'Note']) {
+      const value = record[key]
+      if (Array.isArray(value) && typeof value[0] === 'number' && typeof value[1] === 'number') {
+        return [Math.round(value[0]), Math.round(value[1])]
+      }
+    }
+    for (const key of ['ChestStore', 'ChestTake', 'Drop', 'Pickup', 'EncounterStart']) {
+      const value = record[key] as { x?: unknown; z?: unknown } | undefined
+      if (value && typeof value.x === 'number' && typeof value.z === 'number') {
+        return [Math.round(value.x), Math.round(value.z)]
+      }
+    }
+    return null
+  }
+  async function ensureSignedPosition(): Promise<void> {
+    if (worldMode !== 'ws1') return
+    const info = renderer?.info() || get().rendererInfo
+    const pos = info?.pos
+    if (!Array.isArray(pos)) return
+    const x = Math.round(pos[0])
+    const z = Math.round(pos[1])
+    const state = get()
+    const pk = state.session.pk || currentSession?.pk || ''
+    const player = state.view?.game?.players?.[pk] as { at?: [number, number] } | undefined
+    const at = Array.isArray(player?.at) ? player.at : null
+    if (at && Math.max(Math.abs(Math.round(at[0]) - x), Math.abs(Math.round(at[1]) - z)) <= 1) return
+    try {
+      await act({ At: [x, z] })
+    } catch {}
+  }
   async function doAction(action: unknown, exit = false, options: Record<string, unknown> = {}): Promise<ActionOut> {
+    if (spatialTile(action)) await ensureSignedPosition()
     const res = await act(action, { ...options, exit })
     if (res.ok) chime()
     return res

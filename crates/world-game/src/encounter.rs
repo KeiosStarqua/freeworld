@@ -243,6 +243,20 @@ impl TemplateId {
         }
     }
 
+    /// Authoritative encounter difficulty from the enemy template (1..=5).
+    pub fn difficulty(self) -> u8 {
+        match self {
+            TemplateId::SmallGame => 1,
+            TemplateId::BoarCharge => 2,
+            TemplateId::RuinGuardian => 3,
+        }
+    }
+
+    /// Combat XP granted when a reward from this encounter is claimed.
+    pub fn combat_xp(self) -> u32 {
+        5 * self.difficulty() as u32
+    }
+
     fn enemy_moves(self) -> [EnemyMoveDef; 4] {
         match self {
             TemplateId::SmallGame => [
@@ -496,7 +510,34 @@ impl TargetRef {
             self.enemy_generation,
         )
     }
+
+    /// Stable target identity without the enemy generation: used to limit each
+    /// traveler to one claimed reward per site/template so a client cannot
+    /// farm a site by bumping the generation number.
+    pub fn site_key(&self) -> String {
+        format!(
+            "{}:{}:{}:{}:{}:{}",
+            self.world,
+            self.realm,
+            self.site,
+            self.template.as_str(),
+            self.x,
+            self.z
+        )
+    }
 }
+
+/// Deterministic combat bonuses derived from equipped gear by the rules layer.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CombatModifiers {
+    #[serde(default)]
+    pub weapon_bonus: u16,
+    #[serde(default)]
+    pub armor: u16,
+}
+
+pub const MAX_WEAPON_BONUS: u16 = 4;
+pub const MAX_ARMOR: u16 = 8;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LootItem {
@@ -518,6 +559,10 @@ pub struct Combatant {
     pub contribution: u32,
     pub missing: bool,
     pub missing_turns: u8,
+    #[serde(default)]
+    pub weapon_bonus: u16,
+    #[serde(default)]
+    pub armor: u16,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -648,6 +693,12 @@ pub struct StartRequest {
     pub equipment_snapshots: BTreeMap<String, String>,
     #[serde(default)]
     pub inventory_snapshots: BTreeMap<String, BTreeMap<String, u32>>,
+    /// Starting combat HP/stamina taken from the traveler's shared survival state.
+    #[serde(default)]
+    pub survival_snapshots: BTreeMap<String, (u8, u8)>,
+    /// Gear bonuses derived from each participant's equipped items.
+    #[serde(default)]
+    pub combat_modifiers: BTreeMap<String, CombatModifiers>,
 }
 
 impl StartRequest {
@@ -668,6 +719,8 @@ impl StartRequest {
             participants: participants.iter().map(|s| s.to_string()).collect(),
             equipment_snapshots: BTreeMap::new(),
             inventory_snapshots: BTreeMap::new(),
+            survival_snapshots: BTreeMap::new(),
+            combat_modifiers: BTreeMap::new(),
         }
     }
 }
@@ -683,6 +736,10 @@ pub struct JoinRequest {
     pub equipment_snapshot_ref: String,
     #[serde(default)]
     pub inventory_snapshot: BTreeMap<String, u32>,
+    #[serde(default)]
+    pub survival_snapshot: Option<(u8, u8)>,
+    #[serde(default)]
+    pub combat_modifiers: CombatModifiers,
 }
 
 impl JoinRequest {
@@ -700,6 +757,8 @@ impl JoinRequest {
             in_safe_zone: false,
             equipment_snapshot_ref: format!("equip:{actor}"),
             inventory_snapshot: BTreeMap::new(),
+            survival_snapshot: None,
+            combat_modifiers: CombatModifiers::default(),
         }
     }
 }
@@ -774,6 +833,7 @@ pub enum EncounterError {
     ParallelEncounter,
     TargetBusy,
     GenerationConsumed,
+    PlayerConsumed,
     DuplicateEncounter,
     UnknownEncounter,
     AlreadyJoined,
@@ -818,6 +878,7 @@ impl fmt::Display for EncounterError {
             EncounterError::ParallelEncounter => write!(f, "participant already has an active encounter"),
             EncounterError::TargetBusy => write!(f, "another encounter is already active on this target"),
             EncounterError::GenerationConsumed => write!(f, "enemy generation was already consumed"),
+            EncounterError::PlayerConsumed => write!(f, "you already claimed this target"),
             EncounterError::DuplicateEncounter => write!(f, "encounter id already exists"),
             EncounterError::UnknownEncounter => write!(f, "unknown encounter"),
             EncounterError::AlreadyJoined => write!(f, "participant already joined"),
@@ -945,6 +1006,22 @@ fn validate_start(req: &StartRequest, max_participants: u8) -> Result<(), Encoun
             return Err(EncounterError::InvalidSnapshot);
         }
     }
+    for (pk, snapshot) in &req.survival_snapshots {
+        if !seen.contains(pk) {
+            return Err(EncounterError::InvalidParticipant);
+        }
+        if snapshot.0 == 0 || snapshot.0 > PLAYER_MAX_HP as u8 || snapshot.1 > PLAYER_MAX_STAMINA as u8 {
+            return Err(EncounterError::InvalidSnapshot);
+        }
+    }
+    for (pk, modifiers) in &req.combat_modifiers {
+        if !seen.contains(pk) {
+            return Err(EncounterError::InvalidParticipant);
+        }
+        if modifiers.weapon_bonus > MAX_WEAPON_BONUS || modifiers.armor > MAX_ARMOR {
+            return Err(EncounterError::InvalidSnapshot);
+        }
+    }
     Ok(())
 }
 
@@ -978,13 +1055,19 @@ impl Encounter {
             }
             let snapshot = req.inventory_snapshots.get(pk).cloned().unwrap_or_default();
             validate_snapshot(&snapshot)?;
+            let (start_hp, start_stamina) = req
+                .survival_snapshots
+                .get(pk)
+                .copied()
+                .unwrap_or((PLAYER_MAX_HP as u8, PLAYER_MAX_STAMINA as u8));
+            let modifiers = req.combat_modifiers.get(pk).copied().unwrap_or_default();
             participants.insert(
                 pk.clone(),
                 Combatant {
                     pk: pk.clone(),
-                    hp: PLAYER_MAX_HP,
+                    hp: start_hp as u16,
                     max_hp: PLAYER_MAX_HP,
-                    stamina: PLAYER_MAX_STAMINA,
+                    stamina: start_stamina as u16,
                     max_stamina: PLAYER_MAX_STAMINA,
                     equipment_snapshot_ref: equipment,
                     status: CombatantStatus::Active,
@@ -993,6 +1076,8 @@ impl Encounter {
                     contribution: 0,
                     missing: false,
                     missing_turns: 0,
+                    weapon_bonus: modifiers.weapon_bonus,
+                    armor: modifiers.armor,
                 },
             );
             inventory_snapshots.insert(pk.clone(), snapshot);
@@ -1113,6 +1198,9 @@ impl Encounter {
             }
             if c.status != CombatantStatus::Active && c.missing {
                 return Err(inv("missing non-active combatant"));
+            }
+            if c.weapon_bonus > MAX_WEAPON_BONUS || c.armor > MAX_ARMOR {
+                return Err(inv("combat modifier out of range"));
             }
             if c.missing_turns > MISSING_EXCLUDE_TURNS {
                 return Err(inv("missing turn counter out of range"));
@@ -1331,14 +1419,28 @@ impl Encounter {
         if !valid_equipment_ref(&equipment) {
             return Err(EncounterError::InvalidSnapshot);
         }
+        if req.combat_modifiers.weapon_bonus > MAX_WEAPON_BONUS
+            || req.combat_modifiers.armor > MAX_ARMOR
+        {
+            return Err(EncounterError::InvalidSnapshot);
+        }
+        let (start_hp, start_stamina) = match req.survival_snapshot {
+            Some((hp, stamina)) => {
+                if hp == 0 || hp > PLAYER_MAX_HP as u8 || stamina > PLAYER_MAX_STAMINA as u8 {
+                    return Err(EncounterError::InvalidSnapshot);
+                }
+                (hp, stamina)
+            }
+            None => (PLAYER_MAX_HP as u8, PLAYER_MAX_STAMINA as u8),
+        };
         let mut next = self.clone();
         next.participants.insert(
             req.actor.clone(),
             Combatant {
                 pk: req.actor.clone(),
-                hp: PLAYER_MAX_HP,
+                hp: start_hp as u16,
                 max_hp: PLAYER_MAX_HP,
-                stamina: PLAYER_MAX_STAMINA,
+                stamina: start_stamina as u16,
                 max_stamina: PLAYER_MAX_STAMINA,
                 equipment_snapshot_ref: equipment,
                 status: CombatantStatus::Active,
@@ -1347,6 +1449,8 @@ impl Encounter {
                 contribution: 0,
                 missing: false,
                 missing_turns: 0,
+                weapon_bonus: req.combat_modifiers.weapon_bonus,
+                armor: req.combat_modifiers.armor,
             },
         );
         next.inventory_snapshots
@@ -1921,6 +2025,11 @@ impl Encounter {
                         c.stamina -= cost;
                         c.threat = c.threat.saturating_add(style.threat_gain());
                     }
+                    let weapon_bonus = self
+                        .participants
+                        .get(&actor)
+                        .map(|c| c.weapon_bonus)
+                        .unwrap_or(0);
                     let raw = deterministic_damage(
                         &self.id,
                         self.template_id,
@@ -1928,7 +2037,8 @@ impl Encounter {
                         &actor,
                         turn,
                         *style,
-                    );
+                    )
+                    .saturating_add(weapon_bonus);
                     let before = self.enemy.hp;
                     let after = before.saturating_sub(raw);
                     let dealt = before - after;
@@ -1999,12 +2109,17 @@ impl Encounter {
                         let dodged = dodging.contains(&target_pk);
                         let guarded = guarding.contains(&target_pk) && !dodged;
                         let raw = telegraph.damage;
+                        let armor = self
+                            .participants
+                            .get(&target_pk)
+                            .map(|c| c.armor)
+                            .unwrap_or(0);
                         let damage = if dodged {
                             0
                         } else if guarded {
-                            raw / 2
+                            (raw / 2).saturating_sub(armor)
                         } else {
-                            raw
+                            raw.saturating_sub(armor)
                         };
                         let (old_hp, old_status) = self
                             .participants
@@ -2413,6 +2528,10 @@ pub struct EncounterBook {
     pub active_by_actor: BTreeMap<String, String>,
     pub active_by_target: BTreeMap<String, String>,
     pub consumed_generations: BTreeSet<String>,
+    /// `pk:site_key` entries for travelers that already claimed a reward from a
+    /// target. Caps reward farming regardless of the client enemy generation.
+    #[serde(default)]
+    pub claimed_targets: BTreeSet<String>,
     pub max_participants: u8,
 }
 
@@ -2423,6 +2542,7 @@ impl Default for EncounterBook {
             active_by_actor: BTreeMap::new(),
             active_by_target: BTreeMap::new(),
             consumed_generations: BTreeSet::new(),
+            claimed_targets: BTreeSet::new(),
             max_participants: DEFAULT_MAX_PARTICIPANTS,
         }
     }
@@ -2508,6 +2628,12 @@ impl EncounterBook {
         }
         if self.active_by_target.contains_key(&target_key) {
             return Err(EncounterError::TargetBusy);
+        }
+        if self
+            .claimed_targets
+            .contains(&format!("{}:{}", req.actor, encounter.target.site_key()))
+        {
+            return Err(EncounterError::PlayerConsumed);
         }
         if self.encounters.contains_key(&id) {
             return Err(EncounterError::DuplicateEncounter);
@@ -2683,11 +2809,19 @@ impl EncounterBook {
     ) -> Result<RewardClaimOutcome, EncounterError> {
         let mut next_book = self.clone();
         let mut next_inventory = inventory.clone();
-        let outcome = next_book
-            .encounters
-            .get_mut(encounter_id)
-            .ok_or(EncounterError::UnknownEncounter)?
-            .claim_reward(player_pk, &mut next_inventory)?;
+        let (outcome, site_key) = {
+            let enc = next_book
+                .encounters
+                .get_mut(encounter_id)
+                .ok_or(EncounterError::UnknownEncounter)?;
+            let outcome = enc.claim_reward(player_pk, &mut next_inventory)?;
+            (outcome, enc.target.site_key())
+        };
+        if outcome.status == RewardStatus::Claimed {
+            next_book
+                .claimed_targets
+                .insert(format!("{player_pk}:{site_key}"));
+        }
         next_book.refresh_active()?;
         next_book.validate()?;
         *self = next_book;
